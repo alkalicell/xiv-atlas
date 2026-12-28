@@ -26,7 +26,7 @@ for(const [id,start,end,count] of [
  assert(!overheadCasts(id,end,0,0).includes('data-caster'))
 }
 for(const t of [88.4,114.8,122.29,122.31,141,145.19]){
- const bar=fightScripts.limit.at(t,1).art
+ const bar=fightScripts.limit.at(t,1).casts
  assert(bar.includes('data-caster="F" data-cast="激光驟雨" data-progress="'+((t-87.4)/60).toFixed(5)+'"'))
  if(t===114.8)assert.equal((bar.match(/data-cast="宇宙記憶"/g)||[]).length,2)
 }
@@ -173,7 +173,7 @@ for(let k=0;k<3;k++){
   const rings=Array.from(pic.art.matchAll(/data-target-ring="(.*?)"/g),m=>m[1])
   assert.deepEqual(rings,target?[target]:[])
   assert(!/NaN|Infinity|undefined/.test(pic.art))
-  assert.equal(pic.art.includes('激光驟雨'),!!target)
+  assert.equal(pic.casts.includes('激光驟雨'),!!target)
   assert.deepEqual(hitTargets(pic),[])
  }
  for(let [id,t,n] of [['blue',20,2],['rings',31,2],['rings',41,2],['knock',55,2],['sigma',134.8,0],['sigma',135.11,6],['sigma',142.68,6],['sigma',143.21,0],['kyrios',106,3],['limit',105,3],['meteor',246.78,3],['meteor',254.77,0]]){
@@ -298,9 +298,51 @@ for(const [id,times] of Object.entries(normalSwings)){
   assert.equal((feedback.match(/data-auto-hit=/g)||[]).length,hits.length)
   for(const {owner} of hits){
    assert(cue.includes(roles[owner]))
-   if(id!=='pull'&&pic.P.some((p,i)=>i!==owner&&spanOf(p,pic.P[owner])<60))assert(!feedback.includes('<path'))
+   // One look for every hit: flash, frame and sparks, also inside a stack.
+   if(age<.5)for(const part of ['flash','sparks'])assert(feedback.includes('data-hit-'+part+'="'+roles[owner]+'"'),id+' '+t+' '+part)
   }
  }
+}
+// Raid-wide damage gives every token that same effect.
+{
+ const raids=[['party',47.7],['limit',109.7],['limit',120.3],['hw',41.3],['hw',150.1],['blue',22.1],['rings',61.6],['ray',40],['sigma',121.7],['stower',156.4],['omega',210.7],['olast',exitClock.push],['memory',67.8],['magic',266.7],['magic',282.8]]
+ for(const k of [0,1,2])for(const [id,t] of raids){
+  const pic=fightScripts[id].at(t+.1,k),drawn=drawPartyMembers(pic,pic.P,true)
+  assert(raidHits(pic).length,id+' '+t)
+  const hit=what=>new Set([...drawn.matchAll(new RegExp('data-hit-'+what+'="([^"]+)"','g'))].flatMap(m=>m[1].split(' ')))
+  for(const what of ['flash','sparks'])assert.deepEqual([...hit(what)].sort(),[...roles].sort(),id+' '+t)
+  if(t-.05>timing[id][0][1])assert(!drawPartyMembers(fightScripts[id].at(t-.05,k),pic.P,true).includes('data-raid-hit="'+raidHits(pic).at(-1).skill+'"'),id)
+ }
+}
+// P2's party holds the exact centre from the shield hit until every flare and
+// the shared hit are over, and only then makes room for M.
+for(const k of [0,1,2])for(const v of [0,1]){
+ for(let t=99;t<=flareEnd;t+=.1){
+  const P=fightScripts.limit.at(t,k,v).P
+  for(const i of [2,3,4,5,6,7])assert(Math.hypot(...P[i])<1,'limit '+t)
+ }
+ for(const t of [109.7,110])assert(Math.hypot(...fightScripts.limit.at(t,k,v).P[1-shieldTank])<1,'limit '+t)
+ assert(spanOf(fightScripts.limit.at(113,k,v).P[2],guardStack(v))<1)
+}
+// Loop's carriers lose their maximum HP for nine seconds, then show low health.
+for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[11.5,0,1],[11.7,0,0]]){
+ const now=at+age,pic=now<57.3?fightScripts.loop.at(now,k):{mechanic:'bridge',next:'panto',clock:now,now:0,step:0,k,v:0,P:seq(8).map(i=>pt(i*45,120)),groups:[],badges:[],colors:[],bonds:[]}
+ for(const i of all){
+  const state=loopPenalty(pic,i),mine=carrier(n).includes(i)
+  if(!mine)continue
+  assert.equal(Math.ceil(state?.left||0),left,'loop '+now)
+  assert.equal(!!(state?.low>=0),!!low,'loop '+now)
+ }
+ const drawn=drawPartyMembers(pic,pic.P,true)
+ if(left)assert.equal((drawn.match(new RegExp('data-left="'+left+'"','g'))||[]).length,2,'loop '+now)
+ if(low)assert.equal((drawn.match(/data-low-hp=/g)||[]).length,2,'loop '+now)
+}
+// Cast bars live in their own layer, which every view draws over the players.
+for(const it of data)for(const [from,to] of visibleCasts(it.id,timing[it.id][0][1]+.01).slice(0,1)){
+ const pic=fightScripts[it.id].at(Math.max(from,timing[it.id][0][1])+.02,0)
+ assert(!pic.art.includes('data-caster=')&&pic.casts.includes('data-caster='),it.id)
+ const still=stillLayers(pic,.5)
+ assert(still.lastIndexOf('data-caster=')>still.lastIndexOf('data-player='),it.id)
 }
 for(let n=1;n<=6;n++){
  makeField(n)
@@ -321,11 +363,11 @@ for(const k of [0,1,2]){
   for (const v of [0,1]) {
     const shield=fightScripts.limit.at(106.65,k,v).P
     const face=v?225:135
-    // The stack leaves the real M visible, clear of the 5 m shield splash.
+    // The party holds the centre, clear of the 5 m shield splash.
     for(shieldTank of [0,1])for(const t of [100,106.69,106.75,107.19]){
      const pic=fightScripts.limit.at(t,k,v),hit=fightScripts.limit.at(106.7,k,v).P[shieldTank]
      if(t>100)assert(spanOf(pic.P[2],hit)>5*unit,'shield splash '+t)
-     assert(spanOf(pic.P[2],O)>44)
+     assert(spanOf(pic.P[2],O)<1)
      assert(pic.art.includes('data-guard-line="F"'))
     }
     for(shieldTank of [0,1]){
@@ -539,7 +581,7 @@ console.log('OK all chapters, '+counted.size+' incoming damage profiles, opening
 for(const it of data){
  const at=timing[it.id].at(-1)[1]
  for(let k=0;k<3;k++){
-  const art=fightScripts[it.id].at(at,k).art
+  const art=fightScripts[it.id].at(at,k).casts
   assert(!art.includes('data-progress="0.00000"'),it.id)
   if(sectionOf.get(it.id).parts.at(-1)===it)assert(!art.includes('data-caster='),it.id)
  }

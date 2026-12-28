@@ -28,11 +28,12 @@ function statusRow(icons,halfWidth=16.5,hasHead=false,paired=false){
  const x=paired?13.75:halfWidth+(hasHead?1.25:.25),y=paired?-19:hasHead?-16.5:-17.5
  const w=paired?13.5:hasHead?16.5:18
  const stacked=!icons[0].brief&&icons.at(-1).brief
- return '<g data-status-row="'+icons.length+'" transform="translate('+x+' '+y+')">'+icons.map(({src,label,number,id,count,empty},j)=>{
+ return '<g data-status-row="'+icons.length+'" transform="translate('+x+' '+y+')">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
   if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
   const above=stacked&&j>0,width=above?16:w,height=width*4/3
   const dx=above?(j-icons.length/2)*width:j*w,dy=above?-20.5:0
-  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,dy-height/2,width,height)+'</g>'
+  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,dy-height/2,width,height)+
+   (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,dy+height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
  }).join('')+'</g>'
 }
 function hwExtra(pic){
@@ -512,7 +513,7 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
- return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+drawPartyMembers(pic,P,true,true)
+ return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+drawPartyMembers(pic,P,true,true)+turnedCasts(pic)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -520,12 +521,12 @@ const monitorTurn=()=>omegaActive().tv?1:3
 const monitorUp=(pic,turn=monitorTurn())=>({...pic,turn,P:pic.P.map(p=>spinPoint(p,turn))})
 function turnedArt(art,{turn,k}){
  if(!turn)return art
- // Only the effects have a direction. The monitor now points up, so the cast
- // bar moves below the boss. Tuufless names the outer spots by true north.
- return art.replace('<g clip-path="url(#clip)">','<g clip-path="url(#clip)" transform="rotate('+90*turn+')">')
-  .replace(/(data-cast="探測式波動炮"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47])+
+ // Only the effects have a direction. Tuufless names the outer spots by true north.
+ return art.replace('<g clip-path="url(#clip)">','<g clip-path="url(#clip)" transform="rotate('+90*turn+')">')+
   (k===2?tag(spinPoint([0,-226],turn),'北',cyan):'')
 }
+// The monitor now points up, so its cast bar moves below the boss.
+const turnedCasts=({casts,turn})=>turn?casts.replace(/(data-cast="探測式波動炮"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47]):casts
 const turnedFloor=turn=>'<g transform="rotate('+90*turn+')"><use href="#ground"/></g>'+marks.map((m,i)=>way(m,i,turn)).join('')
 function positionDiagram(id,time,k,v,merged=false){
  let pic=fightScripts[id].at(time,k,v)
@@ -660,6 +661,11 @@ function playerMarks(pic,i,rank,extra=[]){
  }
  if((id==='delta'||id==='dworld'&&pic.step<2)&&i<2)icons.push(statusTile(3442+i))
  if(id==='hw')icons.push(...hwExtra(pic))
+ const penalty=loopPenalty(pic,i)
+ if(penalty?.left){
+  const left=Math.ceil(penalty.left-1e-6)
+  icons.push({...statusTile(3401),left,label:effectInfo[3401][1]+'　剩 '+left+' 秒'})
+ }
  icons.push(...extra)
  if(rank){
   const {key,number,effect}=rank
@@ -755,7 +761,7 @@ function hitTargets(pic,readFor=0,preview=0){
  if(!times)return []
  const targets=[]
  const add=(owner,at,number,source,radius=0)=>{
-  const duration=id==='pull'?.60:.63
+  const duration=id==='pull'?.60:hitTime
   if(now>=at-preview-1e-6&&now<at+Math.max(readFor,duration))targets.push({owner,number,source,at,radius,duration})
  }
  times.forEach((at,n)=>{
@@ -851,21 +857,39 @@ function autoIcons(pic,P){
 }
 function hitFeedback(pic,positions,mini){
  const id=pic.mechanic,shots=hitTargets(pic)
- if(!shots.length)return ''
- // A merged token, an overlapping icon or even the tips of a spark can
- // suggest splash damage. Keep the text off the party for the whole hit.
+ // Every hit looks the same, stacked or alone. Text stays off the party.
  return shots.map(({owner,source,number,at,radius,duration})=>{
   const p=positions[owner],u=mini?.23:ramp(pic.now-at,0,duration)
-  const nearest=Math.min(...positions.map((q,i)=>i===owner?Infinity:spanOf(p,q)))
-  const tight=nearest<60
-  const alpha=1-ramp(u,.46,1)
   const attrs=`data-auto-hit="${number}" data-owner="${owner}" data-source="${source}" data-range="${radius}"`
-  const sparks=alpha&&!tight?seq(8).map(i=>line(pt(i*45,20+u*6),pt(i*45,28+u*10),'#fff1ca',2.6)).join(''):''
-  const rim=tight?'<rect x="-15.5" y="-15.5" width="31" height="31" rx="6" fill="none" stroke="#ffda85" stroke-width="2.5"/>':''
-  const flash=alpha?g(p,'<g data-hit-flash="'+roles[owner]+'" opacity="'+alpha+'">'+rect(-16,-16,32,32,'#ffcb8a',.32*(1-u),6)+rim+sparks+'</g>'):''
+  const {flash,sparks}=hitBurst(p,u,roles[owner])
   const title=(id==='fire'||id==='limit'?'':source+' ')+swingLabel(id,[{owner,source}])
-  return '<g '+attrs+'><title>'+title+'</title>'+flash+'</g>'
- }).join('')
+  return '<g '+attrs+'><title>'+title+'</title>'+flash+sparks+'</g>'
+ }).join('')+raidFeedback(pic,positions,mini)
+}
+// The one effect for a player taking a hit, u running from 0 to 1.
+const hitTime=.63
+function hitBurst(p,u,who){
+ const alpha=1-ramp(u,.46,1)
+ if(!alpha)return {flash:'',sparks:''}
+ return {
+  flash:g(p,'<g data-hit-flash="'+who+'" opacity="'+alpha+'">'+rect(-16,-16,32,32,'#ffcb8a',.32*(1-u),6)+
+   '<rect x="-15.5" y="-15.5" width="31" height="31" rx="6" fill="none" stroke="#ffda85" stroke-width="2.5"/></g>'),
+  sparks:g(p,'<g data-hit-sparks="'+who+'" opacity="'+alpha+'">'+seq(8).map(i=>line(pt(i*45,20+u*6),pt(i*45,28+u*10),'#fff1ca',2.6)).join('')+'</g>')
+ }
+}
+// Raid-wide damage lands on all eight at once. Players sharing one token share
+// the effect, and the sparks go over every token.
+const raidHits=pic=>damageRows(pic).filter(e=>e.target.startsWith('全體')&&pic.now<e.at+hitTime-1e-6)
+function raidFeedback(pic,positions,mini){
+ const last=raidHits(pic).at(-1)
+ if(!last)return ''
+ const u=mini?.23:ramp(pic.now-last.at,0,hitTime),spots=new Map()
+ positions.forEach((p,i)=>{
+  const key=p.map(x=>x.toFixed(1)).join()
+  spots.set(key,[...spots.get(key)||[],i])
+ })
+ const bursts=[...spots.values()].map(ids=>hitBurst(positions[ids[0]],u,ids.map(i=>roles[i]).join(' ')))
+ return '<g data-raid-hit="'+last.skill+'"><title>'+last.skill+'</title>'+bursts.map(b=>b.flash).join('')+bursts.map(b=>b.sparks).join('')+'</g>'
 }
 
 function headCues(pic,pos,groups,mini){
@@ -1048,6 +1072,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),deltaMarks?.[i])
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
+  const penalty=loopPenalty(pic,i)
+  if(penalty?.low>=0)labels+=g(positions[i],lowHealth(penalty.low,mini))
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
  })
  for(const i of exchange){
@@ -1080,7 +1106,7 @@ function limitPlan(k,v){
 
 // The party stands just south of the real M, so his token and shield stay
 // visible. Lean away from the shield clone to clear its 5 m splash.
-const guardStack=v=>[v?20:-20,42]
+const guardStack=v=>[v?20:-20,42],flareEnd=110.7
 
 const sigmaPairs=[[2,3],[0,1],[4,5],[6,7]],sigmaTargets=[2,3,4,5,1,7]
 function sigmaSpots(k){
@@ -1117,6 +1143,21 @@ const angleOf=p=>Math.atan2(p[0],-p[1])*180/Math.PI
 const turnTo=(a,b,t)=>a+((b-a+540)%360-180)*t
 const loopPairs=[[2,5],[1,7],[0,4],[6,3]]
 const carrier=s=>loopPairs[(s+2)%4]
+// The Blaster cuts its carrier to 1% maximum HP for nine seconds. When that
+// ends the maximum is back but the health is not, so show a nearly empty bar.
+const loopBlasts=seq(4).map(n=>29.1+9*n),penaltyTime=9,lowTime=2.6
+function loopPenalty(pic,i){
+ const now=pic.mechanic==='loop'?pic.now:pic.mechanic==='bridge'&&pic.next==='panto'?pic.clock:-1
+ const n=loopBlasts.findLastIndex((at,n)=>now>=at-1e-6&&carrier(n).includes(i))
+ const age=n<0?Infinity:now-loopBlasts[n]
+ return age<penaltyTime-1e-6?{left:penaltyTime-age}:age<penaltyTime+lowTime?{low:age-penaltyTime}:null
+}
+function lowHealth(age,mini){
+ const show=mini?1:ramp(age,0,.18)*(1-ramp(age,lowTime-.4,lowTime)),beat=mini?1:.7+.3*Math.cos(age*9)
+ return '<g data-low-hp="1" opacity="'+show.toFixed(3)+'"><title>生命上限恢復，體力只剩 1%，等待補血</title>'+
+  '<rect x="-18" y="19.5" width="36" height="7" rx="2" fill="#160d12" stroke="#ffd9d2" stroke-width="1.2"/>'+
+  '<rect x="-16.6" y="20.9" width="3" height="4.2" rx=".8" fill="#ff4a4a" opacity="'+beat.toFixed(3)+'"/></g>'
+}
 function loopPosition(s){
  const P=[]
  const put=(ids,points)=>ids.forEach((i,j)=>P[i]=points[j])
@@ -2586,7 +2627,9 @@ function picture(id,s,k,v,f,relayStill=false){
   const sides=[-1,1]
   const hold=sides.map(dir=>pt(bearing+dir*31,7.65*unit))
   const age=now-106.7
-  const stack=guardStack(v),party=walk([0,-sign*73*.33],stack,now,97.8)
+  // Everyone but the tanks holds dead centre through the shield hit, the
+  // flares and the shared hit. Only then do they step off M.
+  const stack=walk(O,guardStack(v),now,flareEnd),party=now<flareEnd?walk([0,-sign*73*.33],O,now,97.8):stack
   on(rest,rest.map(()=>party))
   for(const i of [0,1]){
    const a=angleOf(tanks[i]),dir=sides[i],end=bearing+dir*31
@@ -2615,8 +2658,8 @@ function picture(id,s,k,v,f,relayStill=false){
    if(age>=.41)core+=boss(hold[hit],'M',red)
    else core+=boss(shield,'M 盾',red)
 
-   fx+=flareImpact(stack,now-109.7)
-   if(pulse(110,.7))fx+=halo(stack,6*unit,gold)
+   fx+=flareImpact(O,now-109.7)
+   if(pulse(110,.7))fx+=halo(O,6*unit,gold)
   }
 
  }else{
@@ -3247,8 +3290,8 @@ function picture(id,s,k,v,f,relayStill=false){
  if(id==='sigma'&&now>=136&&now<144)core+=boss(O,'光頭',gold)
  if(id==='sworld'&&now>=167.6&&now<170.6)core+=boss(O,'尾炮',gold)
  if(id==='oworld'&&now>=249.7)core+=boss(spinPoint([0,-216],omegaActive().bug),'蟲',gold)
- front=target.rings+front+overheadCasts(id,now,k,v)
- return {mechanic:id,step:s,k,v,now,P,badges,colors,bonds,groups,scale,panto,art:'<g clip-path="url(#clip)">'+fx+'</g>'+core+front}
+ front=target.rings+front
+ return {mechanic:id,step:s,k,v,now,P,badges,colors,bonds,groups,scale,panto,art:'<g clip-path="url(#clip)">'+fx+'</g>'+core+front,casts:overheadCasts(id,now,k,v)}
 }
 // The simulation supplies a world position at each instant. Only ordinary
 // unscripted travel uses a straight segment between two saved formations.
@@ -3294,6 +3337,6 @@ function draw(id,s,k,v,f,anim){
  const pic=scenePose(id,s,k,v,f),positions=pic.P
  renderLayer($('#art'),pic.art+linkedPlayers(pic,positions,f))
  drawStatus(id,s,k,v,f,pic)
- renderLayer($('#team'),drawPartyMembers(pic,positions,true))
+ renderLayer($('#team'),drawPartyMembers(pic,positions,true)+pic.casts)
  return pic.panto
 }

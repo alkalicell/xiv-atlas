@@ -1109,14 +1109,14 @@ function bridgePicture(){
   const ids=all.filter(n=>!seen.has(n)&&spanOf(P[i],P[n])<.05)
   if(ids.length>1){ids.forEach(n=>seen.add(n));groups.push([ids,ids.length+'人',cyan])}
  }
- return {mechanic:'bridge',now:progress,step:0,k:method,v:variant,P,groups,badges:[],colors:[],bonds:[]}
+ return {mechanic:'bridge',next:item.id,clock:timing[item.id][0][1]+t,now:progress,step:0,k:method,v:variant,P,groups,badges:[],colors:[],bonds:[]}
 }
 function drawBridge(){
  const pic=bridgePicture(),now=timing[item.id][0][1]+t
  showDamage({mechanic:item.id,now,k:method,v:variant})
  const f=pic.now/prepTime[item.id]
- renderLayer($('#art'),bridgeTargets(precedingItem().id,item.id,f,method,variant,pic.P)+overheadCasts(item.id,now,method,variant))
- renderLayer($('#team'),drawPartyMembers(pic,pic.P,true))
+ renderLayer($('#art'),bridgeTargets(precedingItem().id,item.id,f,method,variant,pic.P))
+ renderLayer($('#team'),drawPartyMembers(pic,pic.P,true)+overheadCasts(item.id,now,method,variant))
  const phase=precedingItem().p!==item.p
  const label=item.id==='arms'&&pic.now<2?'F 擊破・準備 P3':(phase?'轉入 P'+item.p:'準備下一個機制')+'　'+Math.ceil(-t)+' 秒'
  if(previousHUD!==label){previousHUD=label;$('#hud').textContent=label}

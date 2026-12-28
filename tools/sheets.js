@@ -5,7 +5,7 @@ function posterEffects(id,frames){
  const worlds=[[3442,'近世界'],[3443,'遠世界']],stack=n=>[3444,n+' 層',n]
  const shine=[[3446,'光芒 · 可回充'],[3448,'光輝 · 已使用']]
  return ({
-  loop:[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四'],[3456,'循環程序']],
+  loop:[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四'],[3456,'循環程序'],[3401,'體力衰減']],
   panto:s===0?[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四']]:[[3424,'跟蹤導彈P'],[3507,'大功率波動炮P']],
   fire:filters,party:s>=3?[v?mid:remote]:s===2?[]:[...filters,mid,remote],knock:frames[1][2]!==v?[mid,remote]:[v?remote:mid],
   arms:[[3425,'紫圈單吃'],[3426,'白圈分攤']],
@@ -598,7 +598,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
    for(const id of rayIds)rayRow(id,(id,frames,lines,name)=>{
     const pics=frames.map(([caption,s,v,f])=>{
      const pic=capture(id,s,v,f,0)
-     const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true),'p5')
+     const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true)+pic.casts,'p5')
      return [caption+'  ·  '+atTime(id,s+f),remember(svg)]
     })
     option.r.push({lines,name:name+' ・ 共通',pics})
