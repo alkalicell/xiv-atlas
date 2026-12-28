@@ -468,6 +468,29 @@ const joined=[
 ]
 // Ordered Action sheet names. Mechanic walkthroughs keep their descriptive subheadings.
 const actionTitles={"pull": "循環程序", "panto": "全能之主", "kyrios": "擴散波動炮P · 波動炮P", "fire": "防禦程序 · 協作程序PT", "limit": "協作程序LB", "arms": "速射式波動炮 · 狙擊式波動炮", "hw": "你好，世界", "tv": "探測式波動炮", "blue": "波動炮 · 速射式波動炮 · 藍屏", "ray": "太陽射線", "delta": "代碼：＊能＊（德爾塔）", "sigma": "代碼：＊能＊（西格瑪）", "omega": "代碼：＊能＊（歐米茄）", "memory": "宇宙記憶", "arrow": "宇宙天箭 · 宇宙龍炎", "exa": "波動炮：限制解除 · 波動炮", "agun": "宇宙天箭 · 波動炮", "dive": "波動炮：限制解除 · 宇宙龍炎", "meteor": "宇宙流星", "magic": "魔數"}
+// One tab can join several mechanics. This is the one each step belongs to.
+// Steps without an entry use the title of their walkthrough.
+const stepNames={
+ pull:['開場普攻','循環程序','循環程序'],
+ fire:['防禦程序','防禦程序','太陽射線'],
+ party:[,,,'光學射線F','光學射線F'],
+ limit:[,,,,,'宇宙記憶','激光驟雨'],
+ hw:[,,,,,,,,,,,'嚴重錯誤'],
+ tv:Array(4).fill('探測式波動炮'),
+ rings:[...Array(4).fill('速射式波動炮'),'藍屏'],
+ ray:[,,'代碼：＊能＊（德爾塔）'],
+ dworld:['Δ 引手','Δ 電視','Δ 一傳','Δ 一傳','太陽射線'],
+ sworld:['Σ 背環激光','Σ 背環激光','Σ 二傳','Σ 二傳','太陽射線'],
+ oworld:['Ω 電視','Ω 電視','Ω 三傳'],
+ olast:['Ω 拉線','Ω 四傳','太陽射線','盲信'],
+ memory:[,,'普攻'],
+ arrow:['宇宙天箭','宇宙天箭','宇宙龍炎','普攻'],
+ exa:['波動炮：限制解除','波動炮：限制解除','波動炮','波動炮','普攻'],
+ agun:['宇宙天箭','宇宙天箭','波動炮','波動炮','普攻'],
+ dive:['波動炮：限制解除','宇宙龍炎','宇宙龍炎','普攻'],
+ magic:[,,,'代碼：＊能＊']
+}
+const stepName=(it,n)=>stepNames[it.id]?.[n]||it.title
 const blocksOfFight=[],sectionOf=new Map()
 // In one phase, the gap is the difference of the actual event timestamps.
  // At phase changes the first action is timed from the phase reset. A variable

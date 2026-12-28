@@ -431,7 +431,7 @@ function build(k){
    '攻擊 1 從北、4 從南順著轉向各走兩個場標。遠世界跟 4 站內側，近世界固定南內。',
    '禁止 1、2 固定北外、南外。鎖鏈組與近世界從南順著轉向換側，遠世界固定南內。'][k]
  ],'Σ　旋轉炮引手')
- row('sworld',[['二傳・第一跳',2,1,.5],['二傳・第二跳',2,1,.79]],[
+ row('sworld',[['二傳・遠近世界起點',2,1,.02],['二傳・兩次傳遞',2,1,.79]],[
   ['引手的攻擊 1、2 不接世界。本例無標接近世界，攻擊 3、4 接遠世界。',
    '引手的攻擊 2、3 不接世界。本例禁止 1、2 接近世界，攻擊 1、4 接遠世界。',
    '引手的攻擊 1、2 不接世界。鎖鏈 1、2 接近世界，禁止 1、2 接遠世界。'][k],
@@ -448,7 +448,7 @@ function build(k){
    '本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。',
    '王電視換邊時只換東西，南北不變。'][k]
  ],'Ω　王電視分標')
- row('oworld',[['三傳・第一跳',1,0,.5],['三傳・第二跳',1,0,.79]],[
+ row('oworld',[['三傳・遠近世界起點',1,0,.02],['三傳・兩次傳遞',1,0,.79]],[
   ['面向電視，遠世界右內、近世界後內。攻擊 3、4 接遠世界。',
    '面向電視，遠世界左內、近世界後內偏右。攻擊 1～4 從左繞後到右。',
    '近世界在電視對側內圈，鎖鏈接近世界。遠世界固定南內，禁止接遠世界。'][k],
@@ -457,7 +457,7 @@ function build(k){
  row('olast',[['三層者各截一條線',0,0,omegaBlasterMoments(k).at(-3)[0]],['接到後分到蟲的左右',0,0,omegaBlasterMoments(k).at(-2)[0]]],[
   '接線者走進蟲和原持線者之間，確認線頭轉到自己後再拉開。'
  ],'Ω　重新分標與接蟲線')
- row('olast',[['四傳・第一跳',1,0,.5],['四傳・第二跳',1,0,.79]],[
+ row('olast',[['四傳・遠近世界起點',1,0,.02],['四傳・兩次傳遞',1,0,.79]],[
   k===2?'面向蟲，近世界後內偏左。線炸後接線者往內退，遠世界移到正右內圈。':k===1?'面向蟲，遠世界左內，近世界後內偏右，先傳攻擊 3，再傳攻擊 2。':'面向蟲，近世界後內，遠世界右內。線炸完才微調位置。',
   relay('olast',1),'全員三層。接線者血量上限恢復就補滿，準備下一組太陽射線。'
  ],'Ω　四傳')
@@ -531,30 +531,31 @@ function comparisonFrame(g,href,svg,note,label,round){
 // The sheet drops the later relay cells, so the sign cells carry the relay's name.
 const sheetNames={'Σ・旋轉炮引手（F 為北）':'Σ・二傳','Ω・電視分標':'Ω・三傳','Ω・蟲線分標':'Ω・四傳'}
 function sheetComparisons(id){
- // Sigma and Omega relays inherit their positions from the preceding assignments.
- // Keep both hops in the complete sheet and the interactive guide.
+ // Later relays inherit their positions from the preceding assignment, so one
+ // cell shows the signs, both jumps and every blast. The Blaster holders of the
+ // fourth relay still move after their lines break: use the relay's own moment.
  // Who pairs up for the second arrows is not essential here. The site keeps it.
  const shots=positionShots(id).filter(([name])=>name!=='宇宙天箭・配對')
- const relayStep={sworld:2,oworld:1,olast:1}[id]
- const kept=relayStep?shots.filter(([,time])=>time<timeMap(id,relayStep)):shots
- return kept.map(([name,...shot])=>[sheetNames[name]||name,...shot])
+ if(!relayStep[id]||id==='dworld')return shots
+ const [sign,relay]=shots
+ return [[sheetNames[sign[0]],(id==='olast'?relay:sign)[1],...sign.slice(2),true]]
 }
 function positionsEdition(k,key,title,accent,defs){
  const groups={},parts=[]
  let y=140
  parts.push(box(0,0,1000,140,'#101c30'),fmt(34,57,'歐米茄絕境驗證戰',38,white),fmt(34,108,title+'　／　站位差異',31,accent))
  for(let p=1;p<=6;p++){
-  const shots=data.filter(it=>it.p===p).flatMap(({id})=>sheetComparisons(id).map(([label,time,v,captions],n)=>{
+  const shots=data.filter(it=>it.p===p).flatMap(({id})=>sheetComparisons(id).map(([label,time,v,captions,merged],n)=>{
    const pose=timeMap(id,time,true),step=Math.floor(pose)
    const href='./#m='+id+'&g='+k+'&step='+(step+1)+'&v='+v+'&at='+(pose-step)
-   const svg=prefix('<use href="#floor"/>'+positionDiagram(id,time,k,v),'p'+p)
+   const svg=prefix('<use href="#floor"/>'+positionDiagram(id,time,k,v,merged),'p'+p)
    // Compare the actual slot assignments. Identical captions share one
    // layout, even when the example players happened to roll different jobs.
    const round=!n&&p5Assignments[id]?id:null
    const peers=captions.map((other,g)=>{
     if(other===captions[k])return ''
     const peerHref=href.replace('&g='+k+'&','&g='+g+'&')
-    const peerSvg=prefix('<use href="#floor"/>'+positionDiagram(id,time,g,v),'p'+p)
+    const peerSvg=prefix('<use href="#floor"/>'+positionDiagram(id,time,g,v,merged),'p'+p)
     return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'
    }).join('')
    return {label,n,id,href,svg,round,printed:round&&printSigns(round,k,true),note:captions[k],peers,diff:positionDifference(captions,k)}
@@ -618,7 +619,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
   const u=new URLSearchParams(f.url.split('#')[1])
   const s=+u.get('step')-1,at=+u.get('at')
   const pic=capture(id,s,+u.get('v'),at,0)
-  let art=pic.art+linkedPlayers(pic,pic.P,at)+drawPartyMembers(pic,pic.P,true,true)
+  let art=stillLayers(pic,at)
   if(id==='omega'&&s===1){
    art=art.replace(omegaClones(omegaActive().rounds[1],false),'')
   }

@@ -42,6 +42,10 @@ for(const it of data){
   assert(new Set(frames).size>1,title)
  }
 }
+for(const [id,names] of Object.entries(stepNames)){
+ const it=data.find(x=>x.id===id)
+ assert(it&&names.length<=it.steps.length,id)
+}
 // The concise guide covers every mechanic, guide and pattern in short lines.
 for(const it of data)for(const k of [0,1,2])for(const v of (it.variants||['']).keys()){
  assert(brief[it.id].length||p5Assignments[it.id],it.id)
@@ -63,6 +67,28 @@ for(const k of [0,1,2]){
   const name=start?'far':'near'
   assert(still.includes('data-world="'+name+'" data-hop="1" data-from="'+a+'" data-to="'+b+'"'))
   assert(still.includes('data-world="'+name+'" data-hop="2" data-from="'+b+'" data-to="'+c+'"'))
+  // All three blasts are drawn, at true size, and only ever cover their own target.
+  for(const [n,i] of [a,b,c].entries()){
+   const r=(n?4:8)*unit
+   assert(still.includes('data-blast="'+name+'" data-hit="'+i+'"><circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+r+'"'))
+   assert(all.every(j=>j===i||spanOf(P[j],P[i])>r),'relay blast '+k+' '+roles[i])
+  }
+ }
+ assert(!/近世界|遠世界/.test(still))
+ // Later relays: folded into the sheet's sign cell, and in their own diagram.
+ for(const [id,at,merged] of [['sworld',179.94,true],['sworld',182.66],['oworld',244.8,true],['oworld',247.47],['olast',265.48,true],['olast',265.48]]){
+  for(const v of id==='sworld'?[0,1]:[0]){
+   const P=fightScripts[id].at(at,k,v).P,art=positionDiagram(id,at,k,v,merged)
+   for(const [n,start] of worldOrder(id,k).slice(4,6).entries()){
+    const ids=worldHops(P,start,!!n),name=n?'far':'near'
+    for(const [j,i] of ids.entries()){
+     const r=(j?4:8)*unit
+     assert(art.includes('data-blast="'+name+'" data-hit="'+i+'"><circle cx="'+P[i][0]+'" cy="'+P[i][1]+'" r="'+r+'"'))
+     assert(all.every(q=>q===i||spanOf(P[q],P[i])>r),id+' relay blast '+k+' '+roles[i])
+     if(j)assert(art.includes('data-world="'+name+'" data-hop="'+j+'" data-from="'+ids[j-1]+'" data-to="'+i+'"'))
+    }
+   }
+  }
  }
  for(const v of [0,1]){
   const frame=positionDiagram('sworld',179.94,k,v)

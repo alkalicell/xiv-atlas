@@ -377,45 +377,147 @@ function positionShots(id){
 }
 // In a still, show both jumps of each World at once. Curves separate
 // transfer arrows from the remaining tether. They are not player routes.
-function deltaRelayMap(P,k){
- const chains=[[0,false,'近世界',green],[1,true,'遠世界',gold]]
- return chains.map(([start,far,name,color],row)=>{
-  const ids=worldHops(P,start,far)
-  const summary=ids.map(i=>roles[i]).join(' → ')
-  const y=-166+34*row
-  let art=rect(-143,y-16,286,32,'#071220',.95,7)+txt([0,y],name+'  '+summary,color,22)
-  for(let i=0;i<2;i++){
-   const a=P[ids[i]],b=P[ids[i+1]]
-   const control=far?(i?[22,-230]:k?[146,-75]:[-122,-92]):
-    k&&i?[-150,80]:between(a,b,.5)
-   const leave=between(a,control,Math.min(.7,18/spanOf(a,control)))
-   const tip=between(b,control,Math.min(.7,20/spanOf(b,control)))
-   const d='M'+leave+' Q'+control+' '+tip
-   const angle=Math.atan2(b[0]-control[0],control[1]-b[1])*180/Math.PI
-   const stroke='<path d="'+d+'" stroke="#0a1422" stroke-width="10" fill="none"/>'+
-    '<path d="'+d+'" stroke="'+color+'" stroke-width="5" fill="none"/>'
-   const arrow=g(tip,'<path d="M0 0 L-9 17 L0 14 L9 17Z" stroke="#091424" stroke-width="1.6" fill="'+color+'"/>',angle)
-   art+='<g data-world="'+(far?'far':'near')+'" data-hop="'+(i+1)+'" data-from="'+ids[i]+'" data-to="'+ids[i+1]+'">'+stroke+arrow+'</g>'
+// Each jump is an arc of a true circle, given by its height over the straight
+// line. Positive bends to the right of travel.
+const relayBends=[
+ {near:[[16],[26]],far:[[-94],[122,41]]},
+ {near:[[-22],[-26]],far:[[-85],[-100]]}
+]
+// A ribbon that widens toward its receiver reads as a direction at a glance.
+function relayArc(a,b,height){
+ const c=spanOf(a,b),radius=(c*c/4+height*height)/(2*height)
+ const normal=[(a[1]-b[1])/c,(b[0]-a[0])/c]
+ const hub=offset(between(a,b,.5),...normal.map(n=>n*(height-radius)))
+ const from=Math.atan2(a[1]-hub[1],a[0]-hub[0]),turn=-4*Math.atan(2*height/c)
+ return seq(121).map(n=>offset(hub,Math.abs(radius)*Math.cos(from+turn*n/120),Math.abs(radius)*Math.sin(from+turn*n/120)))
+}
+function relayArrow(a,b,[height,gap=23],color){
+ const path=relayArc(a,b,height)
+ // Stop short of the role plates, and of a status icon on the way in.
+ return relayRibbon(path.slice(path.findIndex(p=>spanOf(p,a)>=24),path.findLastIndex(p=>spanOf(p,b)>=gap)+1),color)
+}
+function relayRibbon(curve,color){
+ const tip=curve.at(-1),neck=Math.max(1,curve.findIndex(p=>spanOf(p,tip)<=10))
+ const body=curve.slice(0,neck+1),left=[],right=[]
+ body.forEach((p,n)=>{
+  const q=body[Math.min(n+1,neck)],o=body[Math.max(n-1,0)],l=spanOf(o,q)||1
+  const w=.6+.9*n/neck,nx=(o[1]-q[1])/l*w,ny=(q[0]-o[0])/l*w
+  left.push(offset(p,nx,ny));right.unshift(offset(p,-nx,-ny))
+ })
+ const base=body.at(-1),l=spanOf(base,tip),ux=(tip[0]-base[0])/l,uy=(tip[1]-base[1])/l
+ // Same side first, so shaft and head are one outline with no line between them.
+ const wing=n=>offset(base,-uy*n,ux*n)
+ const pts=[...left,wing(4.6),tip,wing(-4.6),...right].map(p=>p.map(n=>+n.toFixed(2)))
+ // A soft hairline is enough to lift it off the floor.
+ return '<path d="M'+pts.join(' L')+'Z" stroke-linejoin="round" fill="'+color+'" stroke="#0b1a2a" stroke-width=".8" stroke-opacity=".5"/>'
+}
+const relayStep={dworld:3,sworld:2,oworld:1,olast:1}
+const relayChains=(P,[near,far]=[0,1])=>[['near',near,false,green,'#a5f7d3'],['far',far,true,gold,'#ffe5a3']].map(([key,start,far,color,tint])=>({key,color,tint,ids:worldHops(P,start,far)}))
+// Every blast of both Worlds, so the untouched floor is the safe floor.
+// The carriers burst for 8y, each receiver for 4y.
+function relayBlasts(chains,P){
+ return '<g clip-path="url(#clip)">'+chains.map(({key,color,ids})=>ids.map((i,n)=>{
+  const r=(n?4:8)*unit
+  return '<g data-blast="'+key+'" data-hit="'+i+'">'+circle(P[i],r,color,1.5,color,.9,'fill-opacity=".2"')+'</g>'
+ }).join('')).join('')+'</g>'
+}
+// Sigma and Omega turn with the cannon, the monitor and the beetle. Pick each
+// arc from the plates, icons and labels it would cross in this very layout.
+const relayMemo=new Map()
+function relayRoutes(chains,pic,merged){
+ const {mechanic:id,P,k,v}=pic
+ const memo=[id,k,v,merged,...P.map(p=>p.map(Math.round))].join()
+ if(relayMemo.has(memo))return relayMemo.get(memo)
+ const solid=[],soft=marks.map(m=>[wayCoords(m),20,.12])
+ const signs=orderMarks(id,k,v)
+ for(const {i,key,effect,number} of signs){
+  solid.push([P[i],27,1,i])
+  if(key)solid.push([offset(P[i],0,-31),14,1])
+  if(effect||number||id==='sworld')solid.push([offset(P[i],25,-18),13,1])
+  if(effect)solid.push([offset(P[i],42,-18),11,.2])
+ }
+ if(id==='sworld'&&merged)solid.push([O,55,1])
+ if(id==='oworld'){
+  solid.push([O,28,1])
+  if(merged)for(const r of [40,64])soft.push([pt(omegaActive().tv?270:90,r),14,.4])
+ }
+ const hops=chains.flatMap(({key,ids})=>[0,1].map(n=>({key,from:ids[n],to:ids[n+1]})))
+ const options=hops.map(({from,to})=>{
+  const a=P[from],b=P[to],c=spanOf(a,b),tight=c<76
+  return (tight?[1]:[.1,.14,.18,.22,.26,.3,.35,.4,.45,.5]).flatMap(u=>[-1,1].map(side=>{
+   let path
+   if(tight){
+    // Neighbours leave no room between their plates. Hop over them instead.
+    const out=[(a[1]-b[1])/c*side*20,(b[0]-a[0])/c*side*20]
+    path=relayArc(offset(a,...out),offset(b,...out),side*Math.max(13,c*.28))
+   }else{
+    path=relayArc(a,b,side*u*c)
+    const icons=solid.filter(([q])=>spanOf(q,b)>1&&spanOf(q,b)<48)
+    path=path.slice(path.findIndex(p=>spanOf(p,a)>=24),path.findLastIndex(p=>spanOf(p,b)>=23&&icons.every(([q,r])=>spanOf(p,q)>=r-2))+1)
+   }
+   if(path.length<8)return null
+   let cost=tight?0:Math.abs(u-.24)*60
+   for(const p of path){
+    for(const [q,r,w,i] of solid)if(i!==from&&i!==to){const d=spanOf(p,q);if(d<r)cost+=w*(r-d)*1.6}
+    for(const [q,r,w] of soft){const d=spanOf(p,q);if(d<r)cost+=w*(r-d)*.5}
+    const edge=spanOf(p,O)
+    if(edge>198)cost+=(edge-198)*.03
+    if(edge>232)cost+=(edge-232)*3
+   }
+   return {path,cost}
+  }).filter(Boolean))
+ })
+ const side=([ax,ay],[bx,by],[x,y])=>(bx-ax)*(y-ay)-(by-ay)*(x-ax)
+ const crosses=(a,b)=>a.some((q,n)=>n%6===5&&b.some((r,m)=>m%6===5&&
+  side(a[n-5],q,b[m-5])*side(a[n-5],q,r)<=0&&side(b[m-5],r,a[n-5])*side(b[m-5],r,q)<=0))
+ const clash=(a,b)=>{
+  let cost=crosses(a,b)?60:0
+  for(let n=0;n<a.length;n+=3){
+   let d=Infinity
+   for(let m=0;m<b.length;m+=3)d=Math.min(d,spanOf(a[n],b[m]))
+   if(d<9)cost+=(9-d)*.9
   }
-  return art
- }).join('')
+  return cost
+ }
+ const pick=options.map(list=>list.reduce((a,b)=>b.cost<a.cost?b:a))
+ for(let pass=0;pass<3;pass++)options.forEach((list,n)=>{
+  const total=o=>o.cost+pick.reduce((sum,other,m)=>m===n?sum:sum+clash(o.path,other.path),0)
+  pick[n]=list.reduce((a,b)=>total(b)<total(a)?b:a)
+ })
+ const paths=pick.map(o=>o.path)
+ relayMemo.set(memo,paths)
+ return paths
+}
+function relayMap(chains,pic,merged){
+ const {P,k}=pic,delta=pic.mechanic==='dworld',paths=delta?[]:relayRoutes(chains,pic,merged)
+ return chains.map(({key,tint,ids},row)=>[0,1].map(i=>
+  '<g data-world="'+key+'" data-hop="'+(i+1)+'" data-from="'+ids[i]+'" data-to="'+ids[i+1]+'">'+
+  (delta?relayArrow(P[ids[i]],P[ids[i+1]],relayBends[k?1:0][key][i],tint):relayRibbon(paths[2*row+i],tint))+'</g>').join('')).join('')
 }
 function sigmaTurnLabel(clockwise){
- const arrow='<path d="M-37,-28 A48,48 0 0 1 45,-14" fill="none" stroke="'+gold+'" stroke-width="7" stroke-linecap="round"/>'+
-  '<path d="M27,-19 L47,-6 L53,-30" fill="'+gold+'"/>'
- return '<g data-tail-spin="'+(clockwise?'cw':'ccw')+'">'+circle(O,53,'#152640',2,'#091624',.94)+
-  '<g transform="scale('+(clockwise?1:-1)+' 1)">'+arrow+'</g>'+txt([0,10],clockwise?'順時針':'逆時針',gold,24)+'</g>'
+ // Two slim arcs chase each other around the word, which sits dead centre.
+ const arc=start=>relayRibbon(seq(49).map(n=>pt((clockwise?1:-1)*(start+n*2.75),39)),gold)
+ return '<g data-tail-spin="'+(clockwise?'cw':'ccw')+'">'+circle(O,48,gold,1,'#0a1626',.95,'stroke-opacity=".45"')+
+  arc(-66)+arc(114)+txt([.1,.7],clockwise?'順時針':'逆時針','#ffe5a3',18)+'</g>'
 }
-function stillLayers(pic,f){
- const relay=pic.mechanic==='dworld'&&pic.step===3&&pic.now>=89&&pic.now<90.42
- const art=relay?picture('dworld',3,pic.k,pic.v,f,true).art:pic.art
- const spin=pic.mechanic==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaTurnLabel(pic.v):''
- return art+spin+linkedPlayers(pic,pic.P,f)+(relay?deltaRelayMap(pic.P,pic.k):'')+drawPartyMembers(pic,pic.P,true,true)
+// The sheet folds each later relay into the cell that assigns it. There the
+// hands or the monitor stay visible under the arrows.
+function stillLayers(pic,f,merged=false){
+ const {mechanic:id,k,v,P}=pic
+ const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
+ const relay=landed||merged&&!!relayStep[id]
+ const art=landed?picture(id,pic.step,k,v,f,true).art:pic.art
+ const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaTurnLabel(v):''
+ const chains=relay?relayChains(P,id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)):[]
+ // Show who had held the beetle's lines, already spent by this moment.
+ const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
+  linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
+ return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+drawPartyMembers(pic,P,true,true)
 }
-function positionDiagram(id,time,k,v){
+function positionDiagram(id,time,k,v,merged=false){
  const pic=fightScripts[id].at(time,k,v)
  const f=timeMap(id,time,true)-pic.step
- return stillLayers(pic,f)
+ return stillLayers(pic,f,merged)
 }
 // Teaching overlays. Planes are centred on the actor, never on the illustrated panels.
 function tvLayers(pic,P,mini){
@@ -2888,7 +2990,7 @@ function picture(id,s,k,v,f,relayStill=false){
   if(last&&s===0)mark([0,1].filter(i=>bonds.some(b=>b[1]===actual[i+2])),'3',gold)
   mark([4,5],['近','遠'],gold)
   if(s===(sigma?2:1)){
-   fx+=worldPaths(P,4,5,f)
+   if(!relayStill)fx+=worldPaths(P,4,5,f)
   }
  }else mark(all,last?'3':sigma?actual.map(i=>[4,5,...(k===0?[2,3]:[6,7])].includes(i)?'2':'1'):actual.map(i=>(k===0?[2,3]:[6,7]).includes(i)?'3':'2'),gold)
  if(last&&s===2){

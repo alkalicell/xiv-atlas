@@ -145,10 +145,6 @@ function sync(){
  if(location.hash!==hash)try{history.replaceState(null,'',hash)}catch{}
 }
 function initUI(){
- const fill=(id,options)=>$(id).innerHTML=options.map((text,i)=>'<option value="'+i+'">'+text+'</option>').join('')
- fill('#sigmaMale',[...sigmaMarks].map((m,i)=>'M '+m+' '+sigmaDir(i)))
- fill('#towerTip',[...sigmaMarks].map((m,i)=>'塔尖 '+m+' '+sigmaDir(i)))
- fill('#fanStart',fanLabels.map(label=>'首扇 '+label))
 
  $$('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
  $('#phases').innerHTML=phases.map((p,i)=>`<button class="phase" aria-label="P${i+1} ${p}" data-p="${i+1}"><b>P${i+1}</b><span>${p}</span></button>`).join('')
@@ -347,13 +343,15 @@ function markPanel(){
 // playhead crosses substeps, including the joined PT, Sigma and Omega runs.
 function arrangeCases(){
  const panel=$('#casePanel'),slot=$('#caseRows'),block=section()
- const key=[block.id,method,rotation,weapon,stackCase,omegaCode,tvMirror,sigmaCross,
+ const key=[block.id,method,rotation,weapon,stackCase,omegaCode,tvMirror,sigmaCross,sigmaM,sigmaTip,jpMonitorOrder,
   ...block.parts.filter(it=>it.variants).map(branch)].join('/')
  if(slot.dataset.settings===key)return
  const row=(name,html)=>'<div class="caseRow"><div class="caseLead">'+name+'</div>'+html+'</div>'
  const options=(name,attr,labels,current,values=labels.map((_,i)=>i),extra='')=>row(name,
   '<div class="caseBtns '+extra+'" role="group" aria-label="'+name+'">'+labels.map((label,i)=>
   '<button type="button" data-'+attr+'="'+values[i]+'" aria-pressed="'+(values[i]===current)+'">'+label+'</button>').join('')+'</div>')
+ const turnRow=(name,turn,current)=>row(name,'<select data-turn="'+turn+'" aria-label="'+name+'">'+
+  [...sigmaMarks].map((m,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+m+' '+sigmaDir(i)+'</option>').join('')+'</select>')
  const variantRow=(id,label)=>{
   const it=data.find(a=>a.id===id)
   return '<div data-case="'+id+'">'+options(label,'v',it.variants,branch(it))+'</div>'
@@ -372,10 +370,11 @@ function arrangeCases(){
   break
  case 'tv':
   html=variantRow('tv','王電視')+
-   (method===1?options('站法','tv-layout',['固定式','鏡像換邊式'],+tvMirror):'')
+   (method===1?options('站法','tv-layout',['固定式','鏡像換邊式'],+tvMirror):
+    method===0?options('電視順位','priority',['TDH','HTDH'],jpMonitorOrder,['tdh','htdh']):'')
   break
  case 'sigma':
-  html=variantRow('stower','線距與塔')+variantRow('sworld','旋轉方向')+
+  html=variantRow('stower','線距與塔')+turnRow('前段 M','male',sigmaM)+turnRow('塔尖','tip',sigmaTip)+variantRow('sworld','旋轉方向')+
    options('F 招式','legs',['刀腳','普通腿・十字'],sigmaCross)
   break
  case 'omega':
@@ -420,6 +419,7 @@ function configureCase(b){
  else if(x.stack!=null)stackCase=+x.stack
  else if(x.legs!=null)sigmaCross=+x.legs
  else if(x.tvLayout!=null)tvMirror=!!+x.tvLayout
+ else if(x.priority!=null)jpMonitorOrder=x.priority
  else if(x.shoulder!=null)tvLeft^=1<<Number(x.shoulder)
  else if(x.caster!=null){
   if(id==='magic')firstMagic=+x.caster
@@ -615,16 +615,6 @@ function methodGroups(){
 const methodName=ids=>ids.length===3?'三套共通':ids.map(i=>guides[i]).join(' · ')
 const activeGroup=()=>methodGroups().find(ids=>ids.includes(method))
 function renderMethods(){
- $('#sigmaPicker').hidden=section().id!=='sigma'
- $('#towerDistance').value=sigmaOrigin
- $('#sigmaMale').value=sigmaM
- $('#towerTip').value=sigmaTip
- $('#fanPicker').hidden=item.id!=='panto'
- $('#fanStart').value=pantoStart
- $('#fanSpin').value=rotation
- const priorityControl=$('#jpPriority')
- priorityControl.hidden=item.id!=='tv'||method!==0
- for(const b of priorityControl.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.priority===jpMonitorOrder)
  const groups=methodGroups()
  const el=$('#methods')
  el.innerHTML=groups.length===1?'<span class="sharedMethod">三套共通</span>':groups.map(ids=>{
@@ -954,20 +944,13 @@ document.addEventListener('focusin',e=>{
  if(!$('#cueList').hidden&&!e.target.closest('#cueList,#cueButton'))closeCueList()
 })
 
-// The tab already names the mechanic. Fullscreen hides that tab.
+// The current mechanic sits top left, what to do now bottom right.
 function stageHeading(){
- const title=t<0?'準備就位':item.steps[step][0]
- const prefix=marathon?'P'+item.p+'　':''
- // The zoomed board hides the page around it, so name the mechanic on a
- // line of its own above the step.
- const name=document.createElement('span')
- name.className='stageName'
- name.textContent=prefix+section().title
- const text=document.createElement('span'),lead=full?'':prefix
- if(['loop','panto'].includes(item.id)){
-  text.innerHTML=lead+title.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
- }else text.textContent=lead+title
- $('#title').replaceChildren(...full?[name,text]:[text])
+ const n=Math.max(0,step),todo=t<0?'準備就位':item.steps[n][0]
+ $('#title').textContent=(marathon?'P'+item.p+'　':'')+stepName(item,n)
+ const line=$('#stageStep')
+ if(['loop','panto'].includes(item.id))line.innerHTML=todo.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
+ else line.textContent=todo
 }
 function writeSteps(){
  stageHeading()
@@ -1321,16 +1304,7 @@ document.addEventListener('click',e=>{
  let x=b.dataset
  const quick=b.closest('.quickMenu')
  if(quick){quick.hidePopover();$(`[popovertarget="${quick.id}"]`).focus({preventScroll:true})}
- if(x.priority){
-  if(x.priority===jpMonitorOrder)return
-  jpMonitorOrder=x.priority
-  tvFocus=-1
-  const finished=item.id==='tv'&&playSeconds()>=lengthSec()-1e-7
-  if(finished)t=-leadTime(item)
-  refresh()
-  if(finished)setPlaying(true)
-  return
- }
+
  if(b.closest('#caseRows')||b.matches('[data-rounds],[data-caster],[data-shoulder],[data-reset-tv]')){configureCase(b);return}
  if(x.rayRound!=null){playRound(+x.rayRound);return}
  if(x.tvsnap!=null||x.isolate!=null){adjustTV(b);return}
@@ -1531,28 +1505,18 @@ $('#runMethod').onchange=e=>{
 }
 // A 180° flip keeps the other end of the axis fixed. Changing axes
 // rotates the whole setup, preserving whether the apex faces M.
-function changePattern(e){
- const {id,value}=e.target,n=Number(value)
- if(id==='towerDistance')setVariant('stower',n)
- else if(id==='towerTip'){
+$('#caseRows').addEventListener('change',e=>{
+ const turn=e.target.dataset.turn,n=Number(e.target.value)
+ if(turn==='tip'){
   if(n%4!==sigmaM%4)sigmaM=(n+(sigmaM===sigmaTip?0:4))%8
   sigmaTip=n
- }else if(id==='sigmaMale'){
+ }else if(turn==='male'){
   if(n%4!==sigmaTip%4)sigmaTip=(n+(sigmaM===sigmaTip?0:4))%8
   sigmaM=n
- }else if(id==='fanStart')setVariant('panto',n)
- else if(id==='fanSpin')rotation=n
- else return
- variant=branch(item)
- if(item.id==='sworld'){
-  const seg=playTrack().segments.find(s=>s.it.id==='stower')
-  positionAt(seg.at+localTime('stower',playing?0:3.42))
- }else if(item.id==='panto'&&playSeconds()>=lengthSec()-1e-7){
-  t=0;refresh();setPlaying(true)
- }else refresh()
-}
-$('#sigmaPicker').onchange=changePattern
-$('#fanPicker').onchange=changePattern
+ }else return
+ refresh()
+ $('#caseRows [data-turn="'+turn+'"]').focus({preventScroll:true})
+})
 initUI();setPlaying(true)
 
 // The sheet edits a draft. Closing it with Esc, the close button, or a backdrop click discards it.

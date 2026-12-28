@@ -570,7 +570,8 @@ html{scrollbar-gutter:stable}
  #board #variants button{padding:4px 5px;font-size:.76rem}
 }
 #board.big{overflow-y:auto;scrollbar-gutter:stable}
-#board.big #stage{--below:8px;--diameter:min(100cqw,max(386px,calc(100svh - 290px)));flex:1 0 auto}
+#board.big #stage{--diameter:min(100cqw,max(386px,calc(100svh - 300px)));flex:1 0 auto}
+@media(min-width:681px) and (max-aspect-ratio:1249/1000){#board.big.withDamage #stage{--diameter:min(100cqw,max(386px,calc(100svh - 395px)))}}
 #board.big #drawing{height:var(--diameter);inset:var(--above) 0 var(--below);margin:auto}
 #board.big #variants{top:12px;bottom:auto;right:157px}
 @container (max-width:780px){
@@ -739,6 +740,8 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 #casePanel .hands button{font-size:.8rem}
 #board.big #casePanel{margin:5px 12px;flex:none}
 #board.big #casePanel[open]{max-height:44svh;overflow:auto}
+#casePanel .caseRow select{color-scheme:dark;cursor:pointer;width:100%;min-height:38px;padding:4px 9px;font:600 .86rem/1.3 system-ui,sans-serif;background:#19263c;color:#e2effc;border:1px solid var(--seam);border-radius:6px}
+#casePanel .caseRow select:hover{border-color:#70cbda}
 #board.big #casePanel .caseRow{max-width:680px;margin-inline:auto}
 #board.big #casePanel summary{min-height:34px}
 @container(max-width:355px){
@@ -1042,12 +1045,17 @@ main.wrap{overflow-anchor:none}
 #board:not(.big){position:relative;top:auto}
 .flow #mechs{flex-flow:row nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain}
 .flow #mechs button,html[data-skills] .flow #mechs button{max-width:none;white-space:nowrap}
-#board:not(.big) #stage{--below:12px}
-@container(max-width:560px){#board:not(.big) #stage{--below:27px}}
+/* The strip under the field holds the play button and the current step. */
+#board #stage{--below:38px}
+#stageStep{
+ position:absolute;z-index:3;right:14px;bottom:9px;margin:0;max-width:calc(100% - 78px);pointer-events:none;
+ color:#e6f1fb;font-weight:650;font-size:clamp(.88rem,3.2cqw,1.08rem);line-height:1.35;text-align:right;text-wrap:balance;overflow-wrap:anywhere
+}
+#stageStep .effectIcon{width:18px;height:24px;object-fit:contain;vertical-align:middle;margin:-2px 3px 0 0}
 #board #stage .stageTop{
- --hit-h:30px;--cue-h:100px;--name-h:0px;
+ --hit-h:30px;--cue-h:100px;
  display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-rows:minmax(0,1fr);
- height:max(var(--cue-h),calc(46px + var(--name-h) + var(--hit-h) * var(--hit-rows)));
+ height:max(var(--cue-h),calc(46px + var(--hit-h) * var(--hit-rows)));
  padding:10px 14px 0;gap:12px;align-items:stretch;flex:none
 }
 #board #stage[data-rows="3"] .stageTop{--cue-h:148px}
@@ -1064,9 +1072,6 @@ main.wrap{overflow-anchor:none}
  display:block;flex:none;min-height:27px;padding:0;font-size:clamp(.92rem,3.4cqw,1.19rem);
  line-height:1.28;white-space:normal;overflow-wrap:anywhere;text-wrap:pretty
 }
-#board.big #stage .stageTop{--name-h:23px}
-#title .stageName{display:block;color:var(--cyan);font-size:.94em;margin-bottom:1px}
-#title .effectIcon{display:inline-block;vertical-align:middle;width:18px;height:24px;object-fit:contain;margin:-2px 3px 0 0}
 #board #stage #hud{
  display:flex;align-items:flex-end;justify-content:flex-start;flex-flow:column nowrap;gap:4px;
  min-width:0;min-height:0;max-width:100%;overflow:visible;
@@ -1116,7 +1121,7 @@ main.wrap{overflow-anchor:none}
  #board #stage #hud .patchMark .effectIcon{max-width:14px}
  #board.withDamage #stage .stageTop{
   grid-template-rows:auto minmax(0,1fr);align-content:start;
-  height:calc(12px + var(--name-h) + var(--cue-h) + var(--hit-h) * var(--hit-rows));--hit-h:45px;row-gap:2px
+  height:calc(12px + var(--cue-h) + var(--hit-h) * var(--hit-rows));--hit-h:45px;row-gap:2px
  }
  #board.withDamage #stage .stageTitle{display:contents}
  #board.withDamage #stage #title{grid-area:1/1}
@@ -1141,7 +1146,8 @@ main.wrap{overflow-anchor:none}
  #board.big #stage #title{padding:0}
  #board.big #stage #drawing{margin:auto}
  #board.big #autoTarget{font-size:.77rem}
- #board.big #stage #hud{position:absolute;top:8px;right:8px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);max-height:calc(100% - 14px)}
+ #board.big #stage #hud{position:absolute;top:8px;right:8px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);max-height:calc(100% - 84px)}
+ #board.big #stage #stageStep{right:10px;bottom:10px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);font-size:.95rem}
 }
 #casePanel summary b{font:600 .86rem ui-monospace,monospace;color:var(--cyan);padding-right:3px}
 #caseRows{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -1229,35 +1235,6 @@ main.wrap{overflow-anchor:none}
  #board.big #chapters button{line-height:25px}
 }
 
-/* Fixed-size control, outside the arena and opposite the play button. */
-#jpPriority[hidden]{display:none}
-#jpPriority{
- position:absolute;right:14px;bottom:12px;z-index:4;display:flex;align-items:center;
- padding:3px;gap:3px;border:1px solid #354760;border-radius:10px;
- background:#0c1728;color:#bccde2;font-size:.81rem
-}
-#jpPriority span{margin:0 6px;font-weight:500}
-#jpPriority button{
- min-height:36px;padding:4px 10px;font:650 .83rem/1.2 system-ui,sans-serif;
- color:#c4d6ed;border-radius:7px;letter-spacing:.015em
-}
-#jpPriority button[aria-pressed=true]{background:#163b50;color:var(--cyan);box-shadow:inset 0 0 0 1px #287288}
-#jpPriority button:hover{color:white}
-@container (max-width:650px){
- #jpPriority{right:9px;bottom:8px}
- #jpPriority button{padding-inline:8px}
- #jpPriority span{margin-inline:4px}
-}
-@media (orientation:portrait),(min-height:551px){
- #board:not(.big) #stage:has(#jpPriority:not([hidden])):not([data-group="all"]){--below:49px}
- #board #stage[data-group="all"] #jpPriority span{display:none}
- #board #stage[data-group="all"] #jpPriority{bottom:4px;right:5px;padding:2px}
-}
-@media (orientation:landscape) and (max-height:550px){
- #board.big #stage:has(#jpPriority:not([hidden])) #hud{max-height:calc(100% - 64px)}
- #board.big #jpPriority span{display:none}
-}
-
 /* Keep the preferred guide available in both single and continuous playback. */
 #runBar{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr)}
 #runBar #autoNext{justify-self:start}
@@ -1279,38 +1256,10 @@ main.wrap{overflow-anchor:none}
  #runBar button,#guideDefault #runMethod{font-size:.73rem}
  #guideDefault #runMethod{padding-inline:3px}
 }
-.stagePicker[hidden]{display:none}
-.stagePicker{
- position:absolute;z-index:4;right:13px;bottom:10px;display:flex;align-items:center;
- gap:4px;padding:3px;border:1px solid #354760;border-radius:10px;background:#0c1728;
- max-width:calc(100% - 80px)
-}
-.stagePicker select{
- color-scheme:dark;cursor:pointer;min-width:0;font:600 clamp(.76rem,2.7cqw,.85rem)/1.3 system-ui,sans-serif;
- min-height:36px;padding:4px 6px;background:#172b42;color:#d4e4f7;border:1px solid transparent;border-radius:6px
-}
-.stagePicker :is(#towerTip,#fanStart){background:#163b50;color:#8af2ff;border-color:#287288}
-.stagePicker select:hover,#guideDefault select:hover{border-color:var(--cyan)}
-#board:not(.big) #stage:is([data-group="sigma"],[data-group="panto"],[data-group="all"]){--below:52px}
-@container(max-width:500px){
- .stagePicker{right:7px;bottom:7px;padding:2px;gap:3px;max-width:calc(100% - 66px)}
- .stagePicker select{padding-inline:3px}
-}
-@container(max-width:365px){
- .stagePicker select{font-size:.73rem;padding-inline:1px}
-}
-@container(max-width:316px){
- .stagePicker{max-width:calc(100% - 61px);gap:2px;right:4px}
- .stagePicker select{font-size:.685rem}
-}
+#guideDefault select:hover{border-color:var(--cyan)}
 #p2panel .tvPick>div:last-child button{flex:1;min-width:0;font-size:.82rem}
 #p2panel .casters button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);background:#133748}
 #p2panel .rayAxes{margin-block:7px}
-@media (orientation:landscape) and (max-height:550px){
- #board.big #stage .stagePicker{bottom:4px;right:6px;gap:3px;max-width:calc((100cqw - var(--diameter))/2 - 10px);flex-wrap:wrap;justify-content:end}
- #board.big .stagePicker select{padding-inline:3px;font-size:.77rem;flex:1 0 auto;min-height:30px}
- #board.big #stage:has(.stagePicker:not([hidden])) #hud{max-height:calc(100% - 79px)}
-}
 
 .formationInfo span{white-space:pre-line}
 
@@ -1345,18 +1294,38 @@ main.wrap{overflow-anchor:none}
 #board.big{display:flex;flex-direction:column;height:100dvh;align-self:stretch}
 #board.big>*{flex-shrink:0}
 @media(min-aspect-ratio:5/4){#board.big:has(#chapters:empty) #stage{--diameter:min(100cqw,calc(100svh - 67px))}}
+@media(min-aspect-ratio:5/4) and (min-height:551px){
+ #board.big #stage{--diameter:min(100cqw,calc(100svh - 107px))}
+ #board.big:has(#chapters:empty) #stage{--diameter:min(100cqw,calc(100svh - 77px))}
+}
 /* On shorter phones the whole field stays above the playback bar. On the
    shortest ones the labels also use the empty corners beside the field. */
 @media(max-width:680px) and (max-height:720px) and (orientation:portrait){
+ #board.big #stage{--below:22px}
+ #board.big #stageStep{bottom:3px;right:9px;font-size:.8rem}
+ #board.big #stage #play{bottom:4px}
  #board.big #stage{--diameter:min(100cqw,max(88cqw,calc(100svh - 262px)))}
- #board.big:has(#chapters:not(:empty)) #stage{--diameter:min(100cqw,max(88cqw,calc(100svh - 292px)))}
+ #board.big:has(#chapters:not(:empty)) #stage{--diameter:min(100cqw,max(88cqw,calc(100svh - 300px)))}
+ /* Room kept for a third label row is mostly empty next to the round field. */
+ #board.big:not(.withDamage) #stage:is([data-rows="3"],[data-rows="4"]) #drawing{margin-top:-24px}
+ #board.big #stage[data-rows="3"]{--diameter:min(100cqw,max(88cqw,calc(100svh - 284px)))}
+ #board.big #stage[data-rows="4"]{--diameter:min(100cqw,max(88cqw,calc(100svh - 302px)))}
+ #board.big:has(#chapters:not(:empty)) #stage[data-rows="3"]{--diameter:min(100cqw,max(88cqw,calc(100svh - 314px)))}
+}
+@container(max-width:380px){
+ @media(max-height:720px) and (min-height:601px){#board.big:not(.withDamage):has(#chapters:not(:empty)) #stage[data-rows="3"] #drawing{margin-top:-46px}}
+}
+/* Damage labels can push the field below the fold. The step stays in view. */
+@media(max-width:680px) and (orientation:portrait){
+ #board.big.withDamage #stage{overflow:clip}
+ #board.big.withDamage #stageStep{position:sticky;bottom:121px;align-self:flex-end;margin:calc(4px - var(--below)) 9px 3px auto;text-shadow:0 1px 3px #000,0 0 6px #000}
+ #board.big.withDamage:has(#chapters:not(:empty)) #stageStep{bottom:151px}
 }
 @media(max-width:680px) and (max-height:600px) and (orientation:portrait){
- #board.big #stage{--diameter:min(100cqw,max(300px,calc(100svh - 217px)))}
- #board.big:has(#chapters:not(:empty)) #stage{--diameter:min(100cqw,max(300px,calc(100svh - 247px)))}
- #board.big:not(.withDamage) #stage #drawing{margin-top:100px}
+ #board.big #stage:is([data-rows],*){--diameter:min(100cqw,max(294px,calc(100svh - 229px)))}
+ #board.big:has(#chapters:not(:empty)) #stage:is([data-rows],*){--diameter:min(100cqw,max(294px,calc(100svh - 259px)))}
+ #board.big:not(.withDamage) #stage:is([data-rows],*) #drawing{margin-top:90px}
  #board.big #stage #title{line-height:1.2;font-size:.88rem}
- #title .stageName{font-size:.86em;margin:0}
  #board.big:not(.withDamage) #stage #autoTarget{gap:2px}
  #board.big:not(.withDamage) #stage .incoming{font-size:.7rem;line-height:1.25;padding-block:2px}
  #board.big:not(.withDamage) #stage .stageTop{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none}

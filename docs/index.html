@@ -45,20 +45,7 @@
 
 <div id="drawing"><svg id="field" role="img" aria-label="八人戰術站位" viewBox="-245 -245 490 490"><defs id="defs"></defs><g id="floor"></g><g id="art"></g><g id="team"></g></svg></div>
 <button data-act="play" id="play" title="播放或暫停（空白鍵）" aria-label="播放"></button>
-<div id="sigmaPicker" class="stagePicker" role="group" aria-label="Σ 塔位" hidden>
- <select id="towerDistance" aria-label="Σ 線距與塔數"><option value="0">中線六塔</option><option value="1">遠線五塔</option></select>
- <select id="sigmaMale" aria-label="前段 M 方位"></select>
- <select id="towerTip" aria-label="塔尖方位"></select>
-</div>
-<div id="fanPicker" class="stagePicker" role="group" aria-label="全能之主火扇" hidden>
- <select id="fanStart" aria-label="第一對火扇"></select>
- <select id="fanSpin" aria-label="火扇旋轉方向"><option value="1">順時針</option><option value="-1">逆時針</option></select>
-</div>
-<div id="jpPriority" role="group" aria-label="日野主流電視順位" hidden>
- <span>電視</span>
- <button type="button" data-priority="tdh" aria-pressed="true" title="MT ＞ ST ＞ D1 ＞ D2 ＞ D3 ＞ D4 ＞ H1 ＞ H2">TDH</button>
- <button type="button" data-priority="htdh" aria-pressed="false" title="H1 ＞ MT ＞ ST ＞ D1 ＞ D2 ＞ D3 ＞ D4 ＞ H2">HTDH</button>
-</div>
+<p id="stageStep"></p>
 <div id="legend"><div id="legendItems"></div></div>
 <button type="button" id="skipCut" data-act="skipCut" hidden>跳過過場　›</button>
 </div>
