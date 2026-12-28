@@ -7,7 +7,8 @@ const floorRefs=['01/program_loop_setup','02/omega_mf_01','03/transition_01','04
 const fileAt=path=>typeof bundledFiles!=='undefined'&&bundledFiles[path]||path
 const sprite=(path,x,y,w,h)=>`<image href="${fileAt(path)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`
 const waySrc=name=>'assets/mark-'+name+'.png'
-function way(m,i){
+// Quarter turns move a waymark around the field. Its sign stays upright.
+function way(m,i,turn=0){
  const letter=i%2===0,tone=wayColors[i>>1],size=letter?35:30
  const half=1.5*unit
  const shape=attrs=>letter?'<circle r="'+half+'" '+attrs+'/>':
@@ -15,7 +16,7 @@ function way(m,i){
  const base=shape('fill="'+tone+'" fill-opacity=".28" stroke="'+tone+'" stroke-width="4" stroke-opacity=".6" filter="url(#glow)"')+
   shape('fill="#091225" fill-opacity=".44" stroke="'+tone+'" stroke-width="2.2"')+
   shape('fill="none" stroke="white" stroke-width=".76" stroke-opacity=".84"')
- return g(wayCoords(m),'<g data-waymark="'+m[0]+'" data-base="'+(letter?'circle':'square')+'"><title>'+m[0]+'　X '+m[1]+'　Z '+m[2]+'</title>'+base+sprite(waySrc(m[0]),-size/2,-size/2,size,size)+'</g>')
+ return g(spinPoint(wayCoords(m),turn),'<g data-waymark="'+m[0]+'" data-base="'+(letter?'circle':'square')+'"><title>'+m[0]+'　X '+m[1]+'　Z '+m[2]+'</title>'+base+sprite(waySrc(m[0]),-size/2,-size/2,size,size)+'</g>')
 }
 // The inner edge of the barrier in the source, in pixels from the centre.
 const plates=[null,['1',275,239],['2',372,325],['34',259,224],['34',259,224],['5',519,454],['6',460,404]]
@@ -81,7 +82,7 @@ function makeField(phase){
  <clipPath id="transitionCentre"><rect x="-78" y="-24" width="156" height="48"/></clipPath>
  <clipPath id="outer"><circle r="232"/></clipPath>`+
  [blue,green,red].map(c=>`<radialGradient id="c${c.slice(1)}" cy="0" r="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${c===red?'#bd304e':c===green?'#07845b':'#2b55bd'}"/></radialGradient>`).join('')
- let f='<g clip-path="url(#outer)">'+sprite('assets/p'+name+'.jpg',-r,-r,2*r,2*r)+(name==='34'?transitionFloor():'')+circle(O,238,'none',0,'#000715',phase===5?.36:phase===2?.26:.18)+'</g>'+crystalRim()
- f+=marks.map(way).join('')
+ let f='<g id="ground"><g clip-path="url(#outer)">'+sprite('assets/p'+name+'.jpg',-r,-r,2*r,2*r)+(name==='34'?transitionFloor():'')+circle(O,238,'none',0,'#000715',phase===5?.36:phase===2?.26:.18)+'</g>'+crystalRim()+'</g>'
+ f+=marks.map((m,i)=>way(m,i)).join('')
  $('#floor').innerHTML=f
 }

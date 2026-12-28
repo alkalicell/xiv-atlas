@@ -100,7 +100,7 @@ function build(k){
   if(part===p)return
   part=p;phaseAnchors.push(y)
   makeField(p)
-  defs+=prefix(stub['#defs'].innerHTML+'<g id="floor">'+stub['#floor'].innerHTML+'</g>','p'+p)
+  defs+=prefix(stub['#defs'].innerHTML+'<g id="floor">'+stub['#floor'].innerHTML+'</g>'+(p===5?'<g id="floorTurned">'+turnedFloor(monitorTurn())+'</g>':''),'p'+p)
   chunks.push(box(0,y,W,98,k===1?'#452620':lily?'#103443':'#292747'),label(35,67,'P'+p,52,accent),label(143,65,phases[p-1],44,white),fmt(959,y+63,title,28,accent,'end'))
   y+=98
  }
@@ -540,6 +540,7 @@ function sheetComparisons(id){
  const [sign,relay]=shots
  return [[sheetNames[sign[0]],(id==='olast'?relay:sign)[1],...sign.slice(2),true]]
 }
+const floorFor=(id,merged)=>'<use href="#floor'+(merged&&id==='oworld'?'Turned':'')+'"/>'
 function positionsEdition(k,key,title,accent,defs){
  const groups={},parts=[]
  let y=140
@@ -548,14 +549,14 @@ function positionsEdition(k,key,title,accent,defs){
   const shots=data.filter(it=>it.p===p).flatMap(({id})=>sheetComparisons(id).map(([label,time,v,captions,merged],n)=>{
    const pose=timeMap(id,time,true),step=Math.floor(pose)
    const href='./#m='+id+'&g='+k+'&step='+(step+1)+'&v='+v+'&at='+(pose-step)
-   const svg=prefix('<use href="#floor"/>'+positionDiagram(id,time,k,v,merged),'p'+p)
+   const svg=prefix(floorFor(id,merged)+positionDiagram(id,time,k,v,merged),'p'+p)
    // Compare the actual slot assignments. Identical captions share one
    // layout, even when the example players happened to roll different jobs.
    const round=!n&&p5Assignments[id]?id:null
    const peers=captions.map((other,g)=>{
     if(other===captions[k])return ''
     const peerHref=href.replace('&g='+k+'&','&g='+g+'&')
-    const peerSvg=prefix('<use href="#floor"/>'+positionDiagram(id,time,g,v,merged),'p'+p)
+    const peerSvg=prefix(floorFor(id,merged)+positionDiagram(id,time,g,v,merged),'p'+p)
     return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'
    }).join('')
    return {label,n,id,href,svg,round,printed:round&&printSigns(round,k,true),note:captions[k],peers,diff:positionDifference(captions,k)}

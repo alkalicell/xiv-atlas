@@ -439,7 +439,7 @@ function relayRoutes(chains,pic,merged){
  if(id==='sworld'&&merged)solid.push([O,55,1])
  if(id==='oworld'){
   solid.push([O,28,1])
-  if(merged)for(const r of [40,64])soft.push([pt(omegaActive().tv?270:90,r),14,.4])
+  if(merged)for(const r of [40,64])soft.push([pt((omegaActive().tv?270:90)+90*(pic.turn||0),r),14,.4])
  }
  const hops=chains.flatMap(({key,ids})=>[0,1].map(n=>({key,from:ids[n],to:ids[n+1]})))
  const options=hops.map(({from,to})=>{
@@ -514,8 +514,20 @@ function stillLayers(pic,f,merged=false){
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
  return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+drawPartyMembers(pic,P,true,true)
 }
+// Clockwise quarter turns that put the side facing the monitor on top, the
+// way the beetle's side already is for the fourth relay.
+const monitorTurn=()=>omegaActive().tv?1:3
+const turnedFloor=turn=>'<g transform="rotate('+90*turn+')"><use href="#ground"/></g>'+marks.map((m,i)=>way(m,i,turn)).join('')
 function positionDiagram(id,time,k,v,merged=false){
- const pic=fightScripts[id].at(time,k,v)
+ let pic=fightScripts[id].at(time,k,v)
+ if(merged&&id==='oworld'){
+  const turn=monitorTurn()
+  // The monitor now points up, so the cast bar moves below the boss.
+  const art=pic.art.replace(/(data-cast="探測式波動炮"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47])
+  pic={...pic,turn,art,P:pic.P.map(p=>spinPoint(p,turn))}
+  // Tuufless names the outer spots by true north.
+  if(k===2)pic.art+=tag(spinPoint([0,-226],turn),'北',cyan)
+ }
  const f=timeMap(id,time,true)-pic.step
  return stillLayers(pic,f,merged)
 }
@@ -524,7 +536,7 @@ function tvLayers(pic,P,mini){
  const {mechanic:id,now,k,v}=pic
  const empty={under:'',over:''}
  if(!tvActive(id,now))return empty
- const rows=tvPlan(id,k,v),dt=now-tvEnd(id)
+ const rows=tvPlan(id,k,v).map(row=>pic.turn?{...row,aim:turnTV(row.aim+90*pic.turn),face:turnTV(row.face+90*pic.turn)}:row),dt=now-tvEnd(id)
  const hit=dt>=-1e-6,ready=tvReady(id,now),focus=!ready?-1:mini?(pic.onlyScreen??-1):tvFocus
  const wave=.5+.5*Math.sin((dt+10)*5.7),u=Math.max(0,dt/tvHold(id))
  const intensity=hit?1:wave,boost=hit?Math.max(0,1-u):0

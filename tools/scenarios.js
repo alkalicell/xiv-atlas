@@ -78,7 +78,8 @@ for(const k of [0,1,2]){
  // Later relays: folded into the sheet's sign cell, and in their own diagram.
  for(const [id,at,merged] of [['sworld',179.94,true],['sworld',182.66],['oworld',244.8,true],['oworld',247.47],['olast',265.48,true],['olast',265.48]]){
   for(const v of id==='sworld'?[0,1]:[0]){
-   const P=fightScripts[id].at(at,k,v).P,art=positionDiagram(id,at,k,v,merged)
+   const turned=id==='oworld'&&merged,real=fightScripts[id].at(at,k,v).P
+   const P=turned?real.map(p=>spinPoint(p,monitorTurn())):real,art=positionDiagram(id,at,k,v,merged)
    for(const [n,start] of worldOrder(id,k).slice(4,6).entries()){
     const ids=worldHops(P,start,!!n),name=n?'far':'near'
     for(const [j,i] of ids.entries()){
@@ -89,6 +90,22 @@ for(const k of [0,1,2]){
     }
    }
   }
+ }
+ // The sheet turns the third relay so the monitor faces up, like the beetle.
+ {
+  const base=omegaCode
+  for(const tv of [0,1]){
+   omegaCode='30020'+tv+'0'
+   const P=fightScripts.oworld.at(244.8,k,0).P,turn=monitorTurn()
+   const {aim,targets}=tvPlan('oworld',k,0)[0]
+   assert.equal(turnTV(aim+90*turn),0)
+   assert(targets.every(i=>spinPoint(P[i],turn)[1]<0),'monitor side on top '+k+tv)
+   const art=positionDiagram('oworld',244.8,k,0,true)
+   assert(all.every(i=>art.includes('translate('+spinPoint(P[i],turn)+')')),'turned plates '+k+tv)
+   assert.equal(art.includes('>北<'),k===2)
+   assert.equal((turnedFloor(turn).match(/data-waymark/g)||[]).length,8)
+  }
+  omegaCode=base
  }
  for(const v of [0,1]){
   const frame=positionDiagram('sworld',179.94,k,v)
