@@ -112,10 +112,9 @@ dialog::backdrop{background:#040712cf;backdrop-filter:blur(5px)}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .jump button{padding:7px 12px;border-radius:6px;background:#1b2940;font-size:.92rem}
 .jump [aria-pressed=true]{color:var(--cyan);background:#173447}
-body.lock{overflow:hidden}#caption{display:none}
+body.lock{overflow:hidden}
 #board.big{position:fixed;inset:0;border:none;border-radius:0;z-index:10}
 .big #stage{min-height:0}.big #field{max-height:100%}.big #drawing{bottom:10%}
-.big #caption{display:block;position:absolute;bottom:2%;width:100%;font-size:1.1rem;text-align:center;color:var(--cyan);pointer-events:none}
 .big #transport{padding-inline:6%}
 @media(min-width:1021px){#info{min-height:clamp(515px,39vw,640px)}#info:has(.brief){min-height:0}}
 @media(max-width:1150px){
@@ -266,7 +265,7 @@ th,td{padding:12px}#transport{gap:16px}
  th+td{border-left:none}footer{font-size:.78rem;gap:5px;flex-wrap:wrap;padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
  .footerNav{font-size:.8rem;gap:14px}
  #board.big #stage{min-height:0}
- .big #legend{display:none}.big #drawing{bottom:9%}.big #caption{font-size:.89rem}
+ .big #legend{display:none}.big #drawing{bottom:9%}
  .dialogtop{padding:12px 15px}.dialogtop h2{font-size:1rem}.dialogtop button{width:40px;height:40px}
  #modalbody{padding:3px 15px 22px;font-size:.94rem}
  .mapLayout{display:flex;flex-direction:column;gap:8px}
@@ -281,7 +280,7 @@ th,td{padding:12px}#transport{gap:16px}
  .stageTitle h2{font-size:.93rem}
 }
 @media(orientation:landscape) and (max-height:550px){
- #board.big #stage{min-height:0}.big #drawing{inset:0 15%}.big #legend{display:none}.big #caption{width:20%;left:12px;text-align:left;font-size:.88rem}
+ #board.big #stage{min-height:0}.big #drawing{inset:0 15%}.big #legend{display:none}
  .big #transport{padding-block:3px;min-height:48px}
 }
 
@@ -363,9 +362,18 @@ th,td{padding:12px}#transport{gap:16px}
  .gotoP2{min-height:42px}
 }
 
-.briefList{margin:0;display:grid;gap:8px}
-.briefList div{display:grid;grid-template-columns:minmax(5em,25%) 1fr;gap:10px;font-size:.94rem;line-height:1.6}
-.briefList dt{color:#96aec9}.briefList dd{margin:0;color:#dce6f2;overflow-wrap:anywhere}
+.briefList{display:grid;gap:4px}
+.briefList>*{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:#101e30;font-size:.96rem;line-height:1.55}
+.briefList b{color:#96aec9;font-weight:600}.briefList span{color:#ecf4fc;overflow-wrap:anywhere}
+.briefList button:hover{border-color:#34617c}
+.briefList [aria-current=step]{background:#122f41;border-color:#2b7288}.briefList [aria-current=step] b{color:var(--cyan)}
+.signGuide:not([hidden])+.briefList{margin-top:12px}
+/* Concise puts the rules first and drops every explanation below them. */
+.concise .why,.concise .hwRef,.concise .raySource,.concise #currentStep{display:none!important}
+.concise #p2panel{order:1}
+.concise #p2panel:not(:has(.rayPanel,.lbSchedule,.markPlan))::before{content:"本圖示例";display:block;color:#96aec9;font-size:.85rem;margin-bottom:5px}
+.concise .why:first-child+.towerList{margin-top:0;border-top:0;padding-top:0}
+.concise #p2panel:not(:has(>:not(.why,.hwRef))){display:none}
 #legendItems:empty{display:none}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}
@@ -564,22 +572,15 @@ html{scrollbar-gutter:stable}
 #board.big{overflow-y:auto;scrollbar-gutter:stable}
 #board.big #stage{--below:8px;--diameter:min(100cqw,max(386px,calc(100svh - 290px)));flex:1 0 auto}
 #board.big #drawing{height:var(--diameter);inset:var(--above) 0 var(--below);margin:auto}
-#board.big #caption{bottom:12px;left:18%;width:64%;padding-inline:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #board.big #variants{top:12px;bottom:auto;right:157px}
-/* The caption gets its own line, so it never covers the south crystal. */
-@media(min-height:551px){
- @container (min-width:781px){
-  #board.big #stage{--below:44px;--diameter:min(100cqw,max(386px,calc(100svh - 326px)))}
- }
-}
 @container (max-width:780px){
- #board.big #legend,#board.big #caption{display:none}
+ #board.big #legend{display:none}
  #board.big #variants{bottom:6px;top:auto;right:50%;transform:translateX(50%)}
 }
 @media(orientation:landscape) and (max-height:550px){
  #board.big #stage{--above:0px;--below:0px}
  #board.big #drawing{inset:0}
- #board.big #caption,#board.big #legend{display:none}
+ #board.big #legend{display:none}
  #board.big #variants{display:grid;top:auto;bottom:6px;left:8px;right:auto;transform:none}
  #board.big #variants:empty{display:none}
  #board.big .stageTitle{max-width:23%}
@@ -1044,9 +1045,9 @@ main.wrap{overflow-anchor:none}
 #board:not(.big) #stage{--below:12px}
 @container(max-width:560px){#board:not(.big) #stage{--below:27px}}
 #board #stage .stageTop{
- --hit-h:30px;--cue-h:100px;
+ --hit-h:30px;--cue-h:100px;--name-h:0px;
  display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-rows:minmax(0,1fr);
- height:max(var(--cue-h),calc(46px + var(--hit-h) * var(--hit-rows)));
+ height:max(var(--cue-h),calc(46px + var(--name-h) + var(--hit-h) * var(--hit-rows)));
  padding:10px 14px 0;gap:12px;align-items:stretch;flex:none
 }
 #board #stage[data-rows="3"] .stageTop{--cue-h:148px}
@@ -1063,6 +1064,8 @@ main.wrap{overflow-anchor:none}
  display:block;flex:none;min-height:27px;padding:0;font-size:clamp(.92rem,3.4cqw,1.19rem);
  line-height:1.28;white-space:normal;overflow-wrap:anywhere;text-wrap:pretty
 }
+#board.big #stage .stageTop{--name-h:23px}
+#title .stageName{display:block;color:var(--cyan);font-size:.94em;margin-bottom:1px}
 #title .effectIcon{display:inline-block;vertical-align:middle;width:18px;height:24px;object-fit:contain;margin:-2px 3px 0 0}
 #board #stage #hud{
  display:flex;align-items:flex-end;justify-content:flex-start;flex-flow:column nowrap;gap:4px;
@@ -1113,7 +1116,7 @@ main.wrap{overflow-anchor:none}
  #board #stage #hud .patchMark .effectIcon{max-width:14px}
  #board.withDamage #stage .stageTop{
   grid-template-rows:auto minmax(0,1fr);align-content:start;
-  height:calc(12px + var(--cue-h) + var(--hit-h) * var(--hit-rows));--hit-h:45px;row-gap:2px
+  height:calc(12px + var(--name-h) + var(--cue-h) + var(--hit-h) * var(--hit-rows));--hit-h:45px;row-gap:2px
  }
  #board.withDamage #stage .stageTitle{display:contents}
  #board.withDamage #stage #title{grid-area:1/1}
@@ -1240,7 +1243,6 @@ main.wrap{overflow-anchor:none}
 }
 #jpPriority button[aria-pressed=true]{background:#163b50;color:var(--cyan);box-shadow:inset 0 0 0 1px #287288}
 #jpPriority button:hover{color:white}
-#board.big #stage:has(#jpPriority:not([hidden])) #caption{display:none}
 @container (max-width:650px){
  #jpPriority{right:9px;bottom:8px}
  #jpPriority button{padding-inline:8px}
@@ -1290,7 +1292,6 @@ main.wrap{overflow-anchor:none}
 .stagePicker :is(#towerTip,#fanStart){background:#163b50;color:#8af2ff;border-color:#287288}
 .stagePicker select:hover,#guideDefault select:hover{border-color:var(--cyan)}
 #board:not(.big) #stage:is([data-group="sigma"],[data-group="panto"],[data-group="all"]){--below:52px}
-#board.big #stage:has(.stagePicker:not([hidden])) #caption{display:none}
 @container(max-width:500px){
  .stagePicker{right:7px;bottom:7px;padding:2px;gap:3px;max-width:calc(100% - 66px)}
  .stagePicker select{padding-inline:3px}
@@ -1353,7 +1354,11 @@ main.wrap{overflow-anchor:none}
 @media(max-width:680px) and (max-height:600px) and (orientation:portrait){
  #board.big #stage{--diameter:min(100cqw,max(300px,calc(100svh - 217px)))}
  #board.big:has(#chapters:not(:empty)) #stage{--diameter:min(100cqw,max(300px,calc(100svh - 247px)))}
- #board.big:not(.withDamage) #stage #drawing{margin-top:92px}
+ #board.big:not(.withDamage) #stage #drawing{margin-top:100px}
+ #board.big #stage #title{line-height:1.2;font-size:.88rem}
+ #title .stageName{font-size:.86em;margin:0}
+ #board.big:not(.withDamage) #stage #autoTarget{gap:2px}
+ #board.big:not(.withDamage) #stage .incoming{font-size:.7rem;line-height:1.25;padding-block:2px}
  #board.big:not(.withDamage) #stage .stageTop{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none}
 }
 #board.big #transport{order:1;position:sticky;bottom:0;z-index:6}

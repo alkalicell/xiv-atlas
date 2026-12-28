@@ -528,12 +528,16 @@ function comparisonFrame(g,href,svg,note,label,round){
  const desc=round?signGuideHTML(round,g)+'<template data-sign-print><svg viewBox="0 0 440 '+printed.height+'" xmlns="http://www.w3.org/2000/svg">'+printed.svg+'</svg></template>':'<strong>'+escape(note)+'</strong>'
  return '<a class="toFrame" data-guide="'+g+'" href="'+escape(href)+'" aria-label="開啟動畫　'+name+'　'+label+'"><b>'+name+'</b><svg viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+svg+'</svg>'+desc+'</a>'
 }
+// The sheet drops the later relay cells, so the sign cells carry the relay's name.
+const sheetNames={'Σ・旋轉炮引手（F 為北）':'Σ・二傳','Ω・電視分標':'Ω・三傳','Ω・蟲線分標':'Ω・四傳'}
 function sheetComparisons(id){
  // Sigma and Omega relays inherit their positions from the preceding assignments.
  // Keep both hops in the complete sheet and the interactive guide.
- const shots=positionShots(id)
+ // Who pairs up for the second arrows is not essential here. The site keeps it.
+ const shots=positionShots(id).filter(([name])=>name!=='宇宙天箭・配對')
  const relayStep={sworld:2,oworld:1,olast:1}[id]
- return relayStep?shots.filter(([,time])=>time<timeMap(id,relayStep)):shots
+ const kept=relayStep?shots.filter(([,time])=>time<timeMap(id,relayStep)):shots
+ return kept.map(([name,...shot])=>[sheetNames[name]||name,...shot])
 }
 function positionsEdition(k,key,title,accent,defs){
  const groups={},parts=[]

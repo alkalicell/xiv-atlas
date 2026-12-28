@@ -83,7 +83,7 @@ function tankPanel(late){
  return '<section class="lbSchedule"><div class="tankTitle"><strong>三級極限技</strong>'+src+'</div>'+
   '<div class="lbPair"><div class="'+(late?'':'lbHere')+'"><span>開場</span><b>'+tankLabel(method)+'</b></div>'+
   '<div class="'+(late?'lbHere':'')+'"><span>魔數</span><div class="lbPath">'+path+'</div></div></div>'+
-  assignment+'<p>'+desc+'</p><p class="tankMuted">開場在潛能量轉換前施放，不影響魔數分工。</p></section>'
+  assignment+'<p class="why">'+desc+'</p><p class="tankMuted why">開場在潛能量轉換前施放，不影響魔數分工。</p></section>'
 }
 // The P5 selection travels with the player and links straight to each cast.
 const raySources={
@@ -107,7 +107,7 @@ function rayPanel(id){
  const q=solarRound(id)
  const buttons=solarRounds().map((r,i)=>`<button data-ray-round="${i}" aria-pressed="${q.n===i}"><small><em>${i+1}</em><span class="rayWhen">${rayWhen[i]}</span></small><b>${r.summary}</b><span>${r.swap?roles[r.first]+' → '+roles[r.second]:r.skill}</span></button>`).join('')
  const [url,name]=raySources[pairCode(jobPair)+rayChoice()]||raySources[jobPair.includes(0)&&rayChoice()==='12'?'timing':'table']
- const note=jobPair.includes(1)?'<p class="earlyRay">若前段擊殺較快，先確認第 1 組能否使用神聖領域。</p>':''
+ const note=jobPair.includes(1)?'<p class="earlyRay why">若前段擊殺較快，先確認第 1 組能否使用神聖領域。</p>':''
  const targets='第一擊 '+roles[q.first]+'　→　第二擊 '+roles[q.second]
  const jobs=jobPair.map((j,i)=>'<span><b>'+roles[i]+'</b> '+tankNames[j]+'</span>').join('')
  return '<section class="rayPanel">'+
@@ -282,8 +282,8 @@ function tvPanel(id){
  }).join('')
  return `<div class="tvControl"><div class="tvTitle"><b>定位後的照向</b><button data-tvsnap>看判定</button><button data-isolate="-1" aria-pressed="${tvFocus<0}">全部</button></div>
  <div class="tvHead"><span>${omega?'來源':'小電視'}</span><div><span>角色</span><span>面向</span><span>照向</span><span>命中兩人</span></div></div>${body}
- <p>${omega?'':`<strong>白箭頭</strong>指角色正面，`}<strong class="aqua">藍箭頭</strong>指照射方向。${manual}</p>
- ${!omega?'<p class="tvTip">點表中角色查看單面範圍。</p>'+tvPicker(delta):' '}</div>`
+ <p class="why">${omega?'':`<strong>白箭頭</strong>指角色正面，`}<strong class="aqua">藍箭頭</strong>指照射方向。${manual}</p>
+ ${!omega?'<p class="tvTip why">點表中角色查看單面範圍。</p>'+tvPicker(delta):' '}</div>`
 }
 function adjustTV(button){
  const x=button.dataset,id=item.id
@@ -341,7 +341,7 @@ function markPanel(){
    note='本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。'
   }
  }
- return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${first?"看號碼":id==="arms"&&k!==1?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p>'+note+'</p>':''}${extra&&!mode?'<p class="markExtra">'+extra+'</p>':''}</section>`
+ return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${first?"看號碼":id==="arms"&&k!==1?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}${extra&&!mode?'<p class="markExtra">'+extra+'</p>':''}</section>`
 }
 // Follow the selected navigation tab. Its controls stay mounted as the
 // playhead crosses substeps, including the joined PT, Sigma and Omega runs.
@@ -479,11 +479,11 @@ function renderExample(){
  const tv=tvShows(active,step)?tvPanel(active):''
  if(tv&&active!=='oworld'){el.innerHTML=tv;return}
  if(active==='dive'){
-  el.innerHTML='<p><b>近戰三級極限技</b>　這是輸出安排。莫古力和 Tuufless 建議兩人輪流施放，Lily Doll 巨集未指定。示例依莫古力影片，實際看量表與隊伍分工。</p><div class="hwRef">'+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t=812','莫古力 13:32 ↗')+'　'+link(doc(6,'dive')+'#unlimited-wave-cannon--cosmo-dive','Tuufless 原文 ↗')+'</div>'
+  el.innerHTML='<p class="why"><b>近戰三級極限技</b>　這是輸出安排。莫古力和 Tuufless 建議兩人輪流施放，Lily Doll 巨集未指定。示例依莫古力影片，實際看量表與隊伍分工。</p><div class="hwRef">'+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t=812','莫古力 13:32 ↗')+'　'+link(doc(6,'dive')+'#unlimited-wave-cannon--cosmo-dive','Tuufless 原文 ↗')+'</div>'
   return
  }
  if(active==='fire'){
-  el.innerHTML='<div class="caseBtns rotate"><button data-instant="9.5">太陽射線讀條</button><button data-instant="14.1">查看雙坦紅圈</button></div><p><b>西側 M</b>　MT、H1、D1、D3</p><p><b>東側 F</b>　ST、H2、D2、D4</p><p>示範分組。雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
+  el.innerHTML='<div class="caseBtns rotate"><button data-instant="9.5">太陽射線讀條</button><button data-instant="14.1">查看雙坦紅圈</button></div><p class="why"><b>西側 M</b>　MT、H1、D1、D3</p><p class="why"><b>東側 F</b>　ST、H2、D2、D4</p><p class="why">示範分組。雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }
  if(active==='hw'){
@@ -493,16 +493,16 @@ function renderExample(){
   const detail=part===0?hwOpening[method]+'拿到狀態後分路，交會時保持間距。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有上溢免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
   const intent=follow<0?'選擇職位可追蹤隊員與下一輪分工。':roles[follow]+' 本輪'+hwJobs[pairs.findIndex(group=>group.includes(follow))]+(pass<3?'，下輪'+hwJobs[hwPairs(pass+1).findIndex(group=>group.includes(follow))]+'。':'。')
   const source=method===1?link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','分路解說 07:38 ↗'):method===2?link(doc(3,'hw'),'Tuufless 步驟 2–11 ↗'):link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll 巨集 ↗')
-  el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
+  el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p class="why"><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
   return
  }
  if(active==='loop'){
   if(!step){
-   el.innerHTML='<p><b>南側集合</b>　3 號兩人一起往正前方攔線，看到兩條線都接到後才分開。其他人留在人群等接線完成。</p>'
+   el.innerHTML='<p class="why"><b>南側集合</b>　3 號兩人一起往正前方攔線，看到兩條線都接到後才分開。其他人留在人群等接線完成。</p>'
    return
   }
   const take=carrier(step),previous=carrier(step-1)
-  el.innerHTML='<p><b>本輪接線</b>　'+previous.map((i,j)=>roles[i]+' → '+roles[take[j]]).join('　／　')+'</p><p>上一輪爆炸後，接手者切入線段，確認接到再向外拉。</p>'
+  el.innerHTML='<p><b>本輪接線</b>　'+previous.map((i,j)=>roles[i]+' → '+roles[take[j]]).join('　／　')+'</p><p class="why">上一輪爆炸後，接手者切入線段，確認接到再向外拉。</p>'
   return
  }
  if(active==='omega'){
@@ -513,16 +513,16 @@ function renderExample(){
  }
  if(active==='panto'){
   if(cue<2){
-   el.innerHTML=!cue?'<p><b>先確認自己的號碼</b>　等待第一對火扇，現在還看不出轉向。</p>':'<p><b>第一對火扇</b>　高順位往'+fanTeamSide(variant,method,0)+'，低順位往'+fanTeamSide(variant,method,1)+'。等第二對出現再跟著轉。</p>'
+   el.innerHTML=!cue?'<p class="why"><b>先確認自己的號碼</b>　等待第一對火扇，現在還看不出轉向。</p>':'<p><b>第一對火扇</b>　高順位往'+fanTeamSide(variant,method,0)+'，低順位往'+fanTeamSide(variant,method,1)+'。等第二對出現再跟著轉。</p>'
    return
   }
   const row=(team,j)=>'<p><b>'+fanTeamSide(variant,method,j)+'組</b>　'+team.map((i,n)=>'<span class="'+(follow===i?'tracked':'')+'">'+(n+1)+' '+roles[i]+'</span>').join('　')+'</p>'
-  el.innerHTML=pantoTeams.map(row).join('')+'<p>黃圈鎖定腳下，退色後在原地爆炸。紅圈是導彈，藍色直線由後方三人分攤。</p>'
+  el.innerHTML=pantoTeams.map(row).join('')+'<p class="why">黃圈鎖定腳下，退色後在原地爆炸。紅圈是導彈，藍色直線由後方三人分攤。</p>'
   return
  }
  if(active==='sigma'){
   if(step===0){
-   el.innerHTML='<p><b>雙手為南，M 為北</b>　'+(method===1?'全員先去北側，面朝北排成兩橫排，同圖形前後對齊。':method===0?'到北側 M 面前排兩列，同圖形左右對齊。':'留在兩臂之間，面北排兩列，同圖形左右對齊。')+'</p><p><b>'+(method===1?'左 → 右':'上 → 下')+'</b>　○　×　△　□</p><p>等鋼鐵點名，再和同圖搭檔確認單標或雙標。</p>'
+   el.innerHTML='<p class="why"><b>雙手為南，M 為北</b>　'+(method===1?'全員先去北側，面朝北排成兩橫排，同圖形前後對齊。':method===0?'到北側 M 面前排兩列，同圖形左右對齊。':'留在兩臂之間，面北排兩列，同圖形左右對齊。')+'</p><p class="why"><b>'+(method===1?'左 → 右':'上 → 下')+'</b>　○　×　△　□</p><p class="why">等鋼鐵點名，再和同圖搭檔確認單標或雙標。</p>'
    return
   }
   const team=sigmaSpots(method),origin='A1B2C3D4'
@@ -530,11 +530,11 @@ function renderExample(){
    const to=i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+' '+rankIcon(waySrc(origin[team.indexOf(i)]),origin[team.indexOf(i)])+'</span>'
    return '<div><b style="color:'+symbolColor[psSymbols[j]]+'">'+psSymbols[j]+'</b> '+(j%2?'單標':'雙標')+to(a)+to(b)+'</div>'
   }).join('')
-  el.innerHTML='<p><b>以 '+sigmaSpot(sigmaM)+' 的 M 為北</b>　'+(method===1?'從左往右':'從上往下')+'看 ○ × △ □。雙標單獨數，單標也單獨數。頭頂紅色倒錐是炮標。</p><div class="markPairList">'+list+'</div><p>本例 ○ 是第一對雙標，△ 是第二對。× 是第一對單標，□ 是第二對。記自己腳下的地標，下一步用來找塔。</p>'
+  el.innerHTML='<p class="why"><b>以 '+sigmaSpot(sigmaM)+' 的 M 為北</b>　'+(method===1?'從左往右':'從上往下')+'看 ○ × △ □。雙標單獨數，單標也單獨數。頭頂紅色倒錐是炮標。</p><div class="markPairList">'+list+'</div><p class="why">本例 ○ 是第一對雙標，△ 是第二對。× 是第一對單標，□ 是第二對。記自己腳下的地標，下一步用來找塔。</p>'
   return
  }
  if(active==='stower'){
-  if(!step){el.innerHTML='<p><b>先記腳下地標</b>　等塔出現，再確認塔型和落點。</p>';return}
+  if(!step){el.innerHTML='<p class="why"><b>先記腳下地標</b>　等塔出現，再確認塔型和落點。</p>';return}
   const sign='A1B2C3D4',team=sigmaSpots(method)
   const labels=sigmaTowers(method,variant).map(([a,str])=>{
    const dir=sigmaDirs[a/22.5]
@@ -542,7 +542,7 @@ function renderExample(){
    return '<div class="'+(ids.includes(follow)?'me':'')+'"><span>'+dir+'</span><b>'+[...str].map(c=>rankIcon(waySrc(c),c)).join('')+'</b>'+ids.map(i=>roles[i]).join('、')+'</div>'
   })
   const rule=method===2?'以塔尖為北，用散開時實際站的地標認塔。':'順時針移 22.5°，跳過正外側的塔，選最近的一座。等距選雙人塔。'
-  el.innerHTML='<p><b>塔尖 '+sigmaSpot(sigmaTip)+'・'+(sigmaM===sigmaTip?'朝 M':'背向 M')+'</b>　'+rule+'</p><div class="towerList">'+labels.join('')+'</div>'
+  el.innerHTML='<p class="why"><b>塔尖 '+sigmaSpot(sigmaTip)+'・'+(sigmaM===sigmaTip?'朝 M':'背向 M')+'</b>　'+rule+'</p><div class="towerList">'+labels.join('')+'</div>'
   return
  }
  if(['dworld','sworld','oworld','olast'].includes(active)){
@@ -550,11 +550,11 @@ function renderExample(){
   const pic=scenePose(active,s,method,variant,.67)
   const nearTip=active==='dworld'&&!method&&(step===2||step===3)?'<p><b>本例近傳</b>　H1 在 C 偏 3 號側，H2 在 C 偏 2 號側貼邊。</p>':''
   const chain=(label,far)=>worldHops(pic.P,pic.badges.indexOf(label),far).map(i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+'</span>').join(' → ')
-  el.innerHTML=tv+(active==='dworld'&&step===2?'<p><b>蟲炮 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p>以本例站位計算，每跳從剛受擊者重新判斷距離。各圖沿用之前累積的層數。</p>'
+  el.innerHTML=tv+(active==='dworld'&&step===2?'<p class="why"><b>蟲炮 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p class="why">以本例站位計算，每跳從剛受擊者重新判斷距離。各圖沿用之前累積的層數。</p>'
   return
  }
  if(active==='limit'&&step===6){
-  el.innerHTML='<p><b>'+p2Order+'</b></p>'
+  el.innerHTML='<p class="why"><b>'+p2Order+'</b></p>'
   return
  }
  if(!['knock','party','limit'].includes(active)){el.innerHTML='';return}
@@ -589,15 +589,19 @@ function renderExample(){
  el.innerHTML=(summary?'<p>'+summary+'</p>':'')+list+next
 }
 
+// Priority and positions only. A row that belongs to a step jumps to it.
 function briefPanel(){
- if(p5Assignments[item.id])return signGuideHTML(item.id,method)
- if(item.id==='ray')return '<dl class="briefList"><div><dt>四組順序</dt><dd>'+raySummary()+'</dd></div><div><dt>無敵</dt><dd>一仇連吃。無敵覆蓋兩擊。</dd></div><div><dt>換坦</dt><dd>讀條中挑釁，兩坦各接一擊。</dd></div></dl>'
- const selected={loop:[0,1,2,3],panto:[0,variant===1?2:1,3,4],party:[0,1,variant===0?6:5,...(variant===0?[7]:[])],knock:[0,variant===1?5:4],limit:variant?[0,1,4]:[0,2,3,4],tv:[0,1,2,3],sigma:[0,1,2],stower:[0,variant===1?2:1,3],agun:[1,2],exa:[1,2],meteor:[0,1,3],hw:[0,2,3,4],omega:[0,1,2,3],dworld:[0,1,2,3,4,5],}
- const indexes=selected[item.id]||seq(Math.min(3,item.rows.length))
- return '<dl class="briefList">'+indexes.map(i=>{
-  const [label,...values]=exampleRows()[i]
-  return '<div><dt>'+label+'</dt><dd>'+(values.length===1?values[0]:values[method])+'</dd></div>'
- }).join('')+'</dl>'
+ const rows=brief[item.id].map(([steps,label,value])=>{
+  const tag=steps?'button':'div'
+  return '<'+tag+(steps?' data-step="'+steps[0]+'" data-steps="'+steps.join(' ')+'"':'')+'><b>'+label+'</b><span>'+briefText(value,method,variant).replaceAll('→','&gt;')+'</span></'+tag+'>'
+ }).join('')
+ return signGuideHTML(item.id,method)+(rows?'<div class="briefList">'+rows+'</div>':'')
+}
+function markBrief(){
+ for(const row of $$('#copy [data-steps]')){
+  if(row.dataset.steps.split(' ').includes(String(step)))row.setAttribute('aria-current','step')
+  else row.removeAttribute('aria-current')
+ }
 }
 // One tab per distinct party assignment in the active pattern.
 // Keep the source preference for the next mechanic and for recording links.
@@ -647,7 +651,7 @@ function sigmaChoices(){
  const lane=(job,label)=>'<span class="'+(actor(job)===roles[follow]?'tracked':'')+'">'+actor(job)+' '+label+'</span>'
  const hands=lane('advance',route[0])+'、'+lane('back',route[1])
  const sides=method===2?lane('north','北外')+'、'+lane('south','南外')+'。'+lane('outside',route[3]+'外')+'、'+lane('second','往南四格'):lane('chase',route[2]+'外')+'、'+lane('outside',route[3]+'外')+'。'+lane('next','南外')+'、'+lane('last','南外')
- return '<p><b>'+labels[sigmaCross]+'</b>　'+(sigmaCross?'十字消失後再從斜外側起跑。':'尾炮轉開後進中線，避開左右兩側。')+'</p>'+
+ return '<p class="why"><b>'+labels[sigmaCross]+'</b>　'+(sigmaCross?'十字消失後再從斜外側起跑。':'尾炮轉開後進中線，避開左右兩側。')+'</p>'+
  '<p><b>引手</b>　'+hands+'。'+(method===0?'攻擊 1、2 固定左右。':'一人沿轉向走一個場標，另一人往反方向。')+'</p>'+
  '<p><b>外圈</b>　'+sides+'。</p><p><b>內圈</b>　'+lane('inner',route[3]+'內')+'、'+lane('centre','南內')+'。</p>'
 }
@@ -656,7 +660,8 @@ function refresh(){
  renderMethods()
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
  $('#copy').className=mode?'brief':''
- $('#copy').innerHTML=`<h3>${icon(mode?'zap':'target')}${mode?'攻略重點':'機制說明'}</h3>${mode?briefPanel():'<p>'+item.intro+'</p>'+signGuideHTML(item.id,method,true)}<h3 class="how">${icon('route')}${mode?'流程速覽':'處理步驟'}</h3><div id="steps"></div>`
+ $('#strategyCard').classList.toggle('concise',!!mode)
+ $('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`<h3>${icon('target')}機制說明</h3><p>${item.intro}</p>${signGuideHTML(item.id,method,true)}<h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>`
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true
@@ -951,11 +956,18 @@ document.addEventListener('focusin',e=>{
 
 // The tab already names the mechanic. Fullscreen hides that tab.
 function stageHeading(){
- const title=full?section().title:t<0?'準備就位':item.steps[step][0]
+ const title=t<0?'準備就位':item.steps[step][0]
  const prefix=marathon?'P'+item.p+'　':''
- if(!full&&['loop','panto'].includes(item.id)){
-  $('#title').innerHTML=prefix+title.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
- }else $('#title').textContent=prefix+title
+ // The zoomed board hides the page around it, so name the mechanic on a
+ // line of its own above the step.
+ const name=document.createElement('span')
+ name.className='stageName'
+ name.textContent=prefix+section().title
+ const text=document.createElement('span'),lead=full?'':prefix
+ if(['loop','panto'].includes(item.id)){
+  text.innerHTML=lead+title.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
+ }else text.textContent=lead+title
+ $('#title').replaceChildren(...full?[name,text]:[text])
 }
 function writeSteps(){
  stageHeading()
@@ -966,11 +978,10 @@ function writeSteps(){
  if(marked){
   // The same chapter also includes Solar Ray and Blind Faith.
   marked.hidden=rayAtStep(item.id,step)||item.id==='olast'&&step===3
-  $('#copy h3').style.display=mode&&marked.hidden?'none':''
  }
- $('#currentStep').innerHTML=`<b>${step+1+subSegment().offset} / ${section().track.count}</b><div><strong>${item.steps[step][0]}</strong>${mode?'':'<p>'+stepNote(step)+'</p>'}</div>`
- $('#steps').innerHTML=item.steps.map(([a,b],i)=>`<button class="step" data-step="${i}" ${step===i?'aria-current="step"':''}><b>${subSegment().offset+i+1}</b><span>${a}${!mode&&i===step?`<em>${stepNote(i)}</em>`:''}</span></button>`).join('')
- $('#caption').textContent=methodName(activeGroup())+(item.id==='tv'&&method===1?(tvMirror?'・鏡像換邊式':'・固定式'):'')+'　/　'+item.steps[step][0]
+ $('#currentStep').innerHTML=`<b>${step+1+subSegment().offset} / ${section().track.count}</b><div><strong>${item.steps[step][0]}</strong><p>${stepNote(step)}</p></div>`
+ if(mode)markBrief()
+ else $('#steps').innerHTML=item.steps.map(([a,b],i)=>`<button class="step" data-step="${i}" ${step===i?'aria-current="step"':''}><b>${subSegment().offset+i+1}</b><span>${a}${i===step?`<em>${stepNote(i)}</em>`:''}</span></button>`).join('')
  $('#field').setAttribute('aria-label',item.title+'　'+methodName(activeGroup())+'　'+item.steps[step][0])
  sync()
 }
@@ -1125,7 +1136,7 @@ function drawBridge(){
  renderLayer($('#team'),drawPartyMembers(pic,pic.P,true))
  const phase=precedingItem().p!==item.p
  const label=item.id==='arms'&&pic.now<2?'F 擊破・準備 P3':(phase?'轉入 P'+item.p:'準備下一個機制')+'　'+Math.ceil(-t)+' 秒'
- if(previousHUD!==label){previousHUD=label;$('#hud').textContent=label;$('#caption').textContent=methodName(activeGroup())}
+ if(previousHUD!==label){previousHUD=label;$('#hud').textContent=label}
 }
 function tick(now){
  if(!playing)return
