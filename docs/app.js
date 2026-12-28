@@ -152,6 +152,8 @@ function initUI(){
 
  $$('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
  $('#phases').innerHTML=phases.map((p,i)=>`<button class="phase" aria-label="P${i+1} ${p}" data-p="${i+1}"><b>P${i+1}</b><span>${p}</span></button>`).join('')
+ $('#phaseMenu').innerHTML=$('#phases').innerHTML.replaceAll('class="phase"','')+'<button type="button" id="quickRun"></button>'
+ $('#quickRun').onclick=()=>$('#runAll').click()
  rebuild()
 }
 function revealMech(button){
@@ -166,11 +168,22 @@ if(typeof ResizeObserver==='function'){
  const navSize=new ResizeObserver(()=>revealMech(mechRow.querySelector(':focus')||mechRow.querySelector('.active')))
  navSize.observe(mechRow)
 }
+// Folded, the header shows only the current phase and mechanic.
+function quickHeader(){
+ $('#mechMenu').innerHTML=$('#mechs').innerHTML
+ const no=$('#mechs .active span').textContent,name=section().title
+ $('#quickPhase b').textContent='P'+item.p
+ $('#quickPhase').setAttribute('aria-label','目前 P'+item.p+' '+phases[item.p-1]+'，切換階段')
+ $('#quickMech b').textContent=no
+ $('#quickMech span').textContent=name
+ $('#quickMech').setAttribute('aria-label','目前 '+no+' '+name+'，切換機制')
+}
 function rebuild(){
  const keepMechFocus=mechRow.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')
  makeField(item.p)
  $$('[data-p]').forEach(b=>{b.classList.toggle('active',+b.dataset.p===item.p);b.setAttribute('aria-pressed',+b.dataset.p===item.p)})
  $('#mechs').innerHTML=blocksOfFight.filter(a=>a.p===item.p).map((a,i)=>`<button class="${a===section()?'active':''}" aria-pressed="${a===section()}" data-m="${a.id}"><span>${pad(i+1)}</span>${a.title}</button>`).join('')
+ quickHeader()
  const m=$('#mechs .active')
  if(keepMechFocus)m.focus({preventScroll:true})
  revealMech(m)
@@ -1073,6 +1086,7 @@ function runHeader(){
  $('#runAll').setAttribute('aria-pressed',marathon)
  $('#runAll').title=marathon?'結束連播並保留目前段落':'從 P1 播放至 P6 結束'
  $('#runAll').innerHTML=icon(marathon?'close':'play')+(marathon?'結束連播':'P1–P6 連播')
+ $('#quickRun').innerHTML=$('#runAll').innerHTML
 
 
 }
@@ -1282,9 +1296,10 @@ function action(a){
  case 'prev':seekStep(step-1);break
  case 'next':seekStep(step+1);break
  case 'repeat':repeat=!repeat;if(repeat&&autoNext){autoNext=false;continuationState();sync()}$('#repeat').setAttribute('aria-pressed',repeat);break
- case 'zoom':full=!full;stageHeading();placeCases();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full)
+ case 'zoom':full=!full;stageHeading();placeCases();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full);$('#board').scrollTop=0
  $('#fullscreen').innerHTML=icon(full?'close':'zoom');$('#fullscreen').title=full?'收合戰術圖':'放大戰術圖';$('#fullscreen').setAttribute('aria-label',$('#fullscreen').title)
  $$('.wrap.head,#phases,.flow,#info,#compare,#browse,footer').forEach(e=>e.inert=full);break
+ case 'foldTop':setFold(!document.body.classList.contains('compactTop'),true);break
  case 'close':modal.close();break
  default:openModal(a)
  }
@@ -1293,6 +1308,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
  let x=b.dataset
+ const quick=b.closest('.quickMenu')
+ if(quick){quick.hidePopover();$(`[popovertarget="${quick.id}"]`).focus({preventScroll:true})}
  if(x.priority){
   if(x.priority===jpMonitorOrder)return
   jpMonitorOrder=x.priority
@@ -1350,6 +1367,39 @@ document.addEventListener('click',e=>{
 })
 modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()})
 document.addEventListener('change',e=>{if(e.target.matches('[data-replace-tv]'))changeTVs(e.target)})
+function setFold(value,persist){
+ const label=value?'展開頂部選單':'收合頂部選單',button=$('#foldTop')
+ document.body.classList.toggle('compactTop',value)
+ button.setAttribute('aria-expanded',String(!value))
+ button.setAttribute('aria-label',label)
+ button.title=label
+ if(persist)try{localStorage.setItem('omega-compact-top',value?'1':'0')}catch{}
+}
+try{setFold(localStorage.getItem('omega-compact-top')==='1')}catch{}
+for(const menu of $$('.quickMenu')){
+ const opener=$(`[popovertarget="${menu.id}"]`)
+ const place=()=>{
+  const rect=opener.getBoundingClientRect()
+  menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,rect.left+(rect.width-menu.offsetWidth)/2))+'px'
+  menu.style.top=rect.bottom+6+'px'
+  menu.style.maxHeight=Math.max(120,innerHeight-rect.bottom-14)+'px'
+ }
+ menu.addEventListener('toggle',()=>{
+  const open=menu.matches(':popover-open'),listen=open?'addEventListener':'removeEventListener'
+  window[listen]('resize',place)
+  window[listen]('scroll',place)
+  if(!open)return
+  place()
+  menu.querySelector('.active').focus({preventScroll:true})
+ })
+ menu.addEventListener('keydown',e=>{
+  const rows=[...menu.querySelectorAll('button')],at=rows.indexOf(document.activeElement)
+  const to={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:rows.length-1}[e.key]
+  if(to==null)return
+  e.preventDefault()
+  rows[Math.max(0,Math.min(to,rows.length-1))].focus()
+ })
+}
 const rateMenu=$('#speedMenu'),rateControl=$('#speedRate')
 function placeSpeed(){
  const rect=$('#speed').getBoundingClientRect()
@@ -1368,14 +1418,22 @@ rateMenu.addEventListener('toggle',()=>{
   window.removeEventListener('scroll',placeSpeed,true)
  }
 })
-rateControl.addEventListener('input',()=>{
+function showSpeed(){
  speed=rateControl.valueAsNumber
  $('#speedValue').value=$('#speed').textContent=speed+'×'
  rateControl.setAttribute('aria-valuetext',speed+' 倍')
+ for(const mark of rateMenu.querySelectorAll('[data-speed]'))mark.setAttribute('aria-pressed',+mark.dataset.speed===speed)
+}
+rateControl.addEventListener('input',showSpeed)
+$('#speedMarks').addEventListener('click',e=>{
+ const mark=e.target.closest('[data-speed]')
+ if(!mark)return
+ rateControl.value=mark.dataset.speed
+ showSpeed()
 })
 document.addEventListener('keydown',e=>{
  if(modal.open||e.metaKey||e.altKey||e.ctrlKey)return
- if(rateMenu.matches(':popover-open'))return
+ if($('[popover]:popover-open'))return
  if(e.key==='Escape'&&full)action('zoom')
  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.key===' '&&e.target.tagName==='BUTTON')return
  if(['ArrowLeft','ArrowRight',' '].includes(e.key)){

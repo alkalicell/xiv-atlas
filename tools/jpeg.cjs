@@ -23,5 +23,10 @@ const svg=raw.replace(/<text x="([^"]*)"[^>]*?font-size="([^"]*)"[^>]*>([^<]+)<\
 if(!svg.includes(word('全能之主'))||!svg.includes(word('探測式波動炮'))||!key.endsWith('-diff')&&!svg.includes(word('波動炮：限制解除')))throw Error(base)
 
 console.log('start',base,count,h)
-const out=new Resvg(inlineImages(svg),{font:{defaultFontFamily:'Noto Sans CJK TC'},fitTo:{mode:'width',value:900}}).render()
+// macOS otherwise falls back to a thin CJK face inside bold Arial labels.
+// List the bold cut first so that it is the fallback.
+const home=require('os').homedir()+'/Library/Fonts/NotoSansCJKtc-',arial='/System/Library/Fonts/Supplemental/Arial'
+const macFonts=[arial+' Bold.ttf',arial+'.ttf',...['Bold','Regular','Medium','Black'].map(w=>home+w+'.otf')]
+const fontSet=macFonts.every(f=>fs.existsSync(f))?{loadSystemFonts:false,fontFiles:macFonts}:{}
+const out=new Resvg(inlineImages(svg),{font:{defaultFontFamily:'Noto Sans CJK TC',...fontSet},fitTo:{mode:'width',value:900}}).render()
 require('sharp')(Buffer.from(out.pixels),{raw:{width:out.width,height:out.height,channels:4}}).jpeg({quality:84,chromaSubsampling:'4:4:4'}).toFile(dist+base+'.jpg').then(res=>console.log('complete',base,res.width,res.height))

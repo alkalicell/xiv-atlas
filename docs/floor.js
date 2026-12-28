@@ -29,6 +29,43 @@ function transitionFloor(){
   layer('transitionSides','transition_03',-262.5,-262.5,525,526)+
   layer('transitionCentre','hello_world_0_0a',-250,-250,500,500)+'</g></g>'
 }
+// The crystals on the rim are landmarks: a large one at each of the eight
+// directions and twelve small ones between each pair, 3.75 degrees apart.
+// They are drawn as paths, so they stay sharp at any size. All copies of a
+// facet share one path.
+const bigCrystals=8,smallCrystals=96
+function facet(shapes,count,offset,attrs){
+ let d=''
+ for(let n=0;n<count;n++){
+  const a=(n+offset)*2*Math.PI/count,c=Math.cos(a),s=Math.sin(a)
+  for(const shape of shapes)d+='M'+shape.map(([x,y])=>(x*c-y*s).toFixed(2)+' '+(x*s+y*c).toFixed(2)).join('L')+'z'
+ }
+ return '<path d="'+d+'" '+attrs+'/>'
+}
+function crystalRim(){
+ const top=[0,-225.6],bottom=[0,-206.4],r1=[2.5,-221.2],r2=[2.3,-211.4],l1=[-2.5,-221.2],l2=[-2.3,-211.4],up=[.2,-219.4],low=[-.1,-212.8]
+ const outline=[top,r1,r2,bottom,l2,l1]
+ const small=(shape,attrs)=>facet([shape],smallCrystals,.5,attrs)
+ // Three gems around a triangle. One points at the centre of the field,
+ // narrow enough to fit between the two small crystals beside it.
+ const centre=-229.4,turn=(points,deg)=>{
+  const a=deg*Math.PI/180
+  return points.map(([x,y])=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)+centre])
+ }
+ const gems=points=>[0,120,240].map(deg=>turn(points,deg))
+ const big=(points,attrs)=>facet(gems(points),bigCrystals,0,attrs)
+ const gem=[[0,2],[3.5,7.6],[0,17.6],[-3.5,7.6]],triangle=[[0,5],[-4.4,-2.6],[4.4,-2.6]].map(([x,y])=>[x,y+centre])
+ return '<g data-rim="small" stroke-linejoin="round">'+
+  small(outline,'fill="#0a1626" stroke="#0a1626" stroke-width=".9"')+
+  small([top,r1,up],'fill="#f4f1ea"')+small([up,r1,r2,low],'fill="#d9d0c4"')+small([low,r2,bottom],'fill="#a48d79"')+
+  small([top,up,l1],'fill="#8a93a0"')+small([l1,up,low,l2],'fill="#a07f80"')+small([l2,low,bottom],'fill="#c9cfdb"')+
+  '</g><g data-rim="large" stroke-linejoin="round">'+
+  big(gem,'fill="#0a1626" stroke="#0a1626" stroke-width="1.8"')+
+  facet([triangle],bigCrystals,0,'fill="#0a1626" stroke="#0a1626" stroke-width="1.8"')+
+  big([[0,2],[3.5,7.6],[0,9.8]],'fill="#fffdf4"')+big([[0,2],[0,9.8],[-3.5,7.6]],'fill="#ffe9c4"')+
+  big([[3.5,7.6],[0,17.6],[0,9.8]],'fill="#f6c67f"')+big([[-3.5,7.6],[0,9.8],[0,17.6]],'fill="#c4ede5"')+
+  facet([triangle],bigCrystals,0,'fill="#a9e9e1" stroke="#f4fffd" stroke-width=".6"')+'</g>'
+}
 let currentFloor=0
 function makeField(phase){
  if(currentFloor===phase)return
@@ -44,7 +81,7 @@ function makeField(phase){
  <clipPath id="transitionCentre"><rect x="-78" y="-24" width="156" height="48"/></clipPath>
  <clipPath id="outer"><circle r="232"/></clipPath>`+
  [blue,green,red].map(c=>`<radialGradient id="c${c.slice(1)}" cy="0" r="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${c===red?'#bd304e':c===green?'#07845b':'#2b55bd'}"/></radialGradient>`).join('')
- let f='<g clip-path="url(#outer)">'+sprite('assets/p'+name+'.jpg',-r,-r,2*r,2*r)+(name==='34'?transitionFloor():'')+circle(O,238,'none',0,'#000715',phase===5?.36:phase===2?.26:.18)+'</g>'
+ let f='<g clip-path="url(#outer)">'+sprite('assets/p'+name+'.jpg',-r,-r,2*r,2*r)+(name==='34'?transitionFloor():'')+circle(O,238,'none',0,'#000715',phase===5?.36:phase===2?.26:.18)+'</g>'+crystalRim()
  f+=marks.map(way).join('')
  $('#floor').innerHTML=f
 }

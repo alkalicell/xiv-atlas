@@ -93,6 +93,16 @@ for(let k=0;k<3;k++){
   assert.notEqual(wires,linkedPlayers({...pic,now:at+.08},pic.P,0))
  }
 }
+// Both Program Loop tethers reach the boss icon (radius 22) and their holder.
+for(let k=0;k<3;k++)for(let s=0;s<4;s++){
+ const pic=scenePose('loop',s,k,0,.6),wires=pic.bonds.filter(b=>b[2]==='blast')
+ assert.equal(wires.length,2)
+ for(const wire of wires){
+  const [,a,b]=linkedPlayers({...pic,bonds:[wire]},pic.P,0).match(/d="M([^ ]+) L([^"]+)"/).map(x=>x.split(',').map(Number))
+  assert(Math.abs(Math.hypot(...a)-22)<.01)
+  assert(spanOf(b,pic.P[wire[1]])<.01)
+ }
+}
 console.log('OK cast windows, caster ownership, interruption, comparison frames and tethers')
 
 for(let k=0;k<3;k++){
@@ -206,6 +216,10 @@ for(const [id,times] of Object.entries(normalSwings)){
   if(['pull','omega','ray','dworld','sworld','olast'].includes(id)){
    for(const h of hits)assert(drawn.includes('data-player="'+h.owner+'"'))
    if(['pull','omega','ray'].includes(id))assert(drawn.includes('7人'))
+  }else if(p6Swings.includes(id)){
+   // The six behind the tanks stay one tile through every P6 swing.
+   assert.deepEqual(Array.from(drawn.matchAll(/data-player="(\d)"/g),m=>+m[1]).sort(),[0,1],id+' '+t)
+   assert(drawn.includes('6人'),id+' '+t)
   }else assert.equal((drawn.match(/data-player="/g)||[]).length,8,id+' '+t)
   assert(!/8 ?人/.test(drawn),id+' '+t)
   assert(hits.every(h=>drawn.includes('data-hit-flash="'+roles[h.owner]+'"')))
@@ -230,6 +244,12 @@ for(let n=1;n<=6;n++){
  makeField(n)
  assert.equal((svgStub['#floor'].innerHTML.match(/data-base="circle"/g)||[]).length,4)
  assert.equal((svgStub['#floor'].innerHTML.match(/data-base="square"/g)||[]).length,4)
+ // Rim landmarks: 8 large crystals (3 gems each) and 96 small ones, none on a large one's axis.
+ const rim=kind=>[...svgStub['#floor'].innerHTML.split('data-rim="'+kind+'"')[1].split('</g>')[0].match(/d="([^"]+)"/)[1].matchAll(/M(\S+) ([^L]+)L/g)].map(m=>[+m[1],+m[2]])
+ assert.equal(rim('large').length,24)
+ const tips=rim('small').map(([x,y])=>(Math.atan2(x,-y)*180/Math.PI+360)%360).sort((a,b)=>a-b)
+ assert.equal(tips.length,96)
+ tips.forEach((a,i)=>assert.ok(Math.abs(a-(i+.5)*3.75)<.02))
 }
 console.log('OK clocks, cues, knockback, intercepts, green holders, hops, tank cooldowns, auto attacks, waymarks')
 
@@ -239,6 +259,19 @@ for(const k of [0,1,2]){
   for (const v of [0,1]) {
     const shield=fightScripts.limit.at(106.65,k,v).P
     const face=v?225:135
+    // The stack leaves the real M visible, clear of the 5 m shield splash.
+    for(shieldTank of [0,1])for(const t of [100,106.69,106.75,107.19]){
+     const pic=fightScripts.limit.at(t,k,v),hit=fightScripts.limit.at(106.7,k,v).P[shieldTank]
+     if(t>100)assert(spanOf(pic.P[2],hit)>5*unit,'shield splash '+t)
+     assert(spanOf(pic.P[2],O)>44)
+     assert(pic.art.includes('data-guard-line="F"'))
+    }
+    for(shieldTank of [0,1]){
+     const share=fightScripts.limit.at(110.05,k,v),near=share.P.filter(p=>spanOf(p,share.P[2])<6*unit)
+     assert.equal(near.length,7)
+     assert(spanOf(share.P[shieldTank],share.P[2])>6*unit)
+    }
+    shieldTank=0
     assert(faceOffset(shield[0],face)<0 && faceOffset(shield[1],face)>0)
     const sig=fightScripts.sigma.at(130.55,k,v).P
     for (const [n,[i,j]] of sigmaPairs.entries()){

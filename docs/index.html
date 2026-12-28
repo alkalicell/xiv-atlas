@@ -18,7 +18,15 @@
 <div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div>
 <div class="mode" role="group" aria-label="說明模式"><button data-mode="0" data-icon="layers">完整版</button><button data-mode="1" data-icon="zap">精簡版</button></div>
 <button type="button" data-act="partySetup" id="partySetup" aria-haspopup="dialog" aria-controls="modal" data-icon="roster">隊伍組成</button>
-</div></div></header>
+</div>
+<div id="quickNav" role="group" aria-label="切換階段與機制">
+<button type="button" id="quickPhase" popovertarget="phaseMenu"><b></b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<button type="button" id="quickMech" popovertarget="mechMenu"><b></b><span></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+<button type="button" id="foldTop" data-act="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+</div></header>
+<div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
+<div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
 <main class="wrap">
 <nav id="phases" aria-label="戰鬥階段"></nav>
 <div class="flow"><nav id="mechs" aria-label="機制流程"></nav><button id="runAll" aria-pressed="false" title="從 P1 播放至 P6 結束">P1–P6 連播</button></div>
@@ -71,8 +79,8 @@
  <button id="speed" popovertarget="speedMenu" title="切換播放速度，1× 為實戰節奏" aria-label="切換播放速度">1.5×</button>
  <div id="speedMenu" popover>
   <label for="speedRate">播放倍率 <output id="speedValue" for="speedRate">1.5×</output></label>
-  <input type="range" id="speedRate" min="0.5" max="3" step="0.05" value="1.5" aria-valuetext="1.5 倍">
-  <div><span>0.5×</span><span>1×</span><span>1.5×</span><span>2×</span><span>2.5×</span><span>3×</span></div>
+  <input type="range" id="speedRate" min="0.5" max="3" step="0.25" value="1.5" aria-valuetext="1.5 倍">
+  <div id="speedMarks" role="group" aria-label="常用倍率"><button type="button" data-speed="0.5" aria-label="0.5 倍" aria-pressed="false">0.5×</button><button type="button" data-speed="1" aria-label="1 倍" aria-pressed="false">1×</button><button type="button" data-speed="1.5" aria-label="1.5 倍" aria-pressed="true">1.5×</button><button type="button" data-speed="2" aria-label="2 倍" aria-pressed="false">2×</button><button type="button" data-speed="2.5" aria-label="2.5 倍" aria-pressed="false">2.5×</button><button type="button" data-speed="3" aria-label="3 倍" aria-pressed="false">3×</button></div>
  </div>
  <button id="repeat" data-act="repeat" data-icon="repeat" title="循環播放" aria-label="循環播放" aria-pressed="false"></button>
  <button id="fullscreen" data-act="zoom" data-icon="zoom" title="放大戰術圖" aria-label="放大戰術圖"></button>

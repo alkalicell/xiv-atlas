@@ -9,7 +9,7 @@
  const originals=new WeakMap(),controls=document.querySelector('[data-skill-switch]')
  if(!controls)return
  const labels=['title','aria-label']
- const protectedSelector='[data-victim],#phases,.tabs,h2[id^=p],script,style,noscript,textarea,select,option,defs,[data-skill-switch],.effectStrip,.statusIndex,.effectList,[data-effect],.statusMini,.credit,.statusEntry'
+ const protectedSelector='[data-victim],#phases,#phaseMenu,#quickPhase,.tabs,h2[id^=p],script,style,noscript,textarea,select,option,defs,[data-skill-switch],.effectStrip,.statusIndex,.effectList,[data-effect],.statusMini,.credit,.statusEntry'
  const download=document.querySelector('a.download')
  const files=download?[download.getAttribute('href'),download.download]:null
  let chosen=0

@@ -562,17 +562,22 @@ html{scrollbar-gutter:stable}
  #board #variants button{padding:4px 5px;font-size:.76rem}
 }
 #board.big{overflow-y:auto;scrollbar-gutter:stable}
-#board.big #stage{--below:52px;--diameter:min(100cqw,max(265px,calc(100svh - 328px)));flex:1 0 auto}
+#board.big #stage{--below:8px;--diameter:min(100cqw,max(386px,calc(100svh - 290px)));flex:1 0 auto}
 #board.big #drawing{height:var(--diameter);inset:var(--above) 0 var(--below);margin:auto}
 #board.big #caption{bottom:12px;left:18%;width:64%;padding-inline:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #board.big #variants{top:12px;bottom:auto;right:157px}
+/* The caption gets its own line, so it never covers the south crystal. */
+@media(min-height:551px){
+ @container (min-width:781px){
+  #board.big #stage{--below:44px;--diameter:min(100cqw,max(386px,calc(100svh - 326px)))}
+ }
+}
 @container (max-width:780px){
- #board.big #stage{--below:52px}
  #board.big #legend,#board.big #caption{display:none}
  #board.big #variants{bottom:6px;top:auto;right:50%;transform:translateX(50%)}
 }
 @media(orientation:landscape) and (max-height:550px){
- #board.big #stage{--above:0px;--below:0px;--diameter:calc(100svh - 82px)}
+ #board.big #stage{--above:0px;--below:0px}
  #board.big #drawing{inset:0}
  #board.big #caption,#board.big #legend{display:none}
  #board.big #variants{display:grid;top:auto;bottom:6px;left:8px;right:auto;transform:none}
@@ -621,7 +626,6 @@ html{scrollbar-gutter:stable}
  #runBar button,#runBar select{padding:5px 6px}
  #runBar button{min-height:38px}
 }
-#board.big #stage{--diameter:min(100cqw,max(250px,calc(100svh - 428px)))}
 
 .rayPanel{--rayAccent:#7ee3f0;font-variant-numeric:tabular-nums;container-type:inline-size}
 .rayPanel select{min-height:40px}
@@ -1053,7 +1057,7 @@ main.wrap{overflow-anchor:none}
 #board #stage .stageTitle{
  position:static;display:flex;flex-direction:column;align-items:stretch;
  width:auto;min-width:0;max-width:none;pointer-events:auto;min-height:0;
- overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#314762 transparent
+ overflow:visible
 }
 #board #stage #title{
  display:block;flex:none;min-height:27px;padding:0;font-size:clamp(.92rem,3.4cqw,1.19rem);
@@ -1062,8 +1066,8 @@ main.wrap{overflow-anchor:none}
 #title .effectIcon{display:inline-block;vertical-align:middle;width:18px;height:24px;object-fit:contain;margin:-2px 3px 0 0}
 #board #stage #hud{
  display:flex;align-items:flex-end;justify-content:flex-start;flex-flow:column nowrap;gap:4px;
- min-width:0;min-height:0;max-width:100%;overflow:auto;overscroll-behavior:contain;
- padding:0;background:transparent;scrollbar-width:thin;scrollbar-color:#314762 transparent;
+ min-width:0;min-height:0;max-width:100%;overflow:visible;
+ padding:0;background:transparent;
  font-size:.85rem;line-height:1.35;text-align:right;overflow-wrap:anywhere
 }
 #board #stage #hud>*{
@@ -1114,7 +1118,7 @@ main.wrap{overflow-anchor:none}
  #board.withDamage #stage .stageTitle{display:contents}
  #board.withDamage #stage #title{grid-area:1/1}
  #board.withDamage #stage #hud{grid-area:1/2;max-height:var(--cue-h)}
- #board.withDamage #autoTarget{grid-area:2/1/3/3;overflow:auto;scrollbar-width:thin;margin-top:0;align-items:stretch}
+ #board.withDamage #autoTarget{grid-area:2/1/3/3;margin-top:0;align-items:stretch}
  .incoming{font-size:.78rem;padding:2px 4px;line-height:1.34}
  .incoming small{font-size:.95em}
  .incoming .effectIcon{width:15px;height:20px}
@@ -1124,14 +1128,17 @@ main.wrap{overflow-anchor:none}
  #board:not(.withDamage) #stage[data-rows="3"] .stageTop{--hit-h:51px}
  #board:not(.withDamage) #stage[data-rows="2"] .stageTop{--hit-h:49px}
 }
-@media(orientation:landscape) and (max-height:550px){
- #board.big #stage{--diameter:min(50cqw,calc(100svh - 206px));justify-content:center;min-height:var(--diameter)}
+@media(max-width:680px) and (orientation:portrait){
+ #board.big #stage{--diameter:100cqw}
+}
+@media(min-aspect-ratio:5/4){
+ #board.big #stage{--below:0px;--diameter:min(100cqw,calc(100svh - 97px));justify-content:center;min-height:var(--diameter)}
  #board.big #stage .stageTop{display:contents}
- #board.big #stage .stageTitle{display:block;position:absolute;max-width:25%;max-height:calc(100% - 58px);inset:0 auto auto 0;overflow:auto;pointer-events:auto;padding:8px}
+ #board.big #stage .stageTitle{display:block;position:absolute;max-width:calc((100cqw - var(--diameter))/2 + 1cqw);max-height:calc(100% - 58px);inset:0 auto auto 0;pointer-events:auto;padding:8px}
  #board.big #stage #title{padding:0}
  #board.big #stage #drawing{margin:auto}
  #board.big #autoTarget{font-size:.77rem}
- #board.big #stage #hud{position:absolute;top:8px;right:8px;max-width:24%;max-height:calc(100% - 14px)}
+ #board.big #stage #hud{position:absolute;top:8px;right:8px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);max-height:calc(100% - 14px)}
 }
 #casePanel summary b{font:600 .86rem ui-monospace,monospace;color:var(--cyan);padding-right:3px}
 #caseRows{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -1321,9 +1328,69 @@ main.wrap{overflow-anchor:none}
 #copy .signKeys img{object-fit:contain}
 @container(max-width:350px){#copy .signSlot{font-size:.84rem;gap:4px;padding:5px 4px}#copy .signKeys img{width:22px;height:22px}}
 #speedMenu{position:fixed;inset:auto;margin:0;width:min(258px,calc(100vw - 16px));padding:12px 15px;border:1px solid #36506d;border-radius:12px;background:#112236;color:#e2f2ff;box-shadow:0 8px 26px #0009;font-size:14px;font-variant-numeric:tabular-nums}
-#speedMenu label,#speedMenu div{display:flex;justify-content:space-between;align-items:center}
+#speedMenu label,#speedMarks{display:flex;justify-content:space-between;align-items:center}
 #speedValue{color:var(--cyan);font-weight:700}
-#speedMenu div{font-size:11px;color:#b7cde4}
-#speedMenu span{width:22px;text-align:center}
+/* Each mark is centred under the slider position it sets. */
+#speedMarks{margin:-6px -10px -4px}
+#speedMarks button{width:36px;height:34px;font-size:12px;font-weight:500;color:#b7cde4;border-radius:7px}
+#speedMarks button:hover{background:#1c3955;color:#fff}
+#speedMarks button[aria-pressed=true]{color:var(--cyan);font-weight:700;background:#17405a}
+#speedMarks button:focus-visible{outline-offset:-2px}
 #speedRate{width:100%;margin:0;height:34px;accent-color:var(--cyan);cursor:pointer;touch-action:pan-y}
 #transport #speed{min-width:3.45em;font-variant-numeric:tabular-nums}
+
+/* Zooming must always enlarge the field. The playback bar stays pinned to the
+   bottom edge. The settings follow it, so they never take height from the field. */
+#board.big{display:flex;flex-direction:column;height:100dvh;align-self:stretch}
+#board.big>*{flex-shrink:0}
+@media(min-aspect-ratio:5/4){#board.big:has(#chapters:empty) #stage{--diameter:min(100cqw,calc(100svh - 67px))}}
+/* On shorter phones the whole field stays above the playback bar. On the
+   shortest ones the labels also use the empty corners beside the field. */
+@media(max-width:680px) and (max-height:720px) and (orientation:portrait){
+ #board.big #stage{--diameter:min(100cqw,max(88cqw,calc(100svh - 262px)))}
+ #board.big:has(#chapters:not(:empty)) #stage{--diameter:min(100cqw,max(88cqw,calc(100svh - 292px)))}
+}
+@media(max-width:680px) and (max-height:600px) and (orientation:portrait){
+ #board.big #stage{--diameter:min(100cqw,max(300px,calc(100svh - 217px)))}
+ #board.big:has(#chapters:not(:empty)) #stage{--diameter:min(100cqw,max(300px,calc(100svh - 247px)))}
+ #board.big:not(.withDamage) #stage #drawing{margin-top:92px}
+ #board.big:not(.withDamage) #stage .stageTop{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none}
+}
+#board.big #transport{order:1;position:sticky;bottom:0;z-index:6}
+#board.big #runBar{order:2}
+#board.big :is(#damagePanel,#casePanel){order:3}
+
+/* Fold the page header on small windows. The phase and mechanic rows become
+   two menus in the middle of the bar. */
+body>header .head>#foldTop{order:3;flex:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
+#foldTop:hover{border-color:#4e839e;background:#1b334d}
+#foldTop .ico{width:18px;height:18px}
+.compactTop #foldTop .ico{transform:rotate(180deg)}
+#quickNav{display:none}
+.compactTop>header .head{display:grid;grid-template:auto/minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:46px;padding:0}
+.compactTop>header .head>.tools,.compactTop .brand div div,.compactTop #phases,.compactTop .flow{display:none}
+.compactTop>header .head>.brand{grid-area:1/1}
+.compactTop>header .head>.brand>div{min-width:0}
+.compactTop>header .head h1{font-size:1rem;overflow:hidden;text-overflow:ellipsis}
+body.compactTop>header .head>#foldTop{grid-area:1/3;justify-self:end;height:34px}
+.compactTop #quickNav{grid-area:1/2;display:flex;gap:6px}
+#quickNav button{gap:5px;min-height:34px;padding:3px 7px 3px 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd;white-space:nowrap}
+#quickNav button:hover{border-color:#4e839e;background:#1b334d}
+#quickNav b{color:var(--cyan);font:650 .94rem/1.3 Arial}
+#quickNav span{overflow:hidden;text-overflow:ellipsis;max-width:min(30vw,340px);font-size:.92rem}
+#quickNav .ico{flex:none;width:15px;height:15px}
+.compactTop #workspace{margin-top:12px}
+.quickMenu{position:fixed;inset:auto;margin:0;width:max-content;min-width:180px;max-width:calc(100vw - 16px);padding:5px;overflow-y:auto;border:1px solid #36506d;border-radius:12px;background:#112236;color:#e2f2ff;box-shadow:0 8px 26px #0009}
+.quickMenu button{display:flex;justify-content:flex-start;width:100%;min-height:42px;gap:11px;padding:7px 12px;border-radius:7px;color:#d3e1ef;text-align:left;font-size:.95rem}
+#phaseMenu b,#mechMenu span{flex:none;color:#8fa8c4;font:650 .88rem/1.3 Arial}
+.quickMenu button:is(:hover,:focus-visible){background:#1b334d;outline-offset:-2px}
+.quickMenu button.active,.quickMenu button.active :is(b,span){color:var(--cyan)}
+.quickMenu button.active{background:#133d4e}
+#phaseMenu #quickRun{margin-top:5px;border-top:1px solid #2c425a;border-radius:0 0 7px 7px;color:var(--cyan)}
+#quickRun .ico{width:16px;height:16px}
+@media(max-width:700px){#quickNav span{display:none}.compactTop>header .head h1{font-size:clamp(.74rem,3.48vw,1rem);letter-spacing:0}}
+@media(max-width:700px){
+ body>header .head{grid-template-columns:auto 1fr auto auto}
+ body>header .head>#foldTop{grid-area:1/4;width:36px;height:36px}
+ .head .tools>#partySetup{grid-area:2/3/3/5}
+}

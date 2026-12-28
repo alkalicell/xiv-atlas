@@ -248,3 +248,17 @@ article,h2,.positionShot{scroll-margin-top:calc(var(--top-size,112px) + 8px)}
  .signKeys{min-width:22px}
  .signKeys img{width:22px;height:22px}
 }
+
+/* Fold the pinned bar down to one row of phase links. */
+.links #foldTop{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
+#foldTop .ico{width:18px;height:18px}
+.compact #foldTop .ico{transform:rotate(180deg)}
+.top.compact .wrap{display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
+.top.compact .links{display:block;height:auto;padding:4px 0}
+.top.compact .links>:not(#foldTop),.top.compact #comparison{display:none}
+.top.compact .tabs{flex:1;min-width:0}
+@media(max-width:700px){
+ .links{grid-template-columns:auto 1fr auto auto}
+ .links #foldTop{grid-area:1/4}
+ .links .download{grid-area:2/3/3/5}
+}

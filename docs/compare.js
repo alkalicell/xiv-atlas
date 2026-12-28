@@ -34,6 +34,22 @@
  function measure(){
   document.documentElement.style.setProperty('--top-size',top.offsetHeight+'px')
  }
+ // Folded, the pinned bar keeps only the phase links and this button.
+ const foldTop=$('foldTop')
+ function setFold(value){
+  const label=value?'展開頂部選單':'收合頂部選單'
+  top.classList.toggle('compact',value)
+  foldTop.setAttribute('aria-expanded',String(!value))
+  foldTop.setAttribute('aria-label',label)
+  foldTop.title=label
+  measure()
+ }
+ foldTop.onclick=()=>{
+  const value=!top.classList.contains('compact')
+  setFold(value)
+  save('omega-compact-top',value?'1':'0')
+ }
+ setFold(read('omega-compact-top')==='1')
  if('ResizeObserver' in window)new ResizeObserver(measure).observe(top)
  function render(value,keep){
   const current=keep&&[...document.querySelectorAll('article,.positionShot')].find(el=>el.offsetHeight&&el.getBoundingClientRect().bottom>top.offsetHeight)

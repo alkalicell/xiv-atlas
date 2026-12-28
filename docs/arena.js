@@ -94,7 +94,8 @@ function linkedPlayers(pic,positions,f){
  const p=typeof a==='number'?positions[a]:a,q=positions[b]
  if(kind==='party')return line(p,q,'#ccf4ff',5,.17)+line(p,q,'#effaff',2.25,.74)
  if(kind==='blade')return tether(p,q,'#ffad52')
- if(kind==='blast')return tether(p===O?between(p,q,Math.min(1,37/Math.max(1,Math.hypot(...q)))):p,q)
+ // Links are drawn above the boss, so start this one on the edge of its icon.
+ if(kind==='blast')return tether(p===O?between(p,q,Math.min(1,22/Math.max(1,Math.hypot(...q)))):p,q)
  return patchLine(p,q,kind,pic.now,live)
  }).join('')
 }
@@ -712,7 +713,8 @@ function autoIcons(pic,P){
   const tank=solarRound(id==='omega'?'sworld':id).second
   return P.map(([x,y],i)=>i===tank?[x,y-Math.max(0,35-spanOf(P[i],P[2]))]:P[i])
  }
- if(rayIds.includes(id))return P
+ // P6 swings hit the two tanks, never the six stacked behind them.
+ if(rayIds.includes(id)||p6Swings.includes(id))return P
  if(id==='oworld'){
   const progress=1-ramp(now,233.14,237.4)
   const layout=P.map(([x,y],i)=>[x+partyOffsets[i][0]*progress,y+partyOffsets[i][1]*progress])
@@ -760,11 +762,9 @@ function headCues(pic,pos,groups,mini){
  let out=''
  for(const i of ids){
   const group=groups.find(([members])=>members.includes(i))?.[0]||[i]
-  const signs=group.filter(n=>ids.includes(n))
   const focus=follow<0||mini||group.includes(follow)
   const [x,y]=pos[i]
   let art=''
-  const many=signs.length>1
   const second=!!symbolColor[pic.badges[i]]||exchange.includes(i)
   const high=Math.max(-224-y,(second?-49:-33)-8*enter)
   const name=kind==='flare'?'核爆':kind==='stack'?'分攤':'波動炮'
@@ -783,9 +783,8 @@ function headCues(pic,pos,groups,mini){
    if(queue<.5&&halo<.64)art+='<ellipse cy="'+(h+4)+'" rx="'+(8+18*halo)+'" ry="'+(4+9*halo)+'" fill="none" stroke="#ff9354" stroke-width="2" opacity="'+(.85*(1-halo/.64))+'"/>'
    art+='<g opacity="'+(mini?1:.79+.21*light)+'">'+cueImage(kind,0,h,(28+2*light)*shrink,(wave?27:32)*shrink)+'</g>'
   }else{
-   const y0=Math.max(-220-y,high-7)
-   const size=(many?45:51)+(mini?0:4*light)
-   art=ffSign('player-prox',[0,y0],size)
+   // The three arrows surround the role tile, or the shared party tile.
+   art=ffSign('player-prox',O,82+(mini?0:6*light))
   }
   out+='<g data-cue="'+kind+'" data-owner="'+roles[i]+'" '+(kind==='wave'?'data-wave-target="'+i+'" ':'')+'opacity="'+((focus?1:.76)*still)+'"><title>'+roles[i]+' '+name+'</title>'+g([x,y],art)+'</g>'
  }
@@ -962,6 +961,10 @@ function limitPlan(k,v){
  const tanks=angles.map(a=>pt(a+(k===1&&!v?-25:25),193))
  return {sources,tanks,angles}
 }
+
+// The party stands just south of the real M, so his token and shield stay
+// visible. Lean away from the shield clone to clear its 5 m splash.
+const guardStack=v=>[v?20:-20,42]
 
 const sigmaPairs=[[2,3],[0,1],[4,5],[6,7]],sigmaTargets=[2,3,4,5,1,7]
 function sigmaSpots(k){
@@ -2028,12 +2031,14 @@ function p2Protection(m,f,now,v){
  const wing='<path d="M-17 27 L-33 13 -37 -19 -27 -28 -29 9Z" fill="#162945" fill-opacity=".9" stroke="#bbdfff" stroke-width="1.6" stroke-linejoin="round"/>'+
   '<path d="M-27 -28 -37 -19 -33 13 -17 27 M-34 5 -22 1" fill="none" stroke="#f2fcff" stroke-width="2.6" stroke-linejoin="round"/>'
  const shield=g(m,'<g data-guard="M" transform="translate(0 '+(1-lift)*7+')">'+wing+'<g transform="scale(-1 1)">'+wing+'</g></g>')
+ // The dashed line shows whom M is guarding. It ends short of both tokens.
+ const guard=line(offset(m,0,-31),offset(f,0,29),'#a3d9ff',2.6,.9*lift,'5 6').replace('<path ','<path data-guard-line="F" ')
  // Put the label opposite the north sword so its tether never crosses the text.
  const side=v?1:-1
  const immune=g(f,'<g data-enemy="true" data-invulnerable="F">'+
   '<path transform="scale('+side+' 1)" d="M22 -14 H66 Q74 -14 74 -6 V6 Q74 14 66 14 H22Z" fill="#112743" stroke="#a3d9ff" stroke-width="1.6"/>'+
   txt([48*side,0],'無敵','#ecfaff',16)+circle(O,23.5,'#a3d9ff',2.8,'#112743')+txt(O,'F','#ecfaff',20)+'</g>')
- return shield+immune
+ return guard+shield+immune
 }
 // Enemy nameplate. The cast fill advances with game time, independent
 // of playback speed, frame rate, step changes, and targetability.
@@ -2464,7 +2469,7 @@ function picture(id,s,k,v,f,relayStill=false){
   const sides=[-1,1]
   const hold=sides.map(dir=>pt(bearing+dir*31,7.65*unit))
   const age=now-106.7
-  const party=between([0,-sign*73*.33],O,elapsed(97.8,98.57))
+  const stack=guardStack(v),party=walk([0,-sign*73*.33],stack,now,97.8)
   on(rest,rest.map(()=>party))
   for(const i of [0,1]){
    const a=angleOf(tanks[i]),dir=sides[i],end=bearing+dir*31
@@ -2481,7 +2486,7 @@ function picture(id,s,k,v,f,relayStill=false){
      P[i]=pt(edge,radius*unit)
     }else{
      const arc=end+dir*21*ramp(age,.12,.86)
-     P[i]=pt(arc,(7.65+.59*ramp(age,.12,.73))*(1-ramp(age,.86,2.31))*unit)
+     P[i]=between(pt(arc,(7.65+.59*ramp(age,.12,.73))*unit),stack,ramp(age,.86,2.31))
     }
    }
   }
@@ -2493,16 +2498,16 @@ function picture(id,s,k,v,f,relayStill=false){
    if(age>=.41)core+=boss(hold[hit],'M',red)
    else core+=boss(shield,'M 盾',red)
 
-   fx+=flareImpact(O,now-109.7)
-   if(pulse(110,.7))fx+=halo(O,6*unit,gold)
+   fx+=flareImpact(stack,now-109.7)
+   if(pulse(110,.7))fx+=halo(stack,6*unit,gold)
   }
 
  }else{
   // M's protection drops when he dies. Move into range of F without
   // teleporting the rear group or imposing a return to centre before the kill.
-  const melee=[0,1,4,5],back=[2,3,6,7],north=walk(O,[0,-5.4*unit],now,p2Finish.male+.1)
-  P=all.map(i=>melee.includes(i)?north:O)
-  if(spanOf(north,O)<1e-6)groups.push([all,'8人',cyan])
+  const melee=[0,1,4,5],back=[2,3,6,7],stack=guardStack(v),north=walk(stack,[0,-5.4*unit],now,p2Finish.male+.1)
+  P=all.map(i=>melee.includes(i)?north:stack)
+  if(spanOf(north,stack)<1e-6)groups.push([all,'8人',cyan])
   else groups.push([melee,'4人',cyan],[back,'4人',cyan])
   if(pulse(120.3,.86))fx+=halo(O,20*unit,purple)
   front+=p2Burn(now)
