@@ -28,7 +28,7 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 [各機制的判定站位、原圖與影片時間](POSITIONS.md)
 
 - `docs/guide.js` 包含攻略、判定時間和說明。`docs/brief.js` 是精簡版的優先級與站位，修改攻略時兩邊都要更新。`docs/arena.js` 處理每位隊員的座標、線與場地判定。
-- `docs/effects.js` 控制減益與斷線提示，並以 `damageRows` 和 `damageBook` 產生承傷對象與減傷門檻。`docs/app.js` 處理播放和介面。`docs/names.js` 處理招式名稱。
+- `docs/effects.js` 控制減益與斷線提示，並以 `damageRows` 和 `damageBook` 產生承傷對象與減傷門檻。`docs/app.js` 處理播放和介面。`docs/names.js` 處理招式名稱。`docs/topbar.js` 控制兩個頁面的置頂欄，離開頁面頂端時縮成一列，回到頂端再展開。
 - 攻略比較表與一圖流的「比較差別」共用 `positionShots` 的定格時間與場景參數。首領讀條採用 `enemyWindows` 的階段時間。來源與素材說明見站內「攻略來源」及 [credits.txt](docs/credits.txt)。
 
 動畫依原攻略、選定影片畫面和示例腳本整理。隨機點名、非指定距離及連續走位採用其中一種可行示例。

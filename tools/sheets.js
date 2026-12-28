@@ -100,7 +100,7 @@ function build(k){
   if(part===p)return
   part=p;phaseAnchors.push(y)
   makeField(p)
-  defs+=prefix(stub['#defs'].innerHTML+'<g id="floor">'+stub['#floor'].innerHTML+'</g>'+(p===5?'<g id="floorTurned">'+turnedFloor(monitorTurn())+'</g>':''),'p'+p)
+  defs+=prefix(stub['#defs'].innerHTML+'<g id="floor">'+stub['#floor'].innerHTML+'</g>'+(p===5?[1,3].map(turn=>'<g id="floorTurn'+turn+'">'+turnedFloor(turn)+'</g>').join(''):''),'p'+p)
   chunks.push(box(0,y,W,98,k===1?'#452620':lily?'#103443':'#292747'),label(35,67,'P'+p,52,accent),label(143,65,phases[p-1],44,white),fmt(959,y+63,title,28,accent,'end'))
   y+=98
  }
@@ -111,11 +111,11 @@ function build(k){
   tvLeft=id==='tv'&&w&&w!==3?tvExample(w):tvDefault
   const pic=scenePose(id,s,k,v,f)
   if(id==='tv'&&w&&w!==3)pic.onlyScreen=2
-  return pic
+  return id==='oworld'?monitorUp(pic):pic
  }
  const diagram=(id,s,v,f,w,cx)=>{
   const pic=capture(id,s,v,f,w)
-  const body='<use href="#floor"/>'+stillLayers(pic,f)
+  const body=floorFor(pic.turn)+stillLayers(pic,f)
   return g([cx,y+343],'<g transform="scale(.94)">'+prefix(body,'p'+part)+'</g>')
  }
  const rayRow=(id,emit=row)=>{
@@ -191,7 +191,7 @@ function build(k){
   lines.forEach((str,j)=>chunks.push(label(51,610+gap+j*43,str,fit(str,886,28),j===0?white:fade)))
   blocks.push({p:item.p,id,name,ix,lines,effects,hasSigns:!!signs,frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
    const pic=capture(id,s,v,f,w)
-   const svg=prefix('<use href="#floor"/>'+stillLayers(pic,f),'p'+part)
+   const svg=prefix(floorFor(pic.turn)+stillLayers(pic,f),'p'+part)
    return {cap,url:path(id,s,v,w,f),svg}
   })})
   y+=h-inset
@@ -446,7 +446,8 @@ function build(k){
  row('oworld',[['王電視照東',0,0,.85],['電視命中 D1、D2',1,0,.18]],[
   ['攻擊 1、2 吃電視，不接世界。遠世界右內，近世界後內。',
    '本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。',
-   '王電視換邊時只換東西，南北不變。'][k]
+   '王電視換邊時只換東西，南北不變。'][k],
+  '圖以電視側朝上。'
  ],'Ω　王電視分標')
  row('oworld',[['三傳・遠近世界起點',1,0,.02],['三傳・兩次傳遞',1,0,.79]],[
   ['面向電視，遠世界右內、近世界後內。攻擊 3、4 接遠世界。',
@@ -540,7 +541,7 @@ function sheetComparisons(id){
  const [sign,relay]=shots
  return [[sheetNames[sign[0]],(id==='olast'?relay:sign)[1],...sign.slice(2),true]]
 }
-const floorFor=(id,merged)=>'<use href="#floor'+(merged&&id==='oworld'?'Turned':'')+'"/>'
+const floorFor=turn=>'<use href="#floor'+(turn?'Turn'+turn:'')+'"/>'
 function positionsEdition(k,key,title,accent,defs){
  const groups={},parts=[]
  let y=140
@@ -549,14 +550,14 @@ function positionsEdition(k,key,title,accent,defs){
   const shots=data.filter(it=>it.p===p).flatMap(({id})=>sheetComparisons(id).map(([label,time,v,captions,merged],n)=>{
    const pose=timeMap(id,time,true),step=Math.floor(pose)
    const href='./#m='+id+'&g='+k+'&step='+(step+1)+'&v='+v+'&at='+(pose-step)
-   const svg=prefix(floorFor(id,merged)+positionDiagram(id,time,k,v,merged),'p'+p)
+   const svg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,k,v,merged),'p'+p)
    // Compare the actual slot assignments. Identical captions share one
    // layout, even when the example players happened to roll different jobs.
    const round=!n&&p5Assignments[id]?id:null
    const peers=captions.map((other,g)=>{
     if(other===captions[k])return ''
     const peerHref=href.replace('&g='+k+'&','&g='+g+'&')
-    const peerSvg=prefix(floorFor(id,merged)+positionDiagram(id,time,g,v,merged),'p'+p)
+    const peerSvg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,g,v,merged),'p'+p)
     return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'
    }).join('')
    return {label,n,id,href,svg,round,printed:round&&printSigns(round,k,true),note:captions[k],peers,diff:positionDifference(captions,k)}
@@ -624,7 +625,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
   if(id==='omega'&&s===1){
    art=art.replace(omegaClones(omegaActive().rounds[1],false),'')
   }
-  return prefix('<use href="#floor"/>'+art,'p5')
+  return prefix(floorFor(pic.turn)+art,'p5')
  }
  for(let m=0;m<4;m++)for(let w=0;w<4;w++)for(let axis=0;axis<2;axis++){
   for(let n=0;n<2;n++){
@@ -673,6 +674,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
  <label>對照攻略<select id="secondGuide" aria-label="對照攻略"></select></label>
  <span id="pairCount" role="status"></span>
 </div></div></div>
+<script src="topbar.js"></script>
 <main class="wrap"><header><small>最終幻想 XIV　/　絕境戰</small><h1>歐米茄絕境驗證戰</h1>${posterLinks}<p>基本順位　H1 → MT → ST → D1 → D2 → D3 → D4 → H2</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button><a href="${src}" target="_blank" rel="noreferrer">${k===0?'りりど巨集':'攻略原文'} ↗</a>${k===0?' <a href="https://youtu.be/u8WJpR5TIak" target="_blank" rel="noreferrer">Δ ハムカツ ↗</a> <a href="https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/" target="_blank" rel="noreferrer">Σ 22.5° ↗</a>':''}</header>${flow}<p class="credit">P3、P4 地板取自 Tuufless。外緣與其他場地取自莫古力攻略組一圖流。雙股連線依實戰以向量繪製。箭頭、擊退及核爆使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自 XIVAPI，隊員標記取自 FFXIV Online Wiki。FINAL FANTASY XIV © SQUARE ENIX。</p><footer>${title}　/　非官方繁中圖解　<a href="#top">回頁首 ↑</a></footer></main>
 <script>
 function updateTanks(data){
@@ -822,7 +824,7 @@ zoom.onclick=()=>{const big=document.body.classList.toggle('big');zoom.setAttrib
 const heads=[...document.querySelectorAll('h2')],links=[...document.querySelectorAll('.tabs a')]
 function track(){
  let current=0
- heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<document.querySelector('.top').offsetHeight+26)current=i})
+ heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<topBar.min+26)current=i})
  links.forEach((a,i)=>a.classList.toggle('here',i===current))
 }
 addEventListener('scroll',track,{passive:true});track()

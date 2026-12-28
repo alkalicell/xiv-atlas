@@ -298,7 +298,7 @@ function adjustTV(button){
  sync()
  const target=atHit?'[data-tvsnap]':'[data-isolate="'+x.isolate+'"]'
  $(target)?.focus({preventScroll:true})
- if(window.innerWidth<=940&&$('#field').getBoundingClientRect().top<0)$('#workspace').scrollIntoView({block:'start'})
+ if(window.innerWidth<=940&&$('#field').getBoundingClientRect().top<topBar.min)$('#workspace').scrollIntoView({block:'start'})
 }
 // Same assignments as the moving tokens and the three posters.
 const rankIcon=(src,alt,klass='')=>`<img width="27" height="27" class="${klass}" src="${fileAt(src)}" title="${alt}" alt="${alt}">`
@@ -624,7 +624,7 @@ function renderMethods(){
 }
 function revealField(){
  // A choice below the player can otherwise restart the animation off screen.
- if(!full&&$('#field').getBoundingClientRect().top<0)$('#workspace').scrollIntoView({block:'start'})
+ if(!full&&$('#field').getBoundingClientRect().top<topBar.min)$('#workspace').scrollIntoView({block:'start'})
 }
 function changeMethod(k,force=false){
  if(method===k||!force&&activeGroup().includes(k))return
@@ -1293,7 +1293,6 @@ function action(a){
  case 'zoom':full=!full;stageHeading();placeCases();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full);$('#board').scrollTop=0
  $('#fullscreen').innerHTML=icon(full?'close':'zoom');$('#fullscreen').title=full?'收合戰術圖':'放大戰術圖';$('#fullscreen').setAttribute('aria-label',$('#fullscreen').title)
  $$('.wrap.head,#phases,.flow,#info,#compare,#browse,footer').forEach(e=>e.inert=full);break
- case 'foldTop':setFold(!document.body.classList.contains('compactTop'),true);break
  case 'close':modal.close();break
  default:openModal(a)
  }
@@ -1352,15 +1351,6 @@ document.addEventListener('click',e=>{
 })
 modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()})
 document.addEventListener('change',e=>{if(e.target.matches('[data-replace-tv]'))changeTVs(e.target)})
-function setFold(value,persist){
- const label=value?'展開頂部選單':'收合頂部選單',button=$('#foldTop')
- document.body.classList.toggle('compactTop',value)
- button.setAttribute('aria-expanded',String(!value))
- button.setAttribute('aria-label',label)
- button.title=label
- if(persist)try{localStorage.setItem('omega-compact-top',value?'1':'0')}catch{}
-}
-try{setFold(localStorage.getItem('omega-compact-top')==='1')}catch{}
 for(const menu of $$('.quickMenu')){
  const opener=$(`[popovertarget="${menu.id}"]`)
  const place=()=>{

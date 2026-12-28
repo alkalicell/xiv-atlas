@@ -6,14 +6,14 @@
  const keys=['lily','moogle','tuufless']
  const primary=pages.findIndex(a=>a.hasAttribute('aria-current'))
  const panel=$('comparison'),toggle=$('foldShared'),other=$('secondGuide')
- const top=document.querySelector('.top'),download=document.querySelector('.download')
+ const download=document.querySelector('.download')
  const sections=[...document.querySelectorAll('.positionShot')]
  const phases=[...document.querySelectorAll('h2[id^="p"]')]
  const url=new URL(location.href)
  const target=$(url.hash.slice(1))
  const preference='omega-comparison-'+keys[primary]
  const phaseOf=el=>phases.filter(h=>h.compareDocumentPosition(el)&4).at(-1)
- const currentPhase=()=>phases.filter(h=>h.getBoundingClientRect().top<top.offsetHeight+26).at(-1)
+ const currentPhase=()=>phases.filter(h=>h.getBoundingClientRect().top<topBar.min+26).at(-1)
  const read=key=>{try{return localStorage.getItem(key)}catch{return null}}
  const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}}
  const valid=n=>n>=0&&n<pages.length&&n!==primary
@@ -31,28 +31,8 @@
   h.after(p)
   return p
  })
- function measure(){
-  document.documentElement.style.setProperty('--top-size',top.offsetHeight+'px')
- }
- // Folded, the pinned bar keeps only the phase links and this button.
- const foldTop=$('foldTop')
- function setFold(value){
-  const label=value?'展開頂部選單':'收合頂部選單'
-  top.classList.toggle('compact',value)
-  foldTop.setAttribute('aria-expanded',String(!value))
-  foldTop.setAttribute('aria-label',label)
-  foldTop.title=label
-  measure()
- }
- foldTop.onclick=()=>{
-  const value=!top.classList.contains('compact')
-  setFold(value)
-  save('omega-compact-top',value?'1':'0')
- }
- setFold(read('omega-compact-top')==='1')
- if('ResizeObserver' in window)new ResizeObserver(measure).observe(top)
  function render(value,keep){
-  const current=keep&&[...document.querySelectorAll('article,.positionShot')].find(el=>el.offsetHeight&&el.getBoundingClientRect().bottom>top.offsetHeight)
+  const current=keep&&[...document.querySelectorAll('article,.positionShot')].find(el=>el.offsetHeight&&el.getBoundingClientRect().bottom>topBar.min)
   const phase=currentPhase()
   const id=current?.id?.replace(/^pos-/,'').split('-')[0]
   active=value
@@ -87,7 +67,7 @@
    if(address.hash&&!/^#p[1-6]$/.test(address.hash))address.hash=focus?.id||phase?.id||''
   }
   try{history.replaceState(null,'',address)}catch{}
-  measure()
+  topBar.measure()
   if(keep&&phase)(focus||phase).scrollIntoView({block:'start'})
   document.dispatchEvent(new Event('editionchange'))
  }

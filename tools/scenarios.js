@@ -103,6 +103,16 @@ for(const k of [0,1,2]){
    const art=positionDiagram('oworld',244.8,k,0,true)
    assert(all.every(i=>art.includes('translate('+spinPoint(P[i],turn)+')')),'turned plates '+k+tv)
    assert.equal(art.includes('>北<'),k===2)
+   // Every frame of the full sheet turns with its floor, blasts included.
+   for(const [s,f] of [[0,.85],[1,.18],[1,.02],[1,.79]]){
+    const pic=scenePose('oworld',s,k,0,f),still=stillLayers(monitorUp(pic),f)
+    assert(all.every(i=>still.includes('translate('+spinPoint(pic.P[i],turn)+')')),'full sheet plates '+k+tv+s+f)
+    assert(still.includes('<g clip-path="url(#clip)" transform="rotate('+90*turn+')">'))
+    if(f===.79)for(const [n,start] of worldOrder('oworld',k).slice(4,6).entries())for(const [j,i] of worldHops(pic.P,start,!!n).entries()){
+     const [x,y]=spinPoint(pic.P[i],turn)
+     assert(still.includes('data-blast="'+(n?'far':'near')+'" data-hit="'+i+'"><circle cx="'+x+'" cy="'+y+'" r="'+(j?4:8)*unit+'"'))
+    }
+   }
    assert.equal((turnedFloor(turn).match(/data-waymark/g)||[]).length,8)
   }
   omegaCode=base

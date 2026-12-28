@@ -23,13 +23,16 @@
 <button type="button" id="quickPhase" popovertarget="phaseMenu"><b></b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <button type="button" id="quickMech" popovertarget="mechMenu"><b></b><span></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
-<button type="button" id="foldTop" data-act="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+<button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
 </div></header>
+<script src="topbar.js"></script>
 <div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
 <div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
 <main class="wrap">
+<div class="topRows"><div>
 <nav id="phases" aria-label="戰鬥階段"></nav>
 <div class="flow"><nav id="mechs" aria-label="機制流程"></nav><button id="runAll" aria-pressed="false" title="從 P1 播放至 P6 結束">P1–P6 連播</button></div>
+</div></div>
 <div id="workspace">
 <section id="board" class="card" aria-label="跑位動畫">
 <div id="runBar">

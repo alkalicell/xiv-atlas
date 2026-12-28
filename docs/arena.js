@@ -506,7 +506,7 @@ function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
  const relay=landed||merged&&!!relayStep[id]
- const art=landed?picture(id,pic.step,k,v,f,true).art:pic.art
+ const art=turnedArt(landed?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
  const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaTurnLabel(v):''
  const chains=relay?relayChains(P,id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)):[]
  // Show who had held the beetle's lines, already spent by this moment.
@@ -514,20 +514,22 @@ function stillLayers(pic,f,merged=false){
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
  return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+drawPartyMembers(pic,P,true,true)
 }
-// Clockwise quarter turns that put the side facing the monitor on top, the
-// way the beetle's side already is for the fourth relay.
+// The sheets put the side facing the monitor on top for the third relay, the
+// way the beetle's side already is for the fourth. Turns are clockwise quarters.
 const monitorTurn=()=>omegaActive().tv?1:3
+const monitorUp=(pic,turn=monitorTurn())=>({...pic,turn,P:pic.P.map(p=>spinPoint(p,turn))})
+function turnedArt(art,{turn,k}){
+ if(!turn)return art
+ // Only the effects have a direction. The monitor now points up, so the cast
+ // bar moves below the boss. Tuufless names the outer spots by true north.
+ return art.replace('<g clip-path="url(#clip)">','<g clip-path="url(#clip)" transform="rotate('+90*turn+')">')
+  .replace(/(data-cast="探測式波動炮"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47])+
+  (k===2?tag(spinPoint([0,-226],turn),'北',cyan):'')
+}
 const turnedFloor=turn=>'<g transform="rotate('+90*turn+')"><use href="#ground"/></g>'+marks.map((m,i)=>way(m,i,turn)).join('')
 function positionDiagram(id,time,k,v,merged=false){
  let pic=fightScripts[id].at(time,k,v)
- if(merged&&id==='oworld'){
-  const turn=monitorTurn()
-  // The monitor now points up, so the cast bar moves below the boss.
-  const art=pic.art.replace(/(data-cast="探測式波動炮"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47])
-  pic={...pic,turn,art,P:pic.P.map(p=>spinPoint(p,turn))}
-  // Tuufless names the outer spots by true north.
-  if(k===2)pic.art+=tag(spinPoint([0,-226],turn),'北',cyan)
- }
+ if(merged&&id==='oworld')pic=monitorUp(pic)
  const f=timeMap(id,time,true)-pic.step
  return stillLayers(pic,f,merged)
 }

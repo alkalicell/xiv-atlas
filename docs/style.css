@@ -168,7 +168,6 @@ th,td{padding:12px}#transport{gap:16px}
 .coords{display:grid;grid-template-columns:.65fr 1fr 1fr;text-align:right;font-variant-numeric:tabular-nums;font-size:.91rem}
 .coords>*{border-bottom:1px solid var(--seam);padding:5px 2px}.coords>:nth-child(3n+1){text-align:left}
 .footerNav{display:flex;gap:24px}.footerNav button{min-height:42px}
-#workspace{scroll-margin-top:12px}
 @media(min-width:941px){
  #board{max-height:min(820px,95dvh);min-height:515px;align-self:stretch;position:sticky;top:12px}
  #board.big{max-height:none;min-height:0;position:fixed;top:0}
@@ -220,7 +219,7 @@ th,td{padding:12px}#transport{gap:16px}
  .flow{gap:6px;font-size:.9rem;margin-bottom:9px}
  .flow>button{font-size:0;gap:0;min-width:40px;height:40px;border-radius:6px;padding:0}
  #mechs button{padding-block:11px;gap:6px}#mechs button span{font-size:.73rem}
- #workspace{gap:9px;display:flex;flex-direction:column;scroll-margin-top:6px}
+ #workspace{gap:9px;display:flex;flex-direction:column}
  .card{border-radius:10px}
  #stage{min-height:calc(min(100vw - 24px,49svh) + 86px)}
  .stageTitle{left:13px;top:11px;max-width:calc(100% - 125px)}
@@ -1334,26 +1333,43 @@ main.wrap{overflow-anchor:none}
 #board.big #runBar{order:2}
 #board.big :is(#damagePanel,#casePanel){order:3}
 
-/* Fold the page header on small windows. The phase and mechanic rows become
-   two menus in the middle of the bar. */
+/* topbar.js keeps the header on screen. Away from the top of the page it
+   shrinks to one row, where two menus stand in for the phase and mechanic
+   rows. The page keeps the room of the whole header. */
+:root{--bar-min:47px;--bar-full:75px;--bar-time:.26s;--bar-ease:cubic-bezier(.3,.7,.2,1)}
+body{padding-top:var(--bar-full)}
+body>header{position:fixed;inset:0 0 auto;z-index:9;height:var(--bar-full);overflow:clip;background:#0c1220fa}
+.barFolded>header{height:var(--bar-min);box-shadow:0 5px 18px #0007}
 body>header .head>#foldTop{order:3;flex:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
 #foldTop:hover{border-color:#4e839e;background:#1b334d}
 #foldTop .ico{width:18px;height:18px}
-.compactTop #foldTop .ico{transform:rotate(180deg)}
-#quickNav{display:none}
-.compactTop>header .head{display:grid;grid-template:auto/minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:46px;padding:0}
-.compactTop>header .head>.tools,.compactTop .brand div div,.compactTop #phases,.compactTop .flow{display:none}
-.compactTop>header .head>.brand{grid-area:1/1}
-.compactTop>header .head>.brand>div{min-width:0}
-.compactTop>header .head h1{font-size:1rem;overflow:hidden;text-overflow:ellipsis}
-body.compactTop>header .head>#foldTop{grid-area:1/3;justify-self:end;height:34px}
-.compactTop #quickNav{grid-area:1/2;display:flex;gap:6px}
+.barFolded #foldTop{transform:translateY(var(--lift,0px)) scale(.9)}
+.barFolded #foldTop .ico{transform:rotate(180deg)}
+body>header h1{transform-origin:left center}
+.barFolded>header h1{transform:translateY(var(--lift,0px)) scale(.68)}
+.barFolded>header :is(.brand div div,.tools>*){opacity:0;visibility:hidden}
+#quickNav{position:absolute;top:0;left:50%;height:calc(var(--bar-min) - 1px);display:flex;align-items:center;gap:6px;transform:translate(-50%,12px);opacity:0;visibility:hidden}
+.barFolded #quickNav{transform:translate(-50%,0);opacity:1;visibility:visible}
+.topRows{display:grid;grid-template-rows:minmax(0,1fr)}
+.topRows>div{min-width:0;min-height:0;overflow:clip;margin-inline:-6px;padding-inline:6px}
+/* Folded by hand at the very top, the rows below the header go as well. */
+.barManual{padding-top:var(--bar-min)}
+.barManual .topRows{grid-template-rows:minmax(0,0fr);opacity:0;visibility:hidden}
+.barManual #workspace{margin-top:12px}
+.barReady,.barReady>header,.barReady .topRows,.barReady #workspace,.barReady>header :is(h1,.brand div div,.tools>*,#quickNav,#foldTop,#foldTop .ico){
+ transition-duration:var(--bar-time);transition-timing-function:var(--bar-ease)
+}
+.barReady{transition-property:padding-top}
+.barReady>header{transition-property:height,box-shadow}
+.barReady .topRows{transition-property:grid-template-rows,opacity,visibility}
+.barReady #workspace{transition-property:margin-top}
+.barReady>header :is(h1,.brand div div,.tools>*,#quickNav,#foldTop,#foldTop .ico){transition-property:transform,opacity,visibility,background-color,border-color}
+#workspace{scroll-margin-top:calc(var(--bar-min) + 12px)}
 #quickNav button{gap:5px;min-height:34px;padding:3px 7px 3px 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd;white-space:nowrap}
 #quickNav button:hover{border-color:#4e839e;background:#1b334d}
 #quickNav b{color:var(--cyan);font:650 .94rem/1.3 Arial}
 #quickNav span{overflow:hidden;text-overflow:ellipsis;max-width:min(30vw,340px);font-size:.92rem}
 #quickNav .ico{flex:none;width:15px;height:15px}
-.compactTop #workspace{margin-top:12px}
 .quickMenu{position:fixed;inset:auto;margin:0;width:max-content;min-width:180px;max-width:calc(100vw - 16px);padding:5px;overflow-y:auto;border:1px solid #36506d;border-radius:12px;background:#112236;color:#e2f2ff;box-shadow:0 8px 26px #0009}
 .quickMenu button{display:flex;justify-content:flex-start;width:100%;min-height:42px;gap:11px;padding:7px 12px;border-radius:7px;color:#d3e1ef;text-align:left;font-size:.95rem}
 #phaseMenu b,#mechMenu span{flex:none;color:#8fa8c4;font:650 .88rem/1.3 Arial}
@@ -1362,9 +1378,16 @@ body.compactTop>header .head>#foldTop{grid-area:1/3;justify-self:end;height:34px
 .quickMenu button.active{background:#133d4e}
 #phaseMenu #quickRun{margin-top:5px;border-top:1px solid #2c425a;border-radius:0 0 7px 7px;color:var(--cyan)}
 #quickRun .ico{width:16px;height:16px}
-@media(max-width:700px){#quickNav span{display:none}.compactTop>header .head h1{font-size:clamp(.74rem,3.48vw,1rem);letter-spacing:0}}
 @media(max-width:700px){
  body>header .head{grid-template-columns:auto 1fr auto auto}
  body>header .head>#foldTop{grid-area:1/4;width:36px;height:36px}
+ #quickNav span{display:none}
+ .barFolded>header h1{transform:translateY(var(--lift,0px)) scale(.8)}
  .head .tools>#partySetup{grid-area:2/3/3/5}
+}
+/* On phones the menus sit beside the button, clear of the title. */
+@media(max-width:374px){.barFolded>header h1{transform:translateY(var(--lift,0px)) scale(.7)}}
+@media(max-width:480px){
+ #quickNav{left:auto;right:54px;transform:translateY(12px)}
+ .barFolded #quickNav{transform:none}
 }

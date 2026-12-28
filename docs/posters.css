@@ -183,7 +183,7 @@ article{scroll-margin-top:108px}
 .positionShot svg{width:100%;max-width:580px;display:block}
 .positionShot strong{color:#e1edfa;font-size:.97rem;line-height:1.48;overflow-wrap:anywhere;text-wrap:balance}
 .foldCommon.big .positionShot{grid-template-columns:minmax(0,1fr)}
-article,h2,.positionShot{scroll-margin-top:calc(var(--top-size,112px) + 8px)}
+article,h2,.positionShot{scroll-margin-top:calc(var(--bar-min) + 8px)}
 @media(max-width:640px){
  #comparison{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:end;padding:6px 0 8px}
  #comparison label{display:grid;gap:2px;font-size:.77rem;min-width:0}
@@ -249,14 +249,27 @@ article,h2,.positionShot{scroll-margin-top:calc(var(--top-size,112px) + 8px)}
  .signKeys img{width:22px;height:22px}
 }
 
-/* Fold the pinned bar down to one row of phase links. */
+/* topbar.js: away from the top of the page the bar shrinks to its row of
+   phase links. The page keeps the room of the whole bar. */
+:root{--bar-min:47px;--bar-full:115px;--bar-time:.26s;--bar-ease:cubic-bezier(.3,.7,.2,1)}
+body{padding-top:var(--bar-full)}
+.barManual{padding-top:var(--bar-min)}
+.top{position:fixed;inset:0 0 auto;height:var(--bar-full);overflow:clip}
+.barFolded .top{height:var(--bar-min);box-shadow:0 5px 18px #0007}
 .links #foldTop{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
 #foldTop .ico{width:18px;height:18px}
-.compact #foldTop .ico{transform:rotate(180deg)}
-.top.compact .wrap{display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
-.top.compact .links{display:block;height:auto;padding:4px 0}
-.top.compact .links>:not(#foldTop),.top.compact #comparison{display:none}
-.top.compact .tabs{flex:1;min-width:0}
+.barFolded #foldTop{transform:translateY(var(--lift,0px))}
+.barFolded #foldTop .ico{transform:rotate(180deg)}
+.barFolded .tabs{transform:translateY(var(--lift,0px));padding-right:46px}
+.barFolded .top :is(.links>:not(#foldTop),#comparison){opacity:0;visibility:hidden}
+.barReady,.barReady .top,.barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){
+ transition-duration:var(--bar-time);transition-timing-function:var(--bar-ease)
+}
+.barReady{transition-property:padding-top}
+.barReady .top{transition-property:height,box-shadow}
+.barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){transition-property:transform,padding,opacity,visibility}
+@media(prefers-reduced-motion:reduce){.barReady,.barReady .top,.barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){transition:none}}
+@media print{body{padding-top:0}}
 @media(max-width:700px){
  .links{grid-template-columns:auto 1fr auto auto}
  .links #foldTop{grid-area:1/4}
