@@ -550,7 +550,7 @@ function renderExample(){
   const pic=scenePose(active,s,method,variant,.67)
   const nearTip=active==='dworld'&&!method&&(step===2||step===3)?'<p><b>本例近傳</b>　H1 在 C 偏 3 號側，H2 在 C 偏 2 號側貼邊。</p>':''
   const chain=(label,far)=>worldHops(pic.P,pic.badges.indexOf(label),far).map(i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+'</span>').join(' → ')
-  el.innerHTML=tv+(active==='dworld'&&step===2?'<p class="why"><b>蟲炮 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p class="why">以本例站位計算，每跳從剛受擊者重新判斷距離。各圖沿用之前累積的層數。</p>'
+  el.innerHTML=tv+(active==='dworld'&&step===2?'<p class="why"><b>蟲炮 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p class="why">以本例站位計算，每跳從剛受擊者重新判斷距離。'+(['oworld','olast'].includes(active)?jumpOrder:'')+'各圖沿用之前累積的層數。</p>'
   return
  }
  if(active==='limit'&&step===6){

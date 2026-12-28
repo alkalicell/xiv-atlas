@@ -360,11 +360,11 @@ function positionShots(id){
   ],
   oworld:[
    ['Ω・電視分標',244.8,0,['攻擊 1、2 引電視・3、4 外','禁止優先、鎖鏈補位','攻擊 1、2 引電視・禁止南北']],
-   ['Ω・三傳',247.47,0,['面向電視・遠右內','面向電視・遠左內、近後偏右','遠固定南內']]
+   ['Ω・三傳',247.47,0,['面向電視・遠右內、近後偏右','面向電視・遠左內、近後偏右','遠固定南內']]
   ],
   olast:[
    ['Ω・蟲線分標',260.8,0,['攻擊 1、2 接線・3、4 外','禁止 1、2 接線・攻擊繞後','攻擊 1、2 接線・禁止在外']],
-   ['Ω・四傳',265.48,0,['遠右內・攻擊 3、4 在外','近後偏右・遠左內・攻擊繞後','近後偏左・遠右內・禁止在外']]
+   ['Ω・四傳',265.48,0,['近後偏右・遠右內・3、4 在外','近後偏右・遠左內・攻擊繞後','近後偏左・遠右內・禁止在外']]
   ],
   exa:[['地火・八方散開',135.96,0,grid],['波動炮・擋槍',144.38,0,front]],
   agun:[
@@ -1990,9 +1990,10 @@ function omegaFormation(id,k){
   return [[117,-78],[117,78],[-20,-194],[-20,194],[-97,-21],[-20,97],[-185,-27],[-185,44]].map(([x,y])=>[x*mirror,y])
  }
  const head=last?[[-93,-168],[93,-168]]:[[-107,-140],[107,-140]]
- // The Moogle diagrams at 11:55 and 14:03 pass Near to the rear right
- // first. The offset rotates with the monitor / beetle, not true north.
- const slots=[...head,[-194,12],[194,12],[k===1?20:0,102],[k===1?-102:102,last&&k===2?25:8],[-24,190],[39,190]]
+ // No guide says which side a World jumps to first. Lily and Moogle are both
+ // drawn with Near slightly right, as in Moogle's diagrams at 11:55 and 14:03.
+ // The offset rotates with the monitor / beetle, not true north.
+ const slots=[...head,[-194,12],[194,12],[k===2?0:20,102],[k===1?-102:102,last&&k===2?25:8],[-24,190],[39,190]]
  return id==='sworld'?slots:slots.map(p=>spinPoint(p,angle))
 }
 // The monitor and beetle use independent local norths. Keep each player's

@@ -244,7 +244,7 @@
     for(const chain of [n,f])for(const [j,i] of chain.entries())assert.equal(members(P,i,j?4:8),1)
     if(id==='olast'||id==='oworld'){
      const order=worldOrder(id,k)
-     assert.deepEqual(n.map(i=>order.indexOf(i)),k===1?[4,7,6]:[4,6,7])
+     assert.deepEqual(n.map(i=>order.indexOf(i)),k===2?[4,6,7]:[4,7,6])
      assert.deepEqual(f.map(i=>order.indexOf(i)),k===1?[5,3,2]:[5,2,3])
      if(id==='olast'){
       const before=at(id,261.6,k)

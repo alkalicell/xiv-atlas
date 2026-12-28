@@ -63,8 +63,8 @@
 | Σ 圖形散開、擊退塔 | 日野主流 北側 M 前兩列，[莫古力](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=225) 北側兩橫列，[Tuufless](https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_sigma/) 兩手之間兩列。雙標先南北後西東。核對散開、兩種塔數、各塔人數與搭檔距離。|
 | Σ 旋轉炮與二傳 | F 為北。日野主流 攻擊 1 西北、2 東北。莫古力 2 順轉、3 反向。Tuufless 1 順轉、2 反向。檢查兩種轉向與刀腳、十字兩種判定。|
 | Ω M／F 連擊 | [兩輪武器](https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_omega/) 對照中央掃射。盾刀 M 側近、劍刀 F 側近、盾杖 M 側中距、劍杖 M 側遠點。測試涵蓋 256 種組合。普攻期間拆開八個職位圖示，命中框跟著第三組太陽射線後的一仇，距離與判定保留原集合點。|
-| Ω 電視與三傳 | 日野主流 採主文攻擊 1、2 引電視，3、4 在兩側外圈。另有鎖鏈版。[莫古力](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=715) 以電視為北，近世界後偏右，先傳後右再後左。Tuufless 禁止固定南北，遠世界在南內。|
-| Ω 拉線、四傳與盲信 | 以蟲為北。日野主流 遠右內、近後內。[莫古力](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=843) 遠左內，近先給攻擊 3 再給 2。Tuufless [線炸](https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_08.jpg)後接線者退回，遠世界移到正右，近世界在[後方偏左](https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_09.jpg)。檢查四個蟲方位、兩次跳躍和六名不同受擊者。盲信在場景切換前擊退。|
+| Ω 電視與三傳 | 日野主流 採主文攻擊 1、2 引電視，3、4 在兩側外圈，近世界畫成後偏右。另有鎖鏈版。各攻略都沒有指定先傳哪一側。[莫古力](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=715) 以電視為北，近世界後偏右。Tuufless 禁止固定南北，遠世界在南內。|
+| Ω 拉線、四傳與盲信 | 以蟲為北。日野主流 遠右內、近後偏右。各攻略都沒有指定先傳哪一側。[莫古力](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=843) 遠左內、近後偏右。Tuufless [線炸](https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_08.jpg)後接線者退回，遠世界移到正右，近世界在[後方偏左](https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_09.jpg)。檢查四個蟲方位、兩次跳躍和六名不同受擊者。盲信在場景切換前擊退。|
 
 ### Δ 兩次紅綠線
 
