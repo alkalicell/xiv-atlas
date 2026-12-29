@@ -404,16 +404,16 @@ for(const runs of [false,true]){
 }
 // The sprinting melee never leave attack range: 3 yalms outside the ring.
 for(let now=pantoTurn;now<102.8;now+=.05)for(const i of [4,5])assert(Math.hypot(...pantoPositions(now,0,0,1)[i])<=15*unit,'melee '+now)
-// The casters stay in the stack until two seconds are left, then dash once along
-// the line to the usual missile spot, past the boss before the puddle appears.
+// The casters stay in the stack until the puddle under them appears, then dash
+// once along the line to the usual missile spot. The next puddle is in front.
 for(const i of [2,7]){
  const at=(now,runs=true)=>{pantoRuns=runs;const P=pantoPositions(now,0,0,1);pantoRuns=true;return P}
  const hit=pantoMissile(i),mates=pantoTeams.find(team=>team.includes(i))
- const from=at(hit-2)[i],to=at(hit-.01)[i],usual=at(hit-.01,false)[i]
- for(let now=hit-6;now<hit-2.36;now+=.1)assert(spanOf(at(now)[i],at(now)[mates[0]])<2*unit,'stays '+roles[i]+' '+(hit-now))
- for(let now=hit-2.3;now<hit-2;now+=.1)assert(spanOf(at(now)[i],from)<.01,'waits '+roles[i])
- for(let now=hit-2;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now)[i])+spanOf(at(now)[i],usual)-spanOf(from,usual))<.01,'straight '+roles[i])
- assert(spanOf(from,to)>15*unit&&spanOf(from,at(pantoLock((hit-81.3)/2))[i])>12*unit)
+ const from=at(hit-2.44)[i],to=at(hit-.01)[i],usual=at(hit-.01,false)[i]
+ for(let now=hit-6;now<hit-2.44;now+=.1)assert(spanOf(at(now)[i],at(now)[mates[0]])<2*unit,'stays '+roles[i]+' '+(hit-now))
+ for(let now=hit-2.8;now<hit-2.44;now+=.1)assert(spanOf(at(now)[i],from)<.01,'waits '+roles[i])
+ for(let now=hit-2.43;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now)[i])+spanOf(at(now)[i],usual)-spanOf(from,usual))<.01,'straight '+roles[i])
+ assert(spanOf(to,usual)<1.1*unit&&spanOf(from,at(pantoLock((hit-81.3)/2))[i])>15*unit)
 }
 // Puddles against the logs: 0.45 s before the fan, gone off 2.98 s later.
 for(const [n,at] of [[-1,78.85],[0,80.85],[8,96.85]])assert(Math.abs(pantoLock(n)-at)<.01)

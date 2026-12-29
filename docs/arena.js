@@ -1448,8 +1448,8 @@ const pantoLock=n=>80.85+2*n
 const pantoBurst=2.98
 const pantoLast=8
 // Two ways to use Sprint, shown on one pair each. D1 and D2 sprint before they
-// leave. H1 and D4 stay in the stack and cast until two seconds are left, then
-// make one dash towards the usual missile spot.
+// leave. H1 and D4 stay in the stack and cast until their last puddle there
+// appears, then make one dash towards the usual missile spot.
 const pantoRunner={4:'early',5:'early',2:'late',7:'late'}
 let pantoRuns=true
 const pantoRun=i=>pantoRuns?pantoRunner[i]:undefined
@@ -1458,7 +1458,7 @@ const sprintPace=1.3,sprintTime=10
 function sprintOn(pic,i){
  const run=pic.mechanic==='panto'&&pantoRun(i)
  if(!run)return false
- const age=pic.now-pantoMissile(i)+(run==='early'?4.5:2)
+ const age=pic.now-pantoMissile(i)+(run==='early'?4.5:2.43)
  return age>=0&&age<sprintTime
 }
 // Sprint sits on the lower-right corner, apart from the row of duty statuses.
@@ -1466,7 +1466,7 @@ const sprintMark=()=>'<g data-sprint="true"><title>疾跑</title>'+sprite('refer
 // When the next owner parts from the stack, and when they reach their next stop.
 const pantoLeave=i=>{
  const hit=pantoMissile(i)
- return pantoRun(i)==='late'?[hit-2,hit]:[hit-4.36,hit-2.49]
+ return pantoRun(i)==='late'?[hit-2.43,hit]:[hit-4.36,hit-2.49]
 }
 function pantoCones(now,v,spin){
  if(!pantoStage(now))return ''
@@ -1526,18 +1526,18 @@ function pantoPositions(now,k,v,spin){
    if(run){
     // Radius 5.3 keeps the second puddle, radius 5, off the far side of the boss.
     const near=place(30*n+32,5.3)
-    // The casters stand 1.9 yalms inside the stack, which shows both tiles. In
-    // two seconds a sprint covers 15.6 yalms of their line to the usual spot.
+    // The casters stand 1.9 yalms inside the stack, which shows both tiles.
+    // By the missile a sprint covers 18.9 of the 19.8 yalms to the usual spot.
     const lean=p=>p.map(z=>z*(1-1.9/11.65*ramp(now,hit-8.35,hit-7.35)))
     const wait=place(30*n+6,9.75),line=spanOf(wait,lead(n))
-    const front=run==='early'?lead(n):between(wait,lead(n),15.5*unit/line)
+    const front=run==='early'?lead(n):between(wait,lead(n),18.9*unit/line)
     // The ring is 12 yalms, so melee at 14.6 can still attack.
     const out=place(30*n+98,14.6)
     const dash=(path,since)=>travel(path,(now-since)*sprintPace)
     const [off]=pantoLeave(i)
     if(age>.02&&l===3)p=dash([front,middle],hit+.02)
     else if(age>.02&&age<2.65)p=now<hit+1.6?dash([front,out],hit+.02):dash([out,back(n+2)],hit+1.6)
-    else if(run==='late'){if(age<=.02)p=now<pantoLock(n-1)+.1?lean(rear):dash([wait,front],off)}
+    else if(run==='late'){if(age<=.02)p=now<off?lean(rear):dash([wait,front],off)}
     else if(age<=.02&&now>=off)p=now<pantoLock(n-1)+.02?dash([back(n-2),back(n-1),near],off):dash([near,front],pantoLock(n-1)+.02)
     P[i]=p
     return
