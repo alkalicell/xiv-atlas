@@ -1033,9 +1033,10 @@ function renderLayer(layer,markup){
 function tankIcons(pic,positions){
  const {mechanic:id,now,k}=pic
  const cannon=id==='exa'||id==='agun'
+ // Both tanks take the P1 cone cannon invulnerable on one spot, start to end.
+ if(id==='kyrios')return positions
  let spread=0
- if(id==='kyrios')spread=ramp(now,106.7,107.94)
- else if(cannon){
+ if(cannon){
   const end=id==='exa'?142.35:178.15
   spread=ramp(now,end-1.25,end)
   const leave=id==='exa'?145.1:179.1

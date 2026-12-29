@@ -28,8 +28,14 @@
     }
    }
   }
-  // The two tanks keep one shared aim point but each gets a full icon.
-  for(const [id,t] of [['kyrios',108],['exa',144.38],['agun',178.28]]){
+  // P1. Both tanks take the cone cannon on one spot and never step apart.
+  for(let t=102.8;t<=117.3;t+=.1){
+   const pic=fightScripts.kyrios.at(t,k),icons=tankIcons(pic,pic.P)
+   assert(spanOf(icons[0],icons[1])<.01)
+   assert(drawPartyMembers(pic,pic.P,true).includes('雙坦'))
+  }
+  // P6. The two tanks keep one shared aim point but each gets a full icon.
+  for(const [id,t] of [['exa',144.38],['agun',178.28]]){
    const pic=fightScripts[id].at(t,k)
    const icons=tankIcons(pic,pic.P)
    assert.equal(spanOf(icons[0],icons[1]),36)
