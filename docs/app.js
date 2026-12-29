@@ -1159,17 +1159,6 @@ function endCard(){
   $('#skipCut').hidden=true
  }else if(card.contains(document.activeElement))$('#play').focus({preventScroll:true})
  card.hidden=!done
- if(done)placeEndCard(card)
-}
-// Low in the arena by default. Take another height if someone stands there.
-function placeEndCard(card){
- const field=$('#field').getBoundingClientRect(),tiles=$$('#team image[href*="frame-"]').map(e=>e.getBoundingClientRect())
- let best=Infinity
- for(const top of [80,66,24,50]){
-  const y=field.top+field.height*top/100,w=card.offsetWidth/2+3,h=card.offsetHeight/2+3,x=field.left+field.width/2
-  const covered=tiles.filter(r=>r.right>x-w&&r.left<x+w&&r.bottom>y-h&&r.top<y+h).length
-  if(covered<best){best=covered;card.style.top=top+'%'}
- }
 }
 function tick(now){
  if(!playing)return
