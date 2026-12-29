@@ -435,7 +435,6 @@ function timeMap(id,value,back=false){
 }
 const localTime=(id,pose)=>timeMap(id,pose)-timing[id][0][1]
 const localPose=(id,seconds)=>timeMap(id,seconds+timing[id][0][1],true)
-const atTime=(id,pose)=>'+'+sectionTime(id,pose).toFixed(1)+'s'
 
 
 // Illustrative LB windows from Moogle P6 around the second Cosmo Dive.
@@ -559,7 +558,3 @@ function timeline(items){
 }
 const wholeTimeline=timeline(data)
 for(const block of blocksOfFight)block.track=timeline(block.parts)
-function sectionTime(id,pos){
- const section=sectionOf.get(id)
- return section.track.segments.find(a=>a.it.id===id).at+localTime(id,pos)
-}

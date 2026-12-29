@@ -23,6 +23,8 @@ function posterEffects(id,frames){
  })[id]||[]
 }
 const fs=require('node:fs')
+// The sheets only show where to stand. Without swings no picture draws an auto-attack.
+for(const id in normalSwings)normalSwings[id]=[]
 const dist='docs/'
 const stub={},document={querySelector:q=>(stub[q]??={})}
 let follow=-1
@@ -68,7 +70,6 @@ function build(k){
   if(n)lines.push(['','六人一層。準備 Σ。','四人兩層、四人一層。準備 Ω。','全員三層。補滿接線者，盲信結束前將 F 壓到 20% 以下。'][n])
   if(r.prepare)lines.push('上一組兩擊都結束後，讀條前將一仇交給 '+one+'。')
   lines.push(r.swap?'雙坦分開開減傷。'+two+' 讀條中挑釁，'+one+' 退避。第二擊不再讀條。':one+' 在正北開'+r.skill+'吃兩擊。'+roles[1-r.first]+' 在王背後跟人群站，兩擊之間不挑釁。')
-  lines.push('兩擊後仍有普攻。圖中由 '+two+' 接續承受。')
   if(r.handoff>=0)lines.push('兩擊結束後，下一組讀條前由 '+roles[r.handoff]+' 挑釁接回一仇。')
   emit(id,frames,lines,'太陽射線　'+rayWhen[n]+'・'+(r.swap?'換坦':'無敵'),true)
  }
@@ -86,18 +87,7 @@ function build(k){
   }
 
 
-  if(id==='memory'&&frames[1][1]===2)lines=[
-   ['巨集指定 ST 開坦克三級極限技。','雙坦依陣容議定，讀條前半開坦克三級極限技。',posterLB(false)][k],
-   '搭配團減與護盾。之後才獲得個人回充，開場坦仍可負責魔數。',
-   '本例 MT 北內、ST 在 2 號標點稍外接普攻，六人西南內。']
   if(id==='magic')lines[0]=['MT → H1 → ST → H2。','雙坦先議定順序，H1 再 H2。暗黑騎士採復活打法時先開。',posterLB(true)][k]
-  frames=frames.map(([cap,s,v=0,f=.67,w=0])=>{
-   const shots=hitTargets(capture(id,s,v,f,w))
-   const hits=shots.length?swingLabel(id,shots):''
-   return [cap+(hits?'・'+hits:'')+'  ·  '+atTime(id,s+f),s,v,f,w]
-  })
-
-  if(['exa','agun'].includes(id)&&frames[1][1]===3)lines.push('分攤後 ST 回到 2 號標點稍外側，與 MT 接兩次普攻。')
   ix++
   const effects=posterEffects(id,frames),name=(heading||item.title)+(common?' ・ 共通':'')
   blocks.push({p:item.p,id,name,ix,lines,effects,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
@@ -107,9 +97,7 @@ function build(k){
   })})
  }
  const order='H1 → MT → ST → D1 → D2 → D3 → D4 → H2'
- row('pull',[['A 側・第 2 次',0,0,poseAt('pull',0,pullHits[1]+.1)],['MT 讀條中回人群',1,0,.79]],['MT 穿過場心，讓王面朝 A。七人留在 C 側。','開場三次普攻都打在一仇身上。讀條開始後 MT 回到人群。'],'開場普攻與循環程序',true)
- row('pull',[['C 側・第 4 次',2,0,poseAt('pull',2,pullHits[3]+.1)],['第 5 次',2,0,poseAt('pull',2,pullHits[4]+.1)]],['王從起讀到第四塔結束都朝 A。讀完後，MT 在 C 側再接兩次普攻。'],'循環程序　讀條後',true)
- row('loop',[['八人先在南側集合',0,0,.025],['3 號一起往正前方攔線',0,0,.16]],['每個麻將號碼各有兩人。先確認自己的號碼和同號搭檔。','3 號站在人群和王之間，其餘六人原地等。','同號只比兩人　'+order],'循環程序　南側起手',true)
+ row('loop',[['八人先在南側集合',0,0,.025],['3 號一起往正前方攔線',0,0,.16]],['開場 MT 穿過場心，讓王面朝 A。讀條開始後 MT 回到南側人群。','每個麻將號碼各有兩人。先確認自己的號碼和同號搭檔。','3 號站在人群和王之間，其餘六人原地等。','同號只比兩人　'+order],'循環程序　南側起手',true)
  row('loop',[['兩名 3 號都已接到線',0,0,.24],['1 號踩塔，3 號拉開',0]],['北 → 東 → 南 → 西，找兩座塔與兩個空位。A 稍偏西也算北塔。','同號高順位取第一個，低順位取第二個。3 號各截一條線再往外拉。','踩塔順序　1 → 2 → 3 → 4　　　接線順序　3 → 4 → 1 → 2'],undefined,true)
  row('loop',[['4 號走入原來的線',1,0,.15],['線頭轉交，再往空位拉',1,0,.25]],['等上一輪線爆炸，4 號切進王與 3 號之間。看線頭改連自己再拉開。','本例 D3 接 MT 的線拉南，H2 接 D1 的線拉西。ST 踩北，D4 踩東。','接線後生命上限暫降至 1%。兩輪後要踩塔，先確認已補血。'],'循環程序　交接',true)
  row('loop',[['第 3 輪・1 號接線',2,0,.24],['第 4 輪・2 號拉開',3,0,.67]],['下一組從旁邊切入。先確認連線轉手，再分頭走。','第 3、4 輪踩塔者原先都接過線，生命上限恢復後先補血。'],'循環程序　後兩輪',true)
@@ -159,7 +147,6 @@ function build(k){
   '左組往西。右組中線往南，遠線往東。落地後四人重疊分攤，保持配對距離。'
  ],'協作程序PT　擊退分攤',true)
  row('limit',[['MT 拉 M，F 留在中央',0,0,.28],['兩王在場中重合',0,0,.42]],['擊退分攤後先確認仇恨。原本負責 M 的坦克接回 M，穿過場心將 M 拉中。','F 本來就在中央。協作程序LB 後，F 自行移到北方讀條。'],'協作程序LB　雙體回場',true)
- row('limit',[['第一組',0,0,poseAt('limit',0,66.12)],['M 停手',0,0,poseAt('limit',0,74.32)]],['兩王回場後，M 和 F 各打自己的一仇。M 準備護盾時，F 仍會攻擊另一坦。'],'協作程序LB　雙坦普攻',true)
  row('limit',[[k===1?'A 側引弓':'真南引弓',1,0,poseAt('limit',1,87.48)],['雙坦拉開劍線',1,0,poseAt('limit',1,90.56)]],[
   ['真南引弓。MT 接西半含 A，ST 接東半含 C。','真北 A 側引弓。MT 接北半往 A，ST 接南半往 C。','真南引弓。MT 接北半，ST 接南半。'][k],
   ['此例 MT 接西南，ST 接東北，兩坦順時針拉。','此例 MT 接東北，ST 接西南，兩坦逆時針拉。','此例 MT 接東北，ST 接西南，兩坦順時針拉。'][k]
@@ -235,9 +222,8 @@ function build(k){
  row('tv',[tvShot(who+' 左側・面'+tvDirection(two.aim+90),170.8,0,1),tvShot(who+' 右側・面'+tvDirection(two.aim-90),170.8,0,2)],[
   '白箭頭指角色正面，藍箭頭指小電視照向。2 照北，3 照南。',
   '本例只標出 2 號小電視的半場。'+who+' 兩種面向都照到 '+duo+'。'],'小電視　左右轉身',true)
- row('tv',[tvShot('四面電視，各中兩人',171.54),tvShot('電視後',174.76)],[
-  '每面照兩人，每人只中一次。保持面向到結算，別站進別人的圓。',
-  '電視後仍有兩次普攻，留意一仇坦克血量。'],'探測式波動炮　結算',true)
+ row('tv',[tvShot('四面電視・王照東',171.54),tvShot('四面電視・王照西',171.54,1)],[
+  '每面照兩人，每人只中一次。保持面向到結算，別站進別人的圓。'],'探測式波動炮　結算',true)
  const p4Shot=(caption,sec)=>still34(sec<29?'blue':'rings',caption,sec)
  row('blue',[p4Shot('左列雙標・MT 和 H1',21.9),p4Shot('H1 往右，D2 補左',23.3)],[
   '左列　MT、D3、H1、D1　　　右列　ST、D4、H2、D2',
@@ -349,7 +335,7 @@ function build(k){
  row('omega',[['第一組・盾＋刀腳・A',1,0,.88],['第二組・劍＋杖・B',2,0,.89]],[
   'F 刀腳　M 持盾站 M 側近（M1），持劍站 F 側近（F1）。',
   'F 持杖　M 持盾站 M 側中（M3），持劍站 M 側遠（M7）。',
-  '避開中央掃射，第二輪轉 90°，遠點間開疾跑。F 普攻只命中一仇坦克。'
+  '避開中央掃射，第二輪轉 90°，遠點間開疾跑。'
  ],'Ω M／F 連擊',true)
  row('oworld',[['王電視照東',0,0,.85],['電視命中 D1、D2',1,0,.18]],[
   ['攻擊 1、2 吃電視，不接世界。遠世界右內，近世界後內偏右。',
@@ -379,14 +365,15 @@ function build(k){
  const compass=clockOrders[k].map(i=>roles[i]).join('、')
  const focal=['A 站 MT，B 站 H2，C 站 ST，4 站 D3。','A 站 MT，B 站 ST，C 站 H2，4 站 D3。','A 站 D3，B 站 H2，C 站 ST，4 站 MT。'][k]
  const stack=k===2?'東 B 王圈內':'南 C'
- row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','MT 往 A，ST 往 2 外',61.74)],[
-  'MT 直接往北穿過場心，ST 在 2 號標點稍外接最遠普攻。六人直走西南內圈。',
-  ...(lily?['巨集原文為 ST 東外。本例往 2 號側調整，方便治療。']:[])
- ],'宇宙記憶　開場站位',true)
- row('memory',[at6('memory','坦克三級極限技',65.12),at6('memory','一仇與最遠',72.85)],[],'宇宙記憶　開場坦克分工')
+ row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','就位・坦克三級極限技',65.12)],[
+  'MT 直接往北穿過場心到 A 內，ST 到 2 號標點稍外。六人直走西南內圈。',
+  ...(lily?['巨集原文為 ST 東外。本例往 2 號側調整，方便治療。']:[]),
+  ['巨集指定 ST 開坦克三級極限技。','雙坦依陣容議定，讀條前半開坦克三級極限技。',posterLB(false)][k],
+  '搭配團減與護盾。之後才獲得個人回充，開場坦仍可負責魔數。'
+ ],'宇宙記憶　開場站位與極限技')
  row('arrow',[at6('arrow','天箭內先亮',81.88),at6('arrow','第一次宇宙龍炎',99.38)],[
   '六人西南。天箭炸過後，MT 從西北提前切北，ST 從東南切東。',
-  '宇宙龍炎時 MT 北內、ST 東內吃最近，六人留西南最遠。普攻前 ST 退到 2 號稍外。'
+  '宇宙龍炎時 MT 北內、ST 東內吃最近，六人留西南最遠。'
  ],'宇宙天箭與宇宙龍炎',true)
  row('arrow',[at6('arrow','內先亮・第二拍',86.28),at6('arrow','外先亮・第二拍',86.28,1)],['兩組直線先後出現，先躲第一組，再往剛才炸過的位置移動。'],'天箭　兩種起手',true)
  row('exa',[at6('exa','第三圈與首發地火',124.55),at6('exa','第六圈鎖定',129.96)],[
@@ -408,9 +395,6 @@ function build(k){
   '第六圈固定後面向王，MT 走左前、ST 走右前。六人留在外側分攤。',
   k===0?'近戰三級極限技的時機依隊伍安排，巨集未指定。':'輸出安排　第一位近戰走出第六圈後放三級極限技，另一位等量表回滿再放。'
  ],'地火與宇宙龍炎',true)
- row('dive',[at6('dive','第一次',220.2),at6('dive','第二次',223.3)],[
-  '本例安地在北。六人原方向往內，ST 沿原方向退到目標圈外。主仇恨和最遠者接兩次普攻後回中。'
- ],'第二次宇宙龍炎後　兩次普攻',true)
  row('meteor',[at6('meteor','D3 北、MT 西北',234.99),at6('meteor','法系瞄準中央五顆小隕石',237.62)],[
   k===1?'ST 在 B、H2 在 C。':'H2 在 B、ST 在 C。',
   '北起順時針　'+clockOrders[k].map(i=>roles[k!==2?(i===0?6:i===6?0:i):i]).join('、')
@@ -490,7 +474,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
     const pics=frames.map(([caption,s,v,f])=>{
      const pic=capture(id,s,v,f,0)
      const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true)+pic.casts,'p5')
-     return [caption+'  ·  '+atTime(id,s+f),remember(svg)]
+     return [caption,remember(svg)]
     })
     option.r.push({lines,name:name+' ・ 共通',pics})
    })
@@ -535,9 +519,9 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
   for(const b of worldBlocks){
    const key=b.ix+'-'+tv+bug
    const adjust=b.id==='olast'&&b.frames[0].url.includes('step=1')
-   if(adjust)times[key]=omegaBlasterMoments(k).slice(-3,-1).map(([p])=>[p,atTime('olast',p)])
+   if(adjust)times[key]=omegaBlasterMoments(k).slice(-3,-1).map(([p])=>p)
    omegaTemplates[key]=b.frames.map((f,n)=>{
-    const url=adjust?f.url.replace(/&at=[^&]+/,'&at='+times[key][n][0]):f.url
+    const url=adjust?f.url.replace(/&at=[^&]+/,'&at='+times[key][n]):f.url
     return omegaPic(b.id,{url})
    })
   }
@@ -662,23 +646,17 @@ function setupOmega(kit,{times,imgs,ix,world}){
   document.getElementById('omegaAnswer').textContent=rounds[0].note+'　→　'+shift+' 90°　→　'+rounds[1].note
   const apply=(card,pictures,captions,stamps)=>{
    card.querySelectorAll('.frames a').forEach((a,n)=>{
-    const title=a.querySelector('strong')
-    if(stamps){
-     a.setAttribute('href',a.getAttribute('href').replace(/&at=[^&]+/,'&at='+stamps[n][0]))
-     title.textContent=title.textContent.split('·')[0].trim()+'  ·  '+stamps[n][1]
-     a.setAttribute('aria-label','開啟動畫　'+title.textContent)
-     a.querySelector('svg').setAttribute('aria-label',title.textContent)
-    }
+    if(stamps)a.setAttribute('href',a.getAttribute('href').replace(/&at=[^&]+/,'&at='+stamps[n]))
     if(captions){
-     const label=captions[n]+'  ·  '+title.textContent.split('·').at(-1).trim()
-     title.textContent=label
+     const label=captions[n]
+     a.querySelector('strong').textContent=label
      a.setAttribute('aria-label','開啟動畫　'+label)
      a.querySelector('svg').setAttribute('aria-label',label)
     }
     a.querySelector('svg').innerHTML=pictures[n]
    })
   }
-  apply(current,rounds.map(r=>imgs['r'+[r.n,r.m,r.w,+r.blockNS].join('')+(r.n?tankTools.dataset.omegaTank:'')]),rounds.map(r=>r.tag+'・'+r.aim+(r.n?'・普攻 → '+tankTools.dataset.omegaTank:'')))
+  apply(current,rounds.map(r=>imgs['r'+[r.n,r.m,r.w,+r.blockNS].join('')+(r.n?tankTools.dataset.omegaTank:'')]),rounds.map(r=>r.tag+'・'+r.aim))
   world.forEach(([i,id],j)=>apply(document.getElementById(id+'-'+i),imgs[i+'-'+tv+bug],j?null:[tv?'王電視照西':'王電視照東','電視命中 D1、D2'],times[i+'-'+tv+bug]))
   for(const a of document.querySelectorAll('.switcher a,.otherGuides a')){
    const url=new URL(a.href)
