@@ -1181,11 +1181,14 @@ function fetchMale(from,now){
  while(spanOf(from,lead(meet))>runSpeed*unit*(meet-60.15))meet+=.01
  return now<meet?walk(from,lead(meet),now,60.15):lead(now)
 }
+// From the sword's corner towards the next large crystal on the rim. The tank
+// stops at the second small crystal short of it, 1.5 gaps of 3.75 degrees.
+const bladeStop=()=>45-1.5*360/smallCrystals
 function limitPlan(k,v){
  const n=v?-45:45,mtWest=k===0&&!v
  const angles=mtWest?[n+180,n]:[n,n+180]
  const sources=angles.map(a=>pt(a,222))
- const tanks=angles.map(a=>pt(a+(k===1&&!v?-25:25),193))
+ const tanks=angles.map(a=>pt(a+bladeStop()*(k===1&&!v?-1:1),193))
  return {sources,tanks,angles}
 }
 

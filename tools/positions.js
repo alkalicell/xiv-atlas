@@ -33,6 +33,20 @@
    const queue=fightScripts.tv.at(161.4,k,0).P
    for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
   }
+  // P2. The tanks hold the swords two small crystals short of a large one, and
+  // the cone they each take misses the seven others.
+  for(const v of [0,1]){
+   const P=at('limit',95.6,k,v),{sources}=limitPlan(k,v)
+   for(const i of [0,1]){
+    const a=((angleOf(P[i])%45)+45)%45
+    assert(Math.abs(Math.min(a,45-a)-5.625)<.01,'crystal '+k+v+i)
+    const aim=angleOf(offset(P[i],-sources[i][0],-sources[i][1]))
+    for(const n of all)if(n!==i){
+     const off=Math.abs((angleOf(offset(P[n],-sources[i][0],-sources[i][1]))-aim+540)%360-180)
+     assert(off>50,'blade '+k+v+i+n+' '+off)
+    }
+   }
+  }
   // P1. Both tanks take the cone cannon on one spot and never step apart.
   for(let t=102.8;t<=117.3;t+=.1){
    const pic=fightScripts.kyrios.at(t,k),icons=tankIcons(pic,pic.P)
