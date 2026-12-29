@@ -866,6 +866,8 @@ function autoIcons(pic,P){
  }
  // P6 swings hit the two tanks, never the six stacked behind them.
  if(rayIds.includes(id)||p6Swings.includes(id))return P
+ // P2's M and F only swing at their tanks, who stand apart from the stacks.
+ if(id==='fire'||id==='limit')return P
  if(id==='oworld'){
   const progress=1-ramp(now,233.14,237.4)
   const layout=P.map(([x,y],i)=>[x+partyOffsets[i][0]*progress,y+partyOffsets[i][1]*progress])
@@ -878,7 +880,7 @@ function autoIcons(pic,P){
   const width=ids.length===4?2:Math.min(3,ids.length),height=Math.ceil(ids.length/width)
   ids.forEach((i,n)=>{
    const col=n%width,row=Math.floor(n/width),w=Math.min(width,ids.length-row*width)
-   const [x,y]=P[i],spacing=id==='fire'?32:27
+   const [x,y]=P[i],spacing=27
    copy[i]=[x+(col-(w-1)/2)*spacing,y+(row-(height-1)/2)*24]
   })
  }
@@ -1151,7 +1153,7 @@ let lbFrom=1
 function regroupLB(k,now,bait){
  const previous=picture('knock',3,k,lbFrom,1).P
  const anchors=[[-6.55*unit,0],[0,-4.35*unit],...all.slice(2).map(()=>[0,47])]
- const P=all.map(i=>now<77.4?walk(previous[i],anchors[i],now,60.15):walk(anchors[i],bait,now,77.4))
+ const P=all.map(i=>now>=77.4?walk(anchors[i],bait,now,77.4):i?walk(previous[i],anchors[i],now,60.15):fetchMale(previous[0],now))
  const groups=[]
  for(const i of all){
   const same=all.filter(j=>spanOf(P[i],P[j])<.03)
@@ -1160,6 +1162,14 @@ function regroupLB(k,now,bait){
  return {P,groups}
 }
 const returningMale=now=>between([16*unit,0],O,ramp(now,63.88,67.68))
+// M's tank walks out to meet him, then leads him in from melee range and
+// comes to rest on the far side of the middle.
+function fetchMale(from,now){
+ const lead=t=>offset(returningMale(t),-6.55*unit,0)
+ let meet=60.15
+ while(spanOf(from,lead(meet))>runSpeed*unit*(meet-60.15))meet+=.01
+ return now<meet?walk(from,lead(meet),now,60.15):lead(now)
+}
 function limitPlan(k,v){
  const n=v?-45:45,mtWest=k===0&&!v
  const angles=mtWest?[n+180,n]:[n,n+180]
@@ -2784,9 +2794,11 @@ function picture(id,s,k,v,f,relayStill=false){
   if(age<0)core+=boss(shield,'M 盾',red)
   else{
    if(age<.52)fx+=halo(hold[hit],5*unit,red)
-   if(age>=.41)core+=boss(hold[hit],'M',red)
-   else core+=boss(shield,'M 盾',red)
-
+   // The clone leaps in and stops 5.5 yalms short of the tank he hit, as in the
+   // logs. He fires the shared hit from there and is gone. He keeps his name,
+   // so nobody takes him for the real M.
+   const gone=ramp(now,110.1,110.7),beside=between(hold[hit],shield,5.5*unit/spanOf(hold[hit],shield))
+   if(gone<1)core+='<g data-shield-clone="'+roles[hit]+'" opacity="'+(1-gone)+'">'+boss(between(shield,beside,ramp(age,0,.41)),'M 盾',red)+'</g>'
    fx+=flareImpact(O,now-109.7)
    if(pulse(110,.7))fx+=halo(O,6*unit,gold)
   }

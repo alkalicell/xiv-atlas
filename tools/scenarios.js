@@ -183,6 +183,25 @@ for(let k=0;k<3;k++){
    assert.equal((markup.match(/data-cue=/g)||[]).length,n,id+' '+t)
   }
  }
+ // MT meets M before leading him in, and keeps him in melee range all the way.
+ for(lbFrom of [0,1])for(stackCase=0;stackCase<4;stackCase++){
+  const mt=t=>fightScripts.limit.at(t,k).P[0]
+  for(const [t,n] of [[106.8,1],[107.3,1],[109.9,1],[110.71,0],[111.2,0]]){
+   const {art}=fightScripts.limit.at(t,k)
+   assert.equal((art.match(/data-shield-clone/g)||[]).length,n,'clone '+t)
+   assert.equal(art.includes('>M 盾<'),!!n,'clone name '+t)
+   // He lands beside the tank, never on him.
+   const spot=art.match(/data-shield-clone=[^>]*><g transform="translate\(([-\d.]+)[ ,]([-\d.]+)/)
+   if(n)assert(spot,'clone spot')
+   if(n&&t>107.2)assert(Math.abs(spanOf(spot.slice(1).map(Number),fightScripts.limit.at(106.7,k).P[shieldTank])/unit-5.5)<.05,'clone beside '+t)
+  }
+  for(let t=60.15,last=mt(t);t<77;t+=.05){
+   const p=mt(t),gap=spanOf(p,returningMale(t))/unit
+   assert(gap>6.5&&(t<64.5||gap<6.6),'fetch '+t)
+   assert(spanOf(p,last)/unit<runSpeed*.05+.01,'fetch pace '+t)
+   last=p
+  }
+ }
  for(lbFrom of [0,1])for(stackCase=0;stackCase<4;stackCase++){
   const q=fightScripts.knock.at(60.15,k,lbFrom),p=fightScripts.limit.at(60.15,k)
   for(const i of all)assert(spanOf(q.P[i],p.P[i])<1e-5)
@@ -282,6 +301,10 @@ for(const [id,times] of Object.entries(normalSwings)){
    // The six behind the tanks stay one tile through every P6 swing.
    assert.deepEqual(Array.from(drawn.matchAll(/data-player="(\d)"/g),m=>+m[1]).sort(),[0,1],id+' '+t)
    assert(drawn.includes('6人'),id+' '+t)
+  }else if(id==='fire'||id==='limit'){
+   // Both tanks stand apart to be hit. The others keep their shared tiles.
+   for(const h of hits)assert(drawn.includes('data-player="'+h.owner+'"'),id+' '+t)
+   assert(drawn.includes(id==='fire'?'3人':'6人')||id==='limit'&&t>77,id+' '+t)
   }else assert.equal((drawn.match(/data-player="/g)||[]).length,8,id+' '+t)
   assert(!/8 ?人/.test(drawn),id+' '+t)
   assert(hits.every(h=>drawn.includes('data-hit-flash="'+roles[h.owner]+'"')))
