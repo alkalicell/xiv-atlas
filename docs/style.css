@@ -366,9 +366,8 @@ th,td{padding:12px}#transport{gap:16px}
 /* Concise puts the rules first and drops every explanation below them. */
 .concise .why,.concise .hwRef,.concise .raySource,.concise #currentStep{display:none!important}
 .concise #p2panel{order:1}
-.concise #p2panel:not(:has(.rayPanel,.lbSchedule,.markPlan))::before{content:"本圖示例";display:block;color:#96aec9;font-size:.85rem;margin-bottom:5px}
-.concise .why:first-child+.towerList{margin-top:0;border-top:0;padding-top:0}
-.concise #p2panel:not(:has(>:not(.why,.hwRef))){display:none}
+/* The short version keeps assignments and tank settings, not a worked example. */
+.concise #p2panel:not(:has(.rayPanel,.lbSchedule,.markPlan)){display:none}
 #legendItems:empty{display:none}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}
