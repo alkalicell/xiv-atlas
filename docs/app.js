@@ -663,8 +663,12 @@ function wordedDifferences(it){
  if(!rows.length)rows=it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
  return positionShots(it.id).length?rows.filter(([label])=>wordsBeside[it.id]?.includes(label)):rows
 }
+// The positions that P6 repeats get a fold of their own above its mechanics.
+const sharedFold={id:'shared',title:'八方散開與擋槍'}
+const ownShots=id=>p6Users.includes(id)?positionShots(id).filter(([label])=>label==='宇宙天箭・配對'):positionShots(id)
 function differenceParts(block){
- return block.parts.map((it,n)=>({it,name:block.parts.length>1?block.labels[n]:'',rows:wordedDifferences(it),shots:positionShots(it.id)}))
+ if(block===sharedFold)return [{it:{id:'exa'},name:'',rows:[],shots:p6Shared()}]
+ return block.parts.map((it,n)=>({it,name:block.parts.length>1?block.labels[n]:'',rows:wordedDifferences(it),shots:ownShots(it.id)}))
   .filter(({rows,shots})=>rows.length||shots.length)
 }
 function shotPanels(id,[label,time,v,captions,part=id]){
@@ -688,11 +692,11 @@ function differenceBody(block){
 }
 function sideviews(){
  const here=section(),blocks=blocksOfFight.filter(b=>b.p===here.p)
- if(foldsFor!==here.id){foldsFor=here.id;openFolds.clear();openFolds.add(here.id)}
- const list=blocks.map((block,n)=>{
-  const title='<b>'+pad(n+1)+'</b><span class="diffTitle">'+block.title+'</span>'
+ if(foldsFor!==here.id){foldsFor=here.id;openFolds.clear();openFolds.add(here.id);if(p6Users.includes(here.id))openFolds.add(sharedFold.id)}
+ const list=[...(here.p===6?[sharedFold]:[]),...blocks].map(block=>{
+  const title='<b>'+(block===sharedFold?'共通':pad(blocks.indexOf(block)+1))+'</b><span class="diffTitle">'+block.title+'</span>'
   const parts=differenceParts(block)
-  if(!parts.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>三者攻略一樣</small></div>'
+  if(!parts.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>'+(p6Users.includes(block.id)?'站位見上方的共通圖':'三者攻略一樣')+'</small></div>'
   const names=parts.flatMap(({name,rows,shots})=>[...rows.map(([label])=>label),...shots.map(([label])=>label)])
   const open=openFolds.has(block.id)
   return '<details class="diffFold'+(block===here?' current':'')+'" data-fold="'+block.id+'"'+(open?' open':'')+'><summary>'+title+
@@ -711,7 +715,7 @@ $('#compare').addEventListener('toggle',e=>{
  if(e.target.open)openFolds.add(id)
  else openFolds.delete(id)
  const body=e.target.querySelector('.diffBody')
- if(e.target.open&&!body.innerHTML)body.innerHTML=differenceBody(blocksOfFight.find(b=>b.id===id))
+ if(e.target.open&&!body.innerHTML)body.innerHTML=differenceBody([sharedFold,...blocksOfFight].find(b=>b.id===id))
 },true)
 function inspectFormation(x){
  setPlaying(false)

@@ -379,6 +379,16 @@ function positionShots(id){
  }[id]||[]
  return shots.filter(([,time,,labels])=>new Set(labels).size>1)
 }
+// P6 repeats one eight-way spread and one stack. Comparisons draw each once,
+// on the first mechanic that uses it, and name the others.
+const p6Users=['exa','agun','meteor']
+function p6Shared(){
+ const [[,at,v,spread],[,later,w,front]]=positionShots('exa')
+ return [
+  ['八方散開　地火、天箭後、宇宙流星',at,v,spread.map((text,k)=>text+(k===2?'\n宇宙流星也相同':'\n宇宙流星時 MT、D3 互換'))],
+  ['擋槍　地火後、天箭後',later,w,front]
+ ]
+}
 // In a still, show both jumps of each World at once. Curves separate
 // transfer arrows from the remaining tether. They are not player routes.
 // Each jump is an arc of a true circle, given by its height over the straight

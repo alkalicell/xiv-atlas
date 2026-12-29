@@ -425,17 +425,8 @@ function sheetComparisons(id){
  // cell shows the signs, both jumps and every blast. The Blaster holders of the
  // fourth relay still move after their lines break: use the relay's own moment.
  // Who pairs up for the second arrows is not essential here. The site keeps it.
- // P6 repeats one spread and one stack. Each is shown once, on the first
- // mechanic that uses it, and names the others.
- if(id==='agun'||id==='meteor')return []
+ if(p6Users.includes(id))return id==='exa'?p6Shared():[]
  const shots=positionShots(id)
- if(id==='exa'){
-  const [[,at,v,spread],[,later,w,front]]=shots
-  return [
-   ['八方散開　地火、天箭後、宇宙流星',at,v,spread.map((text,k)=>text+(k===2?'\n宇宙流星也相同':'\n宇宙流星時 MT、D3 互換'))],
-   ['擋槍　地火後、天箭後',later,w,front]
-  ]
- }
  if(!relayStep[id]||id==='dworld')return shots
  const [sign,relay]=shots
  return [[sheetNames[sign[0]],(id==='olast'?relay:sign)[1],...sign.slice(2),true]]
