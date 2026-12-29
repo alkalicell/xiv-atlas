@@ -53,6 +53,21 @@
    for(const t of [106.2,106.65])for(const i of [0,1])assert(spanOf(at('limit',t,k,v)[i],pt(face+(i?31:-31),7.65*unit))<1,'shield '+t)
   }
   bowSouth=0
+  // P5. Whoever shares the first Delta monitor is drawn as a column. No tile
+  // jumps on the way in or out, and none hides another while they wait.
+  const blueTV=tvBlue
+  for(tvBlue of [0,1,2,3]){
+   let before
+   const four=[0,1,2,3].filter(i=>i!==2)
+   for(let t=67.6;t<80;t+=1/30){
+    const pic=fightScripts.dworld.at(t,k,0),q=tankIcons(pic,autoIcons(pic,pic.P))
+    if(before)for(const i of four)assert(spanOf(q[i],before[i])<9,'delta jump '+[k,tvBlue,t.toFixed(2),i])
+    if(tvBlue===3)assert(spanOf(q[0],q[1])>22,'delta tanks '+[k,t.toFixed(2)])
+    if(t>73&&t<74.9)for(const a of four)for(const b of four)if(a<b)assert(spanOf(q[a],q[b])>25,'delta column '+[k,tvBlue,t.toFixed(2),a,b])
+    before=q
+   }
+  }
+  tvBlue=blueTV
   // P1. Both tanks take the cone cannon on one spot and never step apart.
   for(let t=102.8;t<=117.3;t+=.1){
    const pic=fightScripts.kyrios.at(t,k),icons=tankIcons(pic,pic.P)

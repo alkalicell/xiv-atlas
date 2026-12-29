@@ -1038,6 +1038,20 @@ function tankIcons(pic,positions){
  const cannon=id==='exa'||id==='agun'
  // Both tanks take the P1 cone cannon invulnerable on one spot, start to end.
  if(id==='kyrios')return positions
+ // Everyone who shares the first Delta monitor stands on one spot. Draw them as
+ // a column, northern arrivals on top, so names and debuffs stay readable. Each
+ // offset builds up on the walk in and runs out on the walk out. In Moogle's
+ // version ST also has to get past MT and swings round on the open west side.
+ if(id==='dworld'&&now<80){
+  const column=(k===1?[1,3,0]:[0,3,1]).filter(i=>i!==tvBlue)
+  return positions.map((p,i)=>{
+   const above=column.length-1-column.indexOf(i)
+   if(!above||!column.includes(i))return p
+   const into=i===3?[68.6,70.3]:[70.6,72.6],swing=i===1&&k===1
+   const out=swing?[75.85,76.8]:i===0&&k===2?[75.6,76.6]:[75.3,76.4]
+   return offset(p,...pt(swing?-90*ramp(now,75,75.85):0,28*above*ramp(now,...into)*(1-ramp(now,...out))))
+  })
+ }
  let spread=0
  if(cannon){
   const end=id==='exa'?142.35:178.15
