@@ -11,7 +11,7 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 - [全能之主](https://alkalicell.github.io/omega-protocol-atlas/#m=panto&v=2) 的「機制變化」欄有六個起始軸及兩個旋轉方向。第二對火扇出現後才開始跟轉。
 - [Σ 中線](https://alkalicell.github.io/omega-protocol-atlas/#m=stower&v=0&male=3&tip=3) 和 [Σ 遠線](https://alkalicell.github.io/omega-protocol-atlas/#m=stower&v=1&male=1&tip=3) 可各自選擇八種塔尖方位。M 和塔尖須在同一軸，選相反方向會保留另一端，換軸則同步轉動。
 
-一圖流的「比較差別」可指定主攻略與對照攻略，例如[日野主流與莫古力](https://alkalicell.github.io/omega-protocol-atlas/lily.html?compare=moogle)。站位相同的項目自動省略，選擇互換可以對調左右兩欄。比較中的下載長圖會在瀏覽器內依所選兩套站位產生。
+一圖流的「比較差別」可指定主攻略與對照攻略，例如[日野主流與莫古力](https://alkalicell.github.io/omega-protocol-atlas/lily.html?compare=moogle)。站位相同的項目自動省略，選擇互換可以對調左右兩欄。
 
 播放與暫停在戰術圖左下。招式名下方會顯示承傷對象。判定前一秒以虛線預告，命中時亮起一次，再逐漸淡出。「顯示傷害」預設關閉，開啟後可展開播放列下方的減傷表，自訂坦克血量、非坦血量與可用盾值。地標、圖例說明與攻略來源在頁尾。
 
@@ -21,7 +21,7 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 
 ## GitHub Pages
 
-在 Settings → Pages 選 **Deploy from a branch**，分支選 `main`，資料夾選 `/docs`。公開儲存庫支援 [GitHub Free](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。發布後讀者可直接瀏覽網頁、下載長圖，也能查看提供給瀏覽器的前端程式和素材。各頁均有 `noindex`，此設定無法阻止搜尋公開儲存庫或限制持有網址者的存取。
+在 Settings → Pages 選 **Deploy from a branch**，分支選 `main`，資料夾選 `/docs`。公開儲存庫支援 [GitHub Free](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。發布後讀者可直接瀏覽網頁，也能查看提供給瀏覽器的前端程式和素材。各頁均有 `noindex`，此設定無法阻止搜尋公開儲存庫或限制持有網址者的存取。
 
 ## 維護
 
@@ -36,12 +36,11 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 
 ## 重建與測試
 
-使用 Node.js 24。只執行測試或更新一圖流網頁時，不需要額外套件。
+使用 Node.js 24。不需要安裝任何套件。
 
 | 指令 | 用途 |
 | --- | --- |
 | `npm test` | 驗證時間軸、讀條邊界、塔位、接線、分攤、轉場、世界傳遞與傷害計算 |
-| `npm run build` | 由 `tools/sheets.js` 與動畫資料重建三個一圖流頁面，並將 SVG 放在 `.build/` |
-| `npm ci` 及 `npm run posters` | 重新生成網頁與中英日共 18 張 JPG（完整版、舊版站位摘要），請先安裝 Noto Sans CJK TC 字型 |
+| `npm run build` | 由 `tools/sheets.js` 與動畫資料重建三個一圖流頁面 |
 
 更新 `docs/` 內檔案後再推送到 `main` 即可。發布內容僅包含 `docs/`，不需伺服器或 GitHub Actions 的自訂流程。

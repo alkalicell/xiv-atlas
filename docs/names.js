@@ -10,8 +10,6 @@
  if(!controls)return
  const labels=['title','aria-label']
  const protectedSelector='[data-victim],#phases,#phaseMenu,#quickPhase,.tabs,h2[id^=p],script,style,noscript,textarea,select,option,defs,[data-skill-switch],.effectStrip,.statusIndex,.effectList,[data-effect],.statusMini,.credit,.statusEntry'
- const download=document.querySelector('a.download')
- const files=download?[download.getAttribute('href'),download.download]:null
  let chosen=0
  function word(str){
   if(!chosen)return str
@@ -80,21 +78,6 @@
   }
   if(nav)reposition()
  })
- function updateEdition(){
-  if(!download)return
-  if(document.body.classList.contains('foldCommon')){
-   download.removeAttribute('href')
-   download.setAttribute('role','button')
-   download.tabIndex=0
-   return
-  }
-  download.removeAttribute('role')
-  download.removeAttribute('tabindex')
-  const suffix=(chosen?'-'+choices[chosen]:'')+'.jpg'
-  download.setAttribute('href',files[0].replace(/\.jpg$/,suffix))
-  download.download=files[1].replace(/\.jpg$/,suffix)
- }
- document.addEventListener('editionchange',updateEdition)
  function setLanguage(code,persist){
   const next=choices.indexOf(code)
   if(next<0)return
@@ -102,7 +85,6 @@
   chosen=next
   document.documentElement.dataset.skills=code
   controls.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.skills===code)))
-  updateEdition()
   visit(document.body)
   if(chosen)watch.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:labels})
   reposition()

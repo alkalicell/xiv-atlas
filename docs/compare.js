@@ -6,7 +6,6 @@
  const keys=['lily','moogle','tuufless']
  const primary=pages.findIndex(a=>a.hasAttribute('aria-current'))
  const panel=$('comparison'),toggle=$('foldShared'),other=$('secondGuide')
- const download=document.querySelector('.download')
  const sections=[...document.querySelectorAll('.positionShot')]
  const phases=[...document.querySelectorAll('h2[id^="p"]')]
  const url=new URL(location.href)
@@ -69,7 +68,6 @@
   try{history.replaceState(null,'',address)}catch{}
   topBar.measure()
   if(keep&&phase)(focus||phase).scrollIntoView({block:'start'})
-  document.dispatchEvent(new Event('editionchange'))
  }
  function changeMain(next){
   if(!valid(next))return
@@ -89,113 +87,4 @@
   anchor.scrollIntoView({block:'start'})
  })
  addEventListener('pageshow',()=>{$('primaryGuide').value=String(primary);other.value=String(peer)})
- // Download only the two visible guides, in the selected action language.
- download.addEventListener('keydown',e=>{
-  if(active&&(e.key===' '||e.key==='Enter')){e.preventDefault();download.click()}
- })
- download.addEventListener('click',async e=>{
-  if(!active)return
-  e.preventDefault()
-  if(download.getAttribute('aria-busy')==='true')return
-  const original='下載長圖 ↓'
-  download.setAttribute('aria-busy','true')
-  download.textContent='產生中…'
-  try{
-   const filename=keys[primary]+'-'+keys[peer]+'-'+(document.documentElement.dataset.skills||'zh')
-   const rows=sections.filter(s=>!s.hidden).map(s=>({
-    title:phaseOf(s).id.toUpperCase()+'　'+s.querySelector('h3').textContent,
-    frames:[...s.querySelectorAll('a.toFrame')].map(a=>({
-     name:a.querySelector('b').textContent,
-     text:a.querySelector('strong')?.textContent||'',
-     signs:a.querySelector('[data-sign-print]')?.content.firstElementChild.cloneNode(true),
-     svg:a.querySelector('svg').cloneNode(true)
-    }))
-   }))
-   await exportPair(rows,filename)
-  }catch{
-   download.textContent='重新下載'
-   download.title='長圖產生失敗，請重新下載或使用瀏覽器列印'
-   return
-  }finally{download.removeAttribute('aria-busy')}
-  download.textContent=original
- })
- async function exportPair(rows,filename){
-  const assets=new Map(),serializer=new XMLSerializer()
-  const imageUrl=async path=>{
-   if(!assets.has(path))assets.set(path,fetch(path).then(r=>{
-    if(!r.ok)throw Error('Missing '+path)
-    return r.blob()
-   }).then(blob=>new Promise((resolve,reject)=>{
-    const reader=new FileReader()
-    reader.onload=()=>resolve(reader.result)
-    reader.onerror=reject
-    reader.readAsDataURL(blob)
-   })))
-   return assets.get(path)
-  }
-  async function inline(svg){
-   await Promise.all([...svg.querySelectorAll('image')].map(async image=>{
-    const src=image.getAttribute('href')
-    if(src&&!src.startsWith('data:'))image.setAttribute('href',await imageUrl(src))
-   }))
-  }
-  const canvas=document.createElement('canvas')
-  canvas.width=768
-  let height=0
-  for(const row of rows){
-   row.top=height
-   for(const frame of row.frames){
-    if(frame.signs){
-     frame.signHeight=Math.ceil(368*frame.signs.viewBox.baseVal.height/440)
-     frame.lines=[]
-     continue
-    }
-    const note=frame.text,mid=Math.ceil(note.length/2)
-    frame.lines=note.includes('\n')?note.split('\n'):note.length>19?[note.slice(0,mid),note.slice(mid)]:[note]
-   }
-   height+=448+Math.max(48,...row.frames.map(f=>f.signHeight||24*f.lines.length))
-  }
-  canvas.height=height
-  const g=canvas.getContext('2d')
-  g.fillStyle='#0a111e'
-  g.fillRect(0,0,canvas.width,canvas.height)
-  g.textAlign='center'
-  const text=(s,x,y,w,size,fill)=>{
-   g.fillStyle=fill
-   g.font='bold '+size+'px sans-serif'
-   g.fillText(s,x,y,w)
-  }
-  const defs=document.querySelector('body>svg>defs').cloneNode(true)
-  await inline(defs)
-  async function draw(svg,x,y,w,h){
-   await inline(svg)
-   svg.setAttribute('width',w)
-   svg.setAttribute('height',h)
-   const img=new Image()
-   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(serializer.serializeToString(svg))
-   await img.decode()
-   g.drawImage(img,x,y,w,h)
-  }
-  for(const row of rows){
-   const top=row.top
-   g.fillStyle='#192b43'
-   g.fillRect(0,top,768,44)
-   text(row.title,384,top+30,730,22,'#eef4ff')
-   for(const [n,{name,svg,lines,signs,signHeight}] of row.frames.entries()){
-    const x=192+n*384,color=n?'#ffcb94':'#8aebff'
-    text(name,x,top+73,350,20,color)
-    svg.prepend(defs)
-    await draw(svg,x-175,top+79,350,350)
-    if(signs)await draw(signs,x-184,top+435,368,signHeight)
-    lines.forEach((line,j)=>text(line,x,top+459+24*j,368,19,color))
-   }
-  }
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92))
-  if(!blob)throw Error('JPEG')
-  const link=document.createElement('a')
-  link.href=URL.createObjectURL(blob)
-  link.download='TOP-'+filename+'.jpg'
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
- }
 })()

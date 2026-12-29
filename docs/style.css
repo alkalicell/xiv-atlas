@@ -224,19 +224,15 @@ th,td{padding:12px}#transport{gap:16px}
  #stage{min-height:calc(min(100vw - 24px,49svh) + 86px)}
  .stageTitle{left:13px;top:11px;max-width:calc(100% - 125px)}
  .stageTitle h2{font-size:1.01rem;letter-spacing:0}
- #transport #fullscreen{grid-area:2/7;width:38px;height:38px;min-height:38px;justify-self:end}
+ #transport #fullscreen{width:38px;height:38px;min-height:38px}
  #drawing{inset:52px 0 34px}#field{max-width:100%}
  #legend{display:flex;justify-content:center;gap:15px;left:0;right:0;bottom:8px;font-size:.76rem}
  #legend span{gap:6px}#legend i{width:9px;height:9px}
  #variants{top:55px;bottom:auto;right:50%;transform:translateX(50%);display:flex;padding:2px;font-size:.8rem;white-space:nowrap}
  #variants button{padding:4px 11px;min-height:30px}
- #transport{display:grid;grid-template-columns:36px 1fr 44px 8px 44px 1fr 36px;grid-template-rows:22px 44px;gap:0;padding:4px 12px 6px;align-items:center}
  #transport button{min-height:42px;min-width:38px;justify-self:center}
- #transport [data-act=prev]{grid-area:2/3}#transport [data-act=next]{grid-area:2/5}
  #transport span{font-size:.71rem;text-align:center}
- #now{grid-area:1/1}#total{grid-area:1/7}.track{grid-area:1/2/2/7;margin:0 10px}
- #transport #speed{grid-area:2/1;font-size:.87rem;justify-self:start}
- #transport #repeat{grid-area:2/6;justify-self:end}
+ #transport #speed{font-size:.87rem}
  #time{height:4px;touch-action:pan-y}
  #time::-webkit-slider-thumb{height:16px;width:16px}
  #strategyCard{padding:10px}
@@ -430,9 +426,6 @@ th,td{padding:12px}#transport{gap:16px}
 
 #ticks i{position:absolute}
 #now,#total{white-space:nowrap}
-@media(max-width:650px){
- #transport{grid-template-columns:53px 1fr 44px 8px 44px 1fr 53px}
-}
 
 
 .tvTitle,.tvLine,.tvHead,.tvHead>div,.tvLine [data-isolate]{display:grid;align-items:center;gap:4px}
@@ -1153,9 +1146,11 @@ main.wrap{overflow-anchor:none}
 #board.big #caseRows{max-width:680px;margin:auto}
 
 /* Every seek control is part of one ruler. The event list floats over
-   the field so that opening it never pushes the playhead down. */
+   the field so that opening it never pushes the playhead down. At every width
+   the controls keep the order of the document: time, cue, previous, next,
+   speed, repeat, zoom. Narrow boards only break the row after the cue. */
 #board #transport{
- position:relative;display:grid;flex:none;grid-template-columns:auto minmax(0,1fr) repeat(5,38px);
+ position:relative;display:grid;flex:none;grid-template-columns:auto minmax(0,1fr) 38px 38px 52px 38px 38px;
  grid-template-rows:auto 40px;align-items:center;column-gap:6px;row-gap:0;
  padding:6px 14px 9px;min-height:0;background:#101d2e;border-top:1px solid #26394d;
 }
@@ -1218,11 +1213,7 @@ main.wrap{overflow-anchor:none}
  #transport .clock span{font-size:clamp(.69rem,3.35cqw,.79rem)}
  #transport #cueButton{grid-area:2/3/3/-1;margin:0;padding:0 1px;justify-content:end}
  #transport #cueButton strong{font-size:.8rem}
- #transport [data-act=prev]{grid-area:3/2}
- #transport [data-act=next]{grid-area:3/3}
- #transport #speed{grid-area:3/1;justify-self:stretch}
- #transport #repeat{grid-area:3/4;justify-self:stretch}
- #board #transport #fullscreen{grid-area:3/5;justify-self:center}
+ #board #transport #fullscreen{justify-self:center}
  #transport button{min-height:40px}
 }
 @media(orientation:landscape) and (max-height:550px){

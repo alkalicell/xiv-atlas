@@ -9,8 +9,6 @@ a:hover,button:hover{color:#fff}a:focus-visible,button:focus-visible{outline:2px
 .links,.tabs,.switcher,h2,h3,footer{display:flex;align-items:center}
 .links,.tabs,footer{justify-content:space-between}
 .links{height:55px;font-size:.96rem;gap:7px}.links b{font-weight:600;font-size:.89rem}
-.download{padding:6px 13px;border-radius:7px;color:#0b1424;background:var(--ac);font-weight:bold}
-.download:hover{background:white;color:#111b2a}
 .tabs a{font-size:.95rem;font-weight:bold;color:#adbed4;padding:9px 4px;border-bottom:3px solid transparent}
 .tabs a.here{color:var(--ac);border-color:var(--ac)}.tabs span{font-size:.88rem;font-weight:normal}
 header{padding:32px 0 22px}small{color:var(--ac);letter-spacing:2px;font-size:.75rem}h1{font-size:2rem}
@@ -34,7 +32,7 @@ footer{font-size:.92rem;padding:25px 0 40px;color:#a4b5cd}
 h1{font-size:1.57rem}header{padding:18px 3px 12px}header p{font-size:.94rem}.switcher{gap:6px}.switcher a{font-size:.88rem}
 article{padding:16px 11px;contain-intrinsic-height:auto 436px}h3{font-size:1.1rem;gap:10px}h2{font-size:1.1rem;padding:10px 12px;scroll-margin-top:98px}
 .frames{gap:1px;margin-top:7px}.frames strong{font-size:clamp(.78rem,3vw,1rem);min-height:2.75em;display:flex;align-items:center;justify-content:center}.big .frames strong{font-size:1rem}
-li{font-size:.94rem;margin:6px 0}footer{font-size:.87rem}.download{padding:6px 9px}}
+li{font-size:.94rem;margin:6px 0}footer{font-size:.87rem}}
 @media(max-width:365px){.links b{font-size:.72rem;letter-spacing:-.5px}.links{font-size:.82rem}.wrap{padding:0 8px}}
 @media print{.top,header a,header button,header .switcher{display:none}article{content-visibility:visible;break-inside:avoid}h2{break-after:avoid}body{print-color-adjust:exact}}
 .effectStrip{display:flex;align-items:center;justify-content:center;gap:7px 20px;flex-wrap:wrap;font-size:.94rem;margin:9px 0 15px;padding:7px 12px;background:#091423;color:#ecf3ff;border-radius:8px}
@@ -71,9 +69,9 @@ html:not([data-skills=zh]) :is(h2,h3,.step,td,.castNames,#currentStep,#hud,#p2pa
 
 .links b{margin:auto}
 .links .skillSwitch{margin-right:5px}
-.links .download,.links #back{white-space:nowrap}
+.links #back{white-space:nowrap}
 @media(max-width:690px){.links b,.links .skillSwitch span{display:none}.links .skillSwitch{margin:0}.links .skillSwitch button{min-height:32px;min-width:30px;font-size:.78rem;padding:5px 6px}.links{gap:4px}}
-@media(max-width:360px){.links .download{padding:5px}.links .skillSwitch button{min-width:28px}}
+@media(max-width:360px){.links .skillSwitch button{min-width:28px}}
 html[data-skills]:not([data-skills=zh]) :is(article h3,article .frames strong,.tankTools){overflow-wrap:anywhere}
 
 .omegaTool{margin-top:16px;border:1px solid #3b526a;background:#101d2f;border-radius:10px;padding:14px 18px}
@@ -154,7 +152,7 @@ article{scroll-margin-top:108px}
 .links{height:68px;gap:clamp(10px,1.4vw,23px);white-space:nowrap}
 .links b{margin:0 auto 0 0;font-size:1.09rem;font-weight:700;letter-spacing:.02em}
 .links .skillSwitch{margin:0}
-.links #foldShared,.links .download{font-size:.91rem;min-height:40px;border:1px solid #38516b;border-radius:9px;display:flex;align-items:center;background:#132237;padding:5px 12px;color:#d7edfd;margin:0;font-weight:600}
+.links #foldShared{font-size:.91rem;min-height:40px;border:1px solid #38516b;border-radius:9px;display:flex;align-items:center;background:#132237;padding:5px 12px;color:#d7edfd;margin:0;font-weight:600}
 .links #foldShared[aria-pressed=true]{background:#16394d;border-color:#2c6178;color:#91efff}
 #back{font-size:.94rem;color:#cddded}
 /* A comparison row is one decision with the same snapshot on both sides. */
@@ -192,16 +190,15 @@ article,h2,.positionShot{scroll-margin-top:calc(var(--bar-min) + 8px)}
  .foldCommon h1{font-size:1rem}
 }
 @media(max-width:970px){.links{gap:9px}.links .skillSwitch>span{display:none}}
-@media(max-width:800px){.links b{font-size:.93rem}.links #foldShared,.links .download{padding-inline:8px}}
+@media(max-width:800px){.links b{font-size:.93rem}.links #foldShared{padding-inline:8px}}
 @media(max-width:700px){
  .links{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;gap:4px 6px;padding:4px 0 8px;height:auto}
  .links b{display:block;grid-area:1/1/2/3;font-size:1.07rem}
  #back{grid-area:1/3;justify-self:end;font-size:.84rem;padding:7px 0}
  .links .skillSwitch{grid-area:2/1;padding:2px;gap:1px}
  .links .skillSwitch button{padding:5px 7px;min-height:34px;min-width:33px;font-size:.83rem}
- .links #foldShared{grid-area:2/2;justify-self:center;gap:5px}
- .links .download{grid-area:2/3;justify-self:end}
- .links #foldShared,.links .download{font-size:.84rem;padding:4px 9px}
+ .links #foldShared{grid-area:2/2/3/5;justify-self:end;gap:5px}
+ .links #foldShared{font-size:.84rem;padding:4px 9px}
  .positionShot .toFrame{padding:5px 2px}
  .foldCommon .positionGrid{gap:12px}
  .positionShot{padding:10px 3px 8px}
@@ -212,13 +209,11 @@ article,h2,.positionShot{scroll-margin-top:calc(var(--bar-min) + 8px)}
 @media(max-width:375px){
  .links{gap:3px}
  .links .skillSwitch button{font-size:.78rem;min-width:28px;padding:6px 4px}
- .links .download,.links #foldShared{font-size:.78rem;padding:5px}
+ .links #foldShared{font-size:.78rem;padding:5px}
 }
 @media print{.top,.otherGuides{display:none}.positionShot{break-inside:avoid}}
 
 .tankTools .selection label[hidden]{display:none}
-
-.download[role=button]{cursor:pointer}
 
 .positionShot strong{white-space:pre-line}
 
@@ -273,5 +268,4 @@ body{padding-top:var(--bar-full)}
 @media(max-width:700px){
  .links{grid-template-columns:auto 1fr auto auto}
  .links #foldTop{grid-area:1/4}
- .links .download{grid-area:2/3/3/5}
 }

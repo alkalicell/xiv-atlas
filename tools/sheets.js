@@ -17,7 +17,7 @@ function posterEffects(id,frames){
   sworld:s===4?[stack(1),stack(2)]:[...worlds,stack(1),stack(2)],
   omega:[[3004,'第一'],[3005,'第二'],...worlds,stack(1),stack(2)],
   oworld:[[3004,'第一'],...worlds,stack(2),stack(3)],
-  olast:s>=2?[stack(3)]:[[3005,'第二'],...worlds,stack(3)],
+  olast:s>=2?[stack(3)]:[[3005,'第二'],...worlds,stack(3),...(s===1?[[3401,'體力衰減']]:[])],
   memory:frames[1][1]===0?[stack(3)]:[stack(3),[3446,'潛能量的光芒']],arrow:[[3446,'潛能量的光芒']],exa:[[3446,'潛能量的光芒']],agun:[[3446,'潛能量的光芒']],
   dive:shine,meteor:shine,magic:[[3532,'魔數'],...shine]
  })[id]||[]
@@ -27,82 +27,23 @@ const dist='docs/'
 const stub={},document={querySelector:q=>(stub[q]??={})}
 let follow=-1
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const fmt=(x,y,v,n,c,anchor='start',w=700)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="${anchor}" font-size="${n}" font-weight="${w}" font-family="Noto Sans CJK TC, Arial, sans-serif">${escape(v)}</text>`
-const box=(x,y,w,h,c,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" rx="${r}"/>`
-const fit=(v,max=925,sz=29)=>Math.min(sz,Math.floor(max/[...v].reduce((x,c)=>x+(c.charCodeAt(0)<128?.65:1),.2)))
 const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#','url(#'+p).replaceAll('href="#','href="#'+p)
-const fade='#a7bbd3',white='#f1f6ff'
 function posterLB(late){
  return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場坦克三級極限技順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
 }
-// Render the same rules as the web cards into the full, single-guide and
-// paired downloads. Keep sign images vector-positioned until JPEG export.
-function printSigns(id,k,compact){
- const book=p5Assignments[id][k],W=compact?440:898
- const ink=['#89ecf8','#ffbf91','#c8c2ff'][k],size=compact?21:26
- const pad=compact?12:19,step=compact?28:36,placeH=compact?34:43
- const parts=[]
- let y=compact?7:14
- const label=str=>{
-  parts.push(fmt(pad,y+size,str,size,ink))
-  y+=step
- }
- label('頭標順位'+(k===2?'・常用示例':''))
- const add=value=>{
-  parts.push(fmt(pad,y+size,value,fit(value,W-pad*2,size),white))
-  y+=step
- }
- for(const rule of book.rules){
-  if(compact&&fit(rule,W-pad*2,size)<19){
-   const units=rule.split(/(?<=[，。　])/)
-   let line=''
-   for(const u of units){
-    if(line&&fit(line+u,W-pad*2,size)<19){add(line);line=''}
-    line+=u
-   }
-   if(line)add(line)
-  }else add(rule)
- }
- y+=compact?7:12
- parts.push(box(pad,y,W-pad*2,1,'#304358'))
- y+=compact?6:10
- label('站點・'+book.axis)
- const cols=compact?1:2
- const col=(W-pad*2)/cols
- book.places.forEach(([keys,text],i)=>{
-  const x=pad+(i%cols)*col,top=y+Math.floor(i/cols)*placeH
-  let dx=0
-  for(const key of keys.split(' ')){
-   if(!key||key==='△'||key==='＋'){
-    parts.push(fmt(x,top+placeH*.72,key||'無標',size,ink))
-    dx+=key?size*1.4:size*2.3
-   }else{
-    parts.push(sprite(signFile(key),x+dx,top+3,placeH-6,placeH-6).replace('none','xMidYMid meet'))
-    dx+=placeH-3
-   }
-  }
-  const span=i===book.places.length-1&&i%cols===0?cols:1
-  parts.push(fmt(x+dx+6,top+placeH*.72,text,fit(text,span*col-dx-10,size),white))
- })
- const height=y+Math.ceil(book.places.length/cols)*placeH+pad
- return {height,svg:box(0,0,W,height,'#091625',12)+parts.join('')}
-}
 function build(k){
  jobPair=[1,3];chosenRounds=''
- const lily=k===0,title=guides[k],accent=k===1?'#ffba90':lily?'#67e8f3':'#b4b3ff',key=['lily','moogle','tuufless'][k],base=dist+key
- const blocks=[],phaseAnchors=[],map=[],chunks=[],W=1000
- let y=0,part=0,defs='',ix=0
+ const lily=k===0,title=guides[k],accent=k===1?'#ffba90':lily?'#67e8f3':'#b4b3ff',key=['lily','moogle','tuufless'][k]
+ const blocks=[]
+ let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]
  const tvExample=w=>w===1?tvDefault|sideBit:tvDefault&~sideBit
  const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+'&v='+v+'&mode=0&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&priority=htdh':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
- const label=(x,h,str,n,c)=>fmt(x,y+h,str,n,c)
  const phase=p=>{
   if(part===p)return
-  part=p;phaseAnchors.push(y)
+  part=p
   makeField(p)
   defs+=prefix(stub['#defs'].innerHTML+'<g id="floor">'+stub['#floor'].innerHTML+'</g>'+(p===5?[1,3].map(turn=>'<g id="floorTurn'+turn+'">'+turnedFloor(turn)+'</g>').join(''):''),'p'+p)
-  chunks.push(box(0,y,W,98,k===1?'#452620':lily?'#103443':'#292747'),label(35,67,'P'+p,52,accent),label(143,65,phases[p-1],44,white),fmt(959,y+63,title,28,accent,'end'))
-  y+=98
  }
  const capture=(id,s,v,f,w)=>{
   sigmaCross=id==='sworld'?w:0
@@ -112,11 +53,6 @@ function build(k){
   const pic=scenePose(id,s,k,v,f)
   if(id==='tv'&&w&&w!==3)pic.onlyScreen=2
   return id==='oworld'?monitorUp(pic):pic
- }
- const diagram=(id,s,v,f,w,cx)=>{
-  const pic=capture(id,s,v,f,w)
-  const body=floorFor(pic.turn)+stillLayers(pic,f)
-  return g([cx,y+343],'<g transform="scale(.94)">'+prefix(body,'p'+part)+'</g>')
  }
  const rayRow=(id,emit=row)=>{
   const r=solarRound(id),n=r.n,one=roles[r.first],two=roles[r.second]
@@ -163,42 +99,14 @@ function build(k){
 
   if(['exa','agun'].includes(id)&&frames[1][1]===3)lines.push('分攤後 ST 回到 2 號標點稍外側，與 MT 接兩次普攻。')
   ix++
-  const effects=posterEffects(id,frames), gap=effects.length?55:0
-  const signs=frames[0][1]===0&&p5Assignments[id]?printSigns(id,k,false):null
-  const inset=signs?signs.height+30:0
-  const h=628+gap+lines.length*43+inset,name=(heading||item.title)+(common?' ・ 共通':'')
-  chunks.push(box(0,y,W,h,'#0b1220'),box(25,y+18,950,h-28,common?'#303339':'#121e30',19))
-  chunks.push(label(52,70,String(ix).padStart(2,'0'),27,accent),label(109,70,name,fit(name,477,35),white),fmt(947,y+68,item.en,fit(item.en,390,22),fade,'end'))
-  if(signs){
-   chunks.push(g([51,y+90],signs.svg))
-   y+=inset
-  }
-  frames.forEach(([cap,s,v=0,f=.67,w=0],j)=>{
-   const x=j?736:264
-   chunks.push(fmt(x,y+114,cap,fit(cap,441,28),accent,'middle'),diagram(id,s,v,f,w,x))
-   map.push({y:y-inset,h,l:j,name:name+'　'+cap,url:path(id,s,v,w,f)})
-  })
-  if(effects.length){
-   const widths=effects.map(([,name])=>75+25*[...name].length)
-   const total=widths.reduce((a,b)=>a+b,0)
-   let x=500-total/2
-   chunks.push(box(49,y+579,902,52,'#0a1423',10))
-   effects.forEach(([value,name,count],i)=>{
-    chunks.push(sprite(statusSrc(value,count),x+13,y+581,36,48),label(x+54,614,name,24,'#dfebfd'))
-    x+=widths[i]
-   })
-  }
-  lines.forEach((str,j)=>chunks.push(label(51,610+gap+j*43,str,fit(str,886,28),j===0?white:fade)))
-  blocks.push({p:item.p,id,name,ix,lines,effects,hasSigns:!!signs,frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
+  const effects=posterEffects(id,frames),name=(heading||item.title)+(common?' ・ 共通':'')
+  blocks.push({p:item.p,id,name,ix,lines,effects,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
    const pic=capture(id,s,v,f,w)
    const svg=prefix(floorFor(pic.turn)+stillLayers(pic,f),'p'+part)
    return {cap,url:path(id,s,v,w,f),svg}
   })})
-  y+=h-inset
  }
  const order='H1 → MT → ST → D1 → D2 → D3 → D4 → H2'
- chunks.push(box(0,0,W,302,'#0b1220'),box(39,41,9,142,accent,4),label(75,75,'最終幻想 XIV　/　絕境戰',25,accent),label(72,145,'歐米茄絕境驗證戰',59,white),label(74,191,title+'　P1 – P6   一圖流',32,accent),label(42,244,'基本順位　'+order,28,white),label(42,280,'時間從機制動畫起算。站位依攻略圖文示範，未取得八人同場軌跡。',24,fade))
- y=302
  row('pull',[['A 側・第 2 次',0,0,poseAt('pull',0,pullHits[1]+.1)],['MT 讀條中回人群',1,0,.79]],['MT 穿過場心，讓王面朝 A。七人留在 C 側。','開場三次普攻都打在一仇身上。讀條開始後 MT 回到人群。'],'開場普攻與循環程序',true)
  row('pull',[['C 側・第 4 次',2,0,poseAt('pull',2,pullHits[3]+.1)],['第 5 次',2,0,poseAt('pull',2,pullHits[4]+.1)]],['王從起讀到第四塔結束都朝 A。讀完後，MT 在 C 側再接兩次普攻。'],'循環程序　讀條後',true)
  row('loop',[['八人先在南側集合',0,0,.025],['3 號一起往正前方攔線',0,0,.16]],['每個麻將號碼各有兩人。先確認自己的號碼和同號搭檔。','3 號站在人群和王之間，其餘六人原地等。','同號只比兩人　'+order],'循環程序　南側起手',true)
@@ -513,20 +421,14 @@ function build(k){
  row('magic',[at6('magic','第一組・坦克三級極限技',264.8),at6('magic','第二組・坦克三級極限技',281.17)],[
   '','各組由坦克先擋傷害，看到魔數倒數後補師才開三級極限技。最後一次由近戰收尾。'
  ],'魔數　兩組極限技順序')
- chunks.push(box(0,y,W,158,'#101b2c'),label(42,54,'歐米茄絕境驗證戰　/　'+title+'　　非官方繁中整理',29,accent),label(42,96,k===1?'依莫古力攻略組修正版一圖流及影片整理　BV1Fk4y1n7MD / BV1vz4y1B7xP':lily?'日野主流　りりど ／ 検知アスト ／ Δ ハムカツ ／ Σ 22.5°':'依 Tuufless 的 Elemental 圖解整理　ffxiv.tuufless.com/elemental/top/',23,white),label(42,133,'場圖 © 莫古力攻略組 Nanjolno灰　遊戲圖示 © SQUARE ENIX',23,fade))
- y+=158
- const svg=`<svg width="1000" height="${y}" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${chunks.join('')}</svg>`
- fs.writeFileSync('.build/'+key+'.svg',svg)
-
- console.log(key,svg.length,y)
+ console.log(key)
  web({key,title,k,defs,blocks,accent,rayRow,capture})
 }
 // A second, position-only view uses the comparison frames. It deliberately
 // excludes the lesson text, common beats, status strips and timing captions.
 function comparisonFrame(g,href,svg,note,label,round){
  const name=guides[g]
- const printed=round&&printSigns(round,g,true)
- const desc=round?signGuideHTML(round,g)+'<template data-sign-print><svg viewBox="0 0 440 '+printed.height+'" xmlns="http://www.w3.org/2000/svg">'+printed.svg+'</svg></template>':'<strong>'+escape(note)+'</strong>'
+ const desc=round?signGuideHTML(round,g):'<strong>'+escape(note)+'</strong>'
  return '<a class="toFrame" data-guide="'+g+'" href="'+escape(href)+'" aria-label="開啟動畫　'+name+'　'+label+'"><b>'+name+'</b><svg viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+svg+'</svg>'+desc+'</a>'
 }
 // The sheet drops the later relay cells, so the sign cells carry the relay's name.
@@ -542,10 +444,8 @@ function sheetComparisons(id){
  return [[sheetNames[sign[0]],(id==='olast'?relay:sign)[1],...sign.slice(2),true]]
 }
 const floorFor=turn=>'<use href="#floor'+(turn?'Turn'+turn:'')+'"/>'
-function positionsEdition(k,key,title,accent,defs){
- const groups={},parts=[]
- let y=140
- parts.push(box(0,0,1000,140,'#101c30'),fmt(34,57,'歐米茄絕境驗證戰',38,white),fmt(34,108,title+'　／　站位差異',31,accent))
+function positionsEdition(k){
+ const groups={}
  for(let p=1;p<=6;p++){
   const shots=data.filter(it=>it.p===p).flatMap(({id})=>sheetComparisons(id).map(([label,time,v,captions,merged],n)=>{
    const pose=timeMap(id,time,true),step=Math.floor(pose)
@@ -560,23 +460,14 @@ function positionsEdition(k,key,title,accent,defs){
     const peerSvg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,g,v,merged),'p'+p)
     return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'
    }).join('')
-   return {label,n,id,href,svg,round,printed:round&&printSigns(round,k,true),note:captions[k],peers,diff:positionDifference(captions,k)}
+   return {label,n,id,href,svg,round,note:captions[k],peers}
   }))
   if(!shots.length){groups[p]='';continue}
-  parts.push(box(0,y,1000,84,'#1a2b42'),fmt(34,y+56,'P'+p+'　'+phases[p-1],37,accent))
-  y+=84
-  groups[p]='<div class="positionGrid">'+shots.map(({id,n,href,svg,round,printed,note,label,diff,peers},i)=>{
-   const x=i%2?745:255,at=y,notes=note.split('\n')
-   const extra=Math.max(...shots.slice(i-i%2,i-i%2+2).map(r=>r.printed?r.printed.height:22*(r.note.split('\n').length-1)))
-   parts.push(box(x-235,at+14,470,600+extra,'#101e30',14),fmt(x,at+58,label,fit(label,440,31),white,'middle'),
-     g([x,at+292],'<g transform="scale(.91)">'+svg+'</g>'),...(printed?[g([x-220,at+524],printed.svg)]:notes.map((line,j)=>fmt(x,at+551+j*22,line,fit(line,440,notes.length>1?21:30),accent,'middle'))),
-     fmt(x,at+589+extra,diff,fit(diff,440,25),'#b6cce0','middle',500))
-   if(i%2||i===shots.length-1)y+=626+extra
+  groups[p]='<div class="positionGrid">'+shots.map(({id,n,href,svg,round,note,label,peers})=>{
    const slug='pos-'+id+'-'+n
    return '<section id="'+slug+'" class="positionShot" hidden><h3>'+label+'</h3>'+comparisonFrame(k,href,svg,note,label,round)+peers+'</section>'
   }).join('')+'</div>'
  }
- fs.writeFileSync('.build/'+key+'-diff.svg','<svg width="1000" height="'+(y+15)+'" xmlns="http://www.w3.org/2000/svg"><defs>'+defs+'</defs>'+box(0,0,1000,y+15,'#0a1321')+parts.join('')+'</svg>')
  return groups
 }
 function web({key,title,k,defs,blocks,accent,rayRow,capture}){
@@ -608,7 +499,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
  }
  chosenRounds='';jobPair=[1,3]
  const select=(id,title,labels)=>'<label>'+title+'<select id="'+id+'" aria-label="'+title+'">'+labels.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>'
- const tankControls=`<section class="tankTools"><div class="tankHead"><b>太陽射線 · 雙坦分工</b><a href="#${rows[3].id}-${rows[3].ix}">盲信前 ↓</a></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}${select('roundMenu','無敵輪次',[])}</div><div id="pairSource" aria-live="polite"></div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。下載長圖採用騎士與絕槍戰士的預設示例。</small></section>`
+ const tankControls=`<section class="tankTools"><div class="tankHead"><b>太陽射線 · 雙坦分工</b><a href="#${rows[3].id}-${rows[3].ix}">盲信前 ↓</a></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}${select('roundMenu','無敵輪次',[])}</div><div id="pairSource" aria-live="polite"></div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。</small></section>`
  const planData=JSON.stringify({choicesByJobs,plans,templates,rows:rows.map(o=>o.id+'-'+o.ix)})
 
 
@@ -653,10 +544,10 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
  }
  omegaCode=omegaKit.base
  const omegaData=JSON.stringify({times,imgs:omegaTemplates,ix:omegaFrame.ix,world:worldBlocks.map(b=>[b.ix,b.id])}).replaceAll('<','\\u003c')
- const omegaSettings='<section class="omegaTool"><b>Ω　機制變化</b><div class="omegaSettings" id="omegaOptions"></div><p id="omegaAnswer" aria-live="polite"></p><small>點圖可播放所選組合。下載長圖採用預設示例。</small></section>'
+ const omegaSettings='<section class="omegaTool"><b>Ω　機制變化</b><div class="omegaSettings" id="omegaOptions"></div><p id="omegaAnswer" aria-live="polite"></p><small>點圖可播放所選組合。</small></section>'
 
 
- const quick=positionsEdition(k,key,title,accent,defs)
+ const quick=positionsEdition(k)
  const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns},i)=>{
   const cross=name.endsWith(' ・ 共通')?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+['lily','moogle','tuufless'].map((key,n)=>n===k?'':'<a href="'+key+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
   const header=blocks[i-1]?.p===p?'':`<h2 id="p${p}"><span>P${p}</span> ${phases[p-1]}</h2>${quick[p]}`
@@ -667,7 +558,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><title>${title} 一圖流｜歐米茄絕境驗證戰</title>
 <link rel="stylesheet" href="posters.css"><link rel="icon" href="data:,"></head>
 <body style="--ac:${accent}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs}</defs></svg>
-<div class="top"><div class="wrap"><div class="links"><b>${title}　／　一圖流</b><a id="back" href="./#m=pull&amp;g=${k}">← 動畫攻略</a><div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div><button type="button" id="foldShared" aria-pressed="false" aria-controls="comparison">比較差別</button><a class="download" href="${key}.jpg" download="TOP-${title}.jpg">下載長圖 ↓</a><button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div><nav class="tabs" aria-label="階段">${phases.map((x,i)=>`<a href="#p${i+1}">P${i+1}<span> ${x}</span></a>`).join('')}</nav>
+<div class="top"><div class="wrap"><div class="links"><b>${title}　／　一圖流</b><a id="back" href="./#m=pull&amp;g=${k}">← 動畫攻略</a><div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div><button type="button" id="foldShared" aria-pressed="false" aria-controls="comparison">比較差別</button><button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div><nav class="tabs" aria-label="階段">${phases.map((x,i)=>`<a href="#p${i+1}">P${i+1}<span> ${x}</span></a>`).join('')}</nav>
 <div id="comparison" hidden>
  <label>主攻略<select id="primaryGuide" aria-label="主攻略"></select></label>
  <button type="button" id="swapGuides" aria-label="互換主攻略與對照攻略" title="互換主攻略與對照攻略">⇄</button>

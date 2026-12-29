@@ -298,12 +298,6 @@ function groupSame(values){
  })
  return [...grouped].map(([value,ids])=>({value,ids}))
 }
-function positionDifference(captions,k){
- const groups=groupSame(captions)
- if(groups.length===guides.length)return '三家站位各異'
- const others=groups.filter(({ids})=>!ids.includes(k)).flatMap(({ids})=>ids)
- return others.length?'與 '+others.map(i=>guides[i]).join('、')+' 不同':''
-}
 // Same-symbol pairs are ranked separately for single and double marks.
 // Use the original queue, not this pull's randomly assigned job names.
 const sigmaRules=[
@@ -661,7 +655,7 @@ function playerMarks(pic,i,rank,extra=[]){
  }
  if((id==='delta'||id==='dworld'&&pic.step<2)&&i<2)icons.push(statusTile(3442+i))
  if(id==='hw')icons.push(...hwExtra(pic))
- const penalty=loopPenalty(pic,i)
+ const penalty=hpPenalty(pic,i)
  if(penalty?.left){
   const left=Math.ceil(penalty.left-1e-6)
   icons.push({...statusTile(3401),left,label:effectInfo[3401][1]+'　剩 '+left+' 秒'})
@@ -1022,6 +1016,13 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   bunch=[[all.filter(i=>i!==owner),'7人',cyan]]
  }
  if(early)bunch=[]
+ if(id==='olast'&&pic.now>=beetleBlast&&pic.now<beetleClear){
+  // The two carriers join the party while still hurt. Keep them beside its
+  // badge until the low health bar has gone, then let them step in.
+  const hurt=worldOrder(id,pic.k).slice(0,2),side=1-ramp(pic.now,beetleClear-.4,beetleClear)
+  positions=positions.map(([x,y],i)=>i===hurt[0]?[Math.min(x,-60*side),y]:i===hurt[1]?[Math.max(x,42*side),y]:[x,y])
+  bunch=bunch.map(([ids,,c])=>{const rest=ids.filter(i=>!hurt.includes(i));return [rest,rest.length+'人',c]}).filter(([ids])=>ids.length>1)
+ }
  if(id==='sigma'&&pic.now<126.6){
   const f=1-ramp(pic.now,125.02,126.6)
   positions=positions.map(([x,y],i)=>[x+((i%4)-1.5)*69*f,y+(i<4?-28:28)*f])
@@ -1072,7 +1073,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),deltaMarks?.[i])
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
-  const penalty=loopPenalty(pic,i)
+  const penalty=hpPenalty(pic,i)
   if(penalty?.low>=0)labels+=g(positions[i],lowHealth(penalty.low,mini))
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
  })
@@ -1145,11 +1146,17 @@ const loopPairs=[[2,5],[1,7],[0,4],[6,3]]
 const carrier=s=>loopPairs[(s+2)%4]
 // The Blaster cuts its carrier to 1% maximum HP for nine seconds. When that
 // ends the maximum is back but the health is not, so show a nearly empty bar.
-const loopBlasts=seq(4).map(n=>29.1+9*n),penaltyTime=9,lowTime=2.6
-function loopPenalty(pic,i){
- const now=pic.mechanic==='loop'?pic.now:pic.mechanic==='bridge'&&pic.next==='panto'?pic.clock:-1
- const n=loopBlasts.findLastIndex((at,n)=>now>=at-1e-6&&carrier(n).includes(i))
- const age=n<0?Infinity:now-loopBlasts[n]
+// The beetle's two lines before the fourth relay are the same attack.
+const loopBlasts=seq(4).map(n=>29.1+9*n),beetleBlast=261.6,penaltyTime=9,lowTime=2.6,beetleClear=beetleBlast+penaltyTime+lowTime+.4
+function hpPenalty(pic,i){
+ let age=Infinity
+ if(pic.mechanic==='olast'){
+  if(worldOrder('olast',pic.k).slice(0,2).includes(i)&&pic.now>=beetleBlast-1e-6)age=pic.now-beetleBlast
+ }else{
+  const now=pic.mechanic==='loop'?pic.now:pic.mechanic==='bridge'&&pic.next==='panto'?pic.clock:-1
+  const n=loopBlasts.findLastIndex((at,n)=>now>=at-1e-6&&carrier(n).includes(i))
+  if(n>=0)age=now-loopBlasts[n]
+ }
  return age<penaltyTime-1e-6?{left:penaltyTime-age}:age<penaltyTime+lowTime?{low:age-penaltyTime}:null
 }
 function lowHealth(age,mini){

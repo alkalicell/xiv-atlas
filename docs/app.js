@@ -300,7 +300,7 @@ function adjustTV(button){
  $(target)?.focus({preventScroll:true})
  if(window.innerWidth<=940&&$('#field').getBoundingClientRect().top<topBar.min)$('#workspace').scrollIntoView({block:'start'})
 }
-// Same assignments as the moving tokens and the three posters.
+// Same assignments as the moving tokens and the three sheets.
 const rankIcon=(src,alt,klass='')=>`<img width="27" height="27" class="${klass}" src="${fileAt(src)}" title="${alt}" alt="${alt}">`
 const statusImage=n=>rankIcon(statusSrc(n),effectInfo[n][1],'statusMini')
 function markPanel(){
@@ -1177,7 +1177,7 @@ function openModal(type,id,phase=item.p){
  body=phases.map((p,i)=>`<h3>P${i+1}　${p}</h3><div class="jump">${blocksOfFight.filter(a=>a.p===i+1).map(a=>`<button data-m="${a.id}" aria-pressed="${section()===a}">${a.title}</button>`).join('')}</div>`).join('')
  }else if(type==='posters'){
  title='一圖流攻略'
- body=`<p>依 P1～P6 排列。點選小圖可以回到對應的動畫，或將整份長圖下載到手機。</p><div class="posterList">
+ body=`<p>依 P1～P6 排列。點選小圖可以回到對應的動畫。</p><div class="posterList">
  <a class="posterLink" href="lily.html?${partyQuery().slice(1)}"><b>日野主流</b><small>アスト式電視　／　Σ 22.5°</small><i>→</i></a>
  <a class="posterLink" href="moogle.html?${partyQuery().slice(1)}"><b>莫古力</b><small>中國大陸　／　繁中整理</small><i>→</i></a>
  <a class="posterLink" href="tuufless.html?${partyQuery().slice(1)}"><b>Tuufless</b><small>Elemental　／　繁中整理</small><i>→</i></a>
@@ -1237,7 +1237,7 @@ function openModal(type,id,phase=item.p){
  <h3>攻擊與承傷對象</h3><p>招式下方會標出承傷對象。虛線在判定前一秒出現，命中時亮起一次，再逐漸淡出。依狀態點名時顯示麻將或狀態名。普攻命中者亮框。開啟「顯示傷害量」後，可在播放列下方查閱每人估值、最低需要減傷及來源，並調整血量與盾值。</p><p>M、F 同時出手時，會各自標出目標。P6 同時命中一仇和最遠者，各自波及周圍 5 公尺。時點參照減傷表與實戰掉血，實際出手會隨拉王距離和擊倒時間改變。P4 沒有獨立普攻。</p>${link('https://docs.google.com/spreadsheets/d/1G10SCv2lJ-42k0bnTduYnBRnOQ5pj9xLs-qMSqJBYb8/edit','Last Agous・各階段減傷表')}${link('https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=732','Ω 連擊・戰士視角')}
  <h3>開場普攻與轉向</h3><p>以莫古力把王拉到場中、面朝 A 的開場示範。Tuufless 也提到朝南或斜向的起手。此例循環程序前後分別畫出三次與兩次普攻。依開怪距離、第一仇恨的位置，初次受擊和轉向的時點可能不同。</p>${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=1&t=390','莫古力・開場拉正')}${link(doc(1,'loop'),'Tuufless・開場')}
  <h3>首領目標圈</h3><p>有缺口的一側為背面，正前方有三角記號。半徑依遊戲資料的模型半徑與縮放比計算。圖中朝向依示例站位，實戰以王的轉向為準。只標示當下可攻擊的本體。</p>${link('https://v2.xivapi.com/api/sheet/BNpcBase?rows=15708,15712,15713,15717,15720,15725&fields=IsOmnidirectional,Scale,ModelChara.Radius','本體模型與半徑')}${link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','本體出現與消失時間')}
- <h3>招式名稱語言</h3><p>頂欄可切換招式名稱。以遊戲的招式編號對照三種語言，中文採國服原名轉繁體。攻略內的簡稱、狀態名稱和職位維持原樣。一圖流和下載的長圖也會使用所選的招式名稱。</p>${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Action.csv','中文招式資料表')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/en/Action.csv','English')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/ja/Action.csv','日本語')}
+ <h3>招式名稱語言</h3><p>頂欄可切換招式名稱。以遊戲的招式編號對照三種語言，中文採國服原名轉繁體。攻略內的簡稱、狀態名稱和職位維持原樣。一圖流也會使用所選的招式名稱。</p>${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Action.csv','中文招式資料表')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/en/Action.csv','English')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/ja/Action.csv','日本語')}
  <h3>敵人頭上讀條</h3><p>對照 ${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=141','雙王太陽射線')} 與 ${link('https://www.nicovideo.jp/watch/sm42940584?from=249','激光驟雨與宇宙記憶')}。金色細條表示詠唱進度。從讀完到實際命中可能有時間差。</p>
  <h3>戰鬥資料與狀態名稱</h3><p>技能與狀態名依國服遊戲資料表的編號轉為繁體，圖解另用電視、小電視、近世界等隊伍簡稱。公開機制紀錄用於交叉核對技能範圍、狀態編號與判定次序。動畫依公開戰鬥事件與機制間隔編排。合併段落共用計時。連播保留固定讀條、判定間隔和過場長度。各階段以轉階事件重新計時，省略因隊伍輸出而變動的壓血等待。段落間的移動為示意，影片未提供八人完整座標。</p>
  ${link('https://ff14.huijiwiki.com/wiki/欧米茄绝境验证战','灰機維基・副本條目')}${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Action.csv','中國服技能表')}${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Status.csv','中國服狀態表')}${link('https://github.com/awgil/ffxiv_bossmod/blob/master/BossMod.Ultimate/Endwalker/Ultimate/TOP/TOPEnums.cs','技能與狀態編號')}${link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','戰鬥時間軸')}

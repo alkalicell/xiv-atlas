@@ -3,11 +3,6 @@
   "private": true,
   "scripts": {
     "test": "node tools/build.cjs --test",
-    "build": "node tools/build.cjs",
-    "posters": "node tools/build.cjs --jpg"
-  },
-  "devDependencies": {
-    "@resvg/resvg-js": "2.6.2",
-    "sharp": "0.35.6"
+    "build": "node tools/build.cjs"
   }
 }

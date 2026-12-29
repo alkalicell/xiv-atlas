@@ -136,7 +136,7 @@ for(const k of [0,1,2]){
   const order=right.map(i=>pic.badges[i]).join(' ')
   assert.equal(order,k===2?'□ × △ ○':'□ △ × ○')
   assert(far[3][k].endsWith(order))
-  assert.equal(positionDifference(far[3],k),k===2?'與 日野主流、莫古力 不同':'與 Tuufless 不同')
+  assert.equal(far[3][k]===far[3][2],k===2)
  }
  for(stackCase of [1,2,3])assert.equal(positionShots('knock').length,0)
  stackCase=0
@@ -328,7 +328,7 @@ for(const k of [0,1,2])for(const v of [0,1]){
 for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[11.5,0,1],[11.7,0,0]]){
  const now=at+age,pic=now<57.3?fightScripts.loop.at(now,k):{mechanic:'bridge',next:'panto',clock:now,now:0,step:0,k,v:0,P:seq(8).map(i=>pt(i*45,120)),groups:[],badges:[],colors:[],bonds:[]}
  for(const i of all){
-  const state=loopPenalty(pic,i),mine=carrier(n).includes(i)
+  const state=hpPenalty(pic,i),mine=carrier(n).includes(i)
   if(!mine)continue
   assert.equal(Math.ceil(state?.left||0),left,'loop '+now)
   assert.equal(!!(state?.low>=0),!!low,'loop '+now)
@@ -336,6 +336,19 @@ for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,l
  const drawn=drawPartyMembers(pic,pic.P,true)
  if(left)assert.equal((drawn.match(new RegExp('data-left="'+left+'"','g'))||[]).length,2,'loop '+now)
  if(low)assert.equal((drawn.match(/data-low-hp=/g)||[]).length,2,'loop '+now)
+}
+// The beetle's carriers in P5 take the same penalty, over before the solar ray.
+assert(beetleBlast+penaltyTime+lowTime<solarHits.olast[0])
+for(const k of [0,1,2])for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[11.7,0,0]]){
+ const pic=fightScripts.olast.at(beetleBlast+age,k),owners=worldOrder('olast',k).slice(0,2)
+ for(const i of all){
+  const state=hpPenalty(pic,i),mine=owners.includes(i)
+  assert.equal(Math.ceil(state?.left||0),mine?left:0,'olast '+age)
+  assert.equal(state?.low>=0,!!(mine&&low),'olast '+age)
+ }
+ const drawn=drawPartyMembers(pic,pic.P,true)
+ assert.equal((drawn.match(/data-left=/g)||[]).length,left?2:0,'olast '+age)
+ assert.equal((drawn.match(/data-low-hp=/g)||[]).length,low?2:0,'olast '+age)
 }
 // Cast bars live in their own layer, which every view draws over the players.
 for(const it of data)for(const [from,to] of visibleCasts(it.id,timing[it.id][0][1]+.01).slice(0,1)){
@@ -597,11 +610,9 @@ assert.equal(hitAt('kyrios',108.05)[0].sequence.damage,112000)
 console.log('OK clean end frames, next cast timings and combined damage')
 
 const eastWest=positionShots('panto')[0][3]
-assert.equal(positionDifference(eastWest,0),'與 莫古力、Tuufless 不同')
-assert.equal(positionDifference(eastWest,1),'與 日野主流 不同')
-assert.equal(positionDifference(eastWest,2),'與 日野主流 不同')
-assert.equal(positionDifference(positionShots('kyrios')[0][3],0),'三家站位各異')
-assert.equal(positionDifference(['同','同','同'],0),'')
+assert.notEqual(eastWest[0],eastWest[1])
+assert.equal(eastWest[1],eastWest[2])
+assert.equal(new Set(positionShots('kyrios')[0][3]).size,3)
 
 // Presentation must not change assignments or collapse a partially formed team.
 for(const k of [0,1,2]){
