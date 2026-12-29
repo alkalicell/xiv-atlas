@@ -244,7 +244,6 @@ function rebuild(){
  $('#mechs').setAttribute('aria-label','P'+item.p+' '+phases[item.p-1]+' 機制流程')
  const ix=blocksOfFight.indexOf(section())
  $('#browse').innerHTML=[-1,1].map(d=>{const a=blocksOfFight[ix+d];return a?`<button data-neighbor="${a.id}"><small>${d<0?'← 上一機制':'下一機制 →'}</small><span>P${a.p}　${a.title}</span></button>`:'<span></span>'}).join('')
- $('#legendItems').innerHTML=(item.id==='loop'?[['踩塔',gold,'tower'],['連線',purple,'tether']]:[]).map(([x,c,k])=>`<span><i style="--c:${c}" class="${k||''}"></i>${x}</span>`).join('')
  runHeader()
  $('#time').max=lengthSec();$('#total').textContent=timestamp(lengthSec())
  refresh()

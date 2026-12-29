@@ -51,11 +51,6 @@ svg:has([data-eye]){overflow:visible}
 .stageTitle h2{font-size:1.42rem;letter-spacing:.045em}
 #transport #fullscreen{position:relative;flex:none;background:#132034cc;border:1px solid #314055;color:#c2d4e7;width:36px;height:36px;border-radius:8px}
 #fullscreen:hover{color:var(--cyan);border-color:var(--cyan)}
-#legend{position:absolute;bottom:19px;left:23px;font-size:.82rem;line-height:1.85;color:#b4c3d8;display:grid;gap:4px}
-#legend span{display:flex;align-items:center;gap:9px}
-#legend i{width:11px;height:11px;border-radius:50%;outline:1px solid #ffffff40;outline-offset:-1px;background:var(--c);box-shadow:0 0 9px color-mix(in srgb,var(--c) 28%,transparent)}
-#legend .tether{height:3px;border:none;transform:rotate(-32deg);border-radius:0}
-#legend .tower{background:none;outline:2px solid var(--c)}
 #variants{position:absolute;right:16px;bottom:16px;display:grid;font-size:.83rem;z-index:3}
 #variants:empty{display:none}#variants button{padding:4px 9px}
 #transport{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.1vw,19px);border-top:1px solid var(--seam);padding:15px 21px;background:#101a2b;min-height:70px}
@@ -124,7 +119,7 @@ body.lock{overflow:hidden}
 .wrap{width:95%}#workspace{gap:15px;grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr)}
 #phases{gap:6px}.phase{gap:6px}.stageTitle h2{font-size:1.22rem}
 #transport{gap:10px;padding-inline:14px}#methods{gap:6px}#methods button{gap:6px}
-#legend{left:15px;bottom:14px;gap:1px}#drawing{inset:7% 4px 3%}
+#drawing{inset:7% 4px 3%}
 #strategyCard{padding:17px}#copy h3{margin-top:16px}
 }
 @media(max-width:940px){
@@ -179,13 +174,11 @@ th,td{padding:12px}#transport{gap:16px}
  #drawing{inset:4% 1%}
  .stageTitle h2{font-size:clamp(1.1rem,1.6vw,1.38rem)}
  #mechs button{padding-block:10px 12px}
- #legend{bottom:12px;left:18px}
 }
 @media(min-width:941px) and (max-width:1230px){
  #drawing{inset:12% 4% 5%}
  #variants{right:10px;bottom:10px}
  .stageTitle{top:15px;left:15px;max-width:60%}
- #legend{font-size:.75rem;gap:1px}
  #board:not(.big) #field{max-height:calc(53vw - 57px)}
 }
 @media(max-width:940px){
@@ -229,8 +222,6 @@ th,td{padding:12px}#transport{gap:16px}
  .stageTitle h2{font-size:1.01rem;letter-spacing:0}
  #transport #fullscreen{width:38px;height:38px;min-height:38px}
  #drawing{inset:52px 0 34px}#field{max-width:100%}
- #legend{display:flex;justify-content:center;gap:15px;left:0;right:0;bottom:8px;font-size:.76rem}
- #legend span{gap:6px}#legend i{width:9px;height:9px}
  #variants{top:55px;bottom:auto;right:50%;transform:translateX(50%);display:flex;padding:2px;font-size:.8rem;white-space:nowrap}
  #variants button{padding:4px 11px;min-height:30px}
  #transport button{min-height:42px;min-width:38px;justify-self:center}
@@ -263,7 +254,7 @@ th,td{padding:12px}#transport{gap:16px}
  th+td{border-left:none}footer{font-size:.78rem;gap:5px;flex-wrap:wrap;padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
  .footerNav{font-size:.8rem;gap:14px}
  #board.big #stage{min-height:0}
- .big #legend{display:none}.big #drawing{bottom:9%}
+.big #drawing{bottom:9%}
  .dialogtop{padding:12px 15px}.dialogtop h2{font-size:1rem}.dialogtop button{width:40px;height:40px}
  #modalbody{padding:3px 15px 22px;font-size:.94rem}
  .mapLayout{display:flex;flex-direction:column;gap:8px}
@@ -274,16 +265,14 @@ th,td{padding:12px}#transport{gap:16px}
 @media(max-width:370px){
  .wrap{width:calc(100% - 16px)}.brand div div{display:none}h1{font-size:.94rem}
  .tools>button{width:31px}.mode button{padding:7px 5px}
- #legend{gap:9px}.statusIndex{gap:3px}#mechs button span{display:none}
+.statusIndex{gap:3px}#mechs button span{display:none}
  .stageTitle h2{font-size:.93rem}
 }
 @media(orientation:landscape) and (max-height:550px){
- #board.big #stage{min-height:0}.big #drawing{inset:0 15%}.big #legend{display:none}
+ #board.big #stage{min-height:0}.big #drawing{inset:0 15%}
  .big #transport{padding-block:3px;min-height:48px}
 }
 
-#legendItems{display:grid;gap:4px}
-#legend{align-items:start}
 #team [data-player],#team [data-mark-for]{pointer-events:visiblePainted;cursor:pointer}
 #stage{touch-action:pan-y pinch-zoom}
 #browse{display:flex;justify-content:space-between;gap:10px;margin-top:15px}
@@ -294,8 +283,6 @@ th,td{padding:12px}#transport{gap:16px}
 #copy>p,.step em,td,.statusEntry p{font-size:1rem}
 .step em{line-height:1.65}
 @media(max-width:680px){
- #legendItems{display:flex;gap:11px;align-items:center}
- #legend{align-items:center;bottom:3px;gap:12px}
  #browse button{font-size:.88rem;padding:9px 11px}
  #browse{gap:6px}
  #stage{min-height:calc(min(100vw - 24px,49svh) + 92px)}
@@ -305,12 +292,11 @@ th,td{padding:12px}#transport{gap:16px}
  #time{height:22px;background:linear-gradient(90deg,var(--cyan) var(--played),#34445b var(--played)) center / 100% 4px no-repeat}
  .mode button,#methods button,.ctop button{font-size:.875rem}
  .brand div div{display:none}
- #legend span{font-size:.81rem}
  #transport span{font-size:.76rem}
  #currentStep p{font-size:1rem}
 }
-@media(max-width:370px){#legendItems{gap:8px}#legend{gap:9px}#legend span{font-size:.75rem}.mode button{font-size:.82rem}}
-@media(max-width:340px){#legend span:nth-child(n+4){display:none}h1{font-size:.87rem}.mode button{padding-inline:4px}}
+@media(max-width:370px){.mode button{font-size:.82rem}}
+@media(max-width:340px){h1{font-size:.87rem}.mode button{padding-inline:4px}}
 @media(max-height:550px) and (orientation:landscape){#board.big #stage{min-height:0}#board.big #drawing{inset:0 17%}}
 .weaponstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px var(--pad)}
 .weaponstrip button{border:1px solid #2c394d;border-radius:8px;display:grid;padding:9px;gap:5px;background:#0c1524;color:#b8cade}
@@ -371,7 +357,6 @@ th,td{padding:12px}#transport{gap:16px}
 .concise #p2panel{order:1}
 /* The short version keeps assignments and tank settings, not a worked example. */
 .concise #p2panel:not(:has(.rayPanel,.lbSchedule,.markPlan)){display:none}
-#legendItems:empty{display:none}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}
 #modalbody .posterList{display:grid;gap:12px;margin:18px 0 5px}
@@ -538,8 +523,6 @@ html{scrollbar-gutter:stable}
 #board #variants{display:flex;right:12px;bottom:11px;top:auto;gap:2px;transform:none}
 #board #variants:empty{display:none}
 #board #variants button{white-space:nowrap;padding:4px 9px;min-height:32px}
-#board #legend{display:flex;align-items:center;bottom:14px;left:70px;right:auto;gap:12px}
-#board #legendItems:not(:empty){display:flex;gap:10px}
 #team [data-ranked]{pointer-events:visiblePainted}
 #board #hud,#board #transport{flex-shrink:0}
 @media(min-width:681px){
@@ -550,7 +533,6 @@ html{scrollbar-gutter:stable}
 }
 @container (max-width:640px){
  #board #stage{--below:8px}
- #board #legend{left:63px;bottom:6px}
  #stage #play{left:9px;bottom:8px}
  #board #variants{right:10px;bottom:4px}
 }
@@ -569,13 +551,11 @@ html{scrollbar-gutter:stable}
 #board.big #drawing{height:var(--diameter);inset:var(--above) 0 var(--below);margin:auto}
 #board.big #variants{top:12px;bottom:auto;right:157px}
 @container (max-width:780px){
- #board.big #legend{display:none}
  #board.big #variants{bottom:6px;top:auto;right:50%;transform:translateX(50%)}
 }
 @media(orientation:landscape) and (max-height:550px){
  #board.big #stage{--above:0px;--below:0px}
  #board.big #drawing{inset:0}
- #board.big #legend{display:none}
  #board.big #variants{display:grid;top:auto;bottom:6px;left:8px;right:auto;transform:none}
  #board.big #variants:empty{display:none}
  #board.big .stageTitle{max-width:23%}
@@ -671,8 +651,6 @@ html:not([data-skills=zh]) :is(h2,h3,.step,td,.castNames,#currentStep,#hud,#p2pa
 @media(max-width:354px){.head h1{font-size:.88rem}.head .mode button{font-size:.79rem;padding:6px}.head .skillSwitch>span{display:none}}
 html[data-skills]:not([data-skills=zh]) #board #stage .stageTitle h2{font-size:clamp(.88rem,3.5cqw,1.16rem);letter-spacing:0;line-height:1.16}
 html[data-skills]:not([data-skills=zh]) #board .rayRounds span{white-space:normal;overflow-wrap:anywhere}
-@media(max-width:550px){
-}
 html[data-skills]:not([data-skills=zh]) .rayRounds span{white-space:normal;overflow-wrap:anywhere}
 
 
@@ -929,8 +907,8 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 #skipCut{position:absolute;left:50%;top:72%;transform:translateX(-50%);min-height:40px;padding:7px 15px;z-index:4;border:1px solid #6fdcfa;color:#9ae8ff;background:#0c2034;white-space:nowrap;border-radius:9px}
 #skipCut[hidden]{display:none}
 /* Played out: the board dims and the two choices sit in the middle. */
-#field,.stageTop>*,#stageStep,#legend{transition:opacity .25s}
-#stage:has(#endCard:not([hidden])) :is(#field,.stageTop>*,#stageStep,#legend){opacity:.45}
+#field,.stageTop>*,#stageStep{transition:opacity .25s}
+#stage:has(#endCard:not([hidden])) :is(#field,.stageTop>*,#stageStep){opacity:.45}
 /* While the skip to the kill is on offer the board darkens downwards, to the same level as
    when it has played out, and leaves the button at full brightness. */
 #stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#0b132100,#0b13218c 75%)}
