@@ -159,7 +159,7 @@
    assert.equal(pic.art.includes('data-guard="M"'),guard)
    assert.equal(pic.art.includes('data-invulnerable="F"'),guard)
    assert.equal(pic.art.includes('>無敵</text>'),guard||t>=122.3&&t<123)
-   assert.equal(pic.casts.includes('data-caster="F" data-cast="激光驟雨"'),t>=87.4&&t<145.2)
+   assert.equal(pic.casts.includes('data-caster="F" data-cast="雷射驟雨"'),t>=87.4&&t<145.2)
    if(t>=111.3&&t<145.2)assert(pic.art.includes(guard?'>優先擊殺 M</text>':'>擊殺 F</text>'))
   }
   for(const [id,t] of [['limit',116],['limit',121.4],['limit',122.3],['ray',39],['memory',60],['memory',66]]){

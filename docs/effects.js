@@ -1,50 +1,50 @@
-const statusNames={"3401":["體力衰減","","體力衰減",2,215076],"2530":["破滅之印：參","","破滅之印：參",2,219861],"2941":["魔法受傷加重","","魔法受傷加重",2,215057],"2534":["破滅之印：貳","","破滅之印：貳",2,219861],"3004":["第一目標","","第一目標",2,215401],"3005":["第二目標","","第二目標",2,215402],"3006":["第三目標","","第三目標",2,215403],"3451":["第四目標","","第四目標",2,215118],"3456":["循環程序","","循環程序",2,215892],"3424":["跟蹤導彈P","","跟蹤導彈P",2,215126],"3425":["狙擊式波動炮","","狙擊式波動炮",2,215127],"3426":["狙擊式大功率波動炮","","狙擊式大功率波動炮",2,215128],"3427":["故障：中","","故障：中",2,215129],"3428":["故障：遠","","故障：遠",2,215130],"3429":["嚴重錯誤：性能","","嚴重錯誤：性能",2,215131],"3430":["修復錯誤：同步","","修復錯誤：同步",2,215918],"3431":["修復錯誤：上溢","","修復錯誤：上溢",2,215919],"3432":["修復錯誤：下溢","","修復錯誤：下溢",2,215920],"3433":["修復錯誤：性能","","修復錯誤：性能",2,215132],"3434":["潛在錯誤：同步","","潛在錯誤：同步",2,215133],"3435":["潛在錯誤：性能","","潛在錯誤：性能",2,215134],"3436":["代碼異味：同步","","代碼異味：同步",2,215135],"3437":["代碼異味：上溢","","代碼異味：上溢",2,215136],"3438":["代碼異味：下溢","","代碼異味：下溢",2,215137],"3439":["代碼異味：性能","","代碼異味：性能",2,215138],"3440":["代碼異味：近","","代碼異味：近",2,215139],"3441":["代碼異味：遠","","代碼異味：遠",2,215140],"3442":["你好，近處世界","","你好，近處世界",2,215141],"3443":["你好，遠處世界","","你好，遠處世界",2,215142],"3444":["潛能量高漲","","潛能量高漲",1,219657],"3446":["潛能量的光芒","","潛能量的光芒",1,215143],"3448":["潛能量的光輝","","潛能量的光輝",1,215145],"3452":["探測式波動炮","","探測式波動炮",2,215146],"3453":["探測式波動炮","","探測式波動炮",2,215146],"3495":["跟蹤導彈P","","跟蹤導彈P",2,215126],"3496":["跟蹤導彈P","","跟蹤導彈P",2,215126],"3497":["跟蹤導彈P","","跟蹤導彈P",2,215126],"3499":["防護程序M","","防護程序M",2,215911],"3500":["防護程序F","","防護程序F",2,215912],"3503":["代碼異味：近","","代碼異味：近",2,215139],"3504":["代碼異味：遠","","代碼異味：遠",2,215140],"3507":["大功率波動炮P","","大功率波動炮P",2,215026],"3508":["大功率波動炮P","","大功率波動炮P",2,215026],"3509":["大功率波動炮P","","大功率波動炮P",2,215026],"3510":["大功率波動炮P","","大功率波動炮P",2,215026],"3516":["魔法受傷加重","","魔法受傷加重",2,218021],"3524":["嚴重錯誤：同步","","嚴重錯誤：同步",2,215915],"3525":["嚴重錯誤：上溢","","嚴重錯誤：上溢",2,215916],"3526":["嚴重錯誤：下溢","","嚴重錯誤：下溢",2,215917],"3527":["潛在錯誤","","潛在錯誤",2,215921],"3528":["潛在錯誤：下溢","","潛在錯誤：下溢",2,215922],"3529":["迴歸方程：近","","迴歸方程：近",2,215923],"3530":["迴歸方程：遠","","迴歸方程：遠",2,215924],"3532":["魔數","","魔數",2,215171]}
+const statusNames={"3401":["HP衰減","","HP衰減",2,215076],"2530":["破滅之印：參","","破滅之印：參",2,219861],"2941":["魔法受傷加重","","魔法受傷加重",2,215057],"2534":["破滅之印：貳","","破滅之印：貳",2,219861],"3004":["第一目標","","第一目標",2,215401],"3005":["第二目標","","第二目標",2,215402],"3006":["第三目標","","第三目標",2,215403],"3451":["第四目標","","第四目標",2,215118],"3456":["循環程式","","循環程式",2,215892],"3424":["追蹤飛彈P","","追蹤飛彈P",2,215126],"3425":["狙擊式波動砲","","狙擊式波動砲",2,215127],"3426":["狙擊式大功率波動砲","","狙擊式大功率波動砲",2,215128],"3427":["故障：中","","故障：中",2,215129],"3428":["故障：遠","","故障：遠",2,215130],"3429":["嚴重錯誤：效能","","嚴重錯誤：效能",2,215131],"3430":["修復錯誤：共享","","修復錯誤：共享",2,215918],"3431":["修復錯誤：溢位","","修復錯誤：溢位",2,215919],"3432":["修復錯誤：下溢","","修復錯誤：下溢",2,215920],"3433":["修復錯誤：效能","","修復錯誤：效能",2,215132],"3434":["潛在錯誤：共享","","潛在錯誤：共享",2,215133],"3435":["潛在錯誤：效能","","潛在錯誤：效能",2,215134],"3436":["程式碼異常：共享","","程式碼異常：共享",2,215135],"3437":["程式碼異常：溢位","","程式碼異常：溢位",2,215136],"3438":["程式碼異常：下溢","","程式碼異常：下溢",2,215137],"3439":["程式碼異常：效能","","程式碼異常：效能",2,215138],"3440":["程式碼異常：近端","","程式碼異常：近端",2,215139],"3441":["程式碼異常：遠端","","程式碼異常：遠端",2,215140],"3442":["Hello World：近端","","Hello World：近端",2,215141],"3443":["Hello World：遠端","","Hello World：遠端",2,215142],"3444":["潛能量高漲","","潛能量高漲",1,219657],"3446":["潛能量的光芒","","潛能量的光芒",1,215143],"3448":["潛能量的光輝","","潛能量的光輝",1,215145],"3452":["探測式波動砲","","探測式波動砲",2,215146],"3453":["探測式波動砲","","探測式波動砲",2,215146],"3495":["追蹤飛彈P","","追蹤飛彈P",2,215126],"3496":["追蹤飛彈P","","追蹤飛彈P",2,215126],"3497":["追蹤飛彈P","","追蹤飛彈P",2,215126],"3499":["防護程式M","","防護程式M",2,215911],"3500":["防護程式F","","防護程式F",2,215912],"3503":["程式碼異常：近端","","程式碼異常：近端",2,215139],"3504":["程式碼異常：遠端","","程式碼異常：遠端",2,215140],"3507":["大功率波動砲P","","大功率波動砲P",2,215026],"3508":["大功率波動砲P","","大功率波動砲P",2,215026],"3509":["大功率波動砲P","","大功率波動砲P",2,215026],"3510":["大功率波動砲P","","大功率波動砲P",2,215026],"3516":["魔法受傷加重","","魔法受傷加重",2,218021],"3524":["嚴重錯誤：共享","","嚴重錯誤：共享",2,215915],"3525":["嚴重錯誤：溢位","","嚴重錯誤：溢位",2,215916],"3526":["嚴重錯誤：下溢","","嚴重錯誤：下溢",2,215917],"3527":["潛在錯誤","","潛在錯誤",2,215921],"3528":["潛在錯誤：下溢","","潛在錯誤：下溢",2,215922],"3529":["迴歸方程：近","","迴歸方程：近",2,215923],"3530":["迴歸方程：遠","","迴歸方程：遠",2,215924],"3532":["魔數","","魔數",2,215171]}
 // The identifiers here are decimal Status sheet row numbers. Labels are teaching shorthand.
 const effectInfo={
- 2530:['印','破滅之印：參','斷線時兩端各造成一次補丁，全隊各疊兩層。再疊到第三層會被附加死亡宣告。等印和魔法受傷加重一起消失再斷下一條。'],
- 2941:['傷','魔法受傷加重','你好，世界的大圈或分攤命中後，藍線組等此圖示消失再拉開。Δ 的電視和遠近世界命中後，此圖示會保留約 5 秒。最後一對紅綠線等全隊圖示消失再靠近。'],
+ 2530:['印','破滅之印：參','斷線時兩端各造成一次「更新」，全隊各疊兩層。再疊到第三層會被附加死亡宣告。等印和魔法受傷加重一起消失再斷下一條。'],
+ 2941:['傷','魔法受傷加重','Hello, World 的大圈或分攤命中後，藍線組等此圖示消失再拉開。Δ 的電視和遠近世界命中後，此圖示會保留約 5 秒。最後一對紅綠線等全隊圖示消失再靠近。'],
  2534:['印','破滅之印：貳','累積兩層會附加死亡宣告。Δ 的第一對紅綠線等這個狀態消失後再合斷。'],
- 3004:['Ⅰ','第一目標','P1 第 1 輪處理踩塔或導彈。P5 Ω 的第一組世界在電視時結算。'],
- 3005:['Ⅱ','第二目標','P1 第 2 輪處理踩塔或導彈。P5 Ω 的第二組世界在蟲放線時結算。'],
- 3006:['Ⅲ','第三目標','循環程序第 1 輪接線、第 3 輪踩塔。全能之主重新抽號。'],
- 3451:['Ⅳ','第四目標','循環程序第 2 輪接線、第 4 輪踩塔。全能之主重新抽號。'],
- 3401:['衰','體力衰減','衝擊波爆炸後，兩名持線者的生命上限降到 1%，持續 9 秒。消失後上限恢復，但體力仍然很低，要立刻補滿。循環程序要趕在踩塔前，Ω 四傳要趕在太陽射線前。'],
- 3456:['塔','循環程序','在個人倒數結束前，進入自己的單人塔並等塔消失。'],
- 3424:['彈','跟蹤導彈P','倒數歸零時以持有者為中心炸半徑 5。每組一人離隊放圈。'],
- 3507:['炮','大功率波動炮P','倒數歸零時王朝目標打出寬 6 的直線。目標和兩名隊友站在同一直線上承傷。'],
- 3499:['M','防護程序M','對歐米茄 M 造成的傷害為零。改打 F。變身時重新確認目標。'],
- 3500:['F','防護程序F','對歐米茄 F 造成的傷害為零。改打 M。變身時重新確認目標。'],
+ 3004:['Ⅰ','第一目標','P1 第 1 輪處理踩塔或飛彈。P5 Ω 的第一組世界在電視時結算。'],
+ 3005:['Ⅱ','第二目標','P1 第 2 輪處理踩塔或飛彈。P5 Ω 的第二組世界在蟲放線時結算。'],
+ 3006:['Ⅲ','第三目標','循環程式第 1 輪接線、第 3 輪踩塔。全能之主重新抽號。'],
+ 3451:['Ⅳ','第四目標','循環程式第 2 輪接線、第 4 輪踩塔。全能之主重新抽號。'],
+ 3401:['衰','HP衰減','衝擊波爆炸後，兩名持線者的生命上限降到 1%，持續 9 秒。消失後上限恢復，但體力仍然很低，要立刻補滿。循環程式要趕在踩塔前，Ω 四傳要趕在太陽射線前。'],
+ 3456:['塔','循環程式','在個人倒數結束前，進入自己的單人塔並等塔消失。'],
+ 3424:['彈','追蹤飛彈P','倒數歸零時以持有者為中心炸半徑 5。每組一人離隊放圈。'],
+ 3507:['砲','大功率波動砲P','倒數歸零時王朝目標打出寬 6 的直線。目標和兩名隊友站在同一直線上承傷。'],
+ 3499:['M','防護程式M','對歐米茄 M 造成的傷害為零。改打 F。變身時重新確認目標。'],
+ 3500:['F','防護程式F','對歐米茄 F 造成的傷害為零。改打 M。變身時重新確認目標。'],
  3427:['中','故障：中','和同圖形搭檔保持 20～26 單位。太近或太遠都會增加承傷。'],
  3428:['遠','故障：遠','拉開同圖形搭檔，太近會增加承傷。P2 依 Tuufless 的站法拉至 35 以上，Σ 往場邊拉。'],
- 3425:['紫','狙擊式波動炮','四人各自單吃半徑 6 的圓。持有者提前倒下會立刻改點其他人。'],
- 3426:['白','狙擊式大功率波動炮','兩人各與一名無標者分攤半徑 6 的圓。結算後有魔法受傷加重，兩組不可重疊。'],
- 3436:['分','代碼異味：同步','初始 3 秒後轉為同步錯誤，準備雙人分攤。'],
- 3437:['大','代碼異味：上溢','初始 3 秒後轉為上溢錯誤，準備放大圈。'],
- 3438:['紅','代碼異味：下溢','初始 3 秒後轉成可接觸傳遞的紅色錯誤。'],
- 3439:['藍','代碼異味：性能','初始 3 秒後轉成可接觸傳遞的藍色錯誤。'],
- 3524:['分','嚴重錯誤：同步','半徑 5 分攤。前三輪與一名遠線者分攤，讓對方取得下一輪同步。'],
- 3525:['大','嚴重錯誤：上溢','半徑 20 大圈。前三輪只覆蓋指定的近線者，讓對方接手。第四輪完全分開。'],
+ 3425:['紫','狙擊式波動砲','四人各自單吃半徑 6 的圓。持有者提前倒下會立刻改點其他人。'],
+ 3426:['白','狙擊式大功率波動砲','兩人各與一名無標者分攤半徑 6 的圓。結算後有魔法受傷加重，兩組不可重疊。'],
+ 3436:['分','程式碼異常：共享','初始 3 秒後轉為共享錯誤，準備雙人分攤。'],
+ 3437:['大','程式碼異常：溢位','初始 3 秒後轉為溢位錯誤，準備放大圈。'],
+ 3438:['紅','程式碼異常：下溢','初始 3 秒後轉成可接觸傳遞的紅色錯誤。'],
+ 3439:['藍','程式碼異常：效能','初始 3 秒後轉成可接觸傳遞的藍色錯誤。'],
+ 3524:['分','嚴重錯誤：共享','半徑 5 分攤。前三輪與一名遠線者分攤，讓對方取得下一輪共享。'],
+ 3525:['大','嚴重錯誤：溢位','半徑 20 大圈。前三輪只覆蓋指定的近線者，讓對方接手。第四輪完全分開。'],
  3526:['紅','嚴重錯誤：下溢','紅色，持續 27 秒。接觸可傳色或蓋掉藍色。存活到期爆炸，可消除紅塔的潛在錯誤。'],
- 3429:['藍','嚴重錯誤：性能','藍色，持續 27 秒。接觸可傳色或蓋掉紅色。存活到期爆炸，可消除藍塔的潛在錯誤。'],
- 3503:['近','代碼異味：近 · P3','倒數結束轉為近線。線實體化前先保持距離。'],
- 3441:['遠','代碼異味：遠 · P3','倒數結束轉為遠線。線實體化前先在分攤側靠近。'],
- 3440:['近','代碼異味：近 · Δ','紅綠線。先分內外，避免兩人過早相遇。與 P3 同名，狀態編號不同。'],
- 3504:['遠','代碼異味：遠 · Δ','藍線。先分內外，按攻略約定的次序拉開。與 P3 同名，狀態編號不同。'],
+ 3429:['藍','嚴重錯誤：效能','藍色，持續 27 秒。接觸可傳色或蓋掉紅色。存活到期爆炸，可消除藍塔的潛在錯誤。'],
+ 3503:['近','程式碼異常：近端 · P3','倒數結束轉為近線。線實體化前先保持距離。'],
+ 3441:['遠','程式碼異常：遠端 · P3','倒數結束轉為遠線。線實體化前先在分攤側靠近。'],
+ 3440:['近','程式碼異常：近端 · Δ','紅綠線。先分內外，避免兩人過早相遇。與 P3 同名，狀態編號不同。'],
+ 3504:['遠','程式碼異常：遠端 · Δ','藍線。先分內外，按攻略約定的次序拉開。與 P3 同名，狀態編號不同。'],
  3529:['近','迴歸方程：近','紅綠線實體化後，靠近另一端觸發全隊傷害。必須在時限內斷線。'],
  3530:['遠','迴歸方程：遠','藍線實體化後，遠離另一端觸發全隊傷害。必須在時限內斷線。'],
  3527:['大','潛在錯誤','第一輪近線者需要被指定的大圈命中，消除倒數。'],
- 3434:['分','潛在錯誤：同步','70 秒內需要吃到同步分攤清除。漏吃會在到期時引爆。'],
+ 3434:['分','潛在錯誤：共享','70 秒內需要吃到共享分攤清除。漏吃會在到期時引爆。'],
  3528:['紅','潛在錯誤：下溢','站紅塔取得。必須帶紅色錯誤並活到它爆炸，才能解除。'],
- 3435:['藍','潛在錯誤：性能','站藍塔取得。必須帶藍色錯誤並活到它爆炸，才能解除。'],
- 3430:['分','修復錯誤：同步','處理完同步後獲得，阻止再次取得同步錯誤。'],
- 3431:['大','修復錯誤：上溢','阻擋下一次上溢後消耗。保留到嚴重錯誤 才能抵銷全隊上溢。'],
+ 3435:['藍','潛在錯誤：效能','站藍塔取得。必須帶藍色錯誤並活到它爆炸，才能解除。'],
+ 3430:['分','修復錯誤：共享','處理完共享後獲得，阻止再次取得共享錯誤。'],
+ 3431:['大','修復錯誤：溢位','阻擋下一次溢位後消耗。保留到嚴重錯誤 才能抵銷全隊溢位。'],
  3432:['紅','修復錯誤：下溢','紅色結算後阻止再感染紅色錯誤。'],
- 3433:['藍','修復錯誤：性能','藍色結算後阻止再感染藍色錯誤。'],
- 3516:['傷','魔法受傷加重','補丁斷線後，全隊短暫獲得兩層魔法受傷加重和兩層破滅之印：參。'],
- 3452:['右','右側小電視','小電視照角色右邊的半場。要照北，角色面西。要照南，角色面東。'],
- 3453:['左','左側小電視','小電視照角色左邊的半場。要照北，角色面東。要照南，角色面西。'],
- 3442:['近','你好，近處世界','持有者先吃半徑 8 的圓，再跳給最近者，接著以新目標為中心再找最近者。後兩下半徑 4。'],
- 3443:['遠','你好，遠處世界','持有者先吃半徑 8 的圓，再跳給最遠者，接著以新目標為中心再找最遠者。後兩下半徑 4。'],
+ 3433:['藍','修復錯誤：效能','藍色結算後阻止再感染藍色錯誤。'],
+ 3516:['傷','魔法受傷加重','斷線受到「更新」後，全隊短暫獲得兩層魔法受傷加重和兩層破滅之印：參。'],
+ 3452:['右','探測式波動砲','小電視照角色右邊的半場。要照北，角色面西。要照南，角色面東。'],
+ 3453:['左','探測式波動砲','小電視照角色左邊的半場。要照北，角色面東。要照南，角色面西。'],
+ 3442:['近','Hello World：近端','持有者先吃半徑 8 的圓，再跳給最近者，接著以新目標為中心再找最近者。後兩下半徑 4。'],
+ 3443:['遠','Hello World：遠端','持有者先吃半徑 8 的圓，再跳給最遠者，接著以新目標為中心再找最遠者。後兩下半徑 4。'],
  3444:['層','潛能量高漲','每輪兩條世界鏈各三人，各得一層。進 P6 前八人都需要三層。'],
  3446:['輝','潛能量的光芒','減少受到的傷害。個人第一次使用極限技後，返還剛消耗的格數，並轉為「潛能量的光輝」。'],
  3448:['光','潛能量的光輝','保留減傷，已用過個人回充。再次使用極限技會消耗量表。倒下會失去潛能量保護。'],
@@ -88,7 +88,7 @@ function floorDetails(){
  <a href="${fileAt('reference/waymarks.jpg')}" target="_blank" rel="noopener" class="referencePhoto"><img src="${fileAt('reference/waymarks.jpg')}" alt="Tuufless 實戰場標，近側為 C，遠側為 A"></a>
  <p>點照片可放大。遊戲內英文字母為圓形底座，數字為方形底座。俯視圖只顯示底座與字形。</p>
  <details class="original"><summary>P${phase} 地板紋理對照 · Tuufless</summary><img loading="lazy" src="${fileAt('reference/arena-'+phase+'.jpg')}" alt="Tuufless 的 P${phase} 場地與範例站位"><p>這張圖保留原攻略的站位，僅用於核對紋理。不同解法的分工請看各自的動畫。</p></details>
- <p>P3、P4 的地板採用 Tuufless 的轉場及你好世界攻略原圖，取相同位置未被角色遮住的區域對齊。場地外緣和其他階段底圖來自莫古力攻略組一圖流。雙股連線依實戰與攻略圖的配色繪製。部分紋路經拼接，光效與實戰有差異。紅色大環是目標圈，角色中心為站位示例。</p>
+ <p>P3、P4 的地板採用 Tuufless 的轉場及 Hello, World 攻略原圖，取相同位置未被角色遮住的區域對齊。場地外緣和其他階段底圖來自莫古力攻略組一圖流。雙股連線依實戰與攻略圖的配色繪製。部分紋路經拼接，光效與實戰有差異。紅色大環是目標圈，角色中心為站位示例。</p>
  ${link('https://ffxiv.tuufless.com/images/ultimates/top/markers.jpg','實戰截圖來源 ↗')}${link('https://ffxiv.tuufless.com/images/ultimates/top/'+floorRefs[phase-1]+'.jpg','本階段參考圖 ↗')}${link('https://ffxiv.tuufless.com/elemental/top/','地標資料 ↗')}${link('https://www.bilibili.com/opus/800287973844189204','莫古力一圖流 ↗')}`
 }
 function weaponViews(){
@@ -161,15 +161,15 @@ function drawStatus(id,s,k,v,f,pic){
  }else if(id==='panto'){
   const {time,drops,hit,stage}=pic.panto
   if(hit){
-   show('導彈爆炸',3424,'red')
+   show('飛彈爆炸',3424,'red')
    show('光束分攤',3507,'sky')
   }else{
    if(stage===2&&!drops.some(d=>d.visible||d.burst)&&time<=9)say(rotation===1?'火扇順時針':'火扇逆時針')
    if(time>9.14)say('4 號往外避地火')
-   if(time<9)show('下一發導彈',numbers[Math.max(0,Math.floor(time/3)+1)],'sky')
+   if(time<9)show('下一發飛彈',numbers[Math.max(0,Math.floor(time/3)+1)],'sky')
   }
  }else if(id==='fire'&&s){
-  show('防護程序M → 打 F',3499,'sky');show('防護程序F → 打 M',3500,'yellow')
+  show('防護程式M → 打 F',3499,'sky');show('防護程式F → 打 M',3500,'yellow')
  }else if(['party','knock','sigma','stower'].includes(id)){
   if(id==='party'&&s===2)add(weaponTypes[weapon])
   if(id!=='sigma'||now>=124.8){
@@ -200,13 +200,13 @@ function drawStatus(id,s,k,v,f,pic){
   if(id==='dworld'&&now>=73.6&&now<74.9)show('破滅之印：貳',2534,'violet')
   if(id==='delta'&&s===0){show('近世界 MT',3442,'mint');show('遠世界 ST',3443,'yellow')}
   if(hw){
-   if(s===5){if(now<150.1)show('上溢免疫',3431,'yellow')}
+   if(s===5){if(now<150.1)show('溢位免疫',3431,'yellow')}
    else{
     const round=hwEvents(pass,k),{last,appear,tower,near,far,expiry,contact}=round
     const reached=x=>now>=x-1e-6
     const patch=hwWindow(round,now)
     if(reached(expiry)){
-     if(last&&now>=expiry+.85)show('保留上溢免疫',3431,'yellow')
+     if(last&&now>=expiry+.85)show('保留溢位免疫',3431,'yellow')
      else say(now<expiry+.85?'舊毒爆炸':'依新分工換路')
     }else if(reached(far)&&last)say('藍線已斷')
     else if(reached(tower)&&last)say('三人分攤 × 2')
@@ -229,7 +229,7 @@ function drawStatus(id,s,k,v,f,pic){
     const n=sigmaShot(now)
     if(n){
      say(now<173.92?(sigmaCross?'F 十字，外側等候':'F 刀腳，進中線'):now<178.76?'按分工移動':'準備引手')
-     add('尾炮 '+n+' / 14')
+     add('尾砲 '+n+' / 14')
     }else if(now>=158.6)add(sigmaCross?'F 十字':'F 刀腳')
    }
    if(s===snap){
@@ -361,21 +361,21 @@ function damage12(pic,add){
   for(let n=0;n<4;n++){
    const at=loop?29.1+9*n:81.3+6*n
    const lead=(n+1)+'麻',opposite=((n+2)%4+1)+'麻'
-   add(at,loop?'清除記憶污染S':'跟蹤導彈P',lead)
-   add(at,loop?'衝擊波':'大功率波動炮P',loop?opposite:opposite+'（各 3 人分攤）')
+   add(at,loop?'清除記憶污染S':'追蹤飛彈P',lead)
+   add(at,loop?'衝擊波':'大功率波動砲P',loop?opposite:opposite+'（各 3 人分攤）')
   }
   break
  }
  case 'kyrios':
-  for(const at of [108,110.1,112.1,114.2,116.3])add(at,'擴散波動炮P',[0,1])
-  add(108,'波動炮P',[2,3,7])
-  add(116.8,'波動炮P',[6,4,5])
+  for(const at of [108,110.1,112.1,114.2,116.3])add(at,'擴散波動砲P',[0,1])
+  add(108,'波動砲P',[2,3,7])
+  add(116.8,'波動砲P',[6,4,5])
   break
  case 'fire':
   add(solarHits.fire[0],'太陽射線',[0,1])
   break
  case 'party':
-  add(47.7,'歐米茄烈炎','全體（分散）')
+  add(47.7,'歐米茄・中火焰','全體（分散）')
   break
  case 'knock':{
   // Discharger is a displacement only. Spotlight lands on the two marked groups.
@@ -397,18 +397,18 @@ function damage34(pic,add,preview){
  const {mechanic:id,now,k,v}=pic
  switch(id){
  case 'arms':
-  add(sniperHit,'狙擊式大功率波動炮','白圈＋無標（兩人分攤）')
-  add(sniperHit,'狙擊式波動炮','紫圈')
+  add(sniperHit,'狙擊式大功率波動砲','白圈＋無標（兩人分攤）')
+  add(sniperHit,'狙擊式波動砲','紫圈')
   break
  case 'hw':{
-  add(41.3,'你好，世界','全體')
+  add(41.3,'Hello, World','全體')
   const round=hwEvents(hwRound(now),k)
   // In round four the local pair joins the stacks after breaking early.
   add(round.tower,'嚴重錯誤：上溢',round.last?'大圈':'大圈＋紅綠線',patchDuration)
   add(round.tower,'嚴重錯誤：同步',round.last?'分攤＋藍線＋紅綠線':'分攤＋藍線',patchDuration)
   // Each end deals one raidwide at the same instant. Use the path-dependent
   // damage time, not the timer expiry or the moment the tether disappears.
-  for(const ev of round.events)add(ev.hit,'補丁','全體（兩端）',ev.clear-ev.hit)
+  for(const ev of round.events)add(ev.hit,'更新','全體（兩端）',ev.clear-ev.hit)
   add(150.1,'嚴重錯誤','全體')
   break
  }
@@ -416,10 +416,10 @@ function damage34(pic,add,preview){
   const rows=tvPlan(id,k,v),focus=pic.onlyScreen??tvFocus
   const selected=rows[focus]
   if(selected){
-   add(tvEnd(id),'探測式波動炮',selected.targets)
+   add(tvEnd(id),'探測式波動砲',selected.targets)
   }else{
-   add(tvEnd(id),'探測式波動炮（王）',rows[0].targets)
-   add(tvEnd(id),'探測式波動炮（小電視）',rows.slice(1).flatMap(row=>row.targets))
+   add(tvEnd(id),'探測式波動砲（王）',rows[0].targets)
+   add(tvEnd(id),'探測式波動砲（小電視）',rows.slice(1).flatMap(row=>row.targets))
   }
   break
  }
@@ -429,9 +429,9 @@ function damage34(pic,add,preview){
   // the two stacks hit players. Resolve the groups after any side swap.
   const wave=bluePattern(now),prior=preview&&bluePattern(now-cueLifetime)
   for(const {shot,share,left,right} of prior&&prior.wave!==wave.wave?[prior,wave]:[wave]){
-   add(shot,'波動炮','全體（分散）')
-   add(share,'波動炮（左）',left)
-   add(share,'波動炮（右）',right)
+   add(shot,'波動砲','全體（分散）')
+   add(share,'波動砲（左）',left)
+   add(share,'波動砲（右）',right)
   }
   if(id==='rings')add(61.6,'藍屏','全體')
   break
@@ -450,23 +450,23 @@ function damage5(pic,add,preview){
  if(id==='ray'||id==='delta')add(40,'代碼：＊能＊（德爾塔）','全體')
  if(id==='sigma'||id==='stower'){
   add(143.8,'超能脈衝',all.filter(i=>!sigmaTargets.includes(i)))
-  add(144,'波動炮',sigmaTargets)
+  add(144,'波動砲',sigmaTargets)
  }
  if(id==='stower'||id==='sworld')add(156.4,'清除記憶污染S','全體（踩塔）')
  switch(id){
  case 'delta':
-  for(const t of [61.2,64.9])add(t,'補丁','全體（兩端）',patchDuration)
+  for(const t of [61.2,64.9])add(t,'更新','全體（兩端）',patchDuration)
   break
  case 'dworld':{
   add(deltaShield,'盾連擊S',[2])
   const rows=tvPlan(id,k,v),selected=rows[pic.onlyScreen??tvFocus]
-  if(selected)add(tvEnd(id),'探測式波動炮',selected.targets)
+  if(selected)add(tvEnd(id),'探測式波動砲',selected.targets)
   else{
-   add(tvEnd(id),'探測式波動炮（王）',rows[0].targets)
-   add(tvEnd(id),'探測式波動炮（小電視）',rows[1].targets)
+   add(tvEnd(id),'探測式波動砲（王）',rows[0].targets)
+   add(tvEnd(id),'探測式波動砲（小電視）',rows[1].targets)
   }
   add(deltaShare,'能量投射','MT、ST、H2 分攤')
-  for(const t of [deltaFirst(k),deltaSecond(k)])add(t,'補丁','全體（兩端）',patchDuration)
+  for(const t of [deltaFirst(k),deltaSecond(k)])add(t,'更新','全體（兩端）',patchDuration)
   break
  }
  case 'sigma':
@@ -479,7 +479,7 @@ function damage5(pic,add,preview){
   add(210.7,'代碼：＊能＊（歐米茄）','全體')
   break
  case 'oworld':
-  add(tvEnd(id),'探測式波動炮',tvPlan(id,k,v)[0].targets)
+  add(tvEnd(id),'探測式波動砲',tvPlan(id,k,v)[0].targets)
   break
  case 'olast':
   add(beetleBlast,'衝擊波',worldOrder(id,k).slice(0,2))
@@ -494,7 +494,7 @@ function damage5(pic,add,preview){
   // A forecast must not pick a different jumper as the formation changes.
   for(let n=0;n<=2;n++){
    const P=n?fightScripts[id].at(start+n,k,v).P:null
-   for(const [skill,carrier,distant] of [['你好，近處世界',near,false],['你好，遠處世界',far,true]]){
+   for(const [skill,carrier,distant] of [['Hello, World：近端',near,false],['Hello, World：遠端',far,true]]){
     add(start+n,skill,n?[worldHops(P,carrier,distant)[n]]:distant?'遠世界持有者':'近世界持有者',1)
    }
   }
@@ -513,10 +513,10 @@ function damage6(pic,add){
  }
  case 'exa':
  case 'agun':{
-  for(const [at,ids] of cannonHits[id])add(at,'波動炮',ids)
+  for(const [at,ids] of cannonHits[id])add(at,'波動砲',ids)
   const share=id==='exa'?144.3:178.2
-  add(share,'波動炮（前排）',[0,1])
-  add(share,'波動炮（分攤）','H1、H2、D1～D4')
+  add(share,'波動砲（前排）',[0,1])
+  add(share,'波動砲（分攤）','H1、H2、D1～D4')
   break
  }
  case 'meteor':{
@@ -538,14 +538,14 @@ const damageBook=[
  ['pull','普攻',38.4,'T'],
  ['loop','清除記憶污染S',35,'','踩塔'],
  ['loop','衝擊波',35,'','接線，另有生命上限降低'],
- ['panto','跟蹤導彈P',63,'','單吃'],
- ['panto','大功率波動炮P',62,'','每組 3 人'],
- ['kyrios','擴散波動炮P',56,'T','每道扇形，連續 5 輪'],
- ['kyrios','擴散波動炮P 雙扇',112,'T','雙坦重疊，每輪兩道推估',true,'double'],
- ['kyrios','波動炮P',34],
+ ['panto','追蹤飛彈P',63,'','單吃'],
+ ['panto','大功率波動砲P',62,'','每組 3 人'],
+ ['kyrios','擴散波動砲P',56,'T','每道扇形，連續 5 輪'],
+ ['kyrios','擴散波動砲P 雙扇',112,'T','雙坦重疊，每輪兩道推估',true,'double'],
+ ['kyrios','波動砲P',34],
  ['fire','太陽射線',200,'T','M、F 各一擊'],
  ['fire limit','普攻',39.2,'T','M、F 各計'],
- ['party','歐米茄烈炎',34],
+ ['party','歐米茄・中火焰',34],
  ['knock','聚光燈',56,'','每組 4 人'],
  ['limit','歐米茄刀光劍舞',224,'T','每坦一條線'],
  ['limit','盾連擊S',25.6,'T'],
@@ -553,32 +553,32 @@ const damageBook=[
  ['limit','能量投射',44,'','7 人分攤'],
  ['limit','三核爆＋能量投射',155,'','中間 7 人，連段樣本',true,'meteors'],
  ['limit','宇宙記憶',95],
- ['arms','狙擊式大功率波動炮',79,'','2 人分攤'],
- ['arms','狙擊式波動炮',79,'','紫圈'],
+ ['arms','狙擊式大功率波動砲',79,'','2 人分攤'],
+ ['arms','狙擊式波動砲',79,'','紫圈'],
  ['hw tv','普攻',38.4,'T'],
  ['hw','普攻',35.2,'T','117 秒',false,'light'],
- ['hw','你好，世界',76,'','法系區間上緣'],
+ ['hw','Hello, World',76,'','法系區間上緣'],
  ['hw','嚴重錯誤：上溢',42,'','大圈'],
  ['hw','嚴重錯誤：同步',42,'','前 3 輪，每組 2 人'],
  ['hw','嚴重錯誤：同步',28,'','末輪每組 3 人推估',false,'six'],
- ['hw delta dworld','補丁',23,'','每次斷線，兩端合計'],
- ['hw','大圈或分攤＋兩次補丁',88,'','前 3 輪或末輪大圈，中途不補血',true,'round'],
- ['hw','三人分攤＋兩次補丁',74,'','末輪分攤，中途不補血',true,'lastRound'],
+ ['hw delta dworld','更新',23,'','每次斷線，兩端合計'],
+ ['hw','大圈或分攤＋兩次更新',88,'','前 3 輪或末輪大圈，中途不補血',true,'round'],
+ ['hw','三人分攤＋兩次更新',74,'','末輪分攤，中途不補血',true,'lastRound'],
  ['hw','嚴重錯誤',96],
- ['tv dworld oworld','探測式波動炮',70,'','每人吃一道'],
- ['blue rings','波動炮',40,'','分散'],
- ['blue rings','波動炮',60,'','每組 4 人',false,'share'],
+ ['tv dworld oworld','探測式波動砲',70,'','每人吃一道'],
+ ['blue rings','波動砲',40,'','分散'],
+ ['blue rings','波動砲',60,'','每組 4 人',false,'share'],
  ['rings','藍屏',80],
  ['ray dworld sworld olast','太陽射線',304,'T','每擊，連續 2 擊'],
  ['ray dworld sworld olast omega oworld','普攻',40,'T'],
  ['ray','代碼：＊能＊（德爾塔）',140],
  ['dworld','盾連擊S',32],
  ['dworld','能量投射',50,'','3 人分攤'],
- ['dworld sworld oworld olast','你好，近處世界',52,'','每跳'],
- ['dworld sworld oworld olast','你好，遠處世界',52,'','每跳'],
+ ['dworld sworld oworld olast','Hello, World：近端',52,'','每跳'],
+ ['dworld sworld oworld olast','Hello, World：遠端',52,'','每跳'],
  ['sigma','代碼：＊能＊（西格瑪）',140],
  ['sigma sworld','超能脈衝',70],
- ['sigma','波動炮',74],
+ ['sigma','波動砲',74],
  ['stower','清除記憶污染S',36],
  ['omega','代碼：＊能＊（歐米茄）',140],
  ['olast','衝擊波',48],
@@ -587,9 +587,9 @@ const damageBook=[
  ['memory arrow exa agun dive','普攻',38.4,'T','一仇、最遠各一擊'],
  ['arrow dive','宇宙龍炎（近）',280,'T'],
  ['arrow dive','宇宙龍炎（分攤）',100,'','6 人分攤'],
- ['exa agun','波動炮',90,'','每批 4 人'],
- ['exa agun','波動炮（前排）',374,'T','坦克樣本上緣'],
- ['exa agun','波動炮（分攤）',110,'','後排 6 人，法系區間上緣'],
+ ['exa agun','波動砲',90,'','每批 4 人'],
+ ['exa agun','波動砲（前排）',374,'T','坦克樣本上緣'],
+ ['exa agun','波動砲（分攤）',110,'','後排 6 人，法系區間上緣'],
  ['meteor','宇宙流星',110,'','每批 4 人'],
  ['meteor','宇宙流星（核爆）',85,'','法系區間上緣，隨距離變動'],
  ['meteor','宇宙流星（分攤）',85,'','5 人組，採末段全體參考'],
@@ -617,9 +617,9 @@ function damageProfile(id,skill,at){
  if(skill.endsWith('普攻')){
   skill='普攻'
   if(id==='hw'&&at===117)key='light'
- }else if(skill.startsWith('探測式波動炮'))skill='探測式波動炮'
- else if(skill.startsWith('波動炮（')&&(id==='blue'||id==='rings')){
-  key='share';skill='波動炮'
+ }else if(skill.startsWith('探測式波動砲'))skill='探測式波動砲'
+ else if(skill.startsWith('波動砲（')&&(id==='blue'||id==='rings')){
+  key='share';skill='波動砲'
  }else if(skill==='嚴重錯誤：同步'&&at>127)key='six'
  return damageBook.find(e=>e.skill===skill&&e.key===key&&e.ids.includes(id))
 }
@@ -631,7 +631,7 @@ function damageRows(pic,preview=false){
  function add(at,skill,to,duration=1.5){
   // Leave enough room for the next preview in tightly spaced sequences.
   if(preview)duration=skill.endsWith('普攻')?cueAuto:
-   (id==='olast'&&skill==='衝擊波'||id==='hw'&&skill==='補丁')?1.8:cueLifetime
+   (id==='olast'&&skill==='衝擊波'||id==='hw'&&skill==='更新')?1.8:cueLifetime
   if(pic.now<at-(preview?cueLead:0)-1e-6||pic.now>=at+duration-1e-6)return
   const target=Array.isArray(to)?to.map(i=>roles[i]).join('、'):to
   let profile=damageProfile(id,skill,at)
@@ -640,7 +640,7 @@ function damageRows(pic,preview=false){
    profile={...profile,damage:Math.round(profile.damage*.8),tank:true,basis:profile}
   }
   let combo
-  if(skill==='擴散波動炮P')combo='double'
+  if(skill==='擴散波動砲P')combo='double'
   if(id==='limit'&&(skill==='能量投射'||skill==='歐米茄隕石流星'))combo='meteors'
   if(skill==='嚴重錯誤：上溢'||skill==='嚴重錯誤：同步')combo=profile.key==='six'?'lastRound':'round'
   const sequence=combo?damageBook.find(e=>e.summary&&e.key===combo):null
@@ -670,7 +670,7 @@ function damageCues(pic,previous){
  for(const e of rows.sort((a,b)=>a.at-b.at)){
   // Successive world hits arrive one second apart. Share the skill and
   // amount, but give each receiver their own preview and impact time.
-  if(e.skill==='你好，近處世界'||e.skill==='你好，遠處世界'){
+  if(e.skill==='Hello, World：近端'||e.skill==='Hello, World：遠端'){
    const line=lines.find(l=>l.skill===e.skill&&l.profile.damage===e.profile.damage)
    if(line){line.chain.push(e);continue}
    lines.push({...e,chain:[e]})
@@ -697,8 +697,8 @@ function damageMarkup(rows){
    const single=damageNumber(profile.damage)
    if(skill==='歐米茄隕石流星'&&rows.some(row=>row.skill==='能量投射'))amount='<small>近距離每顆約 '+single+' · 三顆接分攤</small>'
    else{
-    const unit=skill==='補丁'?' 兩端合計':skill==='擴散波動炮P'?'／道':skill==='歐米茄隕石流星'?'／顆':''
-    const label=sequence?(skill==='擴散波動炮P'?'雙扇':sequence.key==='meteors'?'連段':'含兩次補丁')+' '+damageNumber(sequence.damage):''
+    const unit=skill==='更新'?' 兩端合計':skill==='擴散波動砲P'?'／道':skill==='歐米茄隕石流星'?'／顆':''
+    const label=sequence?(skill==='擴散波動砲P'?'雙扇':sequence.key==='meteors'?'連段':'含兩次更新')+' '+damageNumber(sequence.damage):''
     amount='<small>約 '+single+unit+(label?' · '+label:'')+' · 最低需要減傷 '+total+'%'+shield+'</small>'
    }
   }

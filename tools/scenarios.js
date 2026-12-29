@@ -27,7 +27,7 @@ for(const [id,start,end,count] of [
 }
 for(const t of [88.4,114.8,122.29,122.31,141,145.19]){
  const bar=fightScripts.limit.at(t,1).casts
- assert(bar.includes('data-caster="F" data-cast="激光驟雨" data-progress="'+((t-87.4)/60).toFixed(5)+'"'))
+ assert(bar.includes('data-caster="F" data-cast="雷射驟雨" data-progress="'+((t-87.4)/60).toFixed(5)+'"'))
  if(t===114.8)assert.equal((bar.match(/data-cast="宇宙記憶"/g)||[]).length,2)
 }
 for(const it of data){
@@ -208,7 +208,7 @@ for(let k=0;k<3;k++){
   const rings=Array.from(pic.art.matchAll(/data-target-ring="(.*?)"/g),m=>m[1])
   assert.deepEqual(rings,target?[target]:[])
   assert(!/NaN|Infinity|undefined/.test(pic.art))
-  assert.equal(pic.casts.includes('激光驟雨'),!!target)
+  assert.equal(pic.casts.includes('雷射驟雨'),!!target)
   assert.deepEqual(hitTargets(pic),[])
  }
  for(let [id,t,n] of [['blue',20,2],['rings',31,2],['rings',41,2],['knock',55,2],['sigma',134.8,0],['sigma',135.11,6],['sigma',142.68,6],['sigma',143.21,0],['kyrios',106,3],['limit',105,3],['meteor',246.78,3],['meteor',254.77,0]]){
@@ -827,7 +827,7 @@ for(let k=0;k<3;k++)for(let v=0;v<2;v++){
     drawStatus('panto',pic.step,k,v,timeMap('panto',at,true)-pic.step,pic)
     const hud=svgStub['#hud'].innerHTML
     assert(!/[1-4]\s*號/.test(hud))
-    if(!pic.panto.hit)assert(hud.includes('下一發導彈')&&hud.includes(statusIcon(numbers[j])))
+    if(!pic.panto.hit)assert(hud.includes('下一發飛彈')&&hud.includes(statusIcon(numbers[j])))
    }
   }
  }

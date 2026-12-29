@@ -341,19 +341,19 @@ function positionShots(id){
  const front=['南 C・雙坦在前','南 C・雙坦在前','東 B 王圈內・雙坦在前']
  const shots={
   panto:[['全能之主・正東西安地',74.6,1,['高順位 B、低順位 D','高順位 D、低順位 B','高順位 D、低順位 B']]],
-  kyrios:[['波動炮P・從西經南到東',107.985,0,kyriosOrder.map(ids=>ids.map(i=>roles[i]).join(' '))]],
+  kyrios:[['波動砲P・從西經南到東',107.985,0,kyriosOrder.map(ids=>ids.map(i=>roles[i]).join(' '))]],
   party:[
-   ['協作程序PT・圖形分組',32.7,0,['兩列・下方換邊','橫排・高左低右','兩列・下方換邊']],
-   ['協作程序PT・遠線右列',47.53,0,plans.map(plan=>'靠眼 → 遠離眼　'+rightSymbols(plan))]
+   ['協作程式PT・圖形分組',32.7,0,['兩列・下方換邊','橫排・高左低右','兩列・下方換邊']],
+   ['協作程式PT・遠線右列',47.53,0,plans.map(plan=>'靠眼 → 遠離眼　'+rightSymbols(plan))]
   ],
-  knock:[['協作程序PT・遠線換組',50,1,swaps]],
-  limit:[['協作程序LB・東北與西南線',92.1,0,['南引弓・MT 西南順拉','北引弓・MT 東北逆拉','南引弓・MT 東北順拉']]],
+  knock:[['協作程式PT・遠線換組',50,1,swaps]],
+  limit:[['協作程式LB・東北與西南線',92.1,0,['南引弓・MT 西南順拉','北引弓・MT 東北逆拉','南引弓・MT 東北順拉']]],
   arms:[['機械臂・起手分組',10.54,0,['橫排・同類比順位','原地標攻擊、鎖鏈、禁止','橫排・同類比順位']]],
   hw:[
-   ['你好，世界・起手八方',41.35,0,['東 H2・南 ST','東 ST・南 H2','東 H2・南 ST']]
+   ['Hello, World・起手八方',41.35,0,['東 H2・南 ST','東 ST・南 H2','東 H2・南 ST']]
   ],
   tv:[
-   ['探測式波動炮・排隊',162.8,1,[jpMonitorOrder==='htdh'?'北往南・HTDH':'北往南・TDH','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
+   ['探測式波動砲・排隊',162.8,1,[jpMonitorOrder==='htdh'?'北往南・HTDH':'北往南・TDH','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
    ['王照西・小電視 2、3',170.8,1,['東側・分照北南',tvMirror?'東側・分照北南':'固定西側・分照北南','東側微斜・無標 2 靠中']]
   ],
   delta:[
@@ -371,7 +371,7 @@ function positionShots(id){
   ],
   stower:[['Σ・中線六塔',155.78,0,towerLists(false)],['Σ・遠線五塔',155.78,1,towerLists(true)]],
   sworld:[
-   ['Σ・旋轉炮引手（F 為北）',179.94,1,sigmaHandRules],
+   ['Σ・旋轉砲引手（F 為北）',179.94,1,sigmaHandRules],
    ['Σ・順轉二傳',182.66,1,['近給無標・遠給攻擊 3、4','近給禁止・遠給攻擊 1、4','近給鎖鏈・遠給禁止']]
   ],
   oworld:[
@@ -382,7 +382,7 @@ function positionShots(id){
    ['Ω・蟲線分標',260.8,0,['攻擊 1、2 接線・3、4 外','禁止 1、2 接線・攻擊繞後','攻擊 1、2 接線・禁止在外']],
    ['Ω・四傳',265.48,0,['近後偏右・遠右內・3、4 在外','近後偏右・遠左內・攻擊繞後','近後偏左・遠右內・禁止在外']]
   ],
-  exa:[['地火・八方散開',135.96,0,grid],['波動炮・擋槍',144.38,0,front]],
+  exa:[['地火・八方散開',135.96,0,grid],['波動砲・擋槍',144.38,0,front]],
   agun:[
    ['宇宙天箭・配對',158.09,0,['1 號 H2 D4・2 號 ST D2','1 號 ST D4・2 號 H2 D2','1 號 H2 D4・2 號 ST D2']],
    ['天箭後八方',169.88,0,grid],['天箭後擋槍',178.28,1,front]
@@ -551,7 +551,7 @@ function turnedArt(art,{turn,k}){
   (k===2?tag(spinPoint([0,-226],turn),'北',cyan):'')
 }
 // The monitor now points up, so its cast bar moves below the boss.
-const turnedCasts=({casts,turn})=>turn?casts.replace(/(data-cast="探測式波動炮"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47]):casts
+const turnedCasts=({casts,turn})=>turn?casts.replace(/(data-cast="探測式波動砲"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47]):casts
 const turnedFloor=turn=>'<g transform="rotate('+90*turn+')"><use href="#ground"/></g>'+marks.map((m,i)=>way(m,i,turn)).join('')
 function positionDiagram(id,time,k,v,merged=false){
  let pic=fightScripts[id].at(time,k,v)
@@ -942,9 +942,9 @@ function hitBurst(p,u,who){
 // These split the party into stacks, spreads or lasers, yet all eight are hit at
 // the same moment. One listed skill stands for the whole set.
 const splitRaids={
- panto:'跟蹤導彈P',knock:'聚光燈',arms:'狙擊式波動炮',hw:'嚴重錯誤：上溢',tv:'探測式波動炮',blue:'波動炮（左）',rings:'波動炮（左）',
- sigma:'波動炮',stower:'波動炮',arrow:'宇宙龍炎（近）',dive:'宇宙龍炎（近）',
- exa:'波動炮（前排）',agun:'波動炮（前排）',meteor:'宇宙流星（核爆）'
+ panto:'追蹤飛彈P',knock:'聚光燈',arms:'狙擊式波動砲',hw:'嚴重錯誤：上溢',tv:'探測式波動砲',blue:'波動砲（左）',rings:'波動砲（左）',
+ sigma:'波動砲',stower:'波動砲',arrow:'宇宙龍炎（近）',dive:'宇宙龍炎（近）',
+ exa:'波動砲（前排）',agun:'波動砲（前排）',meteor:'宇宙流星（核爆）'
 }
 const raidHits=(pic,mini)=>damageRows(pic).filter(e=>pic.now<e.at+hitTime-1e-6&&
  (e.target.startsWith('全體')||!mini&&splitRaids[pic.mechanic]&&e.skill.startsWith(splitRaids[pic.mechanic])))
@@ -975,7 +975,7 @@ function headCues(pic,pos,groups,mini){
   let art=''
   const second=!!symbolColor[pic.badges[i]]||exchange.includes(i)
   const high=Math.max(-224-y,(second?-49:-33)-8*enter)
-  const name=kind==='flare'?'核爆':kind==='stack'?'分攤':'波動炮'
+  const name=kind==='flare'?'核爆':kind==='stack'?'分攤':'波動砲'
   if(kind==='stack'){
    const size=mini?68:77-16*phase
    art=ffSign('stack',O,size,mini?1:.73+.27*Math.sin(phase*Math.PI))
@@ -2591,9 +2591,9 @@ function overheadCasts(id,now,k,v){
   const progress=ramp(now,start,end)
   // Keep a constant baseline while an effect is active. Reserve extra
   // headroom for the monitor panels, the north tank, or an occupied stack.
-  const rise=id==='oworld'&&name==='探測式波動炮'?7:actor==='deltaTV'?46:actor==='sigmaF'?86:actor==='pair'&&name==='協作程序PT'?74:
-   name==='循環程序'?Math.max(0,-approach(now).P[openingTarget][1]-9):
-   ({'協作程序LB':70,'合成盾':52,'擴散波動炮':34,'潛在錯誤':69,'探測式波動炮':35,'盲信':86})[name]||0
+  const rise=id==='oworld'&&name==='探測式波動砲'?7:actor==='deltaTV'?46:actor==='sigmaF'?86:actor==='pair'&&name==='協作程式PT'?74:
+   name==='循環程式'?Math.max(0,-approach(now).P[openingTarget][1]-9):
+   ({'協作程式LB':70,'合成盾':52,'擴散波動砲':34,'潛在錯誤':69,'探測式波動砲':35,'盲信':86})[name]||0
   const add=(p,label=name,source=actor,width=108,shift=0,under=false)=>{
    const x=Math.max(-241+width/2,Math.min(241-width/2,p[0]+shift)),y=under?p[1]+44:Math.max(-221,p[1]-30-rise)
    const filled=progress*width
@@ -2608,7 +2608,7 @@ function overheadCasts(id,now,k,v){
   }
   const pair=(a,w)=>{
    add(pt(a,10*unit),w<2?'盾連擊G':'劍擊','M',86)
-   add(pt(a+180,10*unit),w===1||w===2?'歐米茄冰封':'劍連擊B','F',86)
+   add(pt(a+180,10*unit),w===1||w===2?'歐米茄大暴雪':'劍連擊B','F',86)
   }
   switch(actor){
    case 'pair':firewallBoss().forEach((p,i)=>add(p,name,i?'F':'M',84,i?15:-15));break
@@ -2623,7 +2623,7 @@ function overheadCasts(id,now,k,v){
    case 'deltaTV':add([167,0],name,'光頭',92,21);break
    case 'deltaBug':add([-207,-15],name,'蟲',98);break
    case 'sigmaFinal':case 'tail':add(O,name,actor==='tail'?'背部組件':'光頭',95);break
-   case 'sigmaF':add([0,-10*unit],sigmaCross?'歐米茄冰封':'劍連擊B','F',96);break
+   case 'sigmaF':add([0,-10*unit],sigmaCross?'歐米茄大暴雪':'劍連擊B','F',96);break
    case 'firstPair':case 'secondPair':{
     const r=omegaActive().rounds[actor==='firstPair'?0:1]
     pair(45+r.m*90,r.w);break
@@ -3275,7 +3275,7 @@ function picture(id,s,k,v,f,relayStill=false){
   fx+='<g data-swivel="210">'+g(origin,sector(0,210,60*unit,red))+
    line(origin,end,'#ff9395',2.6)+
    (now>=86.4-1e-6?g(origin,sector(0,210,60*unit,red)):'')+'</g>'
-  point(0,'蟲炮 210°',red,138)
+  point(0,'蟲砲 210°',red,138)
  }
  const near=k===2?[4,5]:[6,7],far=k===2?[6,7]:[4,5]
  // Lily's two former far-tether players are staggered across C.
@@ -3675,7 +3675,7 @@ function picture(id,s,k,v,f,relayStill=false){
  if(id==='limit'&&now>=113.8&&now<118.8)for(const side of [-1,1])core+=boss(memoryClone(side),side<0?'M':'F',gold)
  if(!core&&['exa','dive'].includes(id)&&visibleCasts(id,now).length)core=boss()
  if(id==='sigma'&&now>=136&&now<144)core+=boss(O,'光頭',gold)
- if(id==='sworld'&&now>=167.6&&now<170.6)core+=boss(O,'尾炮',gold)
+ if(id==='sworld'&&now>=167.6&&now<170.6)core+=boss(O,'尾砲',gold)
  if(id==='oworld'&&now>=249.7)core+=boss(spinPoint([0,-216],omegaActive().bug),'蟲',gold)
  front=target.rings+front
  return {mechanic:id,step:s,k,v,now,P,badges,colors,bonds,groups,scale,panto,art:'<g clip-path="url(#clip)">'+fx+'</g>'+core+front,casts:overheadCasts(id,now,k,v)}

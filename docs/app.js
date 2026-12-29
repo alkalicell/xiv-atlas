@@ -274,7 +274,7 @@ function stepNote(i){
   if(i===2)return text+' 本圖為 '+weaponTypes[weapon]+'。'+weaponAdvice[weapon]
   if(i===3){
    const right=psDistance()?(method===2?'遠線右列只交換 ○ 和 □，排成 □ × △ ○。':'遠線右列整列反轉，排成 □ △ × ○。'):'中線兩列相同。'
-   return text+' 左列固定 ○ × △ □。'+right+(psDistance()?'頭尾兩排貼近眼炮兩側，第二、三排往場邊拉。同圖兩人相距至少 35。':'同圖兩人保持 20～26 單位。')
+   return text+' 左列固定 ○ × △ □。'+right+(psDistance()?'頭尾兩排貼近眼砲兩側，第二、三排往場邊拉。同圖兩人相距至少 35。':'同圖兩人保持 20～26 單位。')
   }
  }
  if(item.id==='knock'&&i===2)return text+(psDistance()?' 本例左組往 A，右組往 C。':' 本例左組往 A，右組往 D。')
@@ -359,7 +359,7 @@ function markPanel(){
   const seats=activePanto?pantoTeams[0].map((_,j)=>pantoTeams.map(team=>team[j])):loopPairs
   body=seats.map(([a,b],j)=>{
    const n=j+1
-   const job=activePanto?(step===n?'導彈':step===(j+2)%4+1?'引光束':step?'分攤':''):(step===j?'踩塔':step===(j+2)%4?'接線':'')
+   const job=activePanto?(step===n?'飛彈':step===(j+2)%4+1?'引光束':step?'分攤':''):(step===j?'踩塔':step===(j+2)%4?'接線':'')
    const rank=i=>`<button type="button" data-trace="${i}" aria-pressed="${i===follow}">${roles[i]}</button>`
    return `<div class="numPair"><div>${statusImage(numbers[j])}</div><span>${rank(a)}<i class="rankCmp" aria-label="優先於">&gt;</i>${rank(b)}</span>${job?'<small>'+job+'</small>':''}</div>`
   }).join('')
@@ -526,7 +526,7 @@ function renderExample(){
   const pass=hwPass(step),part=hwPart(step),pairs=hwPairs(pass)
   const roundButtons=hwTimes.map((time,n)=>'<button data-instant="'+(time-7.35).toFixed(2)+'" aria-pressed="'+(step>0&&step<11&&pass===n)+'">第 '+(n+1)+' 輪</button>').join('')
   const pair=(ids,j)=>'<div><b>'+hwJobs[j]+'</b> '+ids.map(i=>'<span class="'+(follow===i?'tracked':'')+'">'+roles[i]+'</span>').join(' ')+'</div>'
-  const detail=part===0?hwOpening[method]+'拿到狀態後維持散開，等塔出現再分路。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有上溢免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
+  const detail=part===0?hwOpening[method]+'拿到狀態後維持散開，等塔出現再分路。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有溢位免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
   const intent=follow<0?'選擇職位可追蹤隊員與下一輪分工。':roles[follow]+' 本輪'+hwJobs[pairs.findIndex(group=>group.includes(follow))]+(pass<3?'，下輪'+hwJobs[hwPairs(pass+1).findIndex(group=>group.includes(follow))]+'。':'。')
   const source=method===1?link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','分路解說 07:38 ↗'):method===2?link(doc(3,'hw'),'Tuufless 步驟 2–11 ↗'):link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll 巨集 ↗')
   el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p class="why"><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
@@ -553,7 +553,7 @@ function renderExample(){
    return
   }
   const row=(team,j)=>'<p><b>'+fanTeamSide(variant,method,j)+'組</b>　'+team.map((i,n)=>'<span class="'+(follow===i?'tracked':'')+'">'+(n+1)+' '+roles[i]+'</span>').join('　')+'</p>'
-  el.innerHTML=pantoTeams.map(row).join('')+'<p class="why">黃圈鎖定腳下，退色後在原地爆炸。紅圈是導彈，藍色直線由後方三人分攤。</p>'
+  el.innerHTML=pantoTeams.map(row).join('')+'<p class="why">黃圈鎖定腳下，退色後在原地爆炸。紅圈是飛彈，藍色直線由後方三人分攤。</p>'
   return
  }
  if(active==='sigma'){
@@ -566,7 +566,7 @@ function renderExample(){
    const to=i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+' '+rankIcon(waySrc(origin[team.indexOf(i)]),origin[team.indexOf(i)])+'</span>'
    return '<div><b style="color:'+symbolColor[psSymbols[j]]+'">'+psSymbols[j]+'</b> '+(j%2?'單標':'雙標')+to(a)+to(b)+'</div>'
   }).join('')
-  el.innerHTML='<p class="why"><b>以 '+sigmaSpot(sigmaM)+' 的 M 為北</b>　'+(method===1?'從左往右':'從上往下')+'看 ○ × △ □。雙標單獨數，單標也單獨數。頭頂紅色倒錐是炮標。</p><div class="markPairList">'+list+'</div><p class="why">本例 ○ 是第一對雙標，△ 是第二對。× 是第一對單標，□ 是第二對。記自己腳下的地標，下一步用來找塔。</p>'
+  el.innerHTML='<p class="why"><b>以 '+sigmaSpot(sigmaM)+' 的 M 為北</b>　'+(method===1?'從左往右':'從上往下')+'看 ○ × △ □。雙標單獨數，單標也單獨數。頭頂紅色倒錐是砲標。</p><div class="markPairList">'+list+'</div><p class="why">本例 ○ 是第一對雙標，△ 是第二對。× 是第一對單標，□ 是第二對。記自己腳下的地標，下一步用來找塔。</p>'
   return
  }
  if(active==='stower'){
@@ -586,7 +586,7 @@ function renderExample(){
   const pic=scenePose(active,s,method,variant,.67)
   const nearTip=active==='dworld'&&!method&&(step===2||step===3)?'<p><b>本例近傳</b>　H1 在 C 偏 3 號側，H2 在 C 偏 2 號側貼邊。</p>':''
   const chain=(label,far)=>worldHops(pic.P,pic.badges.indexOf(label),far).map(i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+'</span>').join(' → ')
-  el.innerHTML=tv+(active==='dworld'&&step===2?'<p class="why"><b>蟲炮 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p class="why">以本例站位計算，每跳從剛受擊者重新判斷距離。'+(['oworld','olast'].includes(active)?jumpOrder:'')+'各圖沿用之前累積的層數。</p>'
+  el.innerHTML=tv+(active==='dworld'&&step===2?'<p class="why"><b>蟲砲 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p class="why">以本例站位計算，每跳從剛受擊者重新判斷距離。'+(['oworld','olast'].includes(active)?jumpOrder:'')+'各圖沿用之前累積的層數。</p>'
   return
  }
  if(active==='limit'&&step===6){
@@ -601,8 +601,8 @@ function renderExample(){
  if(knock){
   summary=`<b>分攤示例</b>　${psNames(plan.targets)}。${swapHint(plan)}。`
   if(step>0&&step<4)summary=`<b>以中間的 M 為北</b>　左組往西，右組往${far?'東':'南'}。${swapHint(plan)}。`
-  if(step<4)list=`<div class="psCols"><small>${!step?'眼炮時的站位　由上往下讀':'換組後的分攤名單'}</small>${cols(!step?rows:post)}</div>`
-  if(step===0)next='<button class="gotoP2" data-psjump="party">← 重看眼炮散開</button>'
+  if(step<4)list=`<div class="psCols"><small>${!step?'眼砲時的站位　由上往下讀':'換組後的分攤名單'}</small>${cols(!step?rows:post)}</div>`
+  if(step===0)next='<button class="gotoP2" data-psjump="party">← 重看眼砲散開</button>'
  }else if(active==='party'){
   if(step<2&&method===1)summary='<b>橫排示例</b>　ST 和 D2 同為 □。ST 順位較高去左組，D2 去右組。'
   if(step<2&&method!==1)summary='<b>兩列示例</b>　左列 H1、MT 同為 ○，右列 ST、D2 同為 □。MT 去右組，D2 去左組。'
@@ -676,7 +676,7 @@ function sigmaChoices(){
  const lane=(job,label)=>'<span class="'+(actor(job)===roles[follow]?'tracked':'')+'">'+actor(job)+' '+label+'</span>'
  const hands=lane('advance',route[0])+'、'+lane('back',route[1])
  const sides=method===2?lane('north','北外')+'、'+lane('south','南外')+'。'+lane('outside',route[3]+'外')+'、'+lane('second','往南四格'):lane('chase',route[2]+'外')+'、'+lane('outside',route[3]+'外')+'。'+lane('next','南外')+'、'+lane('last','南外')
- return '<p class="why"><b>'+labels[sigmaCross]+'</b>　'+(sigmaCross?'十字消失後再從斜外側起跑。':'尾炮轉開後進中線，避開左右兩側。')+'</p>'+
+ return '<p class="why"><b>'+labels[sigmaCross]+'</b>　'+(sigmaCross?'十字消失後再從斜外側起跑。':'尾砲轉開後進中線，避開左右兩側。')+'</p>'+
  '<p><b>引手</b>　'+hands+'。'+(method===0?'攻擊 1、2 固定左右。':'一人沿轉向走一個場標，另一人往反方向。')+'</p>'+
  '<p><b>外圈</b>　'+sides+'。</p><p><b>內圈</b>　'+lane('inner',route[3]+'內')+'、'+lane('centre','南內')+'。</p>'
 }
@@ -684,8 +684,8 @@ function sigmaChoices(){
 function sprintNotes(){
  const who=run=>all.filter(i=>pantoRunner[i]===run).map(i=>roles[i]).join('、')
  return '<h3 class="how">'+icon('zap')+'疾跑走位</h3>'+
- '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。導彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放導彈，約 2 秒後在人群外側放下一圈，再回人群。外側那一圈放在目標圈外 3 公尺內，近戰全程都打得到王。4 號放完導彈後沒有別的事，直接回場中。</p>'+
- '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。導彈剩約 2.4 秒、腳下的黃圈一出現就開疾跑，直線往前方的導彈位衝，把下一個黃圈和導彈都放在前面。中途不停留。</p>'
+ '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。飛彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放飛彈，約 2 秒後在人群外側放下一圈，再回人群。外側那一圈放在目標圈外 3 公尺內，近戰全程都打得到王。4 號放完飛彈後沒有別的事，直接回場中。</p>'+
+ '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。飛彈剩約 2.4 秒、腳下的黃圈一出現就開疾跑，直線往前方的飛彈位衝，把下一個黃圈和飛彈都放在前面。中途不停留。</p>'
 }
 
 function refresh(){
@@ -787,22 +787,22 @@ function beatButtons(id,step,variant){
   pull:[...pullHits.map((sec,i)=>[sec,'普攻 '+(i+1)]),[11,'開始讀條'],[13.6,'MT 回人群'],[15,'讀條結束'],[20.5,'南側集合']],
   panto:[[71.3,'第一對火扇'],[75.38,'辨認轉向'],[77.31,'火炎放射']],
   kyrios:[[108,'第 1 擊＋直線'],[110.1,'第 2 擊'],[112.1,'第 3 擊'],[114.2,'第 4 擊'],[116.3,'第 5 擊'],[116.8,'第二批直線']],
-  fire:[[3.4,'防禦程序讀條'],[6.4,'防禦程序生效'],[9.5,'太陽射線讀條'],[14.5,'讀條結束']],
-  party:[[41.3,'武器'],[47.7,'個人圈'],[48,'眼炮']],
+  fire:[[3.4,'防禦程式讀條'],[6.4,'防禦程式生效'],[9.5,'太陽射線讀條'],[14.5,'讀條結束']],
+  party:[[41.3,'武器'],[47.7,'個人圈'],[48,'眼砲']],
   knock:[[54.9,'擊退'],[55.6,'落地'],[59.1,'鋼鐵＋分攤']],
-  limit:[[62.2,'雙體現身'],[67.68,'M 回到中央'],[77.4,'協作程序LB'],[95.6,'雙坦扇形'],[95.7,'弓箭'],[106.7,'盾擊'],[109.7,'三核爆'],[110,'分攤'],[118.8,'讀條結束'],[120.3,'宇宙記憶'],[121.2,p2Kill.M],[p2Finish.male,p2Kill.F],[p2Finish.female-1.5,'擊破前']],
+  limit:[[62.2,'雙體現身'],[67.68,'M 回到中央'],[77.4,'協作程式LB'],[95.6,'雙坦扇形'],[95.7,'弓箭'],[106.7,'盾擊'],[109.7,'三核爆'],[110,'分攤'],[118.8,'讀條結束'],[120.3,'宇宙記憶'],[121.2,p2Kill.M],[p2Finish.male,p2Kill.F],[p2Finish.female-1.5,'擊破前']],
   arms:[[14.3,'第 1 圈'],[16.4,'第 2 圈'],[18.4,'第 3 圈'],[20.4,'第 4 圈'],[22.4,'第 1 圈'],[24.5,'第 2 圈'],[26.4,'第一批拳頭'],[26.6,'第 3 圈'],[28.4,'白圈與紫圈'],[28.7,'第 4 圈'],[28.9,'第二批拳頭']],
   tv:[[161.4,'小電視點名'],[163.52,'出發'],[165.6,'轉身定位'],[166.75,'確認照向'],[171.4,'讀條結束'],[171.5,'電視命中']],
   blue:[[22.1,'八方直線'],[26.8,'直線再現'],[27,'四四分攤']],
   rings:[[29.5,'第 1 圈'],[31.6,'第 2 圈'],[32.3,'八方直線'],[33.7,'第 3 圈'],[35.8,'第 4 圈'],[37.1,'直線再現'],[37.3,'分攤'],[42.6,'八方直線'],[47.1,'第 1 圈'],[47.4,'直線再現'],[47.6,'分攤'],[49.3,'第 2 圈'],[51.4,'第 3 圈'],[53.5,'第 4 圈']],
   ray:[[18.6,'太陽射線讀條'],[23.6,'第一擊'],[26.8,'第二擊'],[40,'全體傷害']],
-  delta:[[61.2,'長藍線斷'],[61.65,'長線組靠攏'],[63.2,'疊拳與眼炮'],[63.6,'電視點名'],[64.9,'短藍線斷'],[66.4,'拳頭爆炸']],
+  delta:[[61.2,'長藍線斷'],[61.65,'長線組靠攏'],[63.2,'疊拳與眼砲'],[63.6,'電視點名'],[64.9,'短藍線斷'],[66.4,'拳頭爆炸']],
   dworld:[[100.2,'太陽射線讀條'],[105.2,'第一擊'],[108.5,'第二擊'],[68.5,'盾擊'],[71.1,'旋轉手起點'],[73,'旋轉手'],[73.6,'電視'],[74,'分攤']],
   sigma:[[124.8,'兩手定南'],[129.6,'圖形排隊'],[135.1,'鋼鐵點名'],[142.6,'八方站位'],[143.8,'手臂'],[144,'六條直線']],
   stower:[[146.7,'出塔'],[152.4,'擊退'],[153.1,'落地'],[156.4,'踩塔']],
-  sworld:[[189.3,'太陽射線讀條'],[194.3,'第一擊'],[197.4,'第二擊'],[170.6,'旋轉開始'],[173.7,'F 判定'],[178.4,'尾炮末段']],
+  sworld:[[189.3,'太陽射線讀條'],[194.3,'第一擊'],[197.4,'第二擊'],[170.6,'旋轉開始'],[173.7,'F 判定'],[178.4,'尾砲末段']],
   oworld:[[235.8,'王電視出現']],
-  omega:[[215.9,'第一組出現'],[219.9,'第二組出現'],[227.8,'擴散波動炮'],[228.8,'第一組武器'],[228.9,'第一輪判定'],[231.9,'換軸'],[232.7,'第二組武器'],[233,'第二輪判定']],
+  omega:[[215.9,'第一組出現'],[219.9,'第二組出現'],[227.8,'擴散波動砲'],[228.8,'第一組武器'],[228.9,'第一輪判定'],[231.9,'換軸'],[232.7,'第二組武器'],[233,'第二輪判定']],
   memory:[[67.8,'宇宙記憶'],[72.8,'普攻 1'],[76,'普攻 2']],
   arrow:[[99.3,'宇宙龍炎'],[107,'普攻 1'],[110.2,'普攻 2']],
   exa:[[149.3,'普攻 1'],[152.5,'普攻 2'],[136,'第一批直線'],[138,'第二批直線'],[144.3,'分攤']],
@@ -831,7 +831,7 @@ function moments(id,step,variant){
   if(step!==1)events.push([pantoLock(n-2)+.02,'隨隊放圈'])
   events.push([pantoLock(n-1)+.02,step===1?'第一批地火':'內圈放圈'])
   if(n<=pantoLast)events.push([pantoLock(n)+.02,'前方放圈'])
-  events.push([impact+.035,'導彈＋光束'],[pantoLock(n-1)+3.19,step===4?'最後地火':'地火爆炸'])
+  events.push([impact+.035,'飛彈＋光束'],[pantoLock(n-1)+3.19,step===4?'最後地火':'地火爆炸'])
   if(step===4)events.push([impact+1.57,'4 號回場中'])
   return events.map(([tm,label])=>[poseAt(id,step,tm),label])
  }
@@ -860,7 +860,7 @@ function moments(id,step,variant){
   return clicks.map(([time,name])=>[poseAt(id,step,time),name])
  }
  if(id==='delta'&&step===1)return [[.05,'背後出拳'],[poseAt('delta',1,58.48),'六手轉向']]
- if(id==='dworld'&&step===2)return [[.01,'分攤後'],[.08,'蟲炮範圍'],[poseAt('dworld',2,77),'等魔法受傷加重消失'],[poseAt('dworld',2,79.2),'等破滅之印消失'],[poseAt('dworld',2,deltaClear+.1),'危險側靠近'],[poseAt('dworld',2,deltaFirst(method)+.01),'第一對合斷'],[poseAt('dworld',2,85.86),'一傳站位'],[.92,'蟲炮判定']]
+ if(id==='dworld'&&step===2)return [[.01,'分攤後'],[.08,'蟲砲範圍'],[poseAt('dworld',2,77),'等魔法受傷加重消失'],[poseAt('dworld',2,79.2),'等破滅之印消失'],[poseAt('dworld',2,deltaClear+.1),'危險側靠近'],[poseAt('dworld',2,deltaFirst(method)+.01),'第一對合斷'],[poseAt('dworld',2,85.86),'一傳站位'],[.92,'蟲砲判定']]
  if(({dworld:3,sworld:2,oworld:1,olast:1})[id]===step)return [[.003,'起爆'],...(id==='oworld'?[[.18,'電視']]:[]),[.47,'第一跳'],[.75,'第二跳'],...(id==='dworld'?[[poseAt('dworld',3,92.5),'等魔法受傷加重消失'],[poseAt('dworld',3,deltaWorldClear+.01),'靠近斷線'],[poseAt('dworld',3,deltaSecond(method)+.03),'第二對合斷']]:[])]
  return beatButtons(id,step,variant)
 }
@@ -1342,12 +1342,12 @@ function openModal(type,id,phase=item.p){
  }else if(type==='sources'){
  title='攻略來源'
  let [part,sec]=direct[item.id]
- body=`<h3>P${item.p}　${item.title}</h3><p>以下比較依各作者公開的攻略版本整理。招募可能採混合解，進場前請核對隊伍巨集。</p>${item.p===2?'<p>P2 查閱位置　Lily Doll、Tuufless 的協作程序段落與莫古力的「索尼連線／射手天箭」。圖中配對、點名和方向為固定教學範例，用來比較同一局的不同處理方式。</p>':''}
+ body=`<h3>P${item.p}　${item.title}</h3><p>以下比較依各作者公開的攻略版本整理。招募可能採混合解，進場前請核對隊伍巨集。</p>${item.p===2?'<p>P2 查閱位置　Lily Doll、Tuufless 的協作程式段落與莫古力的「索尼連線／射手天箭」。圖中配對、點名和方向為固定教學範例，用來比較同一局的不同處理方式。</p>':''}
  ${item.id==='loop'?'<h3>三份攻略如何描述北側</h3><p>Lily Doll 寫「北（11.5時）」，莫古力寫「從 A 點開始」，Tuufless 寫「CW from NW」。三者都是先看北側，再依東、南、西找塔與空位。莫古力的示範和 Tuufless 第 3 張步驟圖都把 A 偏西的塔分給高順位。</p>'+link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=1&t=355','莫古力第一輪示範')+link('https://ffxiv.tuufless.com/images/ultimates/top/01/program_loop_03.jpg','Tuufless 第一輪站位'):''}
- ${item.p===2?'<h3>協作程序PT・遠線右列</h3><p>以大眼為北，日野主流與莫古力整列反轉，Tuufless 只對調 ○ 與 □。兩個分攤標記落在同側時，三家都由離眼較遠的人與同圖搭檔換組。</p>'+link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll・【プレステ】')+link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=466','莫古力・遠線散開 07:46')+link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=583','莫古力・換組 09:43')+link('https://ffxiv.tuufless.com/elemental/top/02_omega_mf/#party-synergy','Tuufless・步驟 4、5'):''}
+ ${item.p===2?'<h3>協作程式PT・遠線右列</h3><p>以大眼為北，日野主流與莫古力整列反轉，Tuufless 只對調 ○ 與 □。兩個分攤標記落在同側時，三家都由離眼較遠的人與同圖搭檔換組。</p>'+link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll・【プレステ】')+link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=466','莫古力・遠線散開 07:46')+link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=583','莫古力・換組 09:43')+link('https://ffxiv.tuufless.com/elemental/top/02_omega_mf/#party-synergy','Tuufless・步驟 4、5'):''}
  <h3>站位原圖與分工</h3>
  <p>按原圖核對方位、分組和標點。原文未指定的距離與移動路線用示例呈現。P6 普攻示範 ST 站 2 號稍外，Lily Doll 巨集原文為東外。</p>
- ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p2-12.jpg','日服圖解・盾前左右')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-4-1.jpg','日服圖解・交接位置')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p4.jpg','日服圖解・波動炮')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5Siguma1.jpg','日服圖解・Σ 列隊')}
+ ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p2-12.jpg','日服圖解・盾前左右')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-4-1.jpg','日服圖解・交接位置')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p4.jpg','日服圖解・波動砲')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5Siguma1.jpg','日服圖解・Σ 列隊')}
  ${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=530','莫古力・藍線與紅綠線')}${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=1360','莫古力・P4 場標')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=755','莫古力・世界易傷')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=995','莫古力・最後合斷')}
  ${link('https://ffxiv.tuufless.com/images/ultimates/top/05b/run_dynamis_sigma_01.jpg','Tuufless・Σ 列隊')}${link('https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_am1.jpg','Tuufless・電視照東')}${link('https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_am2.jpg','Tuufless・電視照西')}
  <h3>日野主流　日本野團</h3>
@@ -1357,14 +1357,14 @@ function openModal(type,id,phase=item.p){
  ${link('https://youtu.be/u8WJpR5TIak','Δ・ハムカツ原片')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta6.jpg','Δ・內綠順時針移動')}${link('https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/','Σ・Itsumi Whiz 22.5° 法')}${link('https://jp.finalfantasyxiv.com/lodestone/character/28462615/blog/5223173/','Σ・Aikawa Kazuki 站位圖')}
  <h3>莫古力攻略組　中國大陸</h3>
  ${link('https://www.bilibili.com/opus/800287973844189204','修正版一圖流')}${link('https://docs.qq.com/doc/DSlBpR0JqSElVelhH','站位巨集')}${link('https://www.bilibili.com/video/'+(item.p<5?'BV1Fk4y1n7MD':'BV1vz4y1B7xP')+'/?p='+part+'&t='+sec,'相關影片段落')}
- <p>採攻略組公開圖解與站位巨集。全能之主示範導彈在前，電視預設固定式，亦可切換鏡像換邊式。影片連結指向相關章節起點。</p>
+ <p>採攻略組公開圖解與站位巨集。全能之主示範飛彈在前，電視預設固定式，亦可切換鏡像換邊式。影片連結指向相關章節起點。</p>
  <h3>Tuufless　日服 Elemental 英語圈</h3>
  ${link(doc(item.p,item.id),'本階段逐步圖解')}${link('https://ffxiv.tuufless.com/elemental/top/','完整巨集與地標')}${link('https://ffxiv.tuufless.com/elemental/top/mitigation/','減傷範例')}
  <p>以 Elemental 公開解法為準。共通機制、時間限制與技能判定參照分段說明。未指定的職業與標記分配以示例呈現。</p>
  ${section().id==='sigma'?'<h3>Σ 塔尖與 M</h3><p>塔尖朝 M 或正對面。右下角可直接選中線、遠線、M 與塔尖。切換到不同軸線時，前段的手臂與散開也一起旋轉，地標維持原位。</p>'+link(doc(5,'sigma'),'Tuufless・擊退塔第 5 步')+link('https://www.icy-veins.com/ffxiv/the-omega-protocol-ultimate-phase-5-guide-sigma','Icy Veins・塔尖方向')+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=1153','莫古力・M 在 1，遠線塔尖在 3')+link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1&t=124','日服忍者・M 與中線塔尖同在 3'):''}
- ${item.id==='panto'?'<h3>全能之主的判定</h3><p>王面向 A 時，兩個扇形中心相隔 180°，起始軸每 30° 一種。先分組，第二對出現才判斷轉向。圖解採前導彈、後分攤。導彈與光束同時結算，戰鬥時間軸約為 81.3、87.3、93.3、99.3 秒。腳下圈比每次火扇早約 0.45 秒出現並鎖定，約 3 秒後在原地爆炸，也就是下一次火扇之後約 0.5 秒。動畫將轉向與交接分段示範。</p>'+link('https://ffxiv.tuufless.com/images/ultimates/top/01/pantokrator.gif','分步動圖')+link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','戰鬥時間軸'):''}
+ ${item.id==='panto'?'<h3>全能之主的判定</h3><p>王面向 A 時，兩個扇形中心相隔 180°，起始軸每 30° 一種。先分組，第二對出現才判斷轉向。圖解採前飛彈、後分攤。飛彈與光束同時結算，戰鬥時間軸約為 81.3、87.3、93.3、99.3 秒。腳下圈比每次火扇早約 0.45 秒出現並鎖定，約 3 秒後在原地爆炸，也就是下一次火扇之後約 0.5 秒。動畫將轉向與交接分段示範。</p>'+link('https://ffxiv.tuufless.com/images/ultimates/top/01/pantokrator.gif','分步動圖')+link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','戰鬥時間軸'):''}
  <h3>日服野團影片能確認哪些做法</h3>
- <p>日服合集作者只錄到 P5，說明 Σ 除塔外採りょんめ，沒有交代塔的排法。P2 在南引弓符合主文。另一支忍者通關片在兩次波動炮往南 C 集合。這些做法相符，影片沒有附同場招募或完整巨集，無法認定整場都採 Lily Doll。</p>
+ <p>日服合集作者只錄到 P5，說明 Σ 除塔外採りょんめ，沒有交代塔的排法。P2 在南引弓符合主文。另一支忍者通關片在兩次波動砲往南 C 集合。這些做法相符，影片沒有附同場招募或完整巨集，無法認定整場都採 Lily Doll。</p>
  ${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=222','合集 03:42　南引弓')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1&t=431','忍者 07:11　第一次分攤')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1&t=466','忍者 07:46　第二次分攤')}
  <p>${altDetail}影片作者列明 HTDH、縱兩列、アスト式電視、Σ りょんめ及最終ぬけまる，供核對共通判定。</p>
  ${link(nicoUrl,'Niconico　P1～P6 解說')}
@@ -1374,11 +1374,11 @@ function openModal(type,id,phase=item.p){
  <p>作者另收錄八個職責的通關片。未能讀取這八支原片，亦無法確認來自同一場。</p>
  ${povCodes.map((c,i)=>link('https://www.youtube.com/live/'+c,roles[i]+' ↗')).join('')}
  <h3>P5 太陽射線與無敵分配</h3><p>六種職業搭配共用同一套排軸資料。切換攻略會保留雙坦職業與無敵輪次。實戰有不同排法，請先核對前段擊殺時間與後續冷卻。</p>${Object.values(raySources).map(([href,s])=>link(href,s)).join('')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1','暗槍・忍者視角')}${link('https://www.bilibili.com/video/BV1Yr421g74J/?t=558','暗槍・賢者視角')}${link('https://www.bilibili.com/video/BV15N411z7bf/?t=570','騎暗・騎士視角')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=10','騎暗・第二組換坦')}${link('https://github.com/alkalicell/omega-protocol-atlas/blob/main/POSITIONS.md#p5-四組太陽射線','各組合的實戰核對表')}
- <h3>P2 擊破雙體</h3><p>${p2GuardHint}</p>${link(doc(2,'limit'),'Tuufless・協作程序LB')}${link(nicoUrl+'?from=255','實戰示例・宇宙記憶後轉火')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=242','另一場次・提早轉火')}
+ <h3>P2 擊破雙體</h3><p>${p2GuardHint}</p>${link(doc(2,'limit'),'Tuufless・協作程式LB')}${link(nicoUrl+'?from=255','實戰示例・宇宙記憶後轉火')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=242','另一場次・提早轉火')}
  <h3>Δ 一傳・日野主流</h3><p>以巨集的「ハロワ散開」為準。圖中依點名安排無世界的藍線兩人接近傳，職位隨點名改變。</p>${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta7.jpg','ふうc・一傳站位圖')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=605','日服實戰・近世界兩跳')}
- <h3>你好，世界・起手八方</h3><p>以下是各圖解的八方示例。先在王圈內散開，等塔出現再按本輪狀態分路。</p>
+ <h3>Hello, World・起手八方</h3><p>以下是各圖解的八方示例。先在王圈內散開，等塔出現再按本輪狀態分路。</p>
  ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-2-1.jpg','日服圖解・八方')}${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','莫古力・起手與分路')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_1.jpg','Tuufless・八方')}
- <h3>你好，世界・斷線</h3><p>前三輪先遠後近，第四輪先近後遠。圖中以莫古力的實戰節奏示範。斷線時看兩人距離，起步時間以易傷和破滅之印消失為準。</p>
+ <h3>Hello, World・斷線</h3><p>前三輪先遠後近，第四輪先近後遠。圖中以莫古力的實戰節奏示範。斷線時看兩人距離，起步時間以易傷和破滅之印消失為準。</p>
  ${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=552','莫古力・斷線順序')}${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=727','第四輪・先合近線')}${link('https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=339','戰士視角・兩層狀態')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=338','日服實戰・第一輪')}
  <h3>判定站位對照</h3>
  ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-7-1.jpg','アスト式電視・TDH')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/monitors_02b.jpg','Tuufless・電視照東')}
@@ -1388,14 +1388,14 @@ function openModal(type,id,phase=item.p){
  ${link('https://ffxiv.tuufless.com/images/ultimates/top/06/alpha_omega_1_10a.jpg','Tuufless・第一次龍炎')}${link('https://ffxiv.tuufless.com/images/ultimates/top/06/alpha_omega_2_6.jpg','Tuufless・第一次擋槍')}${link('https://ffxiv.tuufless.com/images/ultimates/top/06/alpha_omega_3_11.jpg','Tuufless・第二次擋槍')}
  <h3>Δ 一傳與斷線</h3>${link('https://www.bilibili.com/video/BV1Jm4y1J7Bq/?p=1&t=593','戰士視角・破滅之印：貳與魔法受傷加重')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=890','莫古力・安全側留在斜標')}${link(doc(5,'delta'),'Tuufless・斷線與接近世界（第 8 步）')}
  <h3>Δ 火箭飛拳</h3><p>藍線長短與換拳依各版圖解。兩條紅綠線在同一側分兩列拉開。</p>${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=165','莫古力・開場分線')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=324','莫古力・短線平移')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=435','莫古力・長藍線斷後疊拳')}${link(doc(5,'delta'),'Tuufless・長短線與疊拳')}
- <h3>Ω M／F 連擊</h3><p>分別判讀 M 和 F 的武器。中央兩次擴散波動炮互換軸線。M 持劍、F 持杖時，三套攻略都站在 M 側遠點。</p>${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=82','莫古力・四種組合')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=879','莫古力・連續刀腳實例')}${link(doc(5,'omega'),'Tuufless・組合判讀')}
- <h3>頭頂點名</h3><p>分攤、擊退、玩家核爆與爆心使用 RaidPlan 圖示。金色與紅色倒錐採用 Tabler。圖示供辨識機制，出現與消失時間參照實戰影片。</p>${link('https://raidplan.io/','RaidPlan')}${link('https://tabler.io/icons/icon/cone-2-filled','Tabler・倒錐')}${link('credits.txt','素材來源及授權')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=117','P1 波動炮P')}${link('https://www.nicovideo.jp/watch/sm42940584?from=183','P2 聚光燈')}${link('https://www.nicovideo.jp/watch/sm42940584?from=237','核爆')}${link('https://www.nicovideo.jp/watch/sm42940584?from=490','P4 分攤')}${link('https://www.nicovideo.jp/watch/sm42940584?from=664','P5 Σ 六人炮標')}
- <h3>協作程序LB 前的拉王</h3><p>擊退分攤後，原 M 坦拉回外圈的 M。F 已在場中。實戰範例採 MT 負責 M。</p>${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=770','莫古力・回中說明')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=192','日服實戰・兩王重合')}
+ <h3>Ω M／F 連擊</h3><p>分別判讀 M 和 F 的武器。中央兩次擴散波動砲互換軸線。M 持劍、F 持杖時，三套攻略都站在 M 側遠點。</p>${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=82','莫古力・四種組合')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=879','莫古力・連續刀腳實例')}${link(doc(5,'omega'),'Tuufless・組合判讀')}
+ <h3>頭頂點名</h3><p>分攤、擊退、玩家核爆與爆心使用 RaidPlan 圖示。金色與紅色倒錐採用 Tabler。圖示供辨識機制，出現與消失時間參照實戰影片。</p>${link('https://raidplan.io/','RaidPlan')}${link('https://tabler.io/icons/icon/cone-2-filled','Tabler・倒錐')}${link('credits.txt','素材來源及授權')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=117','P1 波動砲P')}${link('https://www.nicovideo.jp/watch/sm42940584?from=183','P2 聚光燈')}${link('https://www.nicovideo.jp/watch/sm42940584?from=237','核爆')}${link('https://www.nicovideo.jp/watch/sm42940584?from=490','P4 分攤')}${link('https://www.nicovideo.jp/watch/sm42940584?from=664','P5 Σ 六人砲標')}
+ <h3>協作程式LB 前的拉王</h3><p>擊退分攤後，原 M 坦拉回外圈的 M。F 已在場中。實戰範例採 MT 負責 M。</p>${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=770','莫古力・回中說明')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=192','日服實戰・兩王重合')}
  <h3>攻擊與承傷對象</h3><p>招式下方會標出承傷對象。虛線在判定前一秒出現，命中時亮起一次，再逐漸淡出。依狀態點名時顯示麻將或狀態名。普攻命中者亮框。開啟「顯示傷害量」後，可在播放列下方查閱每人估值、最低需要減傷及來源，並調整血量與盾值。</p><p>M、F 同時出手時，會各自標出目標。P6 同時命中一仇和最遠者，各自波及周圍 5 公尺。時點參照減傷表與實戰掉血，實際出手會隨拉王距離和擊倒時間改變。P4 沒有獨立普攻。</p>${link('https://docs.google.com/spreadsheets/d/1G10SCv2lJ-42k0bnTduYnBRnOQ5pj9xLs-qMSqJBYb8/edit','Last Agous・各階段減傷表')}${link('https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=732','Ω 連擊・戰士視角')}
- <h3>開場普攻與轉向</h3><p>以莫古力把王拉到場中、面朝 A 的開場示範。Tuufless 也提到朝南或斜向的起手。此例循環程序前後分別畫出三次與兩次普攻。依開怪距離、第一仇恨的位置，初次受擊和轉向的時點可能不同。</p>${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=1&t=390','莫古力・開場拉正')}${link(doc(1,'loop'),'Tuufless・開場')}
+ <h3>開場普攻與轉向</h3><p>以莫古力把王拉到場中、面朝 A 的開場示範。Tuufless 也提到朝南或斜向的起手。此例循環程式前後分別畫出三次與兩次普攻。依開怪距離、第一仇恨的位置，初次受擊和轉向的時點可能不同。</p>${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=1&t=390','莫古力・開場拉正')}${link(doc(1,'loop'),'Tuufless・開場')}
  <h3>首領目標圈</h3><p>有缺口的一側為背面，正前方有三角記號。半徑依遊戲資料的模型半徑與縮放比計算。圖中朝向依示例站位，實戰以王的轉向為準。只標示當下可攻擊的本體。</p>${link('https://v2.xivapi.com/api/sheet/BNpcBase?rows=15708,15712,15713,15717,15720,15725&fields=IsOmnidirectional,Scale,ModelChara.Radius','本體模型與半徑')}${link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','本體出現與消失時間')}
  <h3>招式名稱語言</h3><p>頂欄可切換招式名稱。以遊戲的招式編號對照三種語言，中文採國服原名轉繁體。攻略內的簡稱、狀態名稱和職位維持原樣。一圖流也會使用所選的招式名稱。</p>${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Action.csv','中文招式資料表')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/en/Action.csv','English')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/ja/Action.csv','日本語')}
- <h3>敵人頭上讀條</h3><p>對照 ${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=141','雙王太陽射線')} 與 ${link('https://www.nicovideo.jp/watch/sm42940584?from=249','激光驟雨與宇宙記憶')}。金色細條表示詠唱進度。從讀完到實際命中可能有時間差。</p>
+ <h3>敵人頭上讀條</h3><p>對照 ${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=141','雙王太陽射線')} 與 ${link('https://www.nicovideo.jp/watch/sm42940584?from=249','雷射驟雨與宇宙記憶')}。金色細條表示詠唱進度。從讀完到實際命中可能有時間差。</p>
  <h3>戰鬥資料與狀態名稱</h3><p>技能與狀態名依國服遊戲資料表的編號轉為繁體，圖解另用電視、小電視、近世界等隊伍簡稱。公開機制紀錄用於交叉核對技能範圍、狀態編號與判定次序。動畫依公開戰鬥事件與機制間隔編排。合併段落共用計時。連播保留固定讀條、判定間隔和過場長度。各階段以轉階事件重新計時，省略因隊伍輸出而變動的壓血等待。段落間的移動為示意，影片未提供八人完整座標。</p>
  ${link('https://ff14.huijiwiki.com/wiki/欧米茄绝境验证战','灰機維基・副本條目')}${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Action.csv','中國服技能表')}${link('https://github.com/thewakingsands/ffxiv-datamining-cn/blob/master/Status.csv','中國服狀態表')}${link('https://github.com/awgil/ffxiv_bossmod/blob/master/BossMod.Ultimate/Endwalker/Ultimate/TOP/TOPEnums.cs','技能與狀態編號')}${link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','戰鬥時間軸')}
  <h3>分標實例</h3>
@@ -1404,12 +1404,12 @@ function openModal(type,id,phase=item.p){
  <h3>標記來源</h3><p>攻擊、鎖鏈、禁止採用遊戲標記圖示。麻將 Ⅰ～Ⅳ 沿用遊戲第一至第四目標的狀態圖示。職位右上角的麻將號碼方便追蹤初始分工，消除時間以遊戲狀態欄為準。角色分配只示範這一輪抽到的組合。</p>
  ${link('https://www.bilibili.com/opus/800287973844189204','莫古力原圖')}${link('https://ffxiv.gamerescape.com/wiki/Dictionary_of_Icons','Gamer Escape 圖示索引')}
  ${link('https://ffxiv.consolegameswiki.com/wiki/Signs','攻擊、鎖鏈、禁止原圖')}
- <h3>場地與圖示</h3><p>P3、P4 使用 Tuufless 相同場地的三張攻略圖，對齊未被隊員擋住的地板。</p>${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_01.jpg','Tuufless・轉場 1')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_03.jpg','Tuufless・轉場 3')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_0a.jpg','Tuufless・你好世界')}<p>場標取自遊戲圖示 061241～061248，隊員使用 062571～062574 方框。站位仍以隊內代號為準。</p>${link('https://v2.xivapi.com/api/asset?path=ui/icon/061000/061241_hr1.tex&format=png','場標 A')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/062000/062571_hr1.tex&format=png','職能圖示')}<p>點戰術圖右上角「地標」可查空場圖、座標與實戰截圖。場底參照莫古力一圖流。紅綠線與藍線按實戰和攻略圖重繪。遮擋區以其他紋路拼接，角色移動與技能範圍為教學示例。狀態表按 XIVAPI 的狀態編號顯示圖示。實戰截圖與參照圖出自 Tuufless。</p><p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 莫古力攻略組、Nanjolno灰。</p>`
+ <h3>場地與圖示</h3><p>P3、P4 使用 Tuufless 相同場地的三張攻略圖，對齊未被隊員擋住的地板。</p>${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_01.jpg','Tuufless・轉場 1')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_03.jpg','Tuufless・轉場 3')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_0a.jpg','Tuufless・Hello, World')}<p>場標取自遊戲圖示 061241～061248，隊員使用 062571～062574 方框。站位仍以隊內代號為準。</p>${link('https://v2.xivapi.com/api/asset?path=ui/icon/061000/061241_hr1.tex&format=png','場標 A')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/062000/062571_hr1.tex&format=png','職能圖示')}<p>點戰術圖右上角「地標」可查空場圖、座標與實戰截圖。場底參照莫古力一圖流。紅綠線與藍線按實戰和攻略圖重繪。遮擋區以其他紋路拼接，角色移動與技能範圍為教學示例。狀態表按 XIVAPI 的狀態編號顯示圖示。實戰截圖與參照圖出自 Tuufless。</p><p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 莫古力攻略組、Nanjolno灰。</p>`
  }else{
  title='圖例與操作說明'
  body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
- <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、導彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
- <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程序圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
+ <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、飛彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
+ <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
  <h3>戰術圖例</h3><p>Ω 為王的中心。A 北、B 東、C 南、D 西，數字 1～4 從東北順時針起算。地標使用 Tuufless 座標，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。實戰請依出現位置整體旋轉站位，地標留在原位。</p>
  <p>預設以 1.5× 自動播放。點倍率後拖曳滑桿，1× 為實戰速度。時間軸採用遊戲內的秒數。</p><p>多重金環是塔，紫色連線是需要引開的攻擊。色帶代表作用範圍。電視的金色數字代表小電視順位，白色數字代表無標順位。白箭頭指角色正面，藍色電視朝照射方向。點藍色面板可查看這一面會照到哪兩人。P5 世界結算後的火焰圖示顯示潛能量層數。</p>
