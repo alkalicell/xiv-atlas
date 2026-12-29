@@ -679,6 +679,13 @@ for(const k of [0,1,2]){
       assert.equal(tetherPrompt('hw',k,remote.clear+.02)[2],'moveLine')
       for(const i of hwPairs(n)[0])assert(Math.abs(spanOf(hwState(k,far).P[i],O)/unit-13)<.001)
       assert(near>far+patchDuration)
+      // They only ever close in, stop inside the break distance and stay there,
+      // clear of the old hosts' bursts.
+      const gap=t=>spanOf(...local.ids.map(i=>at(t).P[i]))/unit
+      for(let t=e.contact+.2;t<e.expiry;t+=.05)assert(gap(t+.05)<gap(t)+1e-6,'near pair '+t)
+      assert(gap(e.expiry)<hwRange-.3&&gap(e.expiry)>8)
+      const last=at(e.expiry).P
+      for(const i of local.ids)for(const j of [...hwPairs(n)[0],...hwPairs(n)[1]])assert(spanOf(last[i],last[j])>5.5*unit)
     }else assert(near<T&&far>T+1)
   }
   for (const [t,expect] of [[78,'holdLine'],[80.99,'holdLine'],[81.01,'moveLine'],[93.99,'holdLine'],[94.02,'moveLine']]){

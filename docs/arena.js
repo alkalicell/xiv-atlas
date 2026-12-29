@@ -1969,16 +1969,17 @@ function hwPaths(k){
     // Wait out the blue pair's two hits before closing the remaining gap.
     const inward=Math.max(T+hwReturn[n],contact+patchDuration+hwPatchDelay)
     key(local,inward,45,8.25,'退')
-    key(local,inward+1.2,0,5.5,'合')
-    key(local,inward+1.31,0,5.5,'合')
-    key(local,inward+1.9,23,6.75,'退')
+    // Straight towards each other, and stay there once the tether is gone.
+    key(local,inward+1.2,36,7.3,'合')
     // Clear the old carriers' 5y bursts before changing lanes.
     key(big,X+.24,45,meet)
     key(share,X+.24,155,12.502)
-    key(local,X+.24,23,6.75)
+    key(local,X+.24,36,7.3)
     key(far,X+.24,118,12.502)
     key(big,X+2.52,45,4.6,'內')
     key(share,X+1.54,155,8.3,'內')
+    // Pass the big circle on the inside of its corner, not through it.
+    key(local,X+.95,24,9.8,'外')
     key(local,X+2.48,23,bigRing,'外')
     key(far,X+1.28,118,shareRing,'環')
    }else{
