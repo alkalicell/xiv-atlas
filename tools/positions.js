@@ -33,20 +33,26 @@
    const queue=fightScripts.tv.at(161.4,k,0).P
    for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
   }
-  // P2. The tanks hold the swords two small crystals short of a large one, and
-  // the cone they each take misses the seven others.
-  for(const v of [0,1]){
-   const P=at('limit',95.6,k,v),{sources}=limitPlan(k,v)
+  // P2. The tanks hold the swords two small crystals short of a large one, six
+  // where the bow would graze them. The cones and the line miss everyone else.
+  for(const v of [0,1])for(bowSouth of [0,1]){
+   const P=at('limit',95.6,k,v),{sources,early}=limitPlan(k,v)
+   assert.equal(early.indexOf(true),v||!bowSouth||k===1?-1:k?1:0)
+   for(const i of all)assert(bowGap(P[i],k,v)>5.2,'bow '+k+v+bowSouth+i)
    for(const i of [0,1]){
     const a=((angleOf(P[i])%45)+45)%45
-    assert(Math.abs(Math.min(a,45-a)-5.625)<.01,'crystal '+k+v+i)
+    assert(Math.abs(Math.min(a,45-a)-(early[i]?20.625:5.625))<.01,'crystal '+k+v+i)
     const aim=angleOf(offset(P[i],-sources[i][0],-sources[i][1]))
     for(const n of all)if(n!==i){
      const off=Math.abs((angleOf(offset(P[n],-sources[i][0],-sources[i][1]))-aim+540)%360-180)
      assert(off>50,'blade '+k+v+i+n+' '+off)
     }
    }
+   // Both reach their side of the shield before it lands, wherever he stands.
+   const face=bowCorner(v)+180
+   for(const t of [106.2,106.65])for(const i of [0,1])assert(spanOf(at('limit',t,k,v)[i],pt(face+(i?31:-31),7.65*unit))<1,'shield '+t)
   }
+  bowSouth=0
   // P1. Both tanks take the cone cannon on one spot and never step apart.
   for(let t=102.8;t<=117.3;t+=.1){
    const pic=fightScripts.kyrios.at(t,k),icons=tankIcons(pic,pic.P)

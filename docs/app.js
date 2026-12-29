@@ -35,6 +35,7 @@ const frame=6, dur=()=>item.steps.length*frame, pick=o=>Array.isArray(o)?o[metho
 let follow=roles.indexOf(init.get('role'))
 jpMonitorOrder=init.get('priority')==='htdh'?'htdh':'tdh'
 tvMirror=init.get('tv')==='mirror'
+bowSouth=init.get('bow')==='south'?1:0
 const maleKey='omega-p2-male-v1',maleCodes=['mt','st']
 maleChoice=maleCodes.indexOf(init.get('p2'))
 if(maleChoice<0)try{maleChoice=maleCodes.indexOf(localStorage.getItem(maleKey))}catch{}
@@ -140,7 +141,7 @@ function sync(){
   pantoStart&&item.id!=='panto'?'fan='+pantoStart:'',
   rotation===-1?'spin=-1':'',weapon?'weapon='+weapon:'',stackCase?'stack='+stackCase:'',
   lbFrom?'':'from=mid',sigmaCross?'legs=cross':'',sigmaOrigin?'origin=far':'',
-  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
+  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowSouth?'bow=south':'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:''
@@ -335,7 +336,7 @@ function markPanel(){
 // playhead crosses substeps, including the joined PT, Sigma and Omega runs.
 function arrangeCases(){
  const panel=$('#casePanel'),slot=$('#caseRows'),block=section()
- const key=[block.id,method,rotation,weapon,stackCase,omegaCode,tvMirror,sigmaCross,sigmaM,sigmaTip,jpMonitorOrder,
+ const key=[block.id,method,rotation,weapon,stackCase,omegaCode,tvMirror,sigmaCross,sigmaM,sigmaTip,jpMonitorOrder,bowSouth,
   ...block.parts.filter(it=>it.variants).map(branch)].join('/')
  if(slot.dataset.settings===key)return
  const row=(name,html)=>'<div class="caseRow"><div class="caseLead">'+name+'</div>'+html+'</div>'
@@ -358,7 +359,7 @@ function arrangeCases(){
    options('分攤標記','stack',['同側雙標','左右各一標'],stackCase,[0,2])
   break
  case 'limit':
-  html=variantRow('limit','連線方向')
+  html=variantRow('limit','連線方向')+options('弓的位置','bow',[315,135].map(a=>compassWord(a+90*branch(data.find(it=>it.id==='limit')))),bowSouth)
   break
  case 'tv':
   html=variantRow('tv','王電視')+
@@ -409,6 +410,7 @@ function configureCase(b){
  else if(x.weapon!=null)weapon=+x.weapon
  else if(x.stack!=null)stackCase=+x.stack
  else if(x.legs!=null)sigmaCross=+x.legs
+ else if(x.bow!=null)bowSouth=+x.bow
  else if(x.tvLayout!=null)tvMirror=!!+x.tvLayout
  else if(x.priority!=null)jpMonitorOrder=x.priority
  else if(x.shoulder!=null)tvLeft^=1<<Number(x.shoulder)
@@ -560,9 +562,8 @@ function renderExample(){
    next='<button class="gotoP2" data-psjump="knock">沿用配對，查看擊退分攤 →</button>'
   }
  }else if(step<=2){
-  const {angles}=limitPlan(method,variant)
-  const compass=a=>({315:'西北',45:'東北',135:'東南',225:'西南'})[(a+360)%360]
-  summary=`<b>${method===1?'A 側':'真南'}引弓</b>　MT 接${compass(angles[0])}，ST 接${compass(angles[1])}。${method===1?'MT 往 A，ST 往 C。':'兩坦順時針拉。'}`
+  const {angles,early}=limitPlan(method,variant),short=early.indexOf(true)
+  summary=`<b>${method===1?'A 側':'真南'}引弓</b>　MT 接${compassWord(angles[0])}，ST 接${compassWord(angles[1])}。${method===1?'MT 往 A，ST 往 C。':'兩坦順時針拉。'}<br><b>弓在${compassWord(bowCorner(variant))}</b>　${short<0?'直線不會掃到兩坦的定位。':'直線會掃過'+compassWord(angles[short]+45)+'側的定位，'+roles[short]+' 提早停在大水晶往回六個小水晶。'}`
  }
  if(active==='limit'){
   if(step===3||step===4)summary='<b>盾連擊S</b>　面向盾，'+(method===2?'本例':'')+'MT 左、ST 右。'+roles[shieldTank]+' 中盾，沿目標圈外側繞行。'+roles[1-shieldTank]+' 直接走到人群靠盾 M 側，和六人分攤能量投射。'

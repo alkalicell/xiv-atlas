@@ -1183,13 +1183,25 @@ function fetchMale(from,now){
 }
 // From the sword's corner towards the next large crystal on the rim. The tank
 // stops at the second small crystal short of it, 1.5 gaps of 3.75 degrees.
-const bladeStop=()=>45-1.5*360/smallCrystals
+// With the bow at one corner its line would graze that spot. The tank there
+// stops at the sixth, next to the 25 degrees a tangent needs.
+let bowSouth=0
+const compassWord=a=>['北','東北','東','東南','南','西南','西','西北'][Math.round((a%360+360)%360/45)%8]
+const bowCorner=v=>(v?45:315)+180*bowSouth
+const bowBait=k=>[0,k===1?-73:73]
+const bladeStop=n=>45-(n-.5)*360/smallCrystals
+function bowGap(p,k,v){
+ const from=pt(bowCorner(v),222),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
+ return Math.abs(aim[0]*to[1]-aim[1]*to[0])/Math.hypot(...aim)/unit
+}
 function limitPlan(k,v){
  const n=v?-45:45,mtWest=k===0&&!v
  const angles=mtWest?[n+180,n]:[n,n+180]
  const sources=angles.map(a=>pt(a,222))
- const tanks=angles.map(a=>pt(a+bladeStop()*(k===1&&!v?-1:1),193))
- return {sources,tanks,angles}
+ const stop=(a,n)=>pt(a+bladeStop(n)*(k===1&&!v?-1:1),193)
+ const early=angles.map(a=>bowGap(stop(a,2),k,v)<6)
+ const tanks=angles.map((a,i)=>stop(a,early[i]?6:2))
+ return {sources,tanks,angles,early}
 }
 
 // The party stands just south of the real M, so his token and shield stay
@@ -2466,9 +2478,9 @@ function overheadCasts(id,now,k,v){
    case 'swords':for(const a of [-45,0,45,135,225])add(pt(90+a,16*unit),name,'M',70);break
    case 'F':add(phase===2?[0,-10*unit]:O,name,actor,phase===2?104:120);break
    case 'blades':for(const p of limitPlan(k,v).sources)add(p,name,'劍',103);break
-   case 'bow':add(pt(v?45:315,222),name,'弓');break
+   case 'bow':add(pt(bowCorner(v),222),name,'弓');break
    case 'memoryPair':for(const side of [-1,1])add(memoryClone(side),name,side<0?'M 分身':'F 分身',82);break
-   case 'shield':add(pt((v?45:315)+180,220),name,'M 盾',85);break
+   case 'shield':add(pt(bowCorner(v)+180,220),name,'M 盾',85);break
    case 'deltaTV':add([167,0],name,'光頭',92,21);break
    case 'deltaBug':add([-207,-15],name,'蟲',98);break
    case 'sigmaFinal':case 'tail':add(O,name,actor==='tail'?'背部組件':'光頭',95);break
@@ -2809,8 +2821,8 @@ function picture(id,s,k,v,f,relayStill=false){
  break}
  case 'limit':{
  const {sources,tanks}=limitPlan(k,v)
- const sign=k===1?-1:1,bait=[0,sign*73],rest=all.slice(2)
- const sword=v?45:315,shield=pt(sword+180,220),archer=pt(sword,222)
+ const sign=k===1?-1:1,bait=bowBait(k),rest=all.slice(2)
+ const bow=bowCorner(v),shield=pt(bow+180,220),archer=pt(bow,222)
  core=''
  if(now<82.4){
   const returning=regroupLB(k,now,bait)
@@ -2844,8 +2856,8 @@ function picture(id,s,k,v,f,relayStill=false){
    fx+=g(archer,rect(-5*unit,0,10*unit,510,gold,now<95.7?.13:.41),a+180)
   }
  }else if(s===3||s===4){
-  // Face the shield clone. The original diagonal sets sword ownership only.
-  const hit=shieldTank,partner=1-hit,bearing=(sword+180)%360
+  // Face the shield clone, always opposite the bow.
+  const hit=shieldTank,partner=1-hit,bearing=(bow+180)%360
   const sides=[-1,1]
   const hold=sides.map(dir=>pt(bearing+dir*31,7.65*unit))
   const age=now-106.7
