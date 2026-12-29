@@ -652,14 +652,16 @@ let comparisonPending=false
 // screen starts open and the others start folded, each naming its contents.
 let foldsFor='',shownDifferences=''
 const openFolds=new Set()
-// Rules in words. The entries left out here are drawn as diagrams.
-const drawnRules={panto:'分組',stower:'塔位',kyrios:'西經南到東'}
+// A mechanic with pictures needs no words, except for a rule that no single
+// picture can show, such as a timing or what changes with the pattern.
+const wordsBeside={dworld:['先斷紅綠線','最後斷線'],stower:['找塔'],sworld:['世界位置']}
 function wordedDifferences(it){
  const plain=text=>text.replace(/（.*?）/g,'')
  const differ=values=>new Set(values.map(plain)).size>1
- const rows=brief[it.id].filter(([,label])=>label!==drawnRules[it.id])
+ let rows=brief[it.id]
   .map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]).filter(([,values])=>differ(values))
- return rows.length||drawnRules[it.id]?rows:it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
+ if(!rows.length)rows=it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
+ return positionShots(it.id).length?rows.filter(([label])=>wordsBeside[it.id]?.includes(label)):rows
 }
 function differenceParts(block){
  return block.parts.map((it,n)=>({it,name:block.parts.length>1?block.labels[n]:'',rows:wordedDifferences(it),shots:positionShots(it.id)}))
