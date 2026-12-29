@@ -931,6 +931,10 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 /* Played out: the board dims and the two choices sit in the middle. */
 #field,.stageTop>*,#stageStep,#legend{transition:opacity .25s}
 #stage:has(#endCard:not([hidden])) :is(#field,.stageTop>*,#stageStep,#legend){opacity:.45}
+/* While the skip to the kill is on offer the board darkens downwards, to the same level as
+   when it has played out, and leaves the button at full brightness. */
+#stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#0b132100,#0b13218c 75%)}
+#stage:has(#skipCut.burnSkip:not([hidden]))::after{opacity:1}
 #endCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:10px;pointer-events:auto;max-width:calc(100% - 16px)}
 #endCard[hidden],#endCard [hidden]{display:none}
 #endCard button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:1px solid #6fdcfa;border-radius:9px;color:#c9f3ff;background:#0c2034f2;box-shadow:0 4px 16px #0007;font-weight:650;line-height:1.3;text-align:start;white-space:nowrap;min-width:0}
