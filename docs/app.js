@@ -784,7 +784,7 @@ function moments(id,step,variant){
   const {tower:T,expiry,contact,active,leave,local,remote,clear}=hwEvents(hwPass(step),method)
   const clicks=[
    [[41.35,'起手八方'],[42.38,'辨色'],[45.4,'分路'],[48,'等塔']],
-   [[T-7.35,'分路繞行'],[T-3.35,'線組出圈'],[active,'線實體化'],[T+.07,'大圈與分攤']],
+   [hwPass(step)===1?[T-8.1,'大圈外、分攤內']:[T-7.35,'分路繞行'],[T-3.35,'線組出圈'],[active,'線實體化'],[T+.07,'大圈與分攤']],
    [[T+.28,'等分攤易傷消失'],[leave,'藍線起步'],[remote.hit+.02,'藍線斷開'],[contact+.10,'接毒']],
    [[remote.clear+.02,'印與易傷消失'],[local.hit+.08,'紅綠線斷開'],[expiry,'舊毒爆炸'],[expiry+1.32,'換路']],
    [[T-6,'六人同側'],[local.hit+.08,'紅綠線斷開'],[T+.08,'三人分攤'],[T+.75,'藍線一起往中央'],[clear+.02,'分攤易傷消失'],[leave+.03,'向兩側拉開'],[remote.hit+.08,'藍線斷開'],[expiry,'舊毒爆炸']],

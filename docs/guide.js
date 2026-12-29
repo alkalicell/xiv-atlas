@@ -119,6 +119,7 @@ add(3,'arms','轉場・機械臂','速射式波動炮 · 狙擊式波動炮',
 [['分配方式',priority,'先看狀態，原地各自標記，再按標記移動。紫圈標攻擊，白圈標鎖鏈，無點名標禁止。',priority],['分攤','白圈和無標配對，第一組西北，第二組東北'],['分散','西、西南、東南、東'],['擴散環','貼場邊等第三圈炸完。第一輪短切後回場邊，第二輪斜切進先炸的拳頭範圍。']])
 const hwOpening=['H2 東、ST 南','ST 東、H2 南','H2 東、ST 南'].map(side=>'讀條時先站八方。MT 北、H1 西，'+side+'，D1～D4 各站斜角。')
 const hwTraffic='大圈走外側，分攤沿王圈走，線組走圈內。'
+const hwCrossing='這輪兩色塔位置對調，大圈和分攤會迎面交會。大圈走外側，分攤沿王圈走內側，就不會撞在一起。'
 const hwAtMark='大圈回最近的斜角場標等近線。分攤不動，讓藍線穿過接毒。'
 const hwHandover=[hwAtMark,hwAtMark,hwAtMark]
 const hwMeet='等大圈與分攤的魔法受傷加重消失，藍線才往外拉。距離拉夠就會斷線，傳毒則要碰到塔主。'
@@ -375,7 +376,7 @@ const hwPart=i=>i===0?0:i>=10?i-6:(i-1)%3+1
 {
  const hw=data.find(x=>x.id==='hw'),[read,tower,rot,patch,last]=hw.steps
  const sequence=[[read[0],read[1]]]
- for(let n=1;n<=3;n++)for(const [title,copy] of [tower,rot,patch])sequence.push(['第 '+n+' 輪　'+(title===patch[0]?'合近線，避開舊毒':title),copy])
+ for(let n=1;n<=3;n++)for(const [title,copy] of [tower,rot,patch])sequence.push(['第 '+n+' 輪　'+(title===patch[0]?'合近線，避開舊毒':title),n===2&&title===tower[0]?copy.map(x=>hwCrossing+x):copy])
  sequence.push(last,['嚴重錯誤','保留大圈的免疫狀態。四輪結束後集中補滿，等嚴重錯誤結算，再準備電視。'])
  hw.steps=sequence
 }

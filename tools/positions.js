@@ -166,6 +166,18 @@
    }
   }
   assert.equal(meetings.size,12)
+  // Round 2 sends big circle and stack towards each other on both sides. They
+  // pass with the big circle outside, far enough apart for both tiles to show.
+  const passed=new Set()
+  for(let t=76.4;t<82;t+=.02){
+   const {P,xy,pairs}=hwState(k,t)
+   for(const [j,b] of pairs[0].entries()){
+    const s=pairs[1][j],gap=spanOf(P[b],P[s])
+    assert(gap>38&&xy[b].r>xy[s].r+3)
+    if(gap<46)passed.add(b)
+   }
+  }
+  assert.equal(passed.size,2)
   for(const t of [65.4,86.4,107.5,128.8]){
    const {P,pairs,towers}=hwState(k,t)
    for(const i of pairs[0])assert.equal(members(P,i,20),t===128.8?1:2)

@@ -1746,7 +1746,15 @@ function solarDiagram(id,now,P,k){
 
 // All movement keys are polar coordinates in yalms, before the arena transform.
 // The four orientations and pair members form one worked example, shared by all guides.
-const hwTimes=[65.4,86.4,107.5,128.8],hwAxis=[0,90,0,-90]
+const hwTimes=[65.4,86.4,107.5,128.8],hwTurns=[0,180,90,90]
+// A half turn swaps the two tower colours. Each pair then stays on its own side,
+// so big circle and stack run towards each other and pass, one outside the other.
+// A quarter turn sends everyone the same way round.
+const hwLegs=hwTurns.reduce((legs,turn)=>{
+ const last=legs.at(-1)||{axis:[0,0],side:1},half=turn===180
+ legs.push({axis:last.axis.map((a,j)=>a+turn*(half&&(j?1:-1)*last.side<0?-1:1)),side:half?-last.side:last.side})
+ return legs
+},[])
 const hwJobs=['大圈','分攤','近線','遠線']
 const hwPairs=n=>hwJobs.map(name=>{
  const i=hwCycle.findIndex(row=>row[n]===name)
@@ -1844,7 +1852,7 @@ function hwPaths(k){
   const [big,share,local,far]=hwPairs(n)
   const {tower:T,appear:S,expiry:X,active,leave,contact,last}=hwPlan(n)
   for(let j=0;j<2;j++){
-   const z=j?1:-1,axis=hwAxis[n]
+   const z=(j?1:-1)*hwLegs[n].side,axis=hwLegs[n].axis[j]
    const key=(pair,time,angle,r,lane)=>add(pair[j],time,axis+angle*z,r,lane)
    const a=big[j],b=share[j],c=local[j],d=far[j]
    if(!n){
@@ -1870,6 +1878,8 @@ function hwPaths(k){
     add(id,S,old.a,old.r)
    }
    // Approach along lanes. Only leave the inner lanes after the Nisi holders have settled.
+   // Swing a little wider while the stack comes the other way.
+   if(hwTurns[n]===180)key(big,S+2.7,105,17.2,'外')
    key(big,T-3.55,45,bigRing,'外')
    key(share,T-3.75,155,shareRing,'環')
    key(share,T-3.2,155,12.502,'環')
@@ -1946,7 +1956,7 @@ function hwPosition(path,t){
 }
 function hwState(k,now){
  const n=hwRound(now)
- const e=hwEvents(n,k),pairs=hwPairs(n),axis=hwAxis[n],paths=hwPaths(k)
+ const e=hwEvents(n,k),pairs=hwPairs(n),axis=hwLegs[n].axis[1],paths=hwPaths(k)
  const xy=paths.map(path=>hwPosition(path,now))
  const P=xy.map(o=>o.p)
  if(now>137){
