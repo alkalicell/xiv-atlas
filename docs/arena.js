@@ -792,8 +792,8 @@ function hitTargets(pic,readFor=0,preview=0){
   if(now<at-preview-.00001||now>at+Math.max(1.7,readFor+(id==='limit'?.96:0)))return
   if(id==='pull')add(openingTarget,at,n+1,'歐米茄')
   else if(id==='fire'||id==='limit'){
-   add(1,at,n+1,'F')
-   if(n<3)add(0,at+(id==='limit'?.96:0),n+1,'M')
+   add(1-maleTank(),at,n+1,'F')
+   if(n<3)add(maleTank(),at+(id==='limit'?.96:0),n+1,'M')
   }else if(id==='hw'||id==='tv')add(0,at,n+1,'最終歐米茄')
   else if(p6Swings.includes(id)){
    // While previewing or fading, use the position at the actual swing.
@@ -1161,8 +1161,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
 let lbFrom=1
 function regroupLB(k,now,bait){
  const previous=picture('knock',3,k,lbFrom,1).P
- const anchors=[[-6.55*unit,0],[0,-4.35*unit],...all.slice(2).map(()=>[0,47])]
- const P=all.map(i=>now>=77.4?walk(anchors[i],bait,now,77.4):i?walk(previous[i],anchors[i],now,60.15):fetchMale(previous[0],now))
+ const puller=maleTank(),anchors=all.map(i=>i===puller?[-6.55*unit,0]:i<2?[0,-4.35*unit]:[0,47])
+ const P=all.map(i=>now>=77.4?walk(anchors[i],bait,now,77.4):i===puller?fetchMale(previous[i],now):walk(previous[i],anchors[i],now,60.15))
  const groups=[]
  for(const i of all){
   const same=all.filter(j=>spanOf(P[i],P[j])<.03)
@@ -1665,7 +1665,15 @@ function kyriosTime(s,f){
  return {pulse:hits.findIndex(x=>t>=x-.001&&t<x+.42)+1,beam:s===1?t>=-.001&&t<.48:t>=8.799&&t<9.35}
 }
 // One simultaneous P2 hit per boss. P5 always has one cast and a follow-up.
-const firewallTeams=[[0,2,4,6],[1,3,5,7]]
+// No guide rules on who attacks M. -1 keeps MT's four on him as the example,
+// 0 and 1 are the reader's own setting for MT's or ST's four.
+let maleChoice=-1
+const maleTank=()=>maleChoice===1?1:0
+const firewallTeams=()=>{
+ const teams=[[0,2,4,6],[1,3,5,7]]
+ return maleTank()?teams.reverse():teams
+}
+const firewallNote=()=>(maleChoice<0?'本例 ':'本隊 ')+roles[maleTank()]+' 組打 M，'+roles[1-maleTank()]+' 組打 F。'
 const firewallBoss=()=>[[-3*unit,0],[3*unit,0]]
 const solarHits={fire:[14.5],ray:[23.6,26.8],dworld:[105.2,108.5],sworld:[194.3,197.4],olast:[276.8,279.9]}
 // Indices into tankNames. A null slot means two mitigated hits on separate tanks.
@@ -2487,7 +2495,7 @@ function arenaTargets(id,now,k,v,P,core,s){
     const name=i?'F':'M'
     // Once Party Synergy locks the bosses in place, players move to
     // their line-up independently. Do not aim at a moving queue slot.
-    const aim=angleOf([P[i][0]-p[0],P[i][1]-p[1]])
+    const held=P[firewallTeams()[i][0]],aim=angleOf([held[0]-p[0],held[1]-p[1]])
     const a=id==='fire'?turnTo(180,aim,ramp(now,6.4,6.92)):0
     add(name,p,5.01,a)
     core+=boss(p,name)
@@ -2500,8 +2508,8 @@ function arenaTargets(id,now,k,v,P,core,s){
   if(now<77.4){
    const m=returningMale(now),f=O
    const facing=(i,p)=>turnTo(angleOf(offset(P[i],-p[0],-p[1])),0,ramp(now,77,77.4))
-   add('M',m,5.01,facing(0,m))
-   add('F',f,5.01,facing(1,f))
+   add('M',m,5.01,facing(maleTank(),m))
+   add('F',f,5.01,facing(1-maleTank(),f))
    core=spanOf(m,f)>42?boss(f,'F',red)+boss(m,'M',red):boss(between(f,m,.5),'M/F',red)
    return {core,rings}
   }
@@ -2569,7 +2577,7 @@ function bridgeTargets(prevId,nextId,f,k,v,P){
   case 'party':{
    const p=firewallBoss()
    return p.map((q,i)=>{
-    const name=i?'F':'M',angle=angleOf([P[i][0]-q[0],P[i][1]-q[1]])
+    const held=P[firewallTeams()[i][0]],name=i?'F':'M',angle=angleOf([held[0]-q[0],held[1]-q[1]])
     return boss(q,name)+targetArc(name,q,5.01,turnTo(angle,0,ramp(f,0,.6)))
    }).join('')
   }
@@ -2684,7 +2692,7 @@ function picture(id,s,k,v,f,relayStill=false){
  case 'fire':{
  // Four closest to each boss, independent of the later Party Synergy sort.
  core=firewallBoss().map((p,j)=>boss(p,j?'F':'M')).join('')
- for(const [j,ids] of firewallTeams.entries()){
+ for(const [j,ids] of firewallTeams().entries()){
   const sign=j?1:-1
   const t=elapsed(2.3,2.51)
   const dx=(1-t)*1.25

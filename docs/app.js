@@ -35,6 +35,9 @@ const frame=6, dur=()=>item.steps.length*frame, pick=o=>Array.isArray(o)?o[metho
 let follow=roles.indexOf(init.get('role'))
 jpMonitorOrder=init.get('priority')==='htdh'?'htdh':'tdh'
 tvMirror=init.get('tv')==='mirror'
+const maleKey='omega-p2-male-v1',maleCodes=['mt','st']
+maleChoice=maleCodes.indexOf(init.get('p2'))
+if(maleChoice<0)try{maleChoice=maleCodes.indexOf(localStorage.getItem(maleKey))}catch{}
 const initialTV=(init.get('marked')||'').split('').map(Number)
 if(/^[0-7]{3}$/.test(init.get('marked')||'')&&new Set(initialTV).size===3)tvOwners=initialTV.sort((a,b)=>a-b)
 if(/^[0-3]$/.test(init.get('blueTV')||''))tvBlue=+init.get('blueTV')
@@ -137,7 +140,7 @@ function sync(){
   pantoStart&&item.id!=='panto'?'fan='+pantoStart:'',
   rotation===-1?'spin=-1':'',weapon?'weapon='+weapon:'',stackCase?'stack='+stackCase:'',
   lbFrom?'':'from=mid',sigmaCross?'legs=cross':'',sigmaOrigin?'origin=far':'',
-  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',
+  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:''
@@ -200,6 +203,8 @@ function stepNote(i){
   if(item.id==='ray'&&i===1)return roles[r.second]+' 接第二擊，'+(r.swap?'原一仇保持距離。':'同一坦的無敵仍須有效。')+'第二擊沒有讀條。'
   return (item.id==='ray'?'':text)+solarAdvice(item.id)
  }
+ if(item.id==='fire'&&!i)return text+firewallNote()
+ if(item.id==='limit'&&!i)return text+(maleChoice<0?'本例':'本隊')+'由 '+roles[maleTank()]+' 負責 M。'
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
  if(item.id==='panto'&&!i)return text+' 斜向時，兩組各站在安區中央。'
@@ -458,7 +463,8 @@ function renderExample(){
   return
  }
  if(active==='fire'){
-  el.innerHTML='<div class="caseBtns rotate"><button data-instant="9.5">太陽射線讀條</button><button data-instant="14.1">查看雙坦紅圈</button></div><p class="why"><b>西側 M</b>　MT、H1、D1、D3</p><p class="why"><b>東側 F</b>　ST、H2、D2、D4</p><p class="why">示範分組。雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
+  el.innerHTML='<div class="caseBtns rotate"><button data-instant="9.5">太陽射線讀條</button><button data-instant="14.1">查看雙坦紅圈</button></div>'+firewallTeams().map((ids,j)=>'<p class="why"><b>'+(j?'東側打 F':'西側打 M')+'</b>　'+ids.map(i=>roles[i]).join('、')+'</p>').join('')+
+   '<p class="why">'+(maleChoice<0?'示範分組，誰打 M、誰打 F 先行確認。':'依隊伍組成的設定。')+'雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }
  if(active==='hw'){
@@ -1563,6 +1569,7 @@ function openRoster(){
  $('#modalbody').innerHTML='<form id="rosterForm">'+
   '<p>雙坦職業只影響 P5 太陽射線的無敵與仇恨順序。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-roster-pair="shared" data-slot="'+i+'">'+choices(tankNames,job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
+  '<fieldset><legend>P2 誰打 M、誰打 F</legend><select id="maleSelect" aria-label="P2 誰打 M、誰打 F">'+choices(['未指定，以 MT 組打 M 示範','MT 組打 M，ST 組打 F','ST 組打 M，MT 組打 F'],maleChoice,-1)+'</select><div class="rosterStatus">各攻略沒有統一規定，進場前先行確認。MT 組為 MT、H1、D1、D3，ST 組為 ST、H2、D2、D4。</div></fieldset>'+
   '<details><summary>其他隊員職業 <small>選填</small></summary><p>職業設定會儲存在這台裝置，站位與分工維持原設定。</p><div class="rosterGrid">'+rosterOther.map((name,i)=>'<label>'+roles[i+2]+'<select data-other-slot="'+i+'">'+choices(['未指定',...rosterList(i)],rosterList(i).indexOf(name),-1)+'</select></label>').join('')+'</div></details>'+
   '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
  const form=$('#rosterForm')
@@ -1584,6 +1591,8 @@ function openRoster(){
   e.preventDefault()
   setParty(readPair().join(''),selection())
   saveParty()
+  maleChoice=+$('#maleSelect').value
+  try{maleChoice<0?localStorage.removeItem(maleKey):localStorage.setItem(maleKey,maleCodes[maleChoice])}catch{}
   rosterOther=Array.from(form.querySelectorAll('[data-other-slot]'),(el,i)=>rosterList(i)[+el.value]||'')
   try{localStorage.setItem(rosterKey,JSON.stringify(rosterOther))}catch{}
   refresh();sync();modal.close()

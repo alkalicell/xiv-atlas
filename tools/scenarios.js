@@ -775,6 +775,16 @@ for(let k=0;k<3;k++)for(let v=0;v<2;v++){
 rotation=1
 assert.deepEqual(hitAt('pull',17).map(e=>e.target),['MT'])
 assert.deepEqual(hitAt('fire',19.4).map(e=>e.target),['ST','MT'])
+// The reader's own M and F split moves both groups, the aggro and the pull.
+for(maleChoice of [1,0,-1]){
+ const m=maleTank(),f=1-m
+ assert.deepEqual(hitAt('fire',19.4).map(e=>e.target),[roles[f],roles[m]])
+ for(const k of [0,1,2]){
+  fightScripts.fire.at(14.5,k).P.forEach((p,i)=>assert((p[0]<0)===firewallTeams()[0].includes(i)))
+  const pull=fightScripts.limit.at(70,k)
+  assert(pull.P[m][0]<-6*unit&&pull.P[f][1]<-4*unit)
+ }
+}
 assert.equal(hitAt('hw',129.21).length,3)
 assert(!damageMarkup(hitAt('hw',129.21)).includes('最低需要減傷'))
 assert.equal(hitAt('hw',129.21)[1].profile.damage,28000)
