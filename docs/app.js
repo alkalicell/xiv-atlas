@@ -478,9 +478,17 @@ function configureCase(b){
  refresh()
  $$(region)[index]?.focus({preventScroll:true})
 }
+// The opening auto-attacks have no guide of their own. Until the first round
+// starts, the guide column already shows that round.
+function explain(draw){
+ if(item.id!=='pull')return draw()
+ const shown=[item,step,variant]
+ item=data.find(a=>a.id==='loop');step=variant=0
+ try{draw()}finally{[item,step,variant]=shown}
+}
 function writeExample(){
  const wasOpen=$('#p2panel .tvPick')?.open
- populateExample()
+ explain(populateExample)
  if(wasOpen&&$('#p2panel .tvPick'))$('#p2panel .tvPick').open=true
  arrangeCases()
 }
@@ -719,7 +727,7 @@ function refresh(){
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
  $('#copy').className=mode?'brief':''
  $('#strategyCard').classList.toggle('concise',!!mode)
- $('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${signGuideHTML(item.id,method,true)}<h3>${icon('target')}機制說明</h3><p>${item.intro}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`
+ explain(()=>{$('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${signGuideHTML(item.id,method,true)}<h3>${icon('target')}機制說明</h3><p>${item.intro}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`})
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true
@@ -1114,9 +1122,12 @@ function writeSteps(){
   // The same chapter also includes Solar Ray and Blind Faith.
   marked.hidden=rayAtStep(item.id,step)||item.id==='olast'&&step===3
  }
- $('#currentStep').innerHTML=`<b>${step+1+subSegment().offset} / ${section().track.count}</b><div><strong>${item.steps[step][0]}</strong><p>${stepNote(step)}</p></div>`
- if(mode)markBrief()
- else $('#steps').innerHTML=item.steps.map(([a,b],i)=>`<button class="step" data-step="${i}" ${step===i?'aria-current="step"':''}><b>${subSegment().offset+i+1}</b><span>${a}${i===step?`<em>${stepNote(i)}</em>`:''}</span></button>`).join('')
+ explain(()=>{
+  const lead=section().parts[0],untold=lead.id==='pull'?lead.steps.length:0,first=subSegment().offset-untold
+  $('#currentStep').innerHTML=`<b>${step+1+first} / ${section().track.count-untold}</b><div><strong>${item.steps[step][0]}</strong><p>${stepNote(step)}</p></div>`
+  if(mode)markBrief()
+  else $('#steps').innerHTML=item.steps.map(([a,b],i)=>`<button class="step" data-step="${i}" ${step===i?'aria-current="step"':''}><b>${first+i+1}</b><span>${a}${i===step?`<em>${stepNote(i)}</em>`:''}</span></button>`).join('')
+ })
  $('#field').setAttribute('aria-label',item.title+'　'+methodName(activeGroup())+'　'+item.steps[step][0])
  sync()
 }
@@ -1331,7 +1342,10 @@ function seekStep(n){
  if(n<0&&seg.n){
   const a=track.segments[seg.n-1]
   positionAt(a.at+localTime(a.it.id,a.it.steps.length-1))
- }else if(n>=item.steps.length&&seg.n+1<track.segments.length)positionAt(track.segments[seg.n+1].at)
+ }else if(n>=item.steps.length&&seg.n+1<track.segments.length){
+  const a=track.segments[seg.n+1]
+  positionAt(a.at+localTime(a.it.id,Math.min(n-item.steps.length,a.it.steps.length-1)))
+ }
  else {t=frame*Math.max(0,Math.min(n,item.steps.length-1));paint(false)}
  sync()
 }
@@ -1502,6 +1516,7 @@ document.addEventListener('click',e=>{
  if(x.p)choose(data.find(a=>a.p===+x.p))
  if(x.m){choose(data.find(a=>a.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
  if(x.holdSigns!=null){
+  if(item.id==='pull')seekStep(item.steps.length)
   const pose={loop:.67,panto:.06,arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
   setPlaying(false);t=pose*frame;paint(false);sync()
   if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
@@ -1519,7 +1534,7 @@ document.addEventListener('click',e=>{
   if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
   return
  }
- if(x.step!=null)seekStep(+x.step)
+ if(x.step!=null)seekStep(+x.step+(item.id==='pull'?item.steps.length:0))
  if(x.neighbor){choose(data.find(a=>a.id===x.neighbor));$('#workspace').scrollIntoView({block:'start'})}
  if(x.psjump){
   const seg=playTrack().segments.find(s=>s.it.id===x.psjump)

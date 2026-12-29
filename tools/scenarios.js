@@ -48,7 +48,7 @@ for(const [id,names] of Object.entries(stepNames)){
 }
 // The concise guide covers every mechanic, guide and pattern in short lines.
 for(const it of data)for(const k of [0,1,2])for(const v of (it.variants||['']).keys()){
- assert(brief[it.id].length||p5Assignments[it.id],it.id)
+ assert(brief[it.id].length||p5Assignments[it.id]||it.id==='pull',it.id)
  for(const [steps,label,value] of brief[it.id]){
   const text=briefText(value,k,v)
   assert(typeof text==='string'&&text&&!/undefined|NaN/.test(text)&&text.length<75,it.id+' '+label+' '+text)
