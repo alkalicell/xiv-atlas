@@ -1198,25 +1198,26 @@ function fetchMale(from,now){
 // Limitless Synergy. In 24 logged pulls the swords always held one diagonal.
 // The archer and the shield clone each took one of the twelve hours of the
 // clock, independently of the swords and never the same hour.
-// Two are on offer: one that nobody has to move for, and due north, where the
-// line runs through M's feet. No guide shows a tank adjusting to the others.
+// Three are on offer: one that nobody has to move for, due north, where the
+// line runs through M's feet, and one that covers a single tank's usual stop.
+// Which hour that last one is depends on the guide and on the diagonal.
 let bowCase=0
-const bowCases=['不影響走位','穿過王腳下']
-const bowHour=()=>bowCase?0:10
+const bowCases=['不影響走位','穿過王腳下','擋到一名坦克']
+const bowHour=(k,v)=>[10,0,k===1?(v?5:7):v?11:9][bowCase]
 const hourWord=n=>(n||12)+' 點'+(n?'':'（正北）')
 const compassWord=a=>['北','東北','東','東南','南','西南','西','西北'][Math.round((a%360+360)%360/45)%8]
-const bowSpot=()=>pt(30*bowHour(),222),shieldHour=3,shieldSpot=pt(30*shieldHour,220)
+const bowSpot=(k,v)=>pt(30*bowHour(k,v),222),shieldHour=3,shieldSpot=pt(30*shieldHour,220)
 const bowBait=k=>[0,k===1?-73:73]
 // Distance from the middle of the arrow, which is ten yalms wide.
-function bowGap(p,k){
- const from=bowSpot(),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
+function bowGap(p,k,v){
+ const from=bowSpot(k,v),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
  return Math.abs(aim[0]*to[1]-aim[1]*to[0])/Math.hypot(...aim)/unit
 }
 // From the sword's corner towards the next large crystal on the rim. The tank
-// stops at the second small crystal short of it, or at the nearest one to that
-// (with Lily's west and east pull, MT at the fifth and ST at the third)
-// which the arrow misses, on either side of the large one. The rest step out of M's middle as little as
-// they can to a spot that the arrow and both cones miss.
+// stops at the second small crystal short of it. If the arrow covers that spot
+// he backs off towards the sword, never past the large crystal. The rest step
+// out of M's middle as little as they can to a spot that the arrow and both
+// cones miss.
 const bladeStop=n=>45-(n-.5)*360/smallCrystals
 const limitPlans=new Map()
 const plateCenter=(p,under)=>[Math.max(-187,Math.min(187,p[0])),under?p[1]+36:Math.max(-221,p[1]-30)-8]
@@ -1242,10 +1243,9 @@ function limitPlan(k,v){
  const angles=mtWest?[n+180,n]:[n,n+180]
  const sources=angles.map(a=>pt(a,222))
  const stop=(a,n)=>pt(a+bladeStop(n)*(k===1&&!v?-1:1),193)
- const usual=mtWest?[5,3]:[2,2]
- const stops=angles.map((a,i)=>[0,1,-1,2,-2,3,-3,4,-4,-5,-6].map(d=>usual[i]+d).find(n=>bowGap(stop(a,n),k)>5.4))
+ const stops=angles.map(a=>[2,3,4,5,6,7,8,9,10,11].find(n=>bowGap(stop(a,n),k,v)>5.4))
  const tanks=angles.map((a,i)=>stop(a,stops[i]))
- const clear=p=>bowGap(p,k)>5.6&&sources.every((q,i)=>{
+ const clear=p=>bowGap(p,k,v)>5.6&&sources.every((q,i)=>{
   const bearing=t=>angleOf(offset(t,-q[0],-q[1]))
   return Math.abs((bearing(p)-bearing(tanks[i])+540)%360-180)>49
  })
@@ -1255,15 +1255,14 @@ function limitPlan(k,v){
   const p=offset(middle,...pt(a,r*unit)),cost=r+Math.hypot(...p)/unit/50
   if(clear(p)&&cost<best){best=cost;party=p}
  }
- const plan={sources,tanks,angles,stops,moved:[0,1].filter(i=>stops[i]!==usual[i]),party,aside:spanOf(party,middle)>unit,below:platesBelow(sources,tanks,party,bowSpot())}
+ const plan={sources,tanks,angles,stops,moved:[0,1].filter(i=>stops[i]!==2),party,aside:spanOf(party,middle)>unit,below:platesBelow(sources,tanks,party,bowSpot(k,v))}
  limitPlans.set(key,plan)
  return plan
 }
 function bowNote(k,v){
  const {stops,moved,party,aside}=limitPlan(k,v)
- const place=n=>(n>0?'往回':'再過去')+'一兩三四五六'[n>0?n-1:-n]+'個小水晶'
- return '弓在 '+hourWord(bowHour())+'。'+
-  (moved.length?moved.map(i=>roles[i]).join('、')+' 的定位在直線上，改停在大水晶'+place(stops[moved[0]])+'。':'直線不會掃到兩坦的定位。')+
+ return '弓在 '+hourWord(bowHour(k,v))+'。'+
+  (moved.length?moved.map(i=>roles[i]).join('、')+' 的定位在直線上，往劍那側退到大水晶往回'+'一兩三四五六七八九十'[stops[moved[0]]-1]+'個小水晶。':'直線不會掃到兩坦的定位。')+
   (aside?'六人往'+compassWord(angleOf(party))+'側閃開直線。':'')
 }
 
@@ -2568,7 +2567,7 @@ function overheadCasts(id,now,k,v){
    case 'F':add(phase===2?[0,-10*unit]:O,name,actor,phase===2?104:120);break
    case 'blades':limitPlan(k,v).sources.forEach((p,i)=>add(p,name,'劍',103,0,limitPlan(k,v).below[i]));break
    // A tank can stand on either side of the north archer, so keep that one short.
-   case 'bow':add(bowSpot(),name,'弓',bowHour()?108:76,0,limitPlan(k,v).below[2]);break
+   case 'bow':add(bowSpot(k,v),name,'弓',bowHour(k,v)?108:76,0,limitPlan(k,v).below[2]);break
    case 'memoryPair':for(const side of [-1,1])add(memoryClone(side),name,side<0?'M 分身':'F 分身',82);break
    case 'shield':add(shieldSpot,name,'M 盾',85);break
    case 'deltaTV':add([167,0],name,'光頭',92,21);break
@@ -2911,7 +2910,7 @@ function picture(id,s,k,v,f,relayStill=false){
  break}
  case 'limit':{
  const {sources,tanks,party:safe}=limitPlan(k,v)
- const bait=bowBait(k),rest=all.slice(2),shield=shieldSpot,archer=bowSpot()
+ const bait=bowBait(k),rest=all.slice(2),shield=shieldSpot,archer=bowSpot(k,v)
  core=''
  if(now<82.4){
   const returning=regroupLB(k,now,bait)

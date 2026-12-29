@@ -35,7 +35,7 @@ const frame=6, dur=()=>item.steps.length*frame, pick=o=>Array.isArray(o)?o[metho
 let follow=roles.indexOf(init.get('role'))
 jpMonitorOrder=init.get('priority')==='htdh'?'htdh':'tdh'
 tvMirror=init.get('tv')==='mirror'
-bowCase=init.get('bow')==='north'?1:0
+bowCase=Math.max(0,['','north','tank'].indexOf(init.get('bow')||''))
 const maleKey='omega-p2-male-v1',maleCodes=['mt','st']
 maleChoice=maleCodes.indexOf(init.get('p2'))
 if(maleChoice<0)try{maleChoice=maleCodes.indexOf(localStorage.getItem(maleKey))}catch{}
@@ -141,7 +141,7 @@ function sync(){
   pantoStart&&item.id!=='panto'?'fan='+pantoStart:'',
   rotation===-1?'spin=-1':'',weapon?'weapon='+weapon:'',stackCase?'stack='+stackCase:'',
   lbFrom?'':'from=mid',sigmaCross?'legs=cross':'',sigmaOrigin?'origin=far':'',
-  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowCase?'bow=north':'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
+  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowCase?'bow='+['','north','tank'][bowCase]:'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:''
