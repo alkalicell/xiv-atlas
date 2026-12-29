@@ -11,6 +11,7 @@ const shapes={
  pause:'<path stroke-width="4" d="M8 6v12M16 6v12"/>',
  prev:'<path fill="currentColor" d="M5 5v14M18 5 8 12l10 7Z"/>',
  next:'<path fill="currentColor" d="M19 5v14M6 5l10 7-10 7Z"/>',
+ replay:'<path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 13.5"/>',
  repeat:'<path d="M4 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3m3 5v2a4 4 0 0 1-4 4H4m3 3-3-3 3-3"/>',
  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
  route:'<path d="M8 5h9a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h9"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/>',
@@ -389,6 +390,8 @@ function arrangeCases(){
   break
  }
  panel.hidden=!html
+ if(slot.dataset.block!==block.id)panel.open=false
+ slot.dataset.block=block.id
  slot.innerHTML=html
  slot.dataset.settings=key
  const suffix={fire:'PT',limit:'LB',sigma:'Σ',omega:'Ω'}[block.id]
@@ -435,17 +438,6 @@ function configureCase(b){
  tvFocus=-1
  refresh()
  $$(region)[index]?.focus({preventScroll:true})
-}
-function placeCases(){
- const panel=$('#casePanel')
- if(full){
-  panel.dataset.expanded=String(panel.open)
-  $('#runBar').after(panel)
-  panel.open=false
- }else{
-  $('#info').prepend(panel)
-  panel.open=panel.dataset.expanded!=='false'
- }
 }
 function writeExample(){
  const wasOpen=$('#p2panel .tvPick')?.open
@@ -907,6 +899,7 @@ function finishScrub(){
  if(!scrubbing)return
  scrubbing=false
  if(comparisonPending){comparisonPending=false;sideviews()}
+ endCard()
  sync()
 }
 const slider=$('#time')
@@ -931,6 +924,17 @@ for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(
 $('#cueButton').addEventListener('click',toggleCues)
 document.addEventListener('pointerdown',e=>{
  if(!$('#cueList').hidden&&!e.target.closest('#cueList,#cueButton'))closeCueList()
+})
+// The case options float over the field. Esc or a click elsewhere puts them away.
+document.addEventListener('pointerdown',e=>{
+ if(!e.target.closest('#casePanel'))$('#casePanel').open=false
+})
+document.addEventListener('keydown',e=>{
+ const panel=$('#casePanel')
+ if(e.key!=='Escape'||!panel.open||modal.open)return
+ e.preventDefault();e.stopImmediatePropagation()
+ panel.open=false
+ panel.querySelector('summary').focus({preventScroll:true})
 })
 document.addEventListener('keydown',e=>{
  if($('#cueList').hidden)return
@@ -992,9 +996,10 @@ function paint(animate){
   skip.classList.toggle('burnSkip',burn)
   skip.textContent=burn?'跳至擊破前　›':'跳過過場　›'
  }
- if(bridging){drawBridge();return}
+ if(bridging){drawBridge();endCard();return}
  let f=Math.max(0,(t-step*frame)/frame);
  draw(item.id,step,method,variant,f,animate)
+ endCard()
 }
 function advance(id,at,dt,rate){return at+dt*rate}
 document.addEventListener('visibilitychange',()=>{last=performance.now()})
@@ -1030,8 +1035,12 @@ function continuationState(){
  button.title=marathon?'結束連播並保留目前段落':!next?'已是最後一個機制':(autoNext?'關閉自動接續・':'播完接續・')+'P'+next.p+' '+next.title
 }
 function continueToNext(){
+ return autoNext&&enterNext()
+}
+// Go on from the final positions, with the walk into the next mechanic.
+function enterNext(){
  const next=followingGroup()
- if(!autoNext||!next)return false
+ if(!next)return false
  preserveBranch()
  method=preferredGuide??method
  item=next.parts[0];variant=branch(item);tvFocus=-1
@@ -1131,6 +1140,28 @@ function drawBridge(){
  const label=item.id==='arms'&&pic.now<2?'F 擊破・準備 P3':(phase?'轉入 P'+item.p:'準備下一個機制')+'　'+Math.ceil(-t)+' 秒'
  if(previousHUD!==label){previousHUD=label;$('#hud').textContent=label}
 }
+// Once a mechanic has played out, offer to replay it or go on to the next.
+function endCard(){
+ const card=$('#endCard'),done=!playing&&!scrubbing&&playSeconds()>=lengthSec()-1e-7
+ if(done){
+  const next=followingGroup(),button=$('#endNext')
+  button.hidden=!next
+  if(next)button.querySelector('small').textContent='P'+next.p+' '+pad(blocksOfFight.filter(a=>a.p===next.p).indexOf(next)+1)+'　'+next.title
+  $('#skipCut').hidden=true
+ }else if(card.contains(document.activeElement))$('#play').focus({preventScroll:true})
+ card.hidden=!done
+ if(done)placeEndCard(card)
+}
+// Low in the arena by default. Take another height if someone stands there.
+function placeEndCard(card){
+ const field=$('#field').getBoundingClientRect(),tiles=$$('#team image[href*="frame-"]').map(e=>e.getBoundingClientRect())
+ let best=Infinity
+ for(const top of [80,66,24,50]){
+  const y=field.top+field.height*top/100,w=card.offsetWidth/2+3,h=card.offsetHeight/2+3,x=field.left+field.width/2
+  const covered=tiles.filter(r=>r.right>x-w&&r.left<x+w&&r.bottom>y-h&&r.top<y+h).length
+  if(covered<best){best=covered;card.style.top=top+'%'}
+ }
+}
 function tick(now){
  if(!playing)return
  if(now-last<14){raf=requestAnimationFrame(tick);return}
@@ -1151,6 +1182,7 @@ function setPlaying(b){
  if(b){if(playSeconds()>=lengthSec()-1e-7&&!continueToNext())positionAt(0);last=performance.now();raf=requestAnimationFrame(tick)}
  $('#play').innerHTML=icon(b?'pause':'play')
  $('#play').setAttribute('aria-label',b?'暫停':'播放')
+ endCard()
 }
 function seekStep(n){
  setPlaying(false)
@@ -1260,7 +1292,7 @@ function openModal(type,id,phase=item.p){
  <h3>場地與圖示</h3><p>P3、P4 使用 Tuufless 相同場地的三張攻略圖，對齊未被隊員擋住的地板。</p>${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_01.jpg','Tuufless・轉場 1')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_03.jpg','Tuufless・轉場 3')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_0a.jpg','Tuufless・你好世界')}<p>場標取自遊戲圖示 061241～061248，隊員使用 062571～062574 方框。站位仍以隊內代號為準。</p>${link('https://v2.xivapi.com/api/asset?path=ui/icon/061000/061241_hr1.tex&format=png','場標 A')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/062000/062571_hr1.tex&format=png','職能圖示')}<p>點戰術圖右上角「地標」可查空場圖、座標與實戰截圖。場底參照莫古力一圖流。紅綠線與藍線按實戰和攻略圖重繪。遮擋區以其他紋路拼接，角色移動與技能範圍為教學示例。狀態表按 XIVAPI 的狀態編號顯示圖示。實戰截圖與參照圖出自 Tuufless。</p><p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 莫古力攻略組、Nanjolno灰。</p>`
  }else{
  title='圖例與操作說明'
- body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。在「機制變化」選擇會改變走位的情境。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
+ body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
  <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>開啟「自動播放下一個機制」會接著目前的進度往下播，再按一次就會在本機制結束時停止。點「P1–P6 連播」從頭播放全戰，可切換攻略或跳到指定階段。結束連播後保留當前進度。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、導彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程序圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
@@ -1297,10 +1329,12 @@ function action(a){
  case 'partySetup':openRoster();break
  case 'back':$('#workspace').scrollIntoView({block:'start'});break
  case 'play':setPlaying(!playing);break
+ case 'replay':positionAt(0);setPlaying(true);break
+ case 'nextMech':if(enterNext())setPlaying(true);break
  case 'prev':seekStep(step-1);break
  case 'next':seekStep(step+1);break
  case 'repeat':repeat=!repeat;if(repeat&&autoNext){autoNext=false;continuationState();sync()}$('#repeat').setAttribute('aria-pressed',repeat);break
- case 'zoom':full=!full;stageHeading();placeCases();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full);$('#board').scrollTop=0
+ case 'zoom':full=!full;stageHeading();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full);$('#board').scrollTop=0
  $('#fullscreen').innerHTML=icon(full?'close':'zoom');$('#fullscreen').title=full?'收合戰術圖':'放大戰術圖';$('#fullscreen').setAttribute('aria-label',$('#fullscreen').title)
  $$('.wrap.head,#phases,.flow,#info,#compare,#browse,footer').forEach(e=>e.inert=full);break
  case 'close':modal.close();break
@@ -1420,7 +1454,7 @@ document.addEventListener('keydown',e=>{
  if(modal.open||e.metaKey||e.altKey||e.ctrlKey)return
  if($('[popover]:popover-open'))return
  if(e.key==='Escape'&&full)action('zoom')
- if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.key===' '&&e.target.tagName==='BUTTON')return
+ if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'||e.key===' '&&['BUTTON','SUMMARY'].includes(e.target.tagName))return
  if(['ArrowLeft','ArrowRight',' '].includes(e.key)){
  e.preventDefault();action(e.key===' '?'play':e.key==='ArrowLeft'?'prev':'next')
  }

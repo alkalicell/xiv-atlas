@@ -46,12 +46,19 @@
 <div id="hud" aria-label="當前判定與相關狀態"></div>
 </div>
 
-<div id="drawing"><svg id="field" role="img" aria-label="八人戰術站位" viewBox="-245 -245 490 490"><defs id="defs"></defs><g id="floor"></g><g id="art"></g><g id="team"></g></svg></div>
+<div id="drawing"><svg id="field" role="img" aria-label="八人戰術站位" viewBox="-245 -245 490 490"><defs id="defs"></defs><g id="floor"></g><g id="art"></g><g id="team"></g></svg>
+<div id="endCard" role="group" aria-label="播放結束" hidden>
+ <button type="button" data-act="replay" data-icon="replay"><span>重播</span></button>
+ <button type="button" id="endNext" data-act="nextMech" data-icon="next"><span>下一個機制<small></small></span></button>
+</div>
+</div>
 <button data-act="play" id="play" title="播放或暫停（空白鍵）" aria-label="播放"></button>
 <p id="stageStep"></p>
 <div id="legend"><div id="legendItems"></div></div>
 <button type="button" id="skipCut" data-act="skipCut" hidden>跳過過場　›</button>
 </div>
+<details id="casePanel" hidden><summary title="選擇會改變走位的情境"><b></b><span>機制變化</span></summary>
+<div id="caseRows"></div></details>
 <div id="transport" role="group" aria-label="動畫時間軸">
  <div class="track">
   <nav id="chapters" aria-label="跳至段落並暫停"></nav>
@@ -96,8 +103,6 @@
 </details>
 </section>
 <section id="info" aria-label="機制解說">
-<details id="casePanel" class="card" open><summary><b></b>機制變化</summary>
-<div id="caseRows"></div></details>
 <div id="strategyCard" class="card">
 <div id="methods" role="group" aria-label="攻略方式"></div>
 <div id="p2panel"></div>

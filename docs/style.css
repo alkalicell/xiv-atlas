@@ -701,13 +701,19 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 @media(max-width:380px){#runAll .ico{display:none}.head>.tools{gap:6px 0}.head .skillSwitch>span{display:none}}
 
 
-#casePanel{margin:0;padding:0 13px;border-radius:10px;background:#0d1928;border:1px solid #304761;min-width:0}
+/* The case options are one button right of the play button, at every size.
+   They open over the field and take no height from the page. */
+#casePanel{position:relative;z-index:5;height:0;flex:none}
 #casePanel[hidden],#casePanel [hidden]{display:none!important}
-#casePanel summary{display:flex;align-items:center;gap:7px;color:#bce8f3;cursor:pointer;list-style:none;line-height:1.32;min-height:40px;font-size:.9rem;font-weight:650}
+#casePanel>summary{
+ position:absolute;left:68px;bottom:12px;display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 12px;cursor:pointer;list-style:none;white-space:nowrap;
+ color:#bce8f3;font-size:.9rem;font-weight:650;line-height:1.25;border:1px solid #38516b;border-radius:9px;background:#132237
+}
+#casePanel>summary:hover,#casePanel[open]>summary{border-color:var(--cyan);color:#dff8ff;background:#17304a}
+#casePanel>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 #casePanel>summary::-webkit-details-marker{display:none}
-#casePanel>summary:after{content:"";height:6px;width:6px;border-bottom:1.8px solid #8bb6d2;border-right:1.8px solid #8bb6d2;margin:-4px 4px 0 auto;transform:rotate(45deg)}
-#casePanel[open]>summary:after{transform:rotate(225deg);margin-top:4px}
-#casePanel[open]{padding-bottom:12px}
+#casePanel>summary::after{content:"";height:6px;width:6px;border-top:1.8px solid #8bb6d2;border-left:1.8px solid #8bb6d2;margin:4px 2px 0 1px;transform:rotate(45deg)}
+#casePanel[open]>summary::after{transform:rotate(225deg);margin-top:-4px}
 #casePanel .caseRow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:7px;align-items:center;font-size:.84rem;line-height:1.36}
 #casePanel .caseRow+.caseRow,#basicChoice:not([hidden])+#caseRows:not(:empty),#casePanel .caseRow+.omegaSettings{margin-top:7px}
 .caseLead{color:#a5bed4;font-weight:500;overflow-wrap:anywhere}
@@ -730,14 +736,9 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 #casePanel .tvPick summary:before{content:"＋"}
 #casePanel .tvPick[open] summary:before{content:"−"}
 #casePanel .hands button{font-size:.8rem}
-#board.big #casePanel{margin:5px 12px;flex:none}
-#board.big #casePanel[open]{max-height:44svh;overflow:auto}
 #casePanel .caseRow select{color-scheme:dark;cursor:pointer;width:100%;min-height:38px;padding:4px 9px;font:600 .86rem/1.3 system-ui,sans-serif;background:#19263c;color:#e2effc;border:1px solid var(--seam);border-radius:6px}
 #casePanel .caseRow select:hover{border-color:#70cbda}
-#board.big #casePanel .caseRow{max-width:680px;margin-inline:auto}
-#board.big #casePanel summary{min-height:34px}
 @container(max-width:355px){
- #casePanel{padding-inline:9px}
  #casePanel .caseRow{grid-template-columns:4.35em minmax(0,1fr);font-size:.79rem;gap:5px}
  #casePanel .caseRow:has(.hands),#casePanel .caseRow:has(.tankPair),#casePanel .caseRow:has(.rayAxes){grid-template-columns:1fr}
  #casePanel :is(.caseBtns,.rayAxes,#variants,.weaponstrip) button{min-height:37px;padding-inline:2px}
@@ -931,6 +932,15 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 
 #skipCut{position:absolute;left:50%;top:72%;transform:translateX(-50%);min-height:40px;padding:7px 15px;z-index:4;border:1px solid #6fdcfa;color:#9ae8ff;background:#0c2034;white-space:nowrap;border-radius:9px}
 #skipCut[hidden]{display:none}
+#endCard{position:absolute;left:50%;top:80%;transform:translate(-50%,-50%);display:flex;gap:8px;pointer-events:auto;max-width:calc(100% - 16px)}
+#endCard[hidden],#endCard [hidden]{display:none}
+#endCard button{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px;border:1px solid #6fdcfa;border-radius:9px;color:#c9f3ff;background:#0c2034f2;box-shadow:0 4px 16px #0007;font-weight:650;line-height:1.3;text-align:start;white-space:nowrap;min-width:0}
+#endCard button:hover{background:#123249;color:#fff}
+#endCard #endNext{color:#061522;background:var(--cyan)}
+#endCard #endNext:hover{background:#a4f6ff}
+#endCard .ico{width:19px;height:19px;flex:none}
+#endCard span{min-width:0}
+#endCard small{display:block;font-size:.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 #skipCut.burnSkip{top:calc(50% + (var(--above) - var(--below)) / 2 + var(--diameter) * .39);transform:translate(-50%,-50%)}
 
 .flow #mechs button{overflow:clip;align-self:stretch;scroll-margin-block:0}
@@ -952,20 +962,7 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 @media(min-height:551px),(orientation:portrait){
  #board.big #hud::-webkit-scrollbar{display:none;width:0;height:0}
 }
-#info>#casePanel{flex:none;margin:0;background:var(--card);padding-inline:clamp(14px,4.2cqw,21px);border-color:var(--seam);border-radius:14px}
-#info>#casePanel[open]{padding-bottom:16px}
-#info>#casePanel>summary{min-height:48px;color:var(--ink);font-size:1rem;letter-spacing:.03em}
-#info>#casePanel>summary:hover{color:var(--cyan)}
-#info>#casePanel>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px;border-radius:6px}
-#info>#casePanel>summary::after{border-color:var(--cyan)}
-#info>#casePanel[open]>summary{border-bottom:1px solid var(--seam);margin-bottom:12px}
 #info>#strategyCard{flex:none}
-@media(max-width:680px){
- #info>#casePanel{padding-inline:11px;border-radius:10px}
- #info>#casePanel[open]{padding-bottom:12px}
- #info>#casePanel>summary{min-height:44px;font-size:.95rem}
- #info>#casePanel[open]>summary{margin-bottom:9px}
-}
 
 .symbolNotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:8px 18px;margin:12px 0}
 .symbolNotes>div{display:flex;align-items:center;gap:12px;padding-block:6px}
@@ -1139,11 +1136,20 @@ main.wrap{overflow-anchor:none}
  #board.big #stage #stageStep{right:10px;bottom:10px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);font-size:.95rem}
 }
 #casePanel summary b{font:600 .86rem ui-monospace,monospace;color:var(--cyan);padding-right:3px}
-#caseRows{display:flex;flex-direction:column;gap:7px;min-width:0}
+#caseRows{
+ container-type:inline-size;position:absolute;bottom:64px;left:8px;width:min(440px,100% - 16px);max-height:min(50svh,400px);display:flex;flex-direction:column;gap:7px;padding:12px 14px;
+ overflow-y:auto;overscroll-behavior:contain;border:1px solid #36506d;border-radius:12px;background:#101d2e;box-shadow:0 8px 26px #0009
+}
+#caseRows>*{flex:none}
+#board:has(#casePanel:not([hidden])) #stageStep{max-width:calc(100% - 236px)}
+@container (max-width:640px){
+ #casePanel>summary{left:62px;bottom:8px;width:46px;padding:4px 6px;justify-content:center;white-space:normal;text-align:center;font-size:.82rem}
+ #casePanel>summary b,#casePanel>summary::after{display:none}
+ #caseRows{bottom:58px}
+ #board:has(#casePanel:not([hidden])) #stageStep{max-width:calc(100% - 134px)}
+}
 #casePanel #caseRows>.caseRow{margin:0}
 #casePanel .omegaActions{margin-bottom:0}
-#board.big #casePanel[open]{height:min(44svh,360px)}
-#board.big #caseRows{max-width:680px;margin:auto}
 
 /* Every seek control is part of one ruler. The event list floats over
    the field so that opening it never pushes the playhead down. At every width
@@ -1284,12 +1290,11 @@ main.wrap{overflow-anchor:none}
 @media(min-aspect-ratio:5/4) and (min-height:551px){#board.big #stage{--diameter:min(100cqw,calc(100svh - 107px))}}
 #board.big #transport{order:1;position:sticky;bottom:0;z-index:6}
 #board.big #runBar{order:2}
-#board.big :is(#damagePanel,#casePanel){order:3}
+#board.big #damagePanel{order:3}
 
 /* Zoomed on a phone or tablet, the board is exactly one screen. Nothing scrolls
    and the field depends on the screen alone: --controls and --labels are the
-   most that any mechanic needs, so it keeps one size and one place. The
-   settings are a small button in the corner that the round field leaves empty. */
+   most that any mechanic needs, so it keeps one size and one place. */
 @media(max-width:940px),(max-height:550px),(pointer:coarse){
  html:has(body.lock){scrollbar-gutter:auto}
  #board.big{
@@ -1299,13 +1304,8 @@ main.wrap{overflow-anchor:none}
  #board.big :is(#damagePanel,#runBar){display:none}
  #board.big #transport{position:relative}
  #board.big #stage{order:-1;flex:1 1 0;min-height:0}
- #board.big #casePanel,#board.big #casePanel[open]{order:0;position:relative;z-index:7;height:0;max-height:none;margin:0;padding:0;border:0;overflow:visible;background:none}
- #board.big #casePanel summary{position:absolute;left:62px;bottom:12px;min-height:36px;padding:4px 11px;border:1px solid #38516b;border-radius:9px;background:#132237;white-space:nowrap}
- #board.big #caseRows{
-  position:absolute;bottom:58px;left:8px;right:8px;width:auto;max-width:440px;max-height:min(46svh,100svh - 156px);margin:0;padding:12px 14px;
-  overflow-y:auto;overscroll-behavior:contain;border:1px solid #36506d;border-radius:12px;background:#101d2e;box-shadow:0 8px 26px #0009
- }
- #board.big:has(#casePanel[open]) #stageStep{visibility:hidden}
+ #board.big #casePanel{z-index:7}
+ #board.big #caseRows{max-height:min(46svh,100svh - 156px)}
 }
 @media(max-width:940px) and (max-aspect-ratio:1249/1000),(pointer:coarse) and (max-aspect-ratio:1249/1000){
  #board.big #stage,#board.big.withDamage #stage{
@@ -1328,8 +1328,6 @@ main.wrap{overflow-anchor:none}
  #board.big #stage #drawing{flex:none;height:var(--diameter);inset:auto;margin:0 auto}
  #board.big #stage #field{width:100%;height:100%;max-height:none}
  #board.big #skipCut.burnSkip{top:calc(var(--labels) + var(--diameter) * .89)}
- #board.big #casePanel:not([open]) summary{left:9px;bottom:59px;width:44px;min-height:44px;padding:4px 6px;justify-content:center;white-space:normal;text-align:center;font-size:.82rem;line-height:1.25}
- #board.big #casePanel:not([open]) summary b,#board.big #casePanel:not([open]) summary::after{display:none}
 }
 @media(min-width:581px) and (max-width:940px) and (max-aspect-ratio:1249/1000),(min-width:581px) and (pointer:coarse) and (max-aspect-ratio:1249/1000){
  #board.big #stage,#board.big.withDamage #stage{--controls:115px;--labels:78px}
