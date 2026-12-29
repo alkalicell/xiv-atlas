@@ -645,6 +645,15 @@ for(const k of [0,1,2]){
   assert.deepEqual(holders(74.3,2941),[4,5,6,7])
   assert.deepEqual(holders(78.61,2941),[])
   const jumps=[[0,1],[[2,4],[4,7],[4,6]][k],[[3,5],[5,6],[5,7]][k]]
+  // Each debuff counts down in whole seconds, in play only.
+  const lefts=(t,code,mini)=>deltaEffects(fightScripts.dworld.at(t,k),mini).map(row=>row.find(b=>b.id===code)?.left)
+  for(const [t,n] of [[73.61,5],[74.61,4],[78.59,1]])assert.deepEqual(lefts(t,2941).slice(4),Array(4).fill(n),'vuln '+t)
+  assert.deepEqual([lefts(68.51,2534)[2],lefts(74.01,2534)[0],lefts(80.9,2534)[0]],[7,7,1])
+  jumps.forEach((ids,n)=>ids.forEach(i=>assert.deepEqual([.01,2.5,4.9].map(a=>lefts(87+n+a,2941)[i]),[5,3,1],'jump '+n)))
+  for(const mini of [false,true]){
+   const pic=fightScripts.dworld.at(89.1,k)
+   assert.equal((drawPartyMembers(pic,pic.P,true,mini).match(/data-left="/g)||[]).length,mini?0:6)
+  }
   for(const t of [86.9,87.1,88.1,89.1,90.45,91.8,92.1,93.65,94.01]){
    const targets=jumps.flatMap((ids,n)=>t>=87+n&&t<92+n?ids:[]).sort()
    assert.deepEqual(holders(t,2941),targets)

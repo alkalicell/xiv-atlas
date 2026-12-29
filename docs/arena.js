@@ -1051,7 +1051,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  const early=id==='sigma'||id==='stower'
  const ranked=early||id==='arms'||id==='sworld'&&step<3||(id==='oworld'||id==='olast')&&step<2
  const ranks=ranked?orderMarks(early?'sworld':id,pic.k,pic.v):[]
- const deltaMarks=isDelta(id)?deltaEffects(pic):null
+ const deltaMarks=isDelta(id)?deltaEffects(pic,mini):null
  const screens=tvLayers(pic,positions,mini)
  let result=screens.under
  if(pic.mechanic==='olast'&&pic.now>=exitClock.cut+.39)return ''
@@ -1087,7 +1087,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  const compact=merge?bunch.filter(([ids])=>{
   const first=ids[0]
   return ids.every(i=>spanOf(positions[first],positions[i])<1e-6&&(!deltaMarks||
-   deltaMarks[i].length===deltaMarks[first].length&&deltaMarks[i].every((b,j)=>b.src===deltaMarks[first][j].src)))
+   deltaMarks[i].length===deltaMarks[first].length&&deltaMarks[i].every((b,j)=>b.src===deltaMarks[first][j].src&&b.left===deltaMarks[first][j].left)))
  }):[]
  if(merge&&pic.mechanic==='agun'&&pic.now>=152.7&&pic.now<169.9){
   for(const ids of arrowPairs(pic.k)){
@@ -1385,18 +1385,24 @@ const deltaWorldStart=worldStart.dworld,deltaVulnDuration=5
 const deltaMagicClear=deltaMonitor+deltaVulnDuration
 const deltaClear=Math.max(deltaMagicClear,deltaShare+deltaMarkDuration)
 const deltaWorldClear=deltaWorldStart+2+deltaVulnDuration
-function deltaEffects(pic){
+// Every debuff here counts down in seconds, as in the game. Logs: the marks last
+// seven, the vulnerability five and the patch one. The sheets leave it out.
+function deltaEffects(pic,mini=false){
  const {mechanic:id,now,k,v}=pic
  const effects=all.map(()=>[])
+ const timed=(tile,end)=>{
+  const left=Math.max(1,Math.ceil(end-now-1e-6))
+  return mini?tile:{...tile,left,label:tile.label+'　剩 '+left+' 秒'}
+ }
  const active=(start,duration)=>now>=start-1e-6&&now<start+duration-1e-6
  const cuts=id==='delta'?[61.2,64.9]:[deltaFirst(k),deltaSecond(k)]
- if(cuts.some(t=>active(t,patchDuration))){
-  for(const row of effects)row.push(statusTile(2530,2),statusTile(3516,2))
- }
+ const cut=cuts.find(t=>active(t,patchDuration))
+ if(cut)for(const row of effects)for(const n of [2530,3516])row.push(timed(statusTile(n,2),cut+patchDuration))
  if(id==='dworld'){
   for(const i of all){
-   if(active(i===2?deltaShield:i>=4?deltaMonitor:deltaShare,deltaMarkDuration))effects[i].push(statusTile(2534))
-   if(i>=4&&active(deltaMonitor,deltaVulnDuration))effects[i].push(statusTile(2941))
+   const from=i===2?deltaShield:i>=4?deltaMonitor:deltaShare
+   if(active(from,deltaMarkDuration))effects[i].push(timed(statusTile(2534),from+deltaMarkDuration))
+   if(i>=4&&active(deltaMonitor,deltaVulnDuration))effects[i].push(timed(statusTile(2941),deltaMagicClear))
   }
   // Freeze each pair at its own impact. Players move in after the last jump.
   for(let n=0;n<3;n++){
@@ -1405,7 +1411,7 @@ function deltaEffects(pic){
    const P=n?fightScripts.dworld.at(at,k,v).P:null
    for(const i of [0,1]){
     const target=n?worldHops(P,i,!!i)[n]:i
-    effects[target].push(statusTile(2941))
+    effects[target].push(timed(statusTile(2941),at+deltaVulnDuration))
    }
   }
  }
