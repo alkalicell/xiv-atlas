@@ -1207,7 +1207,8 @@ const bowHour=(k,v)=>[10,0,k===1?(v?5:7):v?11:9][bowCase]
 const hourWord=n=>(n||12)+' 點'+(n?'':'（正北）')
 const compassWord=a=>['北','東北','東','東南','南','西南','西','西北'][Math.round((a%360+360)%360/45)%8]
 const bowSpot=(k,v)=>pt(30*bowHour(k,v),222),shieldHour=3,shieldSpot=pt(30*shieldHour,220)
-const bowBait=k=>[0,k===1?-73:73]
+// On the line of M's target ring, south of him or, with Moogle, north.
+const bowBait=k=>[0,(k===1?-1:1)*5.01*unit]
 // Distance from the middle of the arrow, which is ten yalms wide.
 function bowGap(p,k,v){
  const from=bowSpot(k,v),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
@@ -1249,7 +1250,7 @@ function limitPlan(k,v){
   const bearing=t=>angleOf(offset(t,-q[0],-q[1]))
   return Math.abs((bearing(p)-bearing(tanks[i])+540)%360-180)>49
  })
- const middle=[0,-bowBait(k)[1]*.33]
+ const middle=[0,k===1?24:-24]
  let party=middle,best=clear(middle)?0:Infinity
  for(let r=.5;r<=9&&best===Infinity;r+=.5)for(let a=0;a<360;a+=15){
   const p=offset(middle,...pt(a,r*unit)),cost=r+Math.hypot(...p)/unit/50

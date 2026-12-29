@@ -43,7 +43,8 @@
    const moved=limitPlan(k,v).moved.length
    assert(stops.every(n=>n>1),'past the large crystal '+[k,v,bowCase])
    assert.equal(moved,[0,v||k===1?2:0,1][bowCase],'moved '+[k,v,bowCase])
-   assert(bowCase===1?Math.abs(P[2][0])>5*unit:Math.abs(P[2][0])<3*unit)
+   assert(bowCase===1?Math.abs(P[2][0])>5*unit:Math.abs(P[2][0])<3.5*unit)
+   for(const p of at('limit',87,k,v))assert(Math.abs(spanOf(p,O)-5.01*unit)<.01,'bait on the ring '+k)
    for(const i of [0,1]){
     const small=angleOf(P[i])/3.75-.5
     assert(Math.abs(small-Math.round(small))<1e-6,'crystal '+[k,v,bowCase,i])
