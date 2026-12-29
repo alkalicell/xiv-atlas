@@ -1214,6 +1214,7 @@ function bowGap(p,k){
 }
 // From the sword's corner towards the next large crystal on the rim. The tank
 // stops at the second small crystal short of it, or at the nearest one to that
+// (with Lily's west and east pull, MT at the fifth and ST at the third)
 // which the arrow misses, on either side of the large one. The rest step out of M's middle as little as
 // they can to a spot that the arrow and both cones miss.
 const bladeStop=n=>45-(n-.5)*360/smallCrystals
@@ -1241,7 +1242,8 @@ function limitPlan(k,v){
  const angles=mtWest?[n+180,n]:[n,n+180]
  const sources=angles.map(a=>pt(a,222))
  const stop=(a,n)=>pt(a+bladeStop(n)*(k===1&&!v?-1:1),193)
- const stops=angles.map(a=>[2,3,1,4,0,5,-1,6,-2,-3,-4].find(n=>bowGap(stop(a,n),k)>5.4))
+ const usual=mtWest?[5,3]:[2,2]
+ const stops=angles.map((a,i)=>[0,1,-1,2,-2,3,-3,4,-4,-5,-6].map(d=>usual[i]+d).find(n=>bowGap(stop(a,n),k)>5.4))
  const tanks=angles.map((a,i)=>stop(a,stops[i]))
  const clear=p=>bowGap(p,k)>5.6&&sources.every((q,i)=>{
   const bearing=t=>angleOf(offset(t,-q[0],-q[1]))
@@ -1253,12 +1255,12 @@ function limitPlan(k,v){
   const p=offset(middle,...pt(a,r*unit)),cost=r+Math.hypot(...p)/unit/50
   if(clear(p)&&cost<best){best=cost;party=p}
  }
- const plan={sources,tanks,angles,stops,party,aside:spanOf(party,middle)>unit,below:platesBelow(sources,tanks,party,bowSpot())}
+ const plan={sources,tanks,angles,stops,moved:[0,1].filter(i=>stops[i]!==usual[i]),party,aside:spanOf(party,middle)>unit,below:platesBelow(sources,tanks,party,bowSpot())}
  limitPlans.set(key,plan)
  return plan
 }
 function bowNote(k,v){
- const {stops,party,aside}=limitPlan(k,v),moved=[0,1].filter(i=>stops[i]!==2)
+ const {stops,moved,party,aside}=limitPlan(k,v)
  const place=n=>(n>0?'往回':'再過去')+'一兩三四五六'[n>0?n-1:-n]+'個小水晶'
  return '弓在 '+hourWord(bowHour())+'。'+
   (moved.length?moved.map(i=>roles[i]).join('、')+' 的定位在直線上，改停在大水晶'+place(stops[moved[0]])+'。':'直線不會掃到兩坦的定位。')+
