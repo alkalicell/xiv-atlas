@@ -1022,7 +1022,7 @@ function tankIcons(pic,positions){
   spread=ramp(now,end-1.25,end)
   const leave=id==='exa'?145.1:179.1
   spread*=1-ramp(now,leave,leave+.65)
- }else if(pic.groups?.some(([ids])=>ids.length===2&&ids.includes(0)&&ids.includes(1))&&
+ }else if(id!=='panto'&&pic.groups?.some(([ids])=>ids.length===2&&ids.includes(0)&&ids.includes(1))&&
           spanOf(positions[0],positions[1])<.01)spread=1
  if(!spread)return positions
  return positions.map(([x,y],i)=>{
@@ -1061,7 +1061,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   // inward, and let that offset run out along their own walk to the middle.
   for(const team of pantoTeams)for(const n of [1,2,3]){
    const i=team[n],[off,done]=pantoLeave(i)
-   if(!missileLeft(pic,i)||pic.now>=done)continue
+   if(!missileLeft(pic,i)||pic.now>=done||pantoRun(i)==='late')continue
    const [x,y]=positions[i],r=Math.hypot(x,y),near=Math.max(0,1-18*(1-ramp(pic.now,off,done))/r)
    positions=positions.map((p,j)=>j===i?[x*near,y*near]:p)
    bunch=bunch.map(([ids,label,c])=>{const rest=ids.filter(j=>j!==i);return rest.length<ids.length?[rest,rest.length+'人',c]:[ids,label,c]}).filter(([ids])=>ids.length>1)
@@ -1442,11 +1442,14 @@ const pantoTeams=[[1,0,6,2],[3,5,7,4]]
 // seconds. Each later pair is visible only after the previous one fires.
 const pantoFirst=71.3,pantoTurn=75.3
 const pantoStage=now=>now<pantoFirst-1e-6?0:now<pantoTurn-1e-6?1:2
-const pantoLock=n=>81.25+2*n
+// Two logs agree: a batch of puddles appears 0.45 s before each fan and goes off
+// 2.98 s later, 0.53 s after the next fan.
+const pantoLock=n=>80.85+2*n
+const pantoBurst=2.98
 const pantoLast=8
 // Two ways to use Sprint, shown on one pair each. D1 and D2 sprint before they
-// leave. H1 and D4 move with the stack and cast until two seconds are left, then
-// make one dash. They wait on its leading edge, so 15.3 yalms reach the front.
+// leave. H1 and D4 stay in the stack and cast until two seconds are left, then
+// make one dash towards the usual missile spot.
 const pantoRunner={4:'early',5:'early',2:'late',7:'late'}
 let pantoRuns=true
 const pantoRun=i=>pantoRuns?pantoRunner[i]:undefined
@@ -1455,16 +1458,15 @@ const sprintPace=1.3,sprintTime=10
 function sprintOn(pic,i){
  const run=pic.mechanic==='panto'&&pantoRun(i)
  if(!run)return false
- const age=pic.now-pantoMissile(i)+(run==='early'?4.2:2.1)
+ const age=pic.now-pantoMissile(i)+(run==='early'?4.5:2)
  return age>=0&&age<sprintTime
 }
 // Sprint sits on the lower-right corner, apart from the row of duty statuses.
 const sprintMark=()=>'<g data-sprint="true"><title>疾跑</title>'+sprite('reference/210101.png',9.25,-.5,statusWidth,statusWidth*4/3)+'</g>'
 // When the next owner parts from the stack, and when they reach their next stop.
-// The casters part by one step, on the walk everyone makes to dodge the fan.
 const pantoLeave=i=>{
  const hit=pantoMissile(i)
- return pantoRun(i)==='late'?[hit-3.9,hit-2.75]:[hit-3.9,hit-2.17]
+ return pantoRun(i)==='late'?[hit-2,hit]:[hit-4.36,hit-2.49]
 }
 function pantoCones(now,v,spin){
  if(!pantoStage(now))return ''
@@ -1503,7 +1505,12 @@ function pantoPositions(now,k,v,spin){
   const back=n=>edge(n,false),lead=n=>edge(n,true)
   const beat=Math.max(-2,Math.min(10,Math.floor((now-79.3)/2+1e-7)))
   const tick=79.3+beat*2
-  const rear=now<pantoTurn?null:walk(beat===-2?start(1):back(beat-1),back(beat),now,tick+.10)
+  // The stack steps on as soon as its puddles appear. The front has to wait
+  // for the fan ahead to go off.
+  const step=b=>b<0?79.4+2*b:pantoLock(b-1)+.1
+  let stride=-2
+  while(stride<10&&now>=step(stride+1)-1e-7)stride++
+  const rear=now<pantoTurn?null:walk(stride===-2?start(1):back(stride-1),back(stride),now,step(stride))
   team.forEach((i,l)=>{
    if(now<pantoTurn){
     // Read the numbers without preselecting clockwise or counterclockwise.
@@ -1518,16 +1525,20 @@ function pantoPositions(now,k,v,spin){
    const middle=place(30*n+120,4.6)
    if(run){
     // Radius 5.3 keeps the second puddle, radius 5, off the far side of the boss.
-    const near=place(30*n+32,5.3),wait=place(30*n+15,9.2)
-    const front=run==='early'?lead(n):place(30*n+127,9.3)
-    // D1 and D2 are melee: the ring is 12 yalms, so they never pass 15.
-    const out=run==='early'?place(30*n+98,14.6):place(30*n+86,17.6)
+    const near=place(30*n+32,5.3)
+    // The casters stand 1.9 yalms inside the stack, which shows both tiles. In
+    // two seconds a sprint covers 15.6 yalms of their line to the usual spot.
+    const lean=p=>p.map(z=>z*(1-1.9/11.65*ramp(now,hit-8.35,hit-7.35)))
+    const wait=place(30*n+6,9.75),line=spanOf(wait,lead(n))
+    const front=run==='early'?lead(n):between(wait,lead(n),15.5*unit/line)
+    // The ring is 12 yalms, so melee at 14.6 can still attack.
+    const out=place(30*n+98,14.6)
     const dash=(path,since)=>travel(path,(now-since)*sprintPace)
     const [off]=pantoLeave(i)
     if(age>.02&&l===3)p=dash([front,middle],hit+.02)
-    else if(age>.02&&age<4.1)p=now<hit+1.99?dash([front,out],hit+.02):dash([out,back(n+2)],hit+1.99)
-    else if(age<=.02&&now>=off)p=run==='late'?now<hit-2.03?walk(back(n-2),wait,now,off,hit-2.75):dash([wait,front],hit-2.03)
-     :now<hit-2.03?dash([back(n-2),back(n-1),near],off):dash([near,front],hit-2.03)
+    else if(age>.02&&age<2.65)p=now<hit+1.6?dash([front,out],hit+.02):dash([out,back(n+2)],hit+1.6)
+    else if(run==='late'){if(age<=.02)p=now<pantoLock(n-1)+.1?lean(rear):dash([wait,front],off)}
+    else if(age<=.02&&now>=off)p=now<pantoLock(n-1)+.02?dash([back(n-2),back(n-1),near],off):dash([near,front],pantoLock(n-1)+.02)
     P[i]=p
     return
    }
@@ -1542,10 +1553,10 @@ function pantoPositions(now,k,v,spin){
      :walk(inner,lead(n),now,pantoLock(n-1)+.09,pantoLock(n)-.04)
    }else if(age>.1&&l===3){
     p=travel([lead(n),middle],age-.10)
-   }else if(age>.1&&age<4.10){
+   }else if(age>.1&&age<3.65){
     const out=place(30*n+140,17.55)
     const turn=place(30*n+121,16.4)
-    p=age<1.21?walk(lead(n),out,age,.10):travel([out,turn,back(n+2)],age-1.21,2.86)
+    p=age<1.21?walk(lead(n),out,age,.10):travel([out,turn,back(n+2)],age-1.21,2.42)
    }
    P[i]=p
   })
@@ -1568,9 +1579,9 @@ function pantoFrame(s,f,k,v,spin){
  const drops=[]
  for(let m=-1;m<=pantoLast;m++){
   const lock=pantoLock(m),age=now-lock
-  if(age< -1e-6||age>=3.82)continue
+  if(age< -1e-6||age>=pantoBurst+.82)continue
   const pts=pantoPositions(lock,k,v,spin)
-  drops.push({n:m,pts,lock,burst:age>=3-1e-6,age,visible:age<2.66})
+  drops.push({n:m,pts,lock,burst:age>=pantoBurst-1e-6,age,visible:age<2.66})
  }
  const flame=Math.max(-3,Math.min(10,Math.ceil(time-1e-7)))
  const initial=fanSafe(v,k)
@@ -2537,7 +2548,7 @@ function picture(id,s,k,v,f,relayStill=false){
  for(const {n,pts,burst,age,visible} of drops){
   if(!burst&&!visible)continue
   const unique=new Map(pts.map(p=>[p.toString(),p]))
-  const delay=age-3
+  const delay=age-pantoBurst
   let art=''
   for(const p of unique.values()){
    if(!burst){

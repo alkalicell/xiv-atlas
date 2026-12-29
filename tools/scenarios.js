@@ -366,7 +366,7 @@ for(const runs of [false,true]){
   }
   for(let m=-1;m<=pantoLast;m++){
    const drops=at(pantoLock(m))
-   at(pantoLock(m)+3).forEach((p,i)=>assert(drops.every(q=>spanOf(p,q)>5.05*unit),'puddle '+m+' '+roles[i]))
+   at(pantoLock(m)+pantoBurst).forEach((p,i)=>assert(drops.every(q=>spanOf(p,q)>5.05*unit),'puddle '+m+' '+roles[i]))
   }
   for(const r of [0,1,2,3]){
    const P=at(81.3+6*r)
@@ -404,17 +404,20 @@ for(const runs of [false,true]){
 }
 // The sprinting melee never leave attack range: 3 yalms outside the ring.
 for(let now=pantoTurn;now<102.8;now+=.05)for(const i of [4,5])assert(Math.hypot(...pantoPositions(now,0,0,1)[i])<=15*unit,'melee '+now)
-// The casters stay by the stack until two seconds are left, then dash once, in
-// a straight line, and drop both the puddle and the missile ahead of the party.
+// The casters stay in the stack until two seconds are left, then dash once along
+// the line to the usual missile spot, past the boss before the puddle appears.
 for(const i of [2,7]){
- const at=now=>pantoPositions(now,0,0,1),hit=pantoMissile(i),mates=pantoTeams.find(team=>team.includes(i))
- const from=at(hit-2.05)[i],to=at(hit-.05)[i],stack=at(hit-2.05)[mates[0]]
- for(let now=hit-6;now<hit-2.04;now+=.1)assert(spanOf(at(now)[i],at(now)[mates[0]])<3*unit,'stays '+roles[i]+' '+(hit-now))
- for(let now=hit-2.7;now<hit-2.04;now+=.1)assert(spanOf(at(now)[i],from)<.01,'waits '+roles[i])
- for(let now=hit-2;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now)[i])+spanOf(at(now)[i],to)-spanOf(from,to))<.01,'straight '+roles[i])
- assert.deepEqual(at(hit)[i],to)
- assert(spanOf(to,stack)>15*unit,'front '+roles[i])
+ const at=(now,runs=true)=>{pantoRuns=runs;const P=pantoPositions(now,0,0,1);pantoRuns=true;return P}
+ const hit=pantoMissile(i),mates=pantoTeams.find(team=>team.includes(i))
+ const from=at(hit-2)[i],to=at(hit-.01)[i],usual=at(hit-.01,false)[i]
+ for(let now=hit-6;now<hit-2.36;now+=.1)assert(spanOf(at(now)[i],at(now)[mates[0]])<2*unit,'stays '+roles[i]+' '+(hit-now))
+ for(let now=hit-2.3;now<hit-2;now+=.1)assert(spanOf(at(now)[i],from)<.01,'waits '+roles[i])
+ for(let now=hit-2;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now)[i])+spanOf(at(now)[i],usual)-spanOf(from,usual))<.01,'straight '+roles[i])
+ assert(spanOf(from,to)>15*unit&&spanOf(from,at(pantoLock((hit-81.3)/2))[i])>12*unit)
 }
+// Puddles against the logs: 0.45 s before the fan, gone off 2.98 s later.
+for(const [n,at] of [[-1,78.85],[0,80.85],[8,96.85]])assert(Math.abs(pantoLock(n)-at)<.01)
+assert.equal(pantoBurst,2.98)
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-1},i)),[true,true,true,true])
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-3},i)),[true,true,false,false])
 // The owner lies over the stack at one small offset and moves as they really do,
@@ -427,7 +430,7 @@ for(const team of pantoTeams)for(const n of [1,2,3]){
   return {drawn:[+m[1],+m[2]],real:pic.P[team[n]]}
  }
  const off=pantoLock(3*n-2)+.09
- for(let now=73.32+6*n;now<off;now+=.05){const s=spot(now);assert(Math.abs(spanOf(s.drawn,s.real)-18)<.01,'offset '+now)}
+ for(let now=73.32+6*n;now<off;now+=.05){const s=spot(now);assert(Math.abs(spanOf(s.drawn,s.real)-(pantoRun(team[n])==='late'?0:18))<.01,'offset '+now)}
  let last=spot(73.32+6*n)
  for(let now=73.37+6*n;now<81.3+6*n;now+=.05){
   const s=spot(now),slip=[0,1].map(a=>s.drawn[a]-last.drawn[a]-s.real[a]+last.real[a])

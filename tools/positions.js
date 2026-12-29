@@ -53,7 +53,9 @@
     const P=at('panto',t,k,v)
     for(const team of [[1,0,6,2],[3,5,7,4]]){
      assert.equal(members(P,team[j],5),1)
-     assert(same(P,team.filter((_,n)=>n!==j)))
+     // The next caster leans 1.9 yalms in, on the same bearing, still in the beam.
+     const [first,...rest]=team.filter((_,n)=>n!==j)
+     for(const i of rest)assert(spanOf(P[i],P[first])<2*unit&&Math.abs(P[i][0]*P[first][1]-P[i][1]*P[first][0])<1e-3)
     }
    }
   }

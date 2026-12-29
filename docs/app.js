@@ -650,7 +650,7 @@ function sprintNotes(){
  const who=run=>all.filter(i=>pantoRunner[i]===run).map(i=>roles[i]).join('、')
  return '<h3 class="how">'+icon('zap')+'疾跑走位</h3>'+
  '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。導彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放導彈，約 2 秒後在人群外側放下一圈，再回人群。外側那一圈放在目標圈外 3 公尺內，近戰全程都打得到王。4 號放完導彈後沒有別的事，直接回場中。</p>'+
- '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。導彈剩 2 秒、腳下的黃圈一出現就開疾跑，直接衝到前方，把下一個黃圈和導彈一起放在那裡。中途不停留。站在人群前緣等，跑的距離比較短。</p>'
+ '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。腳下的黃圈出現後，導彈剩 2 秒時開疾跑，直線往前方的導彈位衝，把下一個黃圈和導彈都放在前面。中途不停留。</p>'
 }
 
 function refresh(){
@@ -1212,7 +1212,7 @@ function openModal(type,id,phase=item.p){
  ${link(doc(item.p,item.id),'本階段逐步圖解')}${link('https://ffxiv.tuufless.com/elemental/top/','完整巨集與地標')}${link('https://ffxiv.tuufless.com/elemental/top/mitigation/','減傷範例')}
  <p>以 Elemental 公開解法為準。共通機制、時間限制與技能判定參照分段說明。未指定的職業與標記分配以示例呈現。</p>
  ${section().id==='sigma'?'<h3>Σ 塔尖與 M</h3><p>塔尖朝 M 或正對面。右下角可直接選中線、遠線、M 與塔尖。切換到不同軸線時，前段的手臂與散開也一起旋轉，地標維持原位。</p>'+link(doc(5,'sigma'),'Tuufless・擊退塔第 5 步')+link('https://www.icy-veins.com/ffxiv/the-omega-protocol-ultimate-phase-5-guide-sigma','Icy Veins・塔尖方向')+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=1153','莫古力・M 在 1，遠線塔尖在 3')+link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1&t=124','日服忍者・M 與中線塔尖同在 3'):''}
- ${item.id==='panto'?'<h3>全能之主的判定</h3><p>王面向 A 時，兩個扇形中心相隔 180°，起始軸每 30° 一種。先分組，第二對出現才判斷轉向。圖解採前導彈、後分攤。導彈與光束同時結算，戰鬥時間軸約為 81.3、87.3、93.3、99.3 秒。腳下圈各自鎖定，約 3 秒後在原地爆炸。動畫將轉向與交接分段示範。</p>'+link('https://ffxiv.tuufless.com/images/ultimates/top/01/pantokrator.gif','分步動圖')+link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','戰鬥時間軸'):''}
+ ${item.id==='panto'?'<h3>全能之主的判定</h3><p>王面向 A 時，兩個扇形中心相隔 180°，起始軸每 30° 一種。先分組，第二對出現才判斷轉向。圖解採前導彈、後分攤。導彈與光束同時結算，戰鬥時間軸約為 81.3、87.3、93.3、99.3 秒。腳下圈比每次火扇早約 0.45 秒出現並鎖定，約 3 秒後在原地爆炸，也就是下一次火扇之後約 0.5 秒。動畫將轉向與交接分段示範。</p>'+link('https://ffxiv.tuufless.com/images/ultimates/top/01/pantokrator.gif','分步動圖')+link('https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.txt','戰鬥時間軸'):''}
  <h3>日服野團影片能確認哪些做法</h3>
  <p>日服合集作者只錄到 P5，說明 Σ 除塔外採りょんめ，沒有交代塔的排法。P2 在南引弓符合主文。另一支忍者通關片在兩次波動炮往南 C 集合。這些做法相符，影片沒有附同場招募或完整巨集，無法認定整場都採 Lily Doll。</p>
  ${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=222','合集 03:42　南引弓')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1&t=431','忍者 07:11　第一次分攤')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1&t=466','忍者 07:46　第二次分攤')}
