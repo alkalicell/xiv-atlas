@@ -649,7 +649,7 @@ function sigmaChoices(){
 function sprintNotes(){
  const who=run=>all.filter(i=>pantoRunner[i]===run).map(i=>roles[i]).join('、')
  return '<h3 class="how">'+icon('zap')+'疾跑走位</h3>'+
- '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。導彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放導彈，約 2 秒後在人群外側放下一圈，再回人群。外側那一圈放在目標圈外 3 公尺內，近戰全程都打得到王。4 號放完導彈就留在原地繼續打。</p>'+
+ '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。導彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放導彈，約 2 秒後在人群外側放下一圈，再回人群。外側那一圈放在目標圈外 3 公尺內，近戰全程都打得到王。4 號放完導彈後沒有別的事，直接回場中。</p>'+
  '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。導彈剩 2 秒、腳下的黃圈一出現就開疾跑，直接衝到前方，把下一個黃圈和導彈一起放在那裡。中途不停留。站在人群前緣等，跑的距離比較短。</p>'
 }
 
@@ -765,7 +765,7 @@ function moments(id,step,variant){
   events.push([pantoLock(n-1)+.02,step===1?'第一批地火':'內圈放圈'])
   if(n<=pantoLast)events.push([pantoLock(n)+.02,'前方放圈'])
   events.push([impact+.035,'導彈＋光束'],[pantoLock(n-1)+3.19,step===4?'最後地火':'地火爆炸'])
-  if(step===4)events.push([impact+1.57,'4 號留前方'])
+  if(step===4)events.push([impact+1.57,'4 號回場中'])
   return events.map(([tm,label])=>[poseAt(id,step,tm),label])
  }
  if(id==='exa'&&step<=1||id==='dive'&&!step){

@@ -393,6 +393,15 @@ for(let now=69.4;now<100;now+=.25){
  assert.equal((drawn.match(/data-sprint=/g)||[]).length,alone,'sprint '+now)
  assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-sprint'))
 }
+// After the fourth missile nothing is left to place, so its owners walk in.
+for(const runs of [false,true]){
+ pantoRuns=runs
+ for(const team of pantoTeams){
+  const far=now=>Math.hypot(...pantoPositions(now,0,0,1)[team[3]])/unit
+  for(let now=99.35;now<102.7;now+=.05)assert(far(now+.05)<=far(now)+1e-6,'walks in '+now)
+  assert(far(101)<5&&far(102.7)<5)
+ }
+}
 // The sprinting melee never leave attack range: 3 yalms outside the ring.
 for(let now=pantoTurn;now<102.8;now+=.05)for(const i of [4,5])assert(Math.hypot(...pantoPositions(now,0,0,1)[i])<=15*unit,'melee '+now)
 // The casters stay by the stack until two seconds are left, then dash once, in

@@ -1513,6 +1513,9 @@ function pantoPositions(now,k,v,spin){
    const n=3*l,hit=81.3+2*n,age=now-hit
    let p=rear
    const run=pantoRun(i)
+   // Nothing follows the fourth missile: straight back to the middle, in the
+   // centre of the opening the last fan leaves.
+   const middle=place(30*n+120,4.6)
    if(run){
     // Radius 5.3 keeps the second puddle, radius 5, off the far side of the boss.
     const near=place(30*n+32,5.3),wait=place(30*n+15,9.2)
@@ -1521,7 +1524,7 @@ function pantoPositions(now,k,v,spin){
     const out=run==='early'?place(30*n+98,14.6):place(30*n+86,17.6)
     const dash=(path,since)=>travel(path,(now-since)*sprintPace)
     const [off]=pantoLeave(i)
-    if(age>.02&&l===3)p=run==='early'?front:dash([front,place(30*n+160,16),place(30*n+172,17.8)],hit+.02)
+    if(age>.02&&l===3)p=dash([front,middle],hit+.02)
     else if(age>.02&&age<4.1)p=now<hit+1.99?dash([front,out],hit+.02):dash([out,back(n+2)],hit+1.99)
     else if(age<=.02&&now>=off)p=run==='late'?now<hit-2.03?walk(back(n-2),wait,now,off,hit-2.75):dash([wait,front],hit-2.03)
      :now<hit-2.03?dash([back(n-2),back(n-1),near],off):dash([near,front],hit-2.03)
@@ -1538,8 +1541,7 @@ function pantoPositions(now,k,v,spin){
      ?walk(back(n-2),inner,now,pantoLock(n-2)+.09,pantoLock(n-1)-.04)
      :walk(inner,lead(n),now,pantoLock(n-1)+.09,pantoLock(n)-.04)
    }else if(age>.1&&l===3){
-    // No return on the fourth missile. Stay ahead through the last fan.
-    p=travel([lead(n),place(30*n+160,16),place(30*n+172,17.8)],age-.10)
+    p=travel([lead(n),middle],age-.10)
    }else if(age>.1&&age<4.10){
     const out=place(30*n+140,17.55)
     const turn=place(30*n+121,16.4)
