@@ -122,12 +122,12 @@
     assert(!art.includes('2人'))
     for(const i of all){
      const marks=playerMarks(pic,i,orderMarks('arms',k).find(m=>m.i===i))
-     assert.equal(marks.includes(statusSrc(3426)),[1,2].includes(i)&&t<27.3)
+     assert.equal(marks.includes(statusSrc(3426)),[1,2].includes(i)&&t<28.4)
      assert.equal(marks.includes(statusSrc(3425)),[3,5,6,7].includes(i)&&t<28.4)
     }
    }
   }
-  for(const [i,partner] of [[2,0],[1,4]])assert.deepEqual(nearby(at('arms',27.3,k),i,6),[partner])
+  for(const [i,partner] of [[2,0],[1,4]])assert.deepEqual(nearby(at('arms',28.4,k),i,6),[partner])
   for(const i of [3,5,6,7])assert.equal(members(at('arms',28.4,k),i,6),1)
   // Enter Hello World at clock spots before seeing colours, including
   // the transition from the fists. Test the ring with an off-axis MT too.

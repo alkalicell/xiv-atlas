@@ -305,7 +305,10 @@ for(const [id,times] of Object.entries(normalSwings)){
 }
 // Raid-wide damage gives every token that same effect.
 {
- const raids=[['party',47.7],['limit',109.7],['limit',120.3],['hw',41.3],['hw',150.1],['blue',22.1],['rings',61.6],['ray',40],['sigma',121.7],['stower',156.4],['omega',210.7],['olast',exitClock.push],['memory',67.8],['magic',266.7],['magic',282.8]]
+ const raids=[['party',47.7],['limit',109.7],['limit',120.3],['hw',41.3],['hw',150.1],['blue',22.1],['rings',61.6],['ray',40],['sigma',121.7],['stower',156.4],['omega',210.7],['olast',exitClock.push],['memory',67.8],['magic',266.7],['magic',282.8],
+  // Split into stacks, spreads or lasers, but everyone is hit at once.
+  ['panto',81.3],['panto',87.3],['panto',93.3],['panto',99.3],['arms',28.4],['knock',59.1],['hw',65.4],['hw',86.4],['hw',107.5],['hw',128.8],['tv',171.5],['blue',27],['rings',37.3],['rings',47.6],
+  ['sigma',144],['arrow',99.3],['exa',144.3],['agun',178.2],['dive',212.4],['meteor',254.7]]
  for(const k of [0,1,2])for(const [id,t] of raids){
   const pic=fightScripts[id].at(t+.1,k),drawn=drawPartyMembers(pic,pic.P,true)
   assert(raidHits(pic).length,id+' '+t)

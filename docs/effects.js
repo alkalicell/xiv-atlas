@@ -190,11 +190,11 @@ function drawStatus(id,s,k,v,f,pic){
   }
   show([now<62.2?'分攤後回場中':now<67.68?'MT 拉 M 回中・F 原地':now<77.4?'M 與 F 重合':'全員引弓','雙坦截線','弓箭與扇形',now<106.7?'兩坦引盾':roles[shieldTank]+' 中盾',roles[shieldTank]+' 繞外・'+roles[1-shieldTank]+' 回中','宇宙記憶',p2Kill[p2Target(now)]||'雙體已擊破'][s],0,'yellow')
  }else if(id==='arms'){
-  if(now<violetHit-1e-6)show('紫圈 × 4',3425,'violet')
-  if(now<whiteHit-1e-6){
+  if(now<sniperHit-1e-6){
+   show('紫圈 × 4',3425,'violet')
    show('白圈 × 2',3426,'silver')
    show(k===1&&now<armMove?now<armMark?'確認狀態':'各自標記':'無點名 × 2',0,'silver')
-  }else show(now<violetHit?'白圈分攤':now<28.9?'紫圈散開':'第二批拳頭',0,'silver')
+  }else show(now<28.9?'白圈分攤・紫圈單吃':'第二批拳頭',0,'silver')
  }else if(id==='hw'||id==='delta'||id==='dworld'&&s<3){
   const hw=id==='hw'
   for(const [list,label,color,ready,active] of [[nearCode,'紅綠','local',hw?3503:3440,3529],[blueCode,'藍線','remote',hw?3441:3504,3530]]){
@@ -411,8 +411,8 @@ function damage34(pic,add,preview){
  const {mechanic:id,now,k,v}=pic
  switch(id){
  case 'arms':
-  add(whiteHit,'狙擊式大功率波動炮','白圈＋無標（兩人分攤）',violetHit-whiteHit)
-  add(violetHit,'狙擊式波動炮','紫圈')
+  add(sniperHit,'狙擊式大功率波動炮','白圈＋無標（兩人分攤）')
+  add(sniperHit,'狙擊式波動炮','紫圈')
   break
  case 'hw':{
   add(41.3,'你好，世界','全體')

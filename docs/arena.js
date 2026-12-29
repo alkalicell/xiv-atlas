@@ -669,7 +669,7 @@ function playerMarks(pic,i,rank,extra=[]){
    const zero=pic.k===0?i>=6:i===2||i===3
    if(!zero)icons.push(statusTile(3444))
   }
-  const active=id!=='arms'||pic.now>=armSignAt(i)&&pic.now<(effect===3425?violetHit:whiteHit)+.36
+  const active=id!=='arms'||pic.now>=armSignAt(i)&&pic.now<sniperHit+.36
   if(key&&active&&(!early||pic.now>=122.2+.32*(+key[1]-1))){
    const tight=id==='arms'&&i===3?1-ramp(pic.now,armMove,armMove+.7):0
    if(early){
@@ -872,10 +872,19 @@ function hitBurst(p,u,who){
  }
 }
 // Raid-wide damage lands on all eight at once. Players sharing one token share
-// the effect, and the sparks go over every token.
-const raidHits=pic=>damageRows(pic).filter(e=>e.target.startsWith('全體')&&pic.now<e.at+hitTime-1e-6)
+// the effect, and the sparks go over every token. Still pictures leave out the
+// split hits below, whose own areas already show who is hit.
+// These split the party into stacks, spreads or lasers, yet all eight are hit at
+// the same moment. One listed skill stands for the whole set.
+const splitRaids={
+ panto:'跟蹤導彈P',knock:'聚光燈',arms:'狙擊式波動炮',hw:'嚴重錯誤：上溢',tv:'探測式波動炮',blue:'波動炮（左）',rings:'波動炮（左）',
+ sigma:'波動炮',stower:'波動炮',arrow:'宇宙龍炎（近）',dive:'宇宙龍炎（近）',
+ exa:'波動炮（前排）',agun:'波動炮（前排）',meteor:'宇宙流星（核爆）'
+}
+const raidHits=(pic,mini)=>damageRows(pic).filter(e=>pic.now<e.at+hitTime-1e-6&&
+ (e.target.startsWith('全體')||!mini&&splitRaids[pic.mechanic]&&e.skill.startsWith(splitRaids[pic.mechanic])))
 function raidFeedback(pic,positions,mini){
- const last=raidHits(pic).at(-1)
+ const last=raidHits(pic,mini).at(-1)
  if(!last)return ''
  const u=mini?.23:ramp(pic.now-last.at,0,hitTime),spots=new Map()
  positions.forEach((p,i)=>{
@@ -1276,7 +1285,7 @@ const armDeal=[
  [5,3425,'a1','西'],[6,3425,'a2','西南'],[7,3425,'a3','東南'],[3,3425,'a4','東'],
  [2,3426,'b1','西北'],[1,3426,'b2','東北'],[0,0,'s1','西北'],[4,0,'s2','東北']
 ].map(([i,effect,key,note])=>Object.freeze({i,effect,key,note}))
-const armStart=9.3,armMark=10.06,armMove=11.15,whiteHit=27.3,violetHit=28.4
+const armStart=9.3,armMark=10.06,armMove=11.15,sniperHit=28.4
 const armSignAt=i=>armMark+[.27,.14,.04,.37,.46,0,.17,.32][i]
 function armsFrame(now,k){
  // Example with the first fists at NE, S and NW. Stay beyond the
@@ -2686,8 +2695,7 @@ function picture(id,s,k,v,f,relayStill=false){
  const purples=armDeal.filter(m=>m.effect===3425).map(m=>m.i)
  const beats=[14.3,16.4,18.4,20.4,22.4,24.5,26.6,28.7]
  P=armsFrame(now,k)
- if(now<whiteHit-1e-6)mark(whites,'白')
- if(now<violetHit-1e-6)mark(purples,'紫','#d2a3ff')
+ if(now<sniperHit-1e-6){mark(whites,'白');mark(purples,'紫','#d2a3ff')}
  beats.forEach((t,i)=>{if(pulse(t,.53))fx+=circle(O,(3+6*(i%4))*unit,red,6*unit,'none',.38)})
  for(const j of [0,1]){
   const det=[26.4,28.9][j]
@@ -2696,8 +2704,8 @@ function picture(id,s,k,v,f,relayStill=false){
    if(now>=det-2)fx+=circle(p,11*unit,j?red:gold,2,j?red:gold,now>=det?.34:.13)
   }
  }
- if(pulse(whiteHit,.64))for(const i of whites)fx+=halo(armsFrame(whiteHit,k)[i],6*unit,gold)
- if(pulse(violetHit,.65))for(const i of purples)fx+=halo(armsFrame(violetHit,k)[i],6*unit,purple)
+ // Combat logs show the shared and single shots landing in the same instant.
+ if(pulse(sniperHit,.65))for(const m of armDeal)if(m.effect)fx+=halo(armsFrame(sniperHit,k)[m.i],6*unit,m.effect===3426?gold:purple)
  break}
  case 'hw':{
  const h=hwState(k,now),{n,last,appear,active,tower:T,near,far,expiry,contact,towers,pairs,colours}=h
