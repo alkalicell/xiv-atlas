@@ -42,7 +42,7 @@ function build(k){
  let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]
  const tvExample=w=>w===1?tvDefault|sideBit:tvDefault&~sideBit
- const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+'&v='+v+'&mode=0&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&priority=htdh':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
+ const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+'&v='+v+'&mode=0&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
  const phase=p=>{
   if(part===p)return
   part=p
@@ -52,10 +52,10 @@ function build(k){
  const capture=(id,s,v,f,w)=>{
   sigmaCross=id==='sworld'?w:0
   weapon=id==='tv'?0:w
-  jpMonitorOrder=id==='tv'&&w===3?'htdh':'tdh'
-  tvLeft=id==='tv'&&w&&w!==3?tvExample(w):tvDefault
+  jpMonitorOrder='tdh'
+  tvLeft=id==='tv'&&w?tvExample(w):tvDefault
   const pic=scenePose(id,s,k,v,f)
-  if(id==='tv'&&w&&w!==3)pic.onlyScreen=2
+  if(id==='tv'&&w)pic.onlyScreen=2
   return id==='oworld'?monitorUp(pic):pic
  }
  const rayRow=(id,emit=row)=>{
@@ -201,18 +201,13 @@ function build(k){
  row('hw',[hwShot('一起往場中，等易傷消失',lastHW.clear-.06),hwShot('從內側向兩邊拉斷藍線',lastHW.remote.hit+.11)],[
   '分攤後藍線一起往中央，易傷消失後向兩側拉斷，避開分攤塔主和舊毒。',
   '全員集合補血，確認有溢位免疫抵消嚴重錯誤的大圈。'],'Hello, World　結束',true)
- const tvShot=(caption,sec,v=0,w=0)=>still34('tv',caption,sec,v,w)
+ const tvShot=(caption,sec,v=0,w=0)=>still34('tv',(lily?'TDH 法・':'')+caption,sec,v,w)
  const tvLine=tvProfile(k,0),tvNames=list=>list.map(i=>roles[i]).join(' → ')
- if(lily)row('tv',[tvShot('TDH・王照東',170.05),tvShot('HTDH・王照東',170.05,0,3)],[
-  'TDH　MT ＞ ST ＞ D1 ＞ D2 ＞ D3 ＞ D4 ＞ H1 ＞ H2',
-  'HTDH　H1 ＞ MT ＞ ST ＞ D1 ＞ D2 ＞ D3 ＞ D4 ＞ H2',
-  '有小電視和無點名各自排序。本例 TDH 為 MT、D1、H1，HTDH 為 H1、MT、D1。'
- ],'探測式波動砲　アスト式順位')
- else row('tv',[tvShot(k===1?'場標 4 往 3 排':'由北往南排',162.8),tvShot('王照東・看兩組順位',170.05)],[
-  '排隊　'+tvNames(tvLine.order),
+ row('tv',[tvShot(k===1?'場標 4 往 3 排':'由北往南排',162.8),tvShot('王照東・看兩組順位',170.05)],[
+  (lily?'TDH 法排隊　':'排隊　')+tvNames(tvLine.order),
   '有小電視和無點名各自從 1 開始數。'+(k===1?'不用手標。':''),
-  '小電視　'+tvNames(tvLine.marked)+'　　無點名　'+tvNames(tvLine.free)],'探測式波動砲　排隊',false)
- row('tv',[tvShot(lily?'TDH・王照東':'王照東',170.8),tvShot(lily?'TDH・王照西':'王照西',170.8,1)],
+  '小電視　'+tvNames(tvLine.marked)+'　　無點名　'+tvNames(tvLine.free)],lily?'探測式波動砲　TDH 法，另有 HTDH':'探測式波動砲　排隊',false)
+ row('tv',[tvShot('王照東',170.8),tvShot('王照西',170.8,1)],
   k===1?['小電視 2、3 固定西側 D 點上下。無點名 2、3 固定東側，2 踩王圈、3 貼邊。',
    '王照東選無點名 2、3，照西選小電視 2、3。小電視 1 貼北側場邊照另一組。',
    '無點名 1、4、5 偏安全側。1、4 踩王圈，5 貼南側場邊。']:
