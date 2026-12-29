@@ -165,7 +165,7 @@
   for(const [id,t] of [['limit',116],['limit',121.4],['limit',122.3],['ray',39],['memory',60],['memory',66]]){
    const pic=fightScripts[id].at(t,k)
    drawStatus(id,pic.step,k,0,timeMap(id,t,true)-pic.step,pic)
-   const hud=svgStub['#hud'].innerHTML
+   const hud=svgStub['#hud'].innerHTML+stageNote.say
    assert(!/團減|團滅|全隊減傷/.test(pic.art+hud))
    if(t===121.4)assert(hud.includes('優先擊殺 M'))
    if(t===122.3)assert(hud.includes('擊殺 F'))
@@ -308,12 +308,21 @@
    for(const team of [left,right])assert(same(P,team)&&team.filter(i=>targets.includes(i)).length===1)
    assert(P[left[0]][0]<0&&P[right[0]][0]>0)
   }
-  // P5. Check the real contact, not just a timer, and both turret layouts.
+  // P5. Check the real distance, not just a timer, and both turret layouts.
   const [a,b]=k===2?[6,7]:[4,5]
   for(const d of [-.01,.01]){
    const pic=fightScripts.dworld.at(deltaSecond(k)+d,k)
-   assert.equal(spanOf(pic.P[a],pic.P[b])>2*unit,d<0)
+   assert.equal(spanOf(pic.P[a],pic.P[b])>hwRange*unit,d<0)
    assert.equal(pic.bonds.length,d<0?1:0)
+  }
+  // Neither near pair may come within range before its own break.
+  for(const [pair,cut] of [[k===2?[4,5]:[6,7],deltaFirst(k)],[[a,b],deltaSecond(k)]]){
+   for(let t=74.7;t<cut-.01;t+=.05){
+    const {P}=fightScripts.dworld.at(t,k)
+    assert(spanOf(P[pair[0]],P[pair[1]])>hwRange*unit,'near tether '+k+' '+t)
+   }
+   const {P}=fightScripts.dworld.at(cut+.02,k)
+   assert(spanOf(P[pair[0]],P[pair[1]])>8*unit,'breaks at range')
   }
   assert.equal(tetherPrompt('dworld',k,94.05).join(' ').includes('2 秒'),k===2)
   assert(!tetherPrompt('hw',k,hwEvents(0).far+patchDuration+.05).join(' ').includes('線剩約 2 秒'))

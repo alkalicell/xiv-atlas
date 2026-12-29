@@ -44,6 +44,9 @@ h1{font-size:1.48rem;font-weight:750;letter-spacing:.09em}
 #stage{isolation:isolate;position:relative;flex:auto;min-height:clamp(425px,34vw,552px);background:#0b1321;overflow:hidden}
 #drawing{position:absolute;inset:1.5% 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #field{height:100%;width:100%;overflow:visible;max-height:620px}
+svg:has([data-eye]){overflow:visible}
+/* Enlarged, the labels of Delta need to stay clear of the eye above the map. */
+#stage[data-group="delta"]{--eye:30px}
 .stageTitle{position:absolute;top:20px;left:23px;pointer-events:none;max-width:30%;z-index:2;text-shadow:0 2px 5px #060e1f}
 .stageTitle h2{font-size:1.42rem;letter-spacing:.045em}
 #transport #fullscreen{position:relative;flex:none;background:#132034cc;border:1px solid #314055;color:#c2d4e7;width:36px;height:36px;border-radius:8px}
@@ -677,27 +680,22 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 @media(max-width:680px){html[data-skills]:not([data-skills=zh]) #mechs button{white-space:nowrap}}
 
 .head .tools #posters{margin:0;width:auto}
-#runAll{margin-left:auto;white-space:nowrap;color:var(--cyan);font-size:.92rem;font-variant-numeric:tabular-nums}
-#runAll .ico{width:16px;height:16px}
-#runAll[aria-pressed=true]{color:#f5c47e}
 #runBar :is(#autoNext,#damageToggle){border:0;padding:4px 2px;background:none;color:#ced7e6;white-space:nowrap;letter-spacing:0;gap:8px}
-#runBar :is(#autoNext,#damageToggle) i{display:inline-block;position:relative;width:32px;height:18px;background:#34445b;box-shadow:inset 0 0 0 1px #51637b;border-radius:18px;flex:none}
-:is(#autoNext,#damageToggle) i:before{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#c9d6e5;border-radius:50%;transition:transform .15s}
-#runBar :is(#autoNext,#damageToggle)[aria-pressed=true] i{background:#62dfec;box-shadow:none}
-:is(#autoNext,#damageToggle)[aria-pressed=true] i:before{transform:translateX(14px);background:#052136}
-#runBar :is(#autoNext,#damageToggle)[aria-pressed=true],#runBar :is(#autoNext,#damageToggle):not(:disabled):hover{color:#94efff}
+#runBar #damageToggle i{display:inline-block;position:relative;width:32px;height:18px;background:#34445b;box-shadow:inset 0 0 0 1px #51637b;border-radius:18px;flex:none}
+#damageToggle i:before{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;background:#c9d6e5;border-radius:50%;transition:transform .15s}
+#runBar #damageToggle[aria-pressed=true] i{background:#62dfec;box-shadow:none}
+#damageToggle[aria-pressed=true] i:before{transform:translateX(14px);background:#052136}
+#runBar #autoNext.on,#runBar #damageToggle[aria-pressed=true],#runBar :is(#autoNext,#damageToggle):not(:disabled):hover{color:#94efff}
 .numPair>span{gap:0}
 .numPair .rankCmp{color:#7edcea;font:600 .9rem/1 Arial,sans-serif;flex:none}
 @container(max-width:340px){#runBar :is(#autoNext,#damageToggle){gap:5px}}
 @media(min-width:941px) and (max-width:1150px){.head .tools{gap:15px}.head .tools>button{font-size:.87rem}.head .mode button{padding-inline:10px}.head>.skillSwitch>span{display:none}}
 @media(min-width:681px) and (max-width:830px){.head h1{font-size:1.08rem}.head .tools{gap:8px}.head .mode button{padding-inline:8px}.head .tools #posters .ico,.head .mode .ico{display:none}}
 @media(max-width:680px){
- #runAll{font-size:.84rem;padding:0 4px;gap:5px}
- #runAll .ico{width:14px}
  .head .mode{justify-self:end}
  .head .tools #posters{padding-inline:2px}
 }
-@media(max-width:380px){#runAll .ico{display:none}.head>.tools{gap:6px 0}.head .skillSwitch>span{display:none}}
+@media(max-width:380px){.head>.tools{gap:6px 0}.head .skillSwitch>span{display:none}}
 
 
 /* The case options are one button right of the play button, at every size.
@@ -1067,18 +1065,17 @@ main.wrap{overflow-anchor:none}
  position:absolute;z-index:3;right:14px;bottom:9px;margin:0;max-width:calc(100% - 78px);pointer-events:none;
  color:#e6f1fb;font-weight:650;font-size:clamp(.88rem,3.2cqw,1.08rem);line-height:1.35;text-align:right;text-wrap:balance;overflow-wrap:anywhere
 }
+#stageStep span{display:inline-block;max-width:100%}
 #stageStep .effectIcon{width:18px;height:24px;object-fit:contain;vertical-align:middle;margin:-2px 3px 0 0}
+/* room.css holds the height for each mechanic: the most its labels ever need,
+   so the map stays put while it plays. tools/room.cjs measures it. */
 #board #stage .stageTop{
- --hit-h:30px;--cue-h:100px;
- display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-rows:minmax(0,1fr);
- height:max(var(--cue-h),calc(46px + var(--hit-h) * var(--hit-rows)));
+ position:relative;z-index:2;pointer-events:none;
+ display:grid;grid-template-columns:minmax(0,1fr) fit-content(42%);grid-template-rows:minmax(0,1fr);
+ height:var(--room);
  padding:10px 14px 0;gap:12px;align-items:stretch;flex:none
 }
-#board #stage[data-rows="3"] .stageTop{--cue-h:148px}
-#board #stage[data-rows="4"] .stageTop{--cue-h:138px}
-#board #stage[data-group="all"] .stageTop{--cue-h:152px}
-#board #stage[data-rows="2"] .stageTop{--hit-h:34px}
-#board.withDamage #stage .stageTop{--hit-h:57px}
+#board #stage .stageTop button{pointer-events:auto}
 #board #stage .stageTitle{
  position:static;display:flex;flex-direction:column;align-items:stretch;
  width:auto;min-width:0;max-width:none;pointer-events:auto;min-height:0;
@@ -1097,10 +1094,14 @@ main.wrap{overflow-anchor:none}
 #board #stage #hud>*{
  flex:none;min-width:0;max-width:100%;min-height:27px;padding:2px 7px;
  line-height:1.34;white-space:normal;font-size:clamp(.77rem,2.5cqw,.855rem);
- gap:4px;text-wrap:pretty;text-align:left;overflow-wrap:anywhere
+ gap:4px;text-wrap:pretty;text-align:right;overflow-wrap:anywhere
 }
 #board #stage #hud .effectIcon{width:16px;height:21px;margin:0;object-fit:contain}
 #board #stage #hud .strandPreview{max-width:36px}
+#hud :is(.words,.cut){font-weight:inherit}
+#hud .words{min-width:0;max-width:100%;text-wrap:balance}
+#board #stage #hud .words .effectIcon{display:inline-block;vertical-align:middle;margin:-2px 4px 0 0}
+#hud .cut.break{display:block;height:0;overflow:hidden}
 #board #stage #drawing{position:relative;inset:auto;width:100%;height:var(--diameter);margin:auto auto var(--below);flex:none}
 #runBar #damageToggle{margin-left:auto}
 #autoTarget{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:3px;font-size:clamp(.8rem,2.6cqw,.9rem);font-variant-numeric:tabular-nums;line-height:1.32;overflow-wrap:anywhere}
@@ -1123,41 +1124,34 @@ main.wrap{overflow-anchor:none}
 }
 @media(prefers-reduced-motion:reduce){#autoTarget .impact{box-shadow:none;background:#4d3a24;border-color:#ffe498}}
 @container(max-width:610px){
- #board #stage .stageTop{padding:8px 9px 0;gap:7px;--cue-h:101px;--hit-h:36px}
+ #board #stage .stageTop{padding:8px 9px 0;gap:7px}
  #board #stage .stageTitle{gap:1px}
- #board:not(.withDamage) #stage[data-rows="2"] .stageTop{--hit-h:44px}
- #board:not(.withDamage) #stage[data-rows="3"] .stageTop{--hit-h:42px}
- #board.withDamage #stage[data-rows="2"] .stageTop{--cue-h:89px}
- #board.withDamage #stage[data-rows="1"] .stageTop{--cue-h:68px}
  #board #stage #title{min-height:22px}
  #board #stage #hud{gap:3px}
  #board #stage #hud>*{padding:2px 5px}
  #board #stage #hud .strandPreview{max-width:29px}
- #board #stage #hud .patchMark{flex-wrap:wrap;justify-content:flex-start}
+ #board #stage #hud .patchMark{flex-direction:column;align-items:flex-end;gap:0}
  #board #stage #hud .patchMark .effectIcon{max-width:14px}
  #board.withDamage #stage .stageTop{
-  grid-template-rows:auto minmax(0,1fr);align-content:start;
-  height:calc(12px + var(--cue-h) + var(--hit-h) * var(--hit-rows));--hit-h:45px;row-gap:2px
+  grid-template-rows:auto auto;align-content:start;row-gap:2px
  }
  #board.withDamage #stage .stageTitle{display:contents}
  #board.withDamage #stage #title{grid-area:1/1}
- #board.withDamage #stage #hud{grid-area:1/2;max-height:var(--cue-h)}
+ #board.withDamage #stage #hud{grid-area:1/2}
  #board.withDamage #autoTarget{grid-area:2/1/3/3;margin-top:0;align-items:stretch}
  .incoming{font-size:.78rem;padding:2px 4px;line-height:1.34}
  .incoming small{font-size:.95em}
  .incoming .effectIcon{width:15px;height:20px}
 }
 @container(max-width:380px){
- #board.withDamage #stage .stageTop{--hit-h:57px}
- #board:not(.withDamage) #stage[data-rows="3"] .stageTop{--hit-h:51px}
- #board:not(.withDamage) #stage[data-rows="2"] .stageTop{--hit-h:49px}
 }
 @media(min-aspect-ratio:5/4){
- #board.big #stage{--below:0px;--diameter:min(100cqw,calc(100svh - 97px));justify-content:flex-start;min-height:var(--diameter)}
+ #board.big #stage{--below:0px;--diameter:min(100cqw,calc((100svh - 97px)/1.024));justify-content:flex-start;min-height:calc(var(--diameter)*1.024)}
  #board.big #stage .stageTop{display:contents}
  #board.big #stage .stageTitle{display:block;position:absolute;max-width:calc((100cqw - var(--diameter))/2 + 1cqw);max-height:calc(100% - 58px);inset:0 auto auto 0;pointer-events:auto;padding:8px}
  #board.big #stage #title{padding:0}
- #board.big #stage #drawing{margin:0 auto}
+ /* The eye of P2 and P5 reaches a little above the map. */
+ #board.big #stage #drawing{margin:calc(var(--diameter)*.024) auto 0}
  #board.big #autoTarget{font-size:.77rem}
  #board.big #stage #hud{position:absolute;top:8px;right:8px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);max-height:calc(100% - 84px)}
  #board.big #stage #stageStep{right:10px;bottom:10px;max-width:calc((100cqw - var(--diameter))/2 + 3cqw);font-size:.95rem}
@@ -1189,14 +1183,16 @@ main.wrap{overflow-anchor:none}
 #board #transport [hidden]{display:none}
 #transport .track{display:block;min-width:0;height:auto;margin:0;grid-area:1/1/2/-1}
 #transport .rail{height:29px;position:relative;display:flex;align-items:center}
-#transport #time{width:100%;height:29px;display:block;touch-action:none;cursor:ew-resize;background:linear-gradient(to right,var(--cyan) var(--played),#3a536c var(--played)) center / 100% 5px no-repeat}
+/* The centre of the 16px thumb runs from edge to edge of the row, so the
+   played part, the ticks and the chapters above all share one scale. */
+#transport #time{flex:none;width:calc(100% + 16px);margin:0 -8px;height:29px;display:block;touch-action:none;cursor:ew-resize;background:linear-gradient(to right,var(--cyan) var(--played),#3a536c var(--played)) center / calc(100% - 16px) 5px no-repeat}
 #transport #time::-webkit-slider-thumb{width:16px;height:16px}
 #transport #time::-moz-range-thumb{width:16px;height:16px}
-#transport #ticks{inset:0 8px}
+#transport #ticks{inset:0}
 #ticks i{position:absolute;transform:translateX(-50%);height:10px;border-radius:1px;background:#1b344b}
 #ticks i.chapterTick{height:17px;width:3px;background:#b1eee9;border:1px solid #1b354d}
 #ticks i.cueTick{width:3px;height:3px;background:#a6c1d8;bottom:2px;border-radius:50%}
-#transport #chapters{display:flex;align-items:stretch;gap:0;margin:0 8px;padding:0;border:none;background:transparent;height:30px}
+#transport #chapters{display:flex;align-items:stretch;gap:0;margin:0;padding:0;border:none;background:transparent;height:30px}
 #transport #chapters:empty{display:none}
 #transport #chapters button{
  display:block;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
@@ -1217,19 +1213,29 @@ main.wrap{overflow-anchor:none}
 #transport #now{color:#e7f4ff}
 #transport button{grid-area:auto;justify-self:stretch;min-width:0;min-height:36px}
 #board #transport #fullscreen{grid-area:auto;justify-self:end}
-#transport #cueButton{display:flex;margin-inline:6px;padding:0 7px;color:#a7d7ea;gap:6px;border-radius:6px;justify-content:flex-start}
+#transport #cueButton{display:flex;justify-self:start;align-self:center;max-width:100%;min-height:32px;margin-inline:6px;padding:0 11px;color:#a7d7ea;background:#16273b;gap:7px;border-radius:8px;justify-content:flex-start}
 #transport #cueButton:hover,#transport #cueButton[aria-expanded=true]{color:var(--cyan);background:#1a3247}
 #cueButton strong{display:block;min-width:0;font-size:.86rem;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cueButton .ico{flex:none;width:16px}
-#cueButton:after{content:'';flex:none;border-top:1.5px solid currentColor;border-left:1.5px solid currentColor;transform:translateY(2px) rotate(45deg);height:5px;width:5px}
-#cueButton[aria-expanded=true]:after{transform:rotate(225deg)}
+#cueButton:after{content:'';flex:none;margin-left:2px;border-top:1.5px solid currentColor;border-left:1.5px solid currentColor;transform:translateY(2px) rotate(45deg);height:6px;width:6px}
+#cueButton[aria-expanded=true]:after{transform:translateY(-2px) rotate(225deg)}
 #cueList,#seekTip{position:absolute;border:1px solid #456079;background:#101e30;z-index:8;box-shadow:0 8px 28px #0007;overflow-wrap:anywhere}
 #seekTip{bottom:100%;transform:translateX(-50%);border-radius:6px;padding:4px 9px;pointer-events:none;max-width:95%;width:max-content;font-size:.81rem;line-height:1.3;color:#e3f6fd;white-space:normal}
 #cueList{
  bottom:calc(100% - 3px);left:14px;width:min(calc(100% - 28px),385px);padding:5px;
  max-height:min(355px,46svh);overflow:auto;overscroll-behavior:contain;border-radius:10px;scrollbar-width:thin
 }
-#cueList h4{font-size:.84rem;line-height:1.35;color:#b1c2d4;padding:9px 10px}
+#cueList h4{margin:0;font-size:.84rem;line-height:1.35;color:#b1c2d4;padding:10px 10px 6px}
+.cuePick{display:none}
+.big .cuePick{display:grid;gap:5px;position:sticky;top:-5px;z-index:1;margin:-5px -5px 3px;padding:8px 8px 7px;background:#101e30;border-bottom:1px solid #2c425a}
+.cuePick>div{display:flex;gap:5px;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;position:relative}
+.cuePick>div::-webkit-scrollbar{display:none}
+#transport #cueList .cuePick button{display:flex;flex:none;align-items:center;justify-content:center;gap:6px;width:auto;min-height:34px;padding:4px 11px;border:1px solid #2f455d;border-radius:7px;background:#14253a;color:#c3d2e2;font-size:.84rem;white-space:nowrap}
+#transport #cueList .cuePick>:first-child button{flex:1 0 0;padding-inline:2px;font-weight:650}
+#transport #cueList .cuePick button span{font:600 .78rem Arial,sans-serif;color:#8fa8c4}
+#transport #cueList .cuePick button[aria-pressed=true]{border-color:#3d8ba0;background:#133d4e;color:var(--cyan)}
+#transport #cueList .cuePick button[aria-pressed=true] span{color:inherit}
+#board.big #cueList{max-height:min(460px,60svh)}
 #transport #cueList button{
  display:grid;grid-template-columns:67px minmax(0,1fr);align-items:center;justify-items:start;gap:8px;
  padding:7px 10px;border-radius:5px;width:100%;min-height:36px;font-weight:500;text-align:left;font-size:.84rem;line-height:1.35
@@ -1243,7 +1249,7 @@ main.wrap{overflow-anchor:none}
  #transport #chapters button{font-size:clamp(.755rem,3.35cqw,.85rem)}
  #transport .clock{grid-area:2/1/3/3;justify-content:start;gap:3px}
  #transport .clock span{font-size:clamp(.69rem,3.35cqw,.79rem)}
- #transport #cueButton{grid-area:2/3/3/-1;margin:0;padding:0 1px;justify-content:end}
+ #transport #cueButton{grid-area:2/3/3/-1;justify-self:end;margin:0;min-height:30px}
  #transport #cueButton strong{font-size:.8rem}
  #board #transport #fullscreen{justify-self:center}
  #transport button{min-height:40px}
@@ -1313,8 +1319,10 @@ main.wrap{overflow-anchor:none}
 #board.big{display:flex;flex-direction:column;height:100dvh;align-self:stretch}
 #board.big>*{flex-shrink:0}
 /* One size for every mechanic, with room for the chapter row where there is one. */
-@media(min-aspect-ratio:5/4) and (min-height:551px){#board.big #stage{--diameter:min(100cqw,calc(100svh - 107px))}}
+@media(min-aspect-ratio:5/4) and (min-height:551px){#board.big #stage{--diameter:min(100cqw,calc((100svh - 107px)/1.024))}}
 #board.big #transport{order:1;position:sticky;bottom:0;z-index:6}
+/* An open event list lies over the case button as well. */
+#board.big #transport:has(:is(#cueList,#seekTip):not([hidden])){z-index:8}
 #board.big #runBar{order:2}
 #board.big #damagePanel{order:3}
 
@@ -1335,7 +1343,7 @@ main.wrap{overflow-anchor:none}
 }
 @media(max-width:940px) and (max-aspect-ratio:1249/1000),(pointer:coarse) and (max-aspect-ratio:1249/1000){
  #board.big #stage,#board.big.withDamage #stage{
-  --controls:147px;--labels:112px;--below:38px;
+  --controls:147px;--labels:calc(112px + var(--eye,0px));--below:38px;
   --diameter:min(100cqw,100svh - var(--controls) - var(--run,0px) - var(--labels) - var(--below) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
  }
  #board.big #stage .stageTop{
@@ -1356,9 +1364,9 @@ main.wrap{overflow-anchor:none}
  #board.big #skipCut.burnSkip{top:calc(var(--labels) + var(--diameter) * .89)}
 }
 @media(min-width:581px) and (max-width:940px) and (max-aspect-ratio:1249/1000),(min-width:581px) and (pointer:coarse) and (max-aspect-ratio:1249/1000){
- #board.big #stage,#board.big.withDamage #stage{--controls:115px;--labels:78px}
+ #board.big #stage,#board.big.withDamage #stage{--controls:115px;--labels:calc(78px + var(--eye,0px))}
 }
-@media(max-width:340px) and (orientation:portrait){#board.big #stage,#board.big.withDamage #stage{--labels:118px}}
+@media(max-width:340px) and (orientation:portrait){#board.big #stage,#board.big.withDamage #stage{--labels:calc(118px + var(--eye,0px))}}
 /* Tall screens have room to keep the guide and playback settings in view. */
 @media(max-width:940px) and (min-height:800px) and (max-aspect-ratio:3/4),(pointer:coarse) and (min-height:800px) and (max-aspect-ratio:3/4){
  #board.big #runBar{display:grid}
@@ -1408,8 +1416,6 @@ body>header h1{transform-origin:left center}
 .quickMenu button:is(:hover,:focus-visible){background:#1b334d;outline-offset:-2px}
 .quickMenu button.active,.quickMenu button.active :is(b,span){color:var(--cyan)}
 .quickMenu button.active{background:#133d4e}
-#phaseMenu #quickRun{margin-top:5px;border-top:1px solid #2c425a;border-radius:0 0 7px 7px;color:var(--cyan)}
-#quickRun .ico{width:16px;height:16px}
 @media(max-width:700px){
  body>header .head{grid-template-columns:auto 1fr auto auto}
  body>header .head>#foldTop{grid-area:1/4;width:36px;height:36px}
@@ -1422,4 +1428,42 @@ body>header h1{transform-origin:left center}
 @media(max-width:480px){
  #quickNav{left:auto;right:54px;transform:translateY(12px)}
  .barFolded #quickNav{transform:none}
+}
+/* A map stays hidden until all of its images are ready. */
+#ground>g{transition:opacity .25s}
+#ground>.mapWait{opacity:0;transition:none}
+@media(prefers-reduced-motion:reduce){#ground>g{transition:none}}
+
+/* One button opens the menu for playing on. It always names the current choice. */
+#autoNext span{display:flex;align-items:baseline;gap:8px}
+#autoNext small{font-size:.92em;font-weight:500;color:#9fb2c8}
+#autoNext.on small{color:inherit}
+#autoNext:after{content:'';flex:none;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#runMenu [data-run=off]{margin-top:5px;border-top:1px solid #2c425a;border-radius:0 0 7px 7px;color:#f5c47e}
+#runMenu button:disabled{opacity:.45}
+#runMenu [hidden]{display:none}
+@container(max-width:500px){
+ #runBar #autoNext{position:relative;padding-right:13px;gap:0}
+ #runBar #autoNext .ico{display:none}
+ #autoNext span{flex-direction:column;align-items:center;gap:5px}
+ #autoNext:after{position:absolute;right:1px;top:50%;margin-top:-3px}
+}
+/* Zoomed, the settings row is out of sight, so the playback bar carries short
+   versions of both controls. Tall screens still show the row itself. */
+#board #transport .zoomOnly{display:none}
+@media not (((max-width:940px) or (pointer:coarse)) and (min-height:800px) and (max-aspect-ratio:3/4)){
+ #board.big #transport{grid-template-columns:auto minmax(0,1fr) 38px 38px 52px 38px auto auto 38px}
+ #board.big #transport .zoomOnly{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 7px;border-radius:7px;color:#b7c8db;white-space:nowrap}
+ #board.big #transport .zoomOnly span{font:600 .8rem/1.1 Arial,sans-serif;color:inherit}
+ #board.big #transport .zoomOnly .ico{flex:none;width:17px;height:17px}
+ #board.big #transport .zoomOnly:is(.on,[aria-pressed=true]){color:var(--cyan);background:#133d4e}
+ #board.big #runBar{grid-template-columns:auto;justify-content:center}
+ #board.big #runBar :is(#autoNext,#damageToggle){display:none}
+ @container(max-width:565px){
+  #board.big #transport{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #board.big #transport .clock{grid-area:2/1/3/4}
+  #board.big #transport #cueButton{grid-area:2/4/3/-1}
+  #board.big #transport .zoomOnly{flex-direction:column;gap:3px;padding:0;min-height:38px}
+  #board.big #transport .zoomOnly span{font-size:.68rem}
+ }
 }

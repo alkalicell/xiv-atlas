@@ -4,6 +4,8 @@ const shapes={
  book:'<path d="M12 5.8C9 4 5 3.7 2 4.6v14c3-1 7-.8 10 1 3-1.8 7-2 10-1v-14c-3-.9-7-.6-10 1.2v13.7"/>',
  zap:'<path d="M13 2 4 14h7l-1 8 10-13h-8Z"/>',
  layers:'<path d="m2 7 10-5 10 5-10 5-10-5zm0 5 10 5 10-5M2 17l10 5 10-5"/>',
+ queue:'<path d="M3 5h15M3 11h7M3 17h7"/><path fill="currentColor" d="M14 10.5v10l7.5-5Z"/>',
+ burst:'<path d="m12 2 2 5.2 5-2.3-2.3 5L22 12l-5.3 2 2.3 5-5-2.2L12 22l-2-5.2L5 19l2.3-5L2 12l5.3-2.1L5 4.9l5 2.3Z"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/>',
  zoom:'<path d="M4 9V4h5M15 4h5v5m0 6v5h-5m-6 0H4v-5"/>',
  close:'<path d="m5 5 14 14M19 5 5 19"/>',
@@ -39,6 +41,7 @@ bowCase=Math.max(0,['','north','tank'].indexOf(init.get('bow')||''))
 const maleKey='omega-p2-male-v1',maleCodes=['mt','st']
 maleChoice=maleCodes.indexOf(init.get('p2'))
 if(maleChoice<0)try{maleChoice=maleCodes.indexOf(localStorage.getItem(maleKey))}catch{}
+if(maleChoice<0)maleChoice=0
 const initialTV=(init.get('marked')||'').split('').map(Number)
 if(/^[0-7]{3}$/.test(init.get('marked')||'')&&new Set(initialTV).size===3)tvOwners=initialTV.sort((a,b)=>a-b)
 if(/^[0-3]$/.test(init.get('blueTV')||''))tvBlue=+init.get('blueTV')
@@ -141,7 +144,7 @@ function sync(){
   pantoStart&&item.id!=='panto'?'fan='+pantoStart:'',
   rotation===-1?'spin=-1':'',weapon?'weapon='+weapon:'',stackCase?'stack='+stackCase:'',
   lbFrom?'':'from=mid',sigmaCross?'legs=cross':'',sigmaOrigin?'origin=far':'',
-  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowCase?'bow='+['','north','tank'][bowCase]:'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
+  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowCase?'bow='+['','north','tank'][bowCase]:'',maleChoice?'p2='+maleCodes[maleChoice]:'',
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:''
@@ -153,8 +156,7 @@ function initUI(){
 
  $$('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
  $('#phases').innerHTML=phases.map((p,i)=>`<button class="phase" aria-label="P${i+1} ${p}" data-p="${i+1}"><b>P${i+1}</b><span>${p}</span></button>`).join('')
- $('#phaseMenu').innerHTML=$('#phases').innerHTML.replaceAll('class="phase"','')+'<button type="button" id="quickRun"></button>'
- $('#quickRun').onclick=()=>$('#runAll').click()
+ $('#phaseMenu').innerHTML=$('#phases').innerHTML.replaceAll('class="phase"','')
  rebuild()
 }
 function revealMech(button){
@@ -165,7 +167,28 @@ function revealMech(button){
 }
 const mechRow=$('#mechs')
 mechRow.addEventListener('focusin',event=>revealMech(event.target))
+// A long label breaks between clauses when that takes no extra line, and its
+// box closes up around the lines.
+function fitLabels(all=[$('#hud')]){
+ for(const hud of all)for(const words of hud.querySelectorAll('.words')){
+  const cuts=[...words.querySelectorAll('.cut')],range=document.createRange()
+  const breakAt=cut=>cuts.forEach(c=>c.classList.toggle('break',c===cut))
+  const size=()=>{range.selectNodeContents(words);return range.getBoundingClientRect().width}
+  words.style.width='';breakAt()
+  const height=words.offsetHeight
+  if(height<parseFloat(getComputedStyle(words).lineHeight)*1.5)continue
+  let best=null,least=Infinity
+  for(const cut of cuts){
+   breakAt(cut)
+   if(words.offsetHeight<=height&&size()<least-.5){best=cut;least=size()}
+  }
+  breakAt(best)
+  words.style.width=Math.ceil(size()+.5)+'px'
+ }
+}
+if(typeof MutationObserver==='function')new MutationObserver(()=>fitLabels()).observe($('#hud'),{subtree:true,childList:true,characterData:true})
 if(typeof ResizeObserver==='function'){
+ new ResizeObserver(()=>fitLabels()).observe($('#stage'))
  const navSize=new ResizeObserver(()=>revealMech(mechRow.querySelector(':focus')||mechRow.querySelector('.active')))
  navSize.observe(mechRow)
 }
@@ -179,9 +202,39 @@ function quickHeader(){
  $('#quickMech span').textContent=name
  $('#quickMech').setAttribute('aria-label','目前 '+no+' '+name+'，切換機制')
 }
+// The maps of the other phases load ahead of time, the next phase first, so
+// changing phase never shows a half loaded one. The images are kept, which
+// keeps them decoded in memory as well.
+const mapsReady=new Set(),mapLoads=new Map()
+function loadMap(phase){
+ if(!mapLoads.has(phase))mapLoads.set(phase,Promise.all(floorFiles(phase).map(src=>{
+  const img=new Image()
+  img.src=src
+  return img.decode().then(()=>img)
+ })).then(images=>{mapsReady.add(phase);return images},()=>{mapLoads.delete(phase)}))
+ return mapLoads.get(phase)
+}
+// A map that is not here yet fades in once it is whole.
+function showField(phase){
+ if(currentFloor===phase)return
+ makeField(phase)
+ if(mapsReady.has(phase))return
+ const plate=$('#ground').firstElementChild
+ plate.classList.add('mapWait')
+ loadMap(phase).then(()=>plate.classList.remove('mapWait'))
+}
+async function loadMapsAhead(){
+ const tried=new Set()
+ for(;;){
+  const next=[0,1,2,3,4,5].map(n=>(item.p-1+n)%6+1).find(p=>!mapsReady.has(p)&&!tried.has(p))
+  if(!next)return
+  tried.add(next)
+  await loadMap(next)
+ }
+}
 function rebuild(){
  const keepMechFocus=mechRow.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')
- makeField(item.p)
+ showField(item.p)
  $$('[data-p]').forEach(b=>{b.classList.toggle('active',+b.dataset.p===item.p);b.setAttribute('aria-pressed',+b.dataset.p===item.p)})
  $('#mechs').innerHTML=blocksOfFight.filter(a=>a.p===item.p).map((a,i)=>`<button class="${a===section()?'active':''}" aria-pressed="${a===section()}" data-m="${a.id}"><span>${pad(i+1)}</span>${a.title}</button>`).join('')
  quickHeader()
@@ -205,7 +258,7 @@ function stepNote(i){
   return (item.id==='ray'?'':text)+solarAdvice(item.id)
  }
  if(item.id==='fire'&&!i)return text+firewallNote()
- if(item.id==='limit'&&!i)return text+(maleChoice<0?'本例':'本隊')+'由 '+roles[maleTank()]+' 負責 M。'
+ if(item.id==='limit'&&!i)return text+'由 '+roles[maleTank()]+' 負責 M。'
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
  if(item.id==='panto'&&!i)return text+' 斜向時，兩組各站在安區中央。'
@@ -466,14 +519,14 @@ function renderExample(){
  }
  if(active==='fire'){
   el.innerHTML='<div class="caseBtns rotate"><button data-instant="9.5">太陽射線讀條</button><button data-instant="14.1">查看雙坦紅圈</button></div>'+firewallTeams().map((ids,j)=>'<p class="why"><b>'+(j?'東側打 F':'西側打 M')+'</b>　'+ids.map(i=>roles[i]).join('、')+'</p>').join('')+
-   '<p class="why">'+(maleChoice<0?'示範分組，誰打 M、誰打 F 先行確認。':'依隊伍組成的設定。')+'雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
+   '<p class="why">兩坦誰打 M 可在隊伍組成調整，其他人不變。雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }
  if(active==='hw'){
   const pass=hwPass(step),part=hwPart(step),pairs=hwPairs(pass)
   const roundButtons=hwTimes.map((time,n)=>'<button data-instant="'+(time-7.35).toFixed(2)+'" aria-pressed="'+(step>0&&step<11&&pass===n)+'">第 '+(n+1)+' 輪</button>').join('')
   const pair=(ids,j)=>'<div><b>'+hwJobs[j]+'</b> '+ids.map(i=>'<span class="'+(follow===i?'tracked':'')+'">'+roles[i]+'</span>').join(' ')+'</div>'
-  const detail=part===0?hwOpening[method]+'拿到狀態後分路，交會時保持間距。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有上溢免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
+  const detail=part===0?hwOpening[method]+'拿到狀態後維持散開，等塔出現再分路。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有上溢免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
   const intent=follow<0?'選擇職位可追蹤隊員與下一輪分工。':roles[follow]+' 本輪'+hwJobs[pairs.findIndex(group=>group.includes(follow))]+(pass<3?'，下輪'+hwJobs[hwPairs(pass+1).findIndex(group=>group.includes(follow))]+'。':'。')
   const source=method===1?link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','分路解說 07:38 ↗'):method===2?link(doc(3,'hw'),'Tuufless 步驟 2–11 ↗'):link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll 巨集 ↗')
   el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p class="why"><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
@@ -795,10 +848,10 @@ function moments(id,step,variant){
  if(id==='olast'&&!step)return [[.06,'原持線者'],[.26,'截線'],[.66,'拉開'],[.82,'線爆炸']]
  if(id==='hw'){
   const part=hwPart(step)
-  const {tower:T,expiry,contact,active,leave,local,remote,clear}=hwEvents(hwPass(step),method)
+  const {tower:T,expiry,contact,active,leave,local,remote,clear,go}=hwEvents(hwPass(step),method)
   const clicks=[
-   [[41.35,'起手八方'],[42.38,'辨色'],[45.4,'分路'],[48,'等塔']],
-   [hwPass(step)===1?[T-8.1,'大圈外、分攤內']:[T-7.35,'分路繞行'],[T-3.35,'線組出圈'],[active,'線實體化'],[T+.07,'大圈與分攤']],
+   [[41.35,'起手八方'],[42.38,'辨色'],[44.42,'散開等塔']],
+   [hwPass(step)===1?[T-8.1,'大圈外、分攤內']:[Math.min(T-7.35,go-.6),'分路繞行'],[go+.05,'線組出圈'],[active,'線實體化'],[T+.07,'大圈與分攤']],
    [[T+.28,'等分攤易傷消失'],[leave,'藍線起步'],[remote.hit+.02,'藍線斷開'],[contact+.10,'接毒']],
    [[remote.clear+.02,'印與易傷消失'],[local.hit+.08,'紅綠線斷開'],[expiry,'舊毒爆炸'],[expiry+1.32,'換路']],
    [[T-6,'六人同側'],[local.hit+.08,'紅綠線斷開'],[T+.08,'三人分攤'],[T+.75,'藍線一起往中央'],[clear+.02,'分攤易傷消失'],[leave+.03,'向兩側拉開'],[remote.hit+.08,'藍線斷開'],[expiry,'舊毒爆炸']],
@@ -883,12 +936,22 @@ function closeCueList(){
  $('#cueList').hidden=true
  $('#cueButton').setAttribute('aria-expanded','false')
 }
+// Zoomed, the header is out of reach, so the list starts with its own pickers.
+function cuePickers(){
+ const row=(name,html)=>'<div role="group" aria-label="'+name+'">'+html+'</div>'
+ return '<div class="cuePick">'+
+  row('選擇階段',phases.map((name,i)=>'<button type="button" data-to-phase="'+(i+1)+'" aria-pressed="'+(item.p===i+1)+'" aria-label="P'+(i+1)+' '+name+'">P'+(i+1)+'</button>').join(''))+
+  row('選擇機制',blocksOfFight.filter(a=>a.p===item.p).map((a,i)=>'<button type="button" data-to-mech="'+a.id+'" aria-pressed="'+(a===section())+'"><span>'+pad(i+1)+'</span>'+a.title+'</button>').join(''))+'</div>'
+}
 function toggleCues(){
+ if($('#cueList').hidden)openCues()
+ else closeCueList()
+}
+function openCues(focus='[aria-current]'){
  const menu=$('#cueList')
- if(!menu.hidden){closeCueList();return}
  setPlaying(false)
  let prev
- menu.innerHTML=landmarks.map(mark=>{
+ menu.innerHTML=cuePickers()+landmarks.map(mark=>{
   const {it,time,label,main}=mark
   const head=prev===it?'':'<h4>P'+it.p+'　'+it.title+'</h4>'
   prev=it
@@ -897,9 +960,25 @@ function toggleCues(){
  menu.hidden=false
  $('#cueButton').setAttribute('aria-expanded','true')
  const active=menu.querySelector('[aria-current]')
- menu.scrollTop=active.offsetTop-menu.clientHeight*.42
- active.focus({preventScroll:true})
+ menu.scrollTop=active.offsetTop-menu.clientHeight*.5
+ const mech=menu.querySelector('[data-to-mech][aria-pressed=true]'),row=mech.parentElement
+ row.scrollLeft=mech.offsetLeft-(row.clientWidth-mech.offsetWidth)/2
+ menu.querySelector(focus).focus({preventScroll:true})
 }
+// A phase opens on its first mechanic and leaves the list up to pick the next
+// level. A mechanic plays from its start, as it does everywhere else.
+$('#cueList').addEventListener('click',e=>{
+ const {toPhase,toMech}=e.target.closest('button')?.dataset||{}
+ if(toPhase){
+  choose(data.find(a=>a.p===+toPhase))
+  openCues('[data-to-phase="'+toPhase+'"]')
+  sync()
+ }else if(toMech){
+  closeCueList()
+  choose(data.find(a=>a.id===toMech))
+  $('#cueButton').focus({preventScroll:true})
+ }
+})
 function jumpOnTrack(sec){
  closeCueList()
  setPlaying(false)
@@ -913,7 +992,7 @@ function seekPreview(e){
  tip.textContent=timestamp(sec)+'　'+cueAt(sec).label
  tip.hidden=false
  const half=tip.offsetWidth/2
- tip.style.left=Math.max(half,Math.min(box.width-half,ratio*box.width))+'px'
+ tip.style.left=Math.max(half,Math.min(box.width-16-half,ratio*(box.width-16)))+'px'
 }
 function finishScrub(){
  cancelAnimationFrame(hoverFrame)
@@ -966,7 +1045,7 @@ document.addEventListener('keydown',e=>{
   $('#cueButton').focus({preventScroll:true})
  }else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
   e.preventDefault()
-  const rows=$$('#cueList button'),idx=rows.indexOf(document.activeElement)
+  const rows=$$('#cueList [data-seek]'),idx=rows.indexOf(document.activeElement)
   const to=e.key==='Home'?0:e.key==='End'?rows.length-1:idx+(e.key==='ArrowDown'?1:-1)
   const target=rows[Math.max(0,Math.min(to,rows.length-1))]
   target.focus({preventScroll:true})
@@ -979,11 +1058,25 @@ document.addEventListener('focusin',e=>{
 
 // The current mechanic sits top left, what to do now bottom right.
 function stageHeading(){
- const n=Math.max(0,step),todo=t<0?'準備就位':item.steps[n][0]
- $('#title').textContent=(marathon?'P'+item.p+'　':'')+stepName(item,n)
+ $('#title').textContent=(marathon?'P'+item.p+'　':'')+stepName(item,Math.max(0,step))
+ stageCaption()
+}
+// The step in words, or what the moment asks for instead. Rounds keep their number.
+let shownCaption=''
+function stageCaption(){
+ let todo=bridgeNote,tail=''
+ if(t>=0){
+  const words=item.steps[Math.max(0,step)][0],round=words.match(/^第 \d 輪　/)?.[0]||''
+  todo=stageNote.say?round+stageNote.say:words
+  tail=stageNote.tail
+ }
+ const key=item.id+todo+'\n'+tail
+ if(key===shownCaption)return
+ shownCaption=key
  const line=$('#stageStep')
- if(['loop','panto'].includes(item.id))line.innerHTML=todo.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
- else line.textContent=todo
+ if(['loop','panto'].includes(item.id))todo=todo.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
+ // A line that is too long breaks between the two parts first.
+ line.innerHTML=[todo,tail].filter(Boolean).map(part=>'<span>'+part+'</span>').join('　')
 }
 function writeSteps(){
  stageHeading()
@@ -1050,11 +1143,26 @@ const section=()=>sectionOf.get(item.id)
 const playTrack=()=>marathon?wholeTimeline:entryTrack?.group===section()?entryTrack:section().track
 const precedingItem=()=>data[data.indexOf(item)-1]
 const followingGroup=()=>blocksOfFight[blocksOfFight.indexOf(section())+1]
+// One menu holds both ways to play on. The settings row and the zoomed
+// playback bar each have a button for it that names the current choice.
 function continuationState(){
- const button=$('#autoNext'),next=followingGroup()
- button.disabled=!next&&!marathon
- button.setAttribute('aria-pressed',String(marathon||autoNext))
- button.title=marathon?'結束連播並保留目前段落':!next?'已是最後一個機制':(autoNext?'關閉自動接續・':'播完接續・')+'P'+next.p+' '+next.title
+ const next=followingGroup(),now=marathon?'all':autoNext?'next':'off'
+ for(const row of $$('#runMenu button')){
+  row.classList.toggle('active',row.dataset.run===now&&now!=='off')
+  row.setAttribute('aria-pressed',row.dataset.run===now)
+ }
+ $('#runMenu [data-run=off]').hidden=now==='off'
+ const onward=$('#runMenu [data-run=next]')
+ onward.disabled=!next
+ onward.title=next?'':'已是最後一個機制'
+ const state={off:'關閉',next:'往下播放',all:'P1-P6'}[now]
+ $('#autoNext small').textContent=state
+ $('#miniRun span').textContent={off:'連播',next:'往下',all:'P1-P6'}[now]
+ for(const button of [$('#autoNext'),$('#miniRun')]){
+  button.classList.toggle('on',now!=='off')
+  button.title='自動連播・'+state
+  button.setAttribute('aria-label','自動連播，目前'+state)
+ }
 }
 function continueToNext(){
  return autoNext&&enterNext()
@@ -1072,16 +1180,20 @@ function enterNext(){
  rebuild()
  return true
 }
-function toggleContinuation(){
- if(marathon){endRun();return}
+function playOnward(){
  if(!followingGroup())return
- autoNext=!autoNext
- if(autoNext){
-  repeat=false
-  $('#repeat').setAttribute('aria-pressed','false')
-  if(playSeconds()>=lengthSec()-1e-7)continueToNext()
-  if(!playing)setPlaying(true)
- }
+ if(marathon)endRun()
+ autoNext=true
+ repeat=false
+ $('#repeat').setAttribute('aria-pressed','false')
+ if(playSeconds()>=lengthSec()-1e-7)continueToNext()
+ if(!playing)setPlaying(true)
+ continuationState()
+ sync()
+}
+function stopOnward(){
+ if(marathon)endRun()
+ autoNext=false
  continuationState()
  sync()
 }
@@ -1106,21 +1218,11 @@ function positionAt(sec,animate=false){
 }
 function runHeader(){
  const track=playTrack()
- const maxRows={hw:4,kyrios:3,limit:3,tv:3,dworld:3,sworld:3,oworld:3,olast:3,pull:1,knock:1,delta:1,memory:1}
- const rows=Math.max(...track.segments.map(s=>maxRows[s.it.id]||2))
- $('#stage').style.setProperty('--hit-rows',rows)
- $('#stage').dataset.rows=rows
  $('#stage').dataset.group=marathon?'all':section().id
  damageControls()
  if(!followingGroup())autoNext=false
  continuationState()
  $('#runMethod').value=preferredGuide??method
- $('#runAll').setAttribute('aria-pressed',marathon)
- $('#runAll').title=marathon?'結束連播並保留目前段落':'從 P1 播放至 P6 結束'
- $('#runAll').innerHTML=icon(marathon?'close':'play')+(marathon?'結束連播':'P1–P6 連播')
- $('#quickRun').innerHTML=$('#runAll').innerHTML
-
-
 }
 function beginRun(){
  setPlaying(false);preserveBranch();marathon=true
@@ -1152,6 +1254,7 @@ function bridgePicture(){
  }
  return {mechanic:'bridge',next:item.id,clock:timing[item.id][0][1]+t,now:progress,step:0,k:method,v:variant,P,groups,badges:[],colors:[],bonds:[]}
 }
+let bridgeNote='準備就位'
 function drawBridge(){
  const pic=bridgePicture(),now=timing[item.id][0][1]+t
  showDamage({mechanic:item.id,now,k:method,v:variant})
@@ -1160,7 +1263,8 @@ function drawBridge(){
  renderLayer($('#team'),drawPartyMembers(pic,pic.P,true)+overheadCasts(item.id,now,method,variant))
  const phase=precedingItem().p!==item.p
  const label=item.id==='arms'&&pic.now<2?'F 擊破・準備 P3':(phase?'轉入 P'+item.p:'準備下一個機制')+'　'+Math.ceil(-t)+' 秒'
- if(previousHUD!==label){previousHUD=label;$('#hud').textContent=label}
+ bridgeNote=label;stageCaption()
+ if(previousHUD){previousHUD='';$('#hud').textContent=''}
 }
 // Once a mechanic has played out, offer to replay it or go on to the next.
 function endCard(){
@@ -1272,7 +1376,7 @@ function openModal(type,id,phase=item.p){
  <h3>P5 太陽射線與無敵分配</h3><p>六種職業搭配共用同一套排軸資料。切換攻略會保留雙坦職業與無敵輪次。實戰有不同排法，請先核對前段擊殺時間與後續冷卻。</p>${Object.values(raySources).map(([href,s])=>link(href,s)).join('')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1','暗槍・忍者視角')}${link('https://www.bilibili.com/video/BV1Yr421g74J/?t=558','暗槍・賢者視角')}${link('https://www.bilibili.com/video/BV15N411z7bf/?t=570','騎暗・騎士視角')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=10','騎暗・第二組換坦')}${link('https://github.com/alkalicell/omega-protocol-atlas/blob/main/POSITIONS.md#p5-四組太陽射線','各組合的實戰核對表')}
  <h3>P2 擊破雙體</h3><p>${p2GuardHint}</p>${link(doc(2,'limit'),'Tuufless・協作程序LB')}${link(nicoUrl+'?from=255','實戰示例・宇宙記憶後轉火')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=242','另一場次・提早轉火')}
  <h3>Δ 一傳・日野主流</h3><p>以巨集的「ハロワ散開」為準。圖中依點名安排無世界的藍線兩人接近傳，職位隨點名改變。</p>${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta7.jpg','ふうc・一傳站位圖')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=605','日服實戰・近世界兩跳')}
- <h3>你好，世界・起手八方</h3><p>以下是各圖解的八方示例。先在王圈內散開，再按本輪狀態分路。</p>
+ <h3>你好，世界・起手八方</h3><p>以下是各圖解的八方示例。先在王圈內散開，等塔出現再按本輪狀態分路。</p>
  ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-2-1.jpg','日服圖解・八方')}${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','莫古力・起手與分路')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_1.jpg','Tuufless・八方')}
  <h3>你好，世界・斷線</h3><p>前三輪先遠後近，第四輪先近後遠。圖中以莫古力的實戰節奏示範。斷線時看兩人距離，起步時間以易傷和破滅之印消失為準。</p>
  ${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=552','莫古力・斷線順序')}${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=727','第四輪・先合近線')}${link('https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=339','戰士視角・兩層狀態')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=338','日服實戰・第一輪')}
@@ -1304,7 +1408,7 @@ function openModal(type,id,phase=item.p){
  }else{
  title='圖例與操作說明'
  body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
- <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>開啟「自動播放下一個機制」會接著目前的進度往下播，再按一次就會在本機制結束時停止。點「P1–P6 連播」從頭播放全戰，可切換攻略或跳到指定階段。結束連播後保留當前進度。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、導彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
+ <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、導彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程序圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
  <h3>戰術圖例</h3><p>Ω 為王的中心。A 北、B 東、C 南、D 西，數字 1～4 從東北順時針起算。地標使用 Tuufless 座標，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。實戰請依出現位置整體旋轉站位，地標留在原位。</p>
@@ -1357,8 +1461,9 @@ document.addEventListener('click',e=>{
  if(!b)return
  let x=b.dataset
  const quick=b.closest('.quickMenu')
- if(quick){quick.hidePopover();$(`[popovertarget="${quick.id}"]`).focus({preventScroll:true})}
+ if(quick){quick.hidePopover();menuOpener(quick).focus({preventScroll:true})}
 
+ if(x.run){({next:playOnward,all:beginRun,off:stopOnward})[x.run]();return}
  if(b.closest('#caseRows')||b.matches('[data-rounds],[data-caster],[data-shoulder],[data-reset-tv]')){configureCase(b);return}
  if(x.rayRound!=null){playRound(+x.rayRound);return}
  if(x.tvsnap!=null||x.isolate!=null){adjustTV(b);return}
@@ -1400,13 +1505,18 @@ document.addEventListener('click',e=>{
 })
 modal.addEventListener('click',e=>{if(e.target!==modal)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()})
 document.addEventListener('change',e=>{if(e.target.matches('[data-replace-tv]'))changeTVs(e.target)})
+// The playing menu has two buttons, of which one is on screen.
+function menuOpener(menu){
+ const all=$$(`[popovertarget="${menu.id}"]`)
+ return [...all].find(b=>b.getClientRects().length)||all[0]
+}
 for(const menu of $$('.quickMenu')){
- const opener=$(`[popovertarget="${menu.id}"]`)
  const place=()=>{
-  const rect=opener.getBoundingClientRect()
+  const rect=menuOpener(menu).getBoundingClientRect(),room=innerHeight-rect.bottom-14
+  const above=rect.top>innerHeight-rect.bottom&&room<menu.scrollHeight
   menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,rect.left+(rect.width-menu.offsetWidth)/2))+'px'
-  menu.style.top=rect.bottom+6+'px'
-  menu.style.maxHeight=Math.max(120,innerHeight-rect.bottom-14)+'px'
+  menu.style.maxHeight=Math.max(120,above?rect.top-14:room)+'px'
+  menu.style.top=(above?rect.top-menu.offsetHeight-6:rect.bottom+6)+'px'
  }
  menu.addEventListener('toggle',()=>{
   const open=menu.matches(':popover-open'),listen=open?'addEventListener':'removeEventListener'
@@ -1414,10 +1524,11 @@ for(const menu of $$('.quickMenu')){
   window[listen]('scroll',place)
   if(!open)return
   place()
-  menu.querySelector('.active').focus({preventScroll:true})
+  const first=menu.querySelector('.active')||menu.querySelector('button:enabled')
+  first.focus({preventScroll:true})
  })
  menu.addEventListener('keydown',e=>{
-  const rows=[...menu.querySelectorAll('button')],at=rows.indexOf(document.activeElement)
+  const rows=[...menu.querySelectorAll('button:enabled:not([hidden])')],at=rows.indexOf(document.activeElement)
   const to={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:rows.length-1}[e.key]
   if(to==null)return
   e.preventDefault()
@@ -1454,6 +1565,7 @@ $('#speedMarks').addEventListener('click',e=>{
  if(!mark)return
  rateControl.value=mark.dataset.speed
  showSpeed()
+ rateMenu.hidePopover()
 })
 document.addEventListener('keydown',e=>{
  if(modal.open||e.metaKey||e.altKey||e.ctrlKey)return
@@ -1492,7 +1604,7 @@ const damageKey='omega-damage-v1'
 const pool=$('#pool')
 function damageControls(){
  const {enabled,hp,tankHP,shield}=damageOptions
- $('#damageToggle').setAttribute('aria-pressed',String(enabled))
+ for(const button of [$('#damageToggle'),$('#miniDamage')])button.setAttribute('aria-pressed',String(enabled))
  $('#board').classList.toggle('withDamage',enabled)
  $('#damagePanel').hidden=!enabled
  if(!enabled)return
@@ -1531,12 +1643,10 @@ pool.oninput=e=>{
 pool.onchange=e=>{if(!e.target.validity.valid)e.target.value=damageOptions[e.target.name]}
 pool.onsubmit=e=>e.preventDefault()
 $('#poolReset').onclick=()=>{readDamageSettings(damageDefaults);updateDamage()}
-$('#damageToggle').onclick=()=>{damageOptions.enabled=!damageOptions.enabled;updateDamage()}
+$('#damageToggle').onclick=$('#miniDamage').onclick=()=>{damageOptions.enabled=!damageOptions.enabled;updateDamage()}
 
-$('#autoNext').onclick=toggleContinuation
 if(Number(init.get('pre'))>0)t=-Math.min(segment().prep,Number(init.get('pre')))
 else if(!init.has('step')&&!init.has('at'))t=-leadTime(item)
-$('#runAll').onclick=()=>{if(marathon)endRun();else beginRun()}
 $('#runMethod').onchange=e=>{
  preferredGuide=Number(e.target.value)
  try{localStorage.setItem(guideKey,String(preferredGuide))}catch{}
@@ -1576,7 +1686,7 @@ function openRoster(){
  $('#modalbody').innerHTML='<form id="rosterForm">'+
   '<p>雙坦職業只影響 P5 太陽射線的無敵與仇恨順序。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-roster-pair="shared" data-slot="'+i+'">'+choices(tankNames,job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
-  '<fieldset><legend>P2 誰打 M、誰打 F</legend><select id="maleSelect" aria-label="P2 誰打 M、誰打 F">'+choices(['未指定，以 MT 組打 M 示範','MT 組打 M，ST 組打 F','ST 組打 M，MT 組打 F'],maleChoice,-1)+'</select><div class="rosterStatus">各攻略沒有統一規定，進場前先行確認。MT 組為 MT、H1、D1、D3，ST 組為 ST、H2、D2、D4。</div></fieldset>'+
+  '<fieldset><legend>P2 MT 打 M 或 F</legend><select id="maleSelect" aria-label="P2 MT 打 M 或 F">'+choices(['MT 打 M，ST 打 F','ST 打 M，MT 打 F'],maleChoice)+'</select><div class="rosterStatus">只交換兩坦，其他人不變。H1、D1、D3 打 M，H2、D2、D4 打 F。各攻略沒有統一規定，進場前先行確認。</div></fieldset>'+
   '<details><summary>其他隊員職業 <small>選填</small></summary><p>職業設定會儲存在這台裝置，站位與分工維持原設定。</p><div class="rosterGrid">'+rosterOther.map((name,i)=>'<label>'+roles[i+2]+'<select data-other-slot="'+i+'">'+choices(['未指定',...rosterList(i)],rosterList(i).indexOf(name),-1)+'</select></label>').join('')+'</div></details>'+
   '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
  const form=$('#rosterForm')
@@ -1599,7 +1709,7 @@ function openRoster(){
   setParty(readPair().join(''),selection())
   saveParty()
   maleChoice=+$('#maleSelect').value
-  try{maleChoice<0?localStorage.removeItem(maleKey):localStorage.setItem(maleKey,maleCodes[maleChoice])}catch{}
+  try{localStorage.setItem(maleKey,maleCodes[maleChoice])}catch{}
   rosterOther=Array.from(form.querySelectorAll('[data-other-slot]'),(el,i)=>rosterList(i)[+el.value]||'')
   try{localStorage.setItem(rosterKey,JSON.stringify(rosterOther))}catch{}
   refresh();sync();modal.close()
@@ -1609,3 +1719,4 @@ function openRoster(){
  modal.showModal()
  modal.scrollTop=0
 }
+loadMapsAhead()

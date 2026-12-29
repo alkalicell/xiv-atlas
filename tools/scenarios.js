@@ -121,8 +121,10 @@ for(const k of [0,1,2]){
   const frame=positionDiagram('sworld',179.94,k,v)
   assert(frame.includes('data-tail-spin="'+(v?'cw':'ccw')+'"'))
  }
- const {xy}=hwState(k,46.4)
- if(k!==1)assert(Math.abs(xy[1].a-xy[3].a)<3&&xy[1].r>xy[3].r+2)
+ // No one heads for a tower before the first set appears.
+ for(const t of [44.4,50,55.3])hwState(k,t).xy.forEach((o,i)=>assert(Math.abs(o.a-hwStartAngles(k)[i])<1e-6))
+ // ST and H2 carry opposite Nisis and must not touch on the way.
+ for(let t=55.4;t<65;t+=.05){const {P}=hwState(k,t);for(const a of hwPairs(0)[0])for(const b of hwPairs(0)[1])assert(spanOf(P[a],P[b])>2.5*unit,k+' '+t+' '+spanOf(P[a],P[b])/unit)}
 }
 {
  const [split,far]=positionShots('party')
@@ -171,7 +173,22 @@ for(const k of [0,1,2]){
  const stacked=at(63.9).P
  for(const [colour,i] of spawn)assert(spawn.some(([other,j])=>other!==colour&&spanOf(stacked[i],stacked[j])<.01),'colours '+k+' '+i)
  for(const t of [52.5,53.6,57,61.5])assert(!/[黃藍]</.test(drawPartyMembers(at(t),at(t).P,true)))
- for(const [t,on] of [[50,false],[53.6,true],[55,false]])assert.equal(drawPartyMembers(at(t),at(t).P,true).includes('data-player-facing'),on)
+ for(const [t,on] of [[timeMap('delta',0),true],[50,true],[53.6,true],[55,false]])assert.equal(drawPartyMembers(at(t),at(t).P,true).includes('data-player-facing'),on)
+ // Two on one spot are one tile. It keeps the Near or Distant World of its member.
+ const tilesAt=t=>drawPartyMembers(at(t),at(t).P,true)
+ for(const [t,n] of [[53.6,0],[62.9,4],[63.5,4],[64.05,4],[64.3,0]])assert.equal(tilesAt(t).split('>2人<').length-1,n,'pairs '+k+' '+t)
+ const tiles=tilesAt(63.5)
+ for(const id of [3442,3443])assert(tiles.includes(statusTile(id).src),'world '+id)
+ // Whoever runs looks the way they run. All look down their line for the fists.
+ for(const i of all){
+  for(let t=timeMap('delta',0);t<54;t+=.05){
+   const a=at(t).P[i],b=at(t+.02).P[i]
+   if(spanOf(a,b)<.5)continue
+   const off=Math.abs(turnTo(0,deltaHeading(k,i,t)-angleOf(offset(b,-a[0],-a[1])),1))
+   assert(off<1,'heading '+k+' '+i+' '+t+' '+off)
+  }
+  assert(Math.abs(turnTo(0,deltaHeading(k,i,fistSpawn)-fistFace(i),1))<1e-6)
+ }
 }
 // Both Program Loop tethers reach the boss icon (radius 22) and their holder.
 for(let k=0;k<3;k++)for(let s=0;s<4;s++){
@@ -826,8 +843,14 @@ for(let k=0;k<3;k++)for(let v=0;v<2;v++){
 rotation=1
 assert.deepEqual(hitAt('pull',17).map(e=>e.target),['MT'])
 assert.deepEqual(hitAt('fire',19.4).map(e=>e.target),['ST','MT'])
-// The reader's own M and F split moves both groups, the aggro and the pull.
-for(maleChoice of [1,0,-1]){
+// The reader's own M and F split moves the two tanks, the aggro and the pull.
+const firePlaces=[1,0].map(choice=>{maleChoice=choice;return [0,1,2].map(k=>fightScripts.fire.at(14.5,k).P)})
+firePlaces[0].forEach((P,k)=>{
+ const other=firePlaces[1][k]
+ assert.deepEqual(P.slice(2),other.slice(2))
+ assert.deepEqual([P[0],P[1]],[other[1],other[0]])
+})
+for(maleChoice of [1,0]){
  const m=maleTank(),f=1-m
  assert.deepEqual(hitAt('fire',19.4).map(e=>e.target),[roles[f],roles[m]])
  for(const k of [0,1,2]){

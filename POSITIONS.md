@@ -31,7 +31,7 @@
 | 協作程序LB | 原 M 坦拉回中央。引弓 日野主流 與 Tuufless 在南、莫古力在北。兩個盾方向都以面向盾為準，MT 左、ST 右。未中盾的坦和其餘六人在中央。圖中人群從第 3 步後略往南、偏離盾分身站，露出場中的 M，也避開盾連擊 5 公尺的範圍。M 往 F 的虛線表示保護，不是機制連線。[F 開始讀激光驟雨](https://ffxiv.tuufless.com/elemental/top/02_omega_mf/)時，場中的 M 施放歐米茄武裝戍衛，F 進入無敵。優先擊殺 M，F 的無敵隨即解除，轉火擊殺 F。|
 | P3 機械臂 | [莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=116) 原地上標。另兩套先排同類順位。28.4 秒兩組白圈在北側各配一人，四紫各自單吃，[實戰紀錄](https://www.fflogs.com/reports/3NkpnCyjVbvf1Fa4?fight=8&type=damage-taken&view=events)中兩者同時結算。白圈配對內不指定誰必須站左邊。|
 | 你好，世界起手 | 王可選取時朝 MT，讀條時八方散開。從北順時針，[日服圖解](https://fuucdayo.com/wp-content/uploads/2024/06/p3-2-1.jpg)和 [Tuufless](https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_1.jpg) 的示例為 MT、D4、H2、D2、ST、D1、H1、D3。[莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458) 示範 ST 東、H2 南。拿到狀態後再分路。|
-| 你好，世界 | [前 3 輪](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=531) 四塔各一人，大圈與分攤各涉及兩人，先遠後近。第四輪先近後遠，大圈各一人、分攤各三人。本站共通走位為大圈走外側，分攤沿王圈走，線組走圈內。塔組就位後，線組再出圈。|
+| 你好，世界 | [前 3 輪](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=531) 四塔各一人，大圈與分攤各涉及兩人，先遠後近。第四輪先近後遠，大圈各一人、分攤各三人。本站共通走位為大圈走外側，分攤沿王圈走，線組走圈內。塔組快就位時，線組就出圈。|
 | 探測式波動炮 | 日野主流[電視站位圖](https://fuucdayo.com/wp-content/uploads/2024/06/p3-7-1.jpg) 預設按 TDH 排序，可切換 HTDH，小電視 2、3 依[處理法說明](https://ff14.dahliris.com/db/ultimate/908)靠外周，1 與 2 相距約 10 米，無標 2 在王照側內圈，4 和 5 偏安全側，5 貼近南緣。[莫古力固定式](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=1053) 小電視 2、3 在西，無標 2、3 在東。[Tuufless](https://ffxiv.tuufless.com/elemental/top/03_omega_reconfigured/) 無標 2 略離場心，3 靠 B 或 D。四面各照兩人。|
 | P4 速射式波動炮與藍屏 | [莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=1360) 和 日野主流 的遠程對正 D、B，近戰對 3、2。[Tuufless](https://ffxiv.tuufless.com/elemental/top/04_blue_screen/) 順序相同。三輪分攤在 C 左右各四人，雙標同側由南側點名與對面近戰換。|
 
@@ -71,7 +71,7 @@
 
 [戰士視角的電視與分攤](https://www.bilibili.com/video/BV1Jm4y1J7Bq/?p=1&t=593)可見「破滅之印：貳」和「魔法受傷加重」兩種圖示。動畫沿用各次命中的 P5 時間。盾擊、電視、分攤分別在 68.5、73.6、74 秒附加約 7 秒的破滅之印：貳。最後一人的印在約 81 秒消失，第一對才靠攏。電視另有約 5 秒的魔法受傷加重。
 
-遠近世界在 87、88、89 秒各命中兩人。每批各自保留約 5 秒的魔法受傷加重（紅底白叉）。約 94 秒最後一批消失，第二對才靠攏。實際合斷時間由兩人距離決定。兩端的補丁命中後，全隊另有短暫的兩層破滅之印：叁和兩層魔法受傷加重。[狀態與時長交叉核對](https://github.com/Evernow/StandaloneSim/blob/main/AnoMech/Scenarios/Top/TopActions.cs#L368-L428)
+遠近世界在 87、88、89 秒各命中兩人。每批各自保留約 5 秒的魔法受傷加重（紅底白叉）。約 94 秒最後一批消失，第二對才靠攏。實際合斷時間由兩人距離決定，門檻與 P3 相同，採 9 公尺。兩端的補丁命中後，全隊另有短暫的兩層破滅之印：叁和兩層魔法受傷加重。[狀態與時長交叉核對](https://github.com/Evernow/StandaloneSim/blob/main/AnoMech/Scenarios/Top/TopActions.cs#L368-L428)
 
 ### P5 四組太陽射線
 

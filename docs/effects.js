@@ -97,6 +97,7 @@ function weaponViews(){
  return `<button data-weapon="${i}" aria-pressed="${weapon===i}"><svg viewBox="-245 -245 490 490" aria-label="${label}，綠圈標示可站位置"><use href="#floor"/><g clip-path="url(#clip)">${w.fx}</g>${w.core}</svg><strong>${label.replace(/[MF] /g,'')}</strong></button>`
  }).join('')}</div>`
 }
+// A prompt with an icon is a status to wait out. The others are instructions.
 function tetherPrompt(id,k,now){
  const wait=(text,icon=0)=>[text,icon,'holdLine']
  const move=text=>[text,0,'moveLine']
@@ -104,15 +105,15 @@ function tetherPrompt(id,k,now){
   const e=hwEvents(hwRound(now),k)
   const {tower:T,remote,clear,near,far,last}=e
   const debuff=hwWindow(e,now)
-  if(last&&now>=e.towerStatus&&now<e.leave)return now<clear?wait('藍線一起往場中，等易傷消失',2941):move('藍線一起往場中')
+  if(last&&now>=e.towerStatus&&now<e.leave)return now<clear?[...wait('等易傷消失',2941),'藍線一起往場中']:move('藍線一起往場中')
   if(debuff==='tower')return wait('等大圈與分攤的易傷消失',2941)
   if(debuff==='remote'&&!last)return wait('紅綠線等破滅之印與易傷消失')
   if(last){
-   if(now>=T-3.7&&now<near)return move('紅綠線先靠攏，實體化就斷')
+   if(now>=e.go&&now<near)return move('紅綠線先靠攏，實體化就斷')
    if(now>=near&&now<T)return wait('紅綠線已斷，準備三人分攤')
    if(now>=clear&&now<far)return move('從內側向左右拉開藍線')
   }else{
-   if(now>=T-2.2&&now<T)return wait('藍線靠近，紅綠線保持距離')
+   if(now>=Math.max(e.goLocal,e.goFar)+1.15&&now<T)return wait('藍線靠近，紅綠線保持距離')
    if(now>=clear&&now<far)return move('藍線穿過分攤接毒')
    if(now>=far&&now<remote.hit)return wait('藍線已斷')
    if(now>=remote.clear&&now<near)return move('印與易傷已消失，紅綠線靠近')
@@ -128,73 +129,65 @@ function tetherPrompt(id,k,now){
   if(now>=deltaMonitor&&now<deltaMagicClear)return wait(first+'等魔法受傷加重消失',2941)
   if(now>=deltaMagicClear&&now<deltaClear)return wait(first+'再等全隊破滅之印：貳消失',2534)
   if(now>=deltaClear&&now<deltaFirst(k))return move(k===2?'印已消失，內組靠近合斷（線剩約 15 秒）':'印已消失，危險側靠近合斷')
-  if(now>=deltaWorldStart&&now<deltaWorldClear)return wait('最後一對保持距離，等全隊魔法受傷加重消失',2941)
+  if(now>=deltaWorldStart&&now<deltaWorldClear)return wait('等魔法易傷消失',2941)
   if(now>=deltaWorldClear&&now<deltaSecond(k))return move(k===2?'易傷已消失，線剩約 2 秒時合斷':'易傷已消失，靠近合斷紅綠線')
   if(now>=deltaSecond(k)&&now<deltaSecond(k)+.82)return move('最後一條紅綠線已斷')
  }
  return null
 }
 let previousHUD=''
+// What the moment adds to the caption at the bottom right: its own words in
+// place of the step's, and a count or a reading after them.
+let stageNote={say:'',tail:''}
 function drawStatus(id,s,k,v,f,pic){
  const now=timeMap(id,s+f),pass=hwPass(s)
  if(id==='hw')s=hwPart(s)
  const pills=[]
+ // The top right holds statuses only. What to do goes to the caption below.
  const show=(name,id,style='')=>pills.push([name,id,style])
+ let said='',tail=[]
+ const say=text=>said=text,add=text=>tail.push(text)
  const people=a=>a.map(i=>roles[i]).join(' ')
  const nearCode=pic.bonds.filter(b=>b[2]==='local'),blueCode=pic.bonds.filter(b=>b[2]==='remote')
  const dynamis=stackStage.indexOf(id),snap=id==='sworld'?2:id==='dworld'?3:1
  const distance=(id==='party'?!v:v)?3428:3427
- if(id==='pull'){
-  if(s===1)show('循環程序 ・ MT 回人群',0,'sky')
-  else if(!s)show(now<3.72?'MT 往 A 穿過場心':'正面朝 A',0,'sky')
-  else show(now<20.5?'王維持朝 A':'南側集合',0,'sky')
- }else if(id==='loop'){
+ if(id==='loop'){
   const order=s+1,next=(s+2)%4+1
   show('踩塔 '+people(all.filter(i=>+pic.badges[i]===order)),numbers[s],'yellow')
   const carriers=pic.bonds.map(b=>b[1])
   const caught=carriers.length&&carriers.every(i=>carrier(s).includes(i))
-  const state=!caught?'原持線':f<.3?'接到線':f<.79?'持線':f<.925?'爆炸':'判定後'
-  if(!s&&!caught)show(f<.035?'南側集合':'往前攔線',3006,'violet')
-  else show(carriers.length?state+' '+people(carriers):'連線結束',caught?numbers[next-1]:0,'violet')
+  const state=f<.3?'接到線':f<.79?'持線':f<.925?'爆炸':'判定後'
+  if(caught)show(state+' '+people(carriers),numbers[next-1],'violet')
  }else if(id==='panto'){
   const {time,drops,hit,stage}=pic.panto
   if(hit){
    show('導彈爆炸',3424,'red')
    show('光束分攤',3507,'sky')
   }else{
-   const burst=drops.find(d=>d.burst),newest=drops.filter(d=>d.visible).at(-1)
-   const which=n=>n<=0?'起手第 '+(n+2)+' 批':'第 '+((n-1)%3+1)+' 批'
-   const phase=burst?which(burst.n)+'地火爆炸':newest?which(newest.n)+'地火鎖定':time>9?'地火結束':!stage?'確認新號碼':stage===1?'第一對火扇・找安全區':rotation===1?'火扇順時針':'火扇逆時針'
-   show(phase,0,'yellow')
-   if(time>9.14)show('往外避地火',numbers[3],'sky')
+   if(stage===2&&!drops.some(d=>d.visible||d.burst)&&time<=9)say(rotation===1?'火扇順時針':'火扇逆時針')
+   if(time>9.14)say('4 號往外避地火')
    if(time<9)show('下一發導彈',numbers[Math.max(0,Math.floor(time/3)+1)],'sky')
   }
- }else if(id==='kyrios'&&s){
-  const hit=kyriosTime(s,f)
-  if(hit.pulse)show('雙坦扇形 '+hit.pulse+' / 5',0,'red')
-  if(hit.beam||tellWindow(id,now,k,v))show('第 '+s+' 批直線'+(hit.beam?'判定':'點名'),0,'yellow')
  }else if(id==='fire'&&s){
   show('防護程序M → 打 F',3499,'sky');show('防護程序F → 打 M',3500,'yellow')
  }else if(['party','knock','sigma','stower'].includes(id)){
-  if(id==='party'&&s===2)show(weaponTypes[weapon],0,'yellow')
-  if(id==='sigma'&&now<124.8)show('找兩隻手臂',0,'yellow')
-  else{
+  if(id==='party'&&s===2)add(weaponTypes[weapon])
+  if(id!=='sigma'||now>=124.8){
    show(distance===3427?'故障：中':'故障：遠',distance,'silver')
-   if(id==='stower'&&s===1&&k!==2)show('順時針 22.5°・兩標之間',0,'yellow')
-   if(id==='sigma')show(now<sigmaCall?'手臂為南・先排圖形':now<136.5?'六人鋼鐵點名':'依順位散開',0,'yellow')
+   if(id==='stower'&&s===1&&k!==2)add('順時針 22.5°，站兩標之間')
   }
  }else if(id==='limit'){
-  if(s<=1){
-   const holders=pic.bonds.map(b=>b[1])
-   if(holders.length)show((holders.every(i=>i<2)?'已截線 ':'原持線 ')+people(holders),0,'sky')
-  }
-  show([now<62.2?'分攤後回場中':now<67.68?roles[maleTank()]+' 拉 M 回中・F 原地':now<77.4?'M 與 F 重合':'全員引弓','雙坦截線','弓箭與扇形',now<106.7?'兩坦引盾':roles[shieldTank]+' 中盾',roles[shieldTank]+' 繞外・'+roles[1-shieldTank]+' 靠盾 M 側','宇宙記憶',p2Kill[p2Target(now)]||'雙體已擊破'][s],0,'yellow')
+  if(!s)say(now<62.2?'分攤後回場中':now<67.68?roles[maleTank()]+' 拉 M 回中，F 原地':now<77.4?'M 與 F 重合':'全員引弓')
+  else if(s===3&&now>=106.7)add(roles[shieldTank]+' 中盾')
+  else if(s===4)add(roles[shieldTank]+' 繞外，'+roles[1-shieldTank]+' 靠盾 M 側')
+  else if(s===6)say(p2Kill[p2Target(now)]||'雙體已擊破')
  }else if(id==='arms'){
   if(now<sniperHit-1e-6){
    show('紫圈 × 4',3425,'violet')
    show('白圈 × 2',3426,'silver')
-   show(k===1&&now<armMove?now<armMark?'確認狀態':'各自標記':'無點名 × 2',0,'silver')
-  }else show(now<28.9?'白圈分攤・紫圈單吃':'第二批拳頭',0,'silver')
+   if(k!==1||now>=armMove)show('無點名 × 2',0,'silver')
+   else if(now>=armMark)say('各自標記')
+  }else if(now>=28.9)say('第二批拳頭')
  }else if(id==='hw'||id==='delta'||id==='dworld'&&s<3){
   const hw=id==='hw'
   for(const [list,label,color,ready,active] of [[nearCode,'紅綠','local',hw?3503:3440,3529],[blueCode,'藍線','remote',hw?3441:3504,3530]]){
@@ -207,26 +200,25 @@ function drawStatus(id,s,k,v,f,pic){
   if(id==='dworld'&&now>=73.6&&now<74.9)show('破滅之印：貳',2534,'violet')
   if(id==='delta'&&s===0){show('近世界 MT',3442,'mint');show('遠世界 ST',3443,'yellow')}
   if(hw){
-   if(s===5)show(now<150.1?'上溢免疫':'嚴重錯誤',now<150.1?3431:0,'yellow')
+   if(s===5){if(now<150.1)show('上溢免疫',3431,'yellow')}
    else{
     const round=hwEvents(pass,k),{last,appear,tower,near,far,expiry,contact}=round
     const reached=x=>now>=x-1e-6
     const patch=hwWindow(round,now)
-    if(!patch)show('第 '+(pass+1)+' 輪',0,'silver')
-    if(reached(expiry))show(now<expiry+.85?'舊毒爆炸':last?'保留上溢免疫':'依新分工換路',last&&now>=expiry+.85?3431:0,'yellow')
-    else if(reached(far)&&last)show('藍線已斷',0,'remote')
-    else if(reached(tower)&&last)show('三人分攤 × 2',0,'yellow')
-    else if(reached(near)&&!last)show('紅綠線已斷',0,'local')
-    else if(reached(contact)&&!patch)show('接毒完成',0,'sky')
+    if(reached(expiry)){
+     if(last&&now>=expiry+.85)show('保留上溢免疫',3431,'yellow')
+     else say(now<expiry+.85?'舊毒爆炸':'依新分工換路')
+    }else if(reached(far)&&last)say('藍線已斷')
+    else if(reached(tower)&&last)say('三人分攤 × 2')
     else if(!reached(tower)&&!(last&&reached(near))){
-     if(now>appear-1&&now<tower-3.35)show('線組在圈內等',0,'yellow')
-     else show(v?'紅大藍分':'藍大紅分',s===0&&now<44.3?3437:3525,'violet')
+     const early=!pass&&now>=44.4&&!reached(appear)
+     if(!early&&now>appear-1&&now<round.go)say('線組在圈內等')
+     show(v?'紅大藍分':'藍大紅分',s===0&&now<44.3?3437:3525,'violet')
     }
     if(patch&&patch!=='tower')show('破滅之印：叁',2530,'patchMark')
    }
   }
  }else if(id==='tv'){
-  if(!tvActive(id,now))show('電視已結算',0,'silver')
  }else if(dynamis>=0){
   if(s>snap||id==='dworld'&&s===3&&f>=.84){
    show(['六人 1 層','四人 2 層、四人 1 層','兩人 3 層、六人 2 層','全員 3 層'][dynamis],3444,'yellow')
@@ -236,23 +228,15 @@ function drawStatus(id,s,k,v,f,pic){
    if(id==='sworld'&&s<=1){
     const n=sigmaShot(now)
     if(n){
-     pills.length=0
-     show('尾炮 '+n+' / 14',0,'red')
-     show(now<173.92?(sigmaCross?'十字・外側等候':'刀腳・進中線'):now<178.76?'按分工移動':'準備引手',0,'yellow')
-    }else if(now>=158.6)show(sigmaCross?'F 十字':'F 刀腳',0,'yellow')
-   }
-   if(id==='olast'&&!s){
-    const owners=pic.bonds.map(b=>b[1]),pair=worldOrder(id,k).slice(0,2)
-    const caught=owners.filter(i=>pair.includes(i)),old=owners.filter(i=>!pair.includes(i))
-    if(old.length)show('原持線 '+people(old),0,'violet')
-    if(caught.length)show('已截線 '+people(caught),0,'violet')
-    if(!owners.length)show(f<.9?'線爆炸 '+people(pair):'線已結算',0,'violet')
+     say(now<173.92?(sigmaCross?'F 十字，外側等候':'F 刀腳，進中線'):now<178.76?'按分工移動':'準備引手')
+     add('尾炮 '+n+' / 14')
+    }else if(now>=158.6)add(sigmaCross?'F 十字':'F 刀腳')
    }
    if(s===snap){
     const n=f<.46?0:f<.74?1:2
     const name=(label,far)=>roles[worldHops(pic.P,pic.badges.indexOf(label),far)[n]]
     pills.length=0
-    show(['起爆','第一跳','第二跳'][n],0,'silver')
+    add(['起爆','第一跳','第二跳'][n])
     show('近 '+name('近',false),3442,'mint');show('遠 '+name('遠',true),3443,'yellow')
    }
   }
@@ -260,39 +244,40 @@ function drawStatus(id,s,k,v,f,pic){
  }else if(id==='omega'){
   const n=now>=omegaTime.hit1+.055?1:0,r=omegaActive().rounds[n]
   if(now<omegaTime.pair1){show('電視時結算',3004,'sky');show('蟲線時結算',3005,'violet')}
-  else {show(r.tag,0,'sky');if(now>=omegaTime.light)show('掃'+r.axis+'　'+r.note,0,'yellow')}
+  else{
+   if(n||now<omegaTime.light)say(r.tag)
+   if(now>=omegaTime.light)add('掃'+r.axis+'　'+r.note)
+  }
  }else if(sectionOf.get(id).p===6){
-  if(s===4&&['exa','agun'].includes(id))show('主仇恨＋最遠者',0,'red')
-  else if(id==='exa'&&s<=1||id==='dive'&&s===0&&now<meleeExample[0][0]){
+  if(id==='exa'&&s<=1||id==='dive'&&s===0&&now<meleeExample[0][0]){
    const clock=now-firstBait(id),idx=puddleTimes().filter(t=>t<=clock+1e-5).length
-   if(!idx)show('外圈地火 '+Math.min(4,Math.floor(clock+5+1e-6)+1)+' / 4',0,'red')
-   else show(clock>9.62?(id==='exa'?'八方散開':'雙坦切入，六人留外'):'腳下圈 '+idx+' / 6',0,'yellow')
-   if(clock>=2&&clock<12)show('移動地火',0,'red')
+   if(!idx)add('外圈地火 '+Math.min(4,Math.floor(clock+5+1e-6)+1)+' / 4')
+   else if(clock>9.62)say(id==='exa'?'八方散開':'雙坦切入，六人留外')
+   else add('腳下圈 '+idx+' / 6')
   }else if(id==='exa'&&s===2){
-   if(now>=136&&now<138.65)show(now<138?'第一批直線':'第二批直線',0,'sky')
+   if(now>=136&&now<138.65)add(now<138?'第一批':'第二批')
   }else if(id==='arrow'||id==='agun'){
    const n=arrowHit(id,now),max=v?7:8
-   if(n>=0&&n<max)show('天箭 '+(n+1)+' / '+max,0,'yellow')
-   if(id==='agun'&&now>=169.9&&now<172.6)show(now<171.9?'第一批直線':'第二批直線',0,'sky')
-   if(id==='arrow'&&now>=99.3&&now<100.2)show('雙坦＋六人分攤',0,'red')
+   if(n>=0&&n<max)add('天箭 '+(n+1)+' / '+max)
+   if(id==='arrow'&&now>=99.3&&now<100.2)say('雙坦＋六人分攤')
   }else if(id==='meteor'&&s===1){
    const hit=[236.7,237.7,242.7,243.7].findIndex(t=>now>=t-1e-5&&now<t+.55)
-   show(hit<0?'等待下一批':'四人分散 '+(hit+1)+' / 4',0,'yellow')
-  }else if(id==='meteor'&&s===2){
-   show('D3 北向南・遠敏 LB3',0,'sky')
+   if(now>=237.82)say('H2 去場中刷盾抬血')
+   else if(hit>=0)say('法系清小隕石')
+   if(hit>=0)add('四人分散 '+(hit+1)+' / 4')
   }else if(id==='meteor'&&s===3){
-   show(now>=meteorClock.hit?'核爆＋五人分攤':v?'D3 無核爆・五人北 A':'D3 有核爆・五人南 C',0,'yellow')
+   say(now>=meteorClock.hit?'核爆＋五人分攤':v?'D3 無核爆，五人北 A':'D3 有核爆，五人南 C')
   }else if(id==='memory'&&s===0){
    show('潛能量 × 3',3444,'yellow')
-   show(now<61.8?'MT 往 A，ST 往 2 外':now<64.25?'宇宙記憶讀條':now<67.8?tankLabel(k)+' ・ TLB3':'宇宙記憶',0,'sky')
+   if(now<61.8)say('MT 往 A，ST 往 2 外')
+   else if(now>=64.25&&now<67.8)say(tankLabel(k)+' TLB3')
   }
   else if(id==='magic'&&(s===1||s===2&&f>=.48))show('魔數 · '+(s===1?'H1':'H2')+' LB3 清除',3532,'red')
   else if(id==='magic'&&s===3)show('光輝 · 不回充',3448,'silver')
   else if(id==='dive'){
    const lb=meleeExample.findIndex(([a,b])=>now>=a&&now<b)
-   if(lb>=0)show('輸出示例・第'+(lb?'二':'一')+'位近戰 LB3',3446,'yellow')
-   else if(s===3)show('回中引導流星',0,'sky')
-   else if(now>=meleeExample[0][1]&&now<meleeExample[1][0])show('等極限技量表回滿',0,'silver')
+   if(lb>=0)add('輸出示例：第'+(lb?'二':'一')+'位近戰 LB3')
+   else if(now>=meleeExample[0][1]&&now<meleeExample[1][0])add('等極限技量表回滿')
   }
   else if(id==='meteor'&&(s===1||s===2)||id==='magic'){
    show('光芒 · 可回充',3446,'yellow');show('使用後 → 光輝',3448,'silver')
@@ -307,14 +292,12 @@ function drawStatus(id,s,k,v,f,pic){
   if(chosen){
    const {owner,status,face,aim,targets}=chosen
    const label=owner<0?'王電視':roles[owner]+' '+(status===3452?'右':'左')+'側小電視'
-   show(label,hit?0:status,'sky')
-   if(owner>=0)show((tvReady(id,now)?'面':'定位後面')+tvDirection(face)+' → 照'+tvDirection(aim),0,'mint')
-   show((hit?'命中 ':'目標 ')+people(targets),0,'silver')
+   if(!hit&&status)show(label,status,'sky')
+   if(!hit)say(label+(owner>=0?(tvReady(id,now)?'面':'定位後面')+tvDirection(face)+'，':'')+'照'+tvDirection(aim)+'的 '+people(targets))
   }else{
-   show('電視照'+tvDirection(rows[0].aim)+(hit?' · 命中 '+people(rows[0].targets):''),0,'sky')
+   if(!hit)add('電視照'+tvDirection(rows[0].aim))
    if(id==='tv'){
-    if(hit)show('八人各中一次',0,'silver')
-    else for(const code of monitors){
+    if(!hit)for(const code of monitors){
      const a=rows.filter(r=>r.status===code).map(r=>r.owner)
      if(a.length)show(people(a)+' '+(code===3452?'右':'左')+'側小電視',code,'mint')
     }
@@ -324,27 +307,24 @@ function drawStatus(id,s,k,v,f,pic){
    }
   }
  }
- if(id==='dworld'&&s===2&&now>=76.4-1e-6&&now<86.74)show(now<86.4-1e-6?'蟲炮 210°・站到斜邊外':'蟲炮判定',0,'red')
  if(id==='olast'&&s===3){
   if(now>=exitClock.cut)pills.length=0
-  show(now<exitClock.clear?'目標圈南緣集合':now<exitClock.push?'盲信結束':now<exitClock.land?'擊退':now<exitClock.cut?'南側落地':'過場動畫',0,'sky')
+  say(now<exitClock.clear?'目標圈南緣集合':now<exitClock.push?'盲信結束':now<exitClock.land?'擊退':now<exitClock.cut?'南側落地':'過場動畫')
  }
  const ray=solarAt(id,now,k)
  if(ray&&!(id==='fire'&&ray.hit)){
   const targets=ray.targets.map(i=>roles[i]).join('、')
   if(!ray.simultaneous)pills.length=0
-  if(ray.simultaneous)show(targets+' 遠離人群',0,'red')
-  else if(ray.hit)show((ray.index?'第二擊 ・ ':'第一擊 ・ ')+targets+' 受擊',0,'red')
-  else if(!ray.swap)show(targets+' '+ray.skill+(ray.index?' ・ 繼續接第二擊':' ・ 覆蓋兩擊'),0,'yellow')
-  else if(ray.index)show('新一仇 '+targets+' 接第二擊',0,'yellow')
-  else if(ray.provoke)show('讀條中　'+roles[1-ray.first]+' 挑釁，'+targets+' 退避',0,'yellow')
-  else show('一仇 '+targets+' 鎖定第一擊',0,'red')
+  if(ray.simultaneous||ray.hit);
+  else if(!ray.swap)show(targets+' '+ray.skill,0,'yellow')
+  else if(ray.index)say('新一仇 '+targets+' 接第二擊')
+  else if(ray.provoke)say(roles[1-ray.first]+' 挑釁，'+targets+' 退避')
  }
  if(rayIds.includes(id)&&now>=solarHits[id][1]+.66&&now<normalSwings[id].at(-1)+.63){
   const {second,handoff}=solarRound(id)
   if(handoff>=0){
    const next=roles[handoff]+' 接下一組'
-   show(id==='dworld'&&pairCode(jobPair)==='03'?roles[second]+' 再接兩次普攻，'+next:'兩擊結束，'+next,0,'sky')
+   say(id==='dworld'&&pairCode(jobPair)==='03'?roles[second]+' 再接兩次普攻，'+next:'兩擊結束，'+next)
   }
  }
  showDamage(pic)
@@ -353,14 +333,20 @@ function drawStatus(id,s,k,v,f,pic){
   // Keep the world/monitor events visible, remove any contradictory generic cues.
   for(let i=pills.length-1;i>=0;i--){
    const [name,code,style]=pills[i]
-   if(['local','remote'].includes(style)||code===prompt[1]&&code||id==='hw'&&['三人分攤 × 2','紅大藍分','藍大紅分'].includes(name))pills.splice(i,1)
+   if(['local','remote'].includes(style)||code===prompt[1]&&code||id==='hw'&&['紅大藍分','藍大紅分'].includes(name))pills.splice(i,1)
   }
-  pills.unshift(prompt)
+  if(prompt[1])pills.unshift(prompt)
+  const order=prompt[1]?prompt[3]:prompt[0]
+  if(order){say(order);tail=[]}
  }
+ stageNote={say:said,tail:tail.join('　')}
+ if(typeof stageCaption==='function')stageCaption()
+ // The marks between clauses are where a long label may break.
+ const words=name=>'<b class="words">'+(name.includes('<')?name:name.replace(/ ?・ ?|，|　/g,'<b class="cut">$&</b>'))+'</b>'
  const h=pills.map(([name,code,style])=>{
- if(style==='patchMark')return `<button class="patchMark" data-effect="2530">${statusIcon(2530,2)}${name}${statusIcon(3516,2)}魔法受傷加重</button>`
+ if(style==='patchMark')return `<button class="patchMark" data-effect="2530"><b class="words">${statusIcon(2530,2)}${name}</b><b class="words">${statusIcon(3516,2)}魔法受傷加重</b></button>`
  const label=code?statusNames[code][2]:name
- return code?`<button class="${style}" data-effect="${code}" title="${label}">${style==='local'||style==='remote'?strandPreview(style,46):id==='hw'&&code===3516?'':[2534,3516,3425,3426,3427,3428,3442,3443,...numbers,3452,3453,2941].includes(code)?statusIcon(code,code===3516?2:1):code===3444&&/層|×/.test(name)?statusIcon(code,id==='memory'?3:[1,2,3,3][dynamis]):''}${name}</button>`:`<span class="${style}">${name}</span>`
+ return code?`<button class="${style}" data-effect="${code}" title="${label}">${style==='local'||style==='remote'?strandPreview(style,46):id==='hw'&&code===3516?'':[2534,3516,3425,3426,3427,3428,3442,3443,...numbers,3452,3453,2941].includes(code)?statusIcon(code,code===3516?2:1):code===3444&&/層|×/.test(name)?statusIcon(code,id==='memory'?3:[1,2,3,3][dynamis]):''}${words(name)}</button>`:`<span class="${style}">${words(name)}</span>`
  }).join('')
  if(h!==previousHUD){previousHUD=h;$('#hud').innerHTML=h}
 }

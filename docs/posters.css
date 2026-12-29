@@ -1,6 +1,7 @@
 *{box-sizing:border-box}
 :root{background:#080f1b;color:#eef4fd;color-scheme:dark;font:16px/1.6 Inter,Arial,"PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
 body,h1,h2,h3,p{margin:0}
+svg:has([data-eye]){overflow:visible;margin-top:3%}
 .wrap{max-width:970px;margin:auto;padding:0 24px}
 a,button{font:inherit;color:var(--ac);text-decoration:none;touch-action:manipulation}
 button{border:1px solid #354561;border-radius:7px;background:transparent;padding:8px 13px;margin:15px 20px 0 0;cursor:pointer}
@@ -253,6 +254,8 @@ body{padding-top:var(--bar-full)}
 .barFolded .top{height:var(--bar-min);box-shadow:0 5px 18px #0007}
 .links #foldTop{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
 #foldTop .ico{width:18px;height:18px}
+/* In the short row the phase links slide up over the button's place. */
+.top #foldTop{position:relative;z-index:1}
 .barFolded #foldTop{transform:translateY(var(--lift,0px))}
 .barFolded #foldTop .ico{transform:rotate(180deg)}
 .barFolded .tabs{transform:translateY(var(--lift,0px));padding-right:46px}

@@ -239,7 +239,7 @@ function swapHint(plan){
 function psAggregate(ids,p,label,c){
  const focused=ids.includes(follow)
  const title=ids.map(i=>roles[i]).join('、')
- return g(p,'<title>'+title+'</title>'+(focused?circle(O,21,'white',2.2,'none'):'')+roleBadge(focused?memberIcon(follow):partyIcon(ids.every(i=>i>=4)?3:8),focused?roles[follow]:label,focused?undefined:c))
+ return g(p,'<title>'+title+'</title>'+(focused?circle(O,21,'white',2.2,'none'):'')+roleBadge(focused?memberIcon(follow):partyIcon(8),focused?roles[follow]:label,focused?undefined:c))
 }
 function assignment(pic,i){
  const b=pic.badges[i],id=pic.mechanic
@@ -559,6 +559,9 @@ function positionDiagram(id,time,k,v,merged=false){
  const f=timeMap(id,time,true)-pic.step
  return stillLayers(pic,f,merged)
 }
+// The white arrow beyond a tile that shows which way the player faces. Tiles
+// are square, so it moves out a little to pass their corners.
+const frontMark=(p,turn,foot,tip,notch=foot+3)=>g(offset(p,...pt(turn,6*Math.abs(Math.sin(turn*Math.PI/90)))),`<path d="M-9 -${foot} L0 -${tip} L9 -${foot} L0 -${notch} Z" fill="#fff" stroke="#071325" stroke-width="2.1" stroke-linejoin="round"/>`,turn)
 // Teaching overlays. Planes are centred on the actor, never on the illustrated panels.
 function tvLayers(pic,P,mini){
  const {mechanic:id,now,k,v}=pic
@@ -617,7 +620,7 @@ function tvLayers(pic,P,mini){
    // The rank sits at twelve o'clock. Keep the facing cue visible beyond it.
    if(id==='tv'&&pic.step===0)continue
    const above=id==='tv'&&Math.cos(looking*Math.PI/180)>.9
-   pointers+=g(src,`<path d="M-9 -${above?38:17} L0 -${above?54:ready?only?42:35:29} L9 -${above?38:17} L0 -${above?41:20} Z" fill="#fff" stroke="#071325" stroke-width="2.1" stroke-linejoin="round"/>`,looking)
+   pointers+=frontMark(src,looking,above?38:17,above?54:ready?only?42:35:29)
   }
  }
  return {under:'<g clip-path="url(#clip)">'+beams+glints+'</g>'+panels,over:pointers}
@@ -1160,7 +1163,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    const held=ids.map(i=>dynamisStacks(pic,i)),same=held.every(n=>n===held[0])
    const dynamis=!same?[]:held[0]?[statusTile(3444,held[0])]:id==='memory'?[statusTile(3446)]:[]
    if(id==='hw'||deltaMarks||dynamis.length){
-    const shared=[...dynamis,...(deltaMarks?deltaMarks[ids[0]]:id==='hw'?[...sharedRot(pic,ids),...hwExtra(pic)]:[])]
+    const shared=[...dynamis,...(id==='delta'?ids.filter(i=>i<2).map(i=>statusTile(3442+i)):[]),...(deltaMarks?deltaMarks[ids[0]]:id==='hw'?[...sharedRot(pic,ids),...hwExtra(pic)]:[])]
     if(shared.length)result+=g(positions[ids[0]],'<g data-status-group="'+ids.join(',')+'">'+statusRow(shared)+'</g>')
    }
    if(pic.mechanic==='fire'&&pic.badges[ids[0]]){
@@ -1189,7 +1192,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const side=changeLeft.includes(i)?-1:1
   result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
- return result+hitFeedback(pic,positions,mini)+(id==='delta'?deltaFacing(positions,pic.now):'')+screens.over+labels+headCues(pic,positions,compact,mini)
+ return result+hitFeedback(pic,positions,mini)+(id==='delta'?deltaFacing(positions,pic.now,pic.k):'')+screens.over+labels+headCues(pic,positions,compact,mini)
 }
 // The M at B is the one that changed form, not the shield clone.
 let lbFrom=1
@@ -1535,11 +1538,13 @@ const deltaWait=[
  [[0,-6.6],[-3.6,6.3],[-1.2,6.1],[1,19.3],[6.75,1.15],[-6.75,0],[1,4.8],[1.6,7.4]],
  [[-1.25,1.35],[.5,1],[1,3.75],[-1.1,3.7],[-8,2.2],[8.4,4.7],[2.1,4.6],[-2.25,2.55]]
 ]
+// Near tethers break at the same range as in Hello World, not on contact.
+const deltaHold=11
 function deltaSecond(k){
- const gap=k===2?7:spanOf(deltaWait[k][4],deltaWait[k][5])
- return deltaWorldClear+(gap-2)/(2*runSpeed)
+ const gap=k===2?deltaHold:spanOf(deltaWait[k][4],deltaWait[k][5])
+ return deltaWorldClear+(gap-hwRange)/(2*runSpeed)
 }
-const deltaFirst=k=>deltaClear+(2*Math.abs(deltaAnchor(k)[1])/unit-2)/runSpeed
+const deltaFirst=k=>deltaClear+(2*Math.abs(deltaAnchor(k)[1])/unit-hwRange)/runSpeed
 // 3 is the west-side intercardinal. The holders wait through the monitor hit.
 function deltaAnchor(k){
  return k===0?[8*unit,16*unit]:wayCoords(marks.find(m=>m[0]==='3'))
@@ -1547,7 +1552,7 @@ function deltaAnchor(k){
 function deltaPunch(k,now){
  const [outer,inner,tall,short,localIn,localOut,stretch,blueX,greenX]=[
   [13.3,5.8,9.25,4,5.9,12.85,9.25,9.2,9.2],
-  [13,9.1,6.8,2.55,6,12,9.7,9.65,9.2],
+  [13,9.1,6.8,3,6,12,9.7,9.65,9.2],
   [14.6,8.6,8.45,4.2,7.7,13.9,8.45,14.6,13.9]
  ][k]
  const side=(x,y)=>[x*unit*(k===1?-1:1),y*unit]
@@ -1588,17 +1593,24 @@ function deltaFists(k,now,P,targets){
  const pop=ramp(now,fistSpawn,fistSpawn+.25),fly=ramp(now,fistHit-.38,fistHit)
  return all.map(i=>{
   const home=fistHome(k,i),p=between(home,targets[i],fly),yellow=fistYellow[i]
-  const away=now<63.95?ramp(spanOf(home,P[i]),3.4*unit,5*unit):0
-  const link=away?'<g opacity="'+(.62*away).toFixed(3)+'">'+line(home,P[i],yellow?'#ffcf4a':'#6fb0ff',1.8,1,'stroke-dasharray="3 5"')+'</g>':''
   const turn=fly?angleOf(offset(targets[i],-home[0],-home[1])):fistFace(i)
-  return link+'<g data-fist="'+(yellow?'yellow':'blue')+'" data-fist-owner="'+i+'"><title>'+roles[i]+' 的'+(yellow?'黃':'藍')+'色拳頭</title>'+g(p,fistArt(yellow,.55+.45*pop),turn)+'</g>'
+  return '<g data-fist="'+(yellow?'yellow':'blue')+'" data-fist-owner="'+i+'"><title>'+roles[i]+' 的'+(yellow?'黃':'藍')+'色拳頭</title>'+g(p,fistArt(yellow,.55+.45*pop),turn)+'</g>'
  }).join('')
 }
-// A small white triangle on the tile's edge shows which way each player faces.
-function deltaFacing(P,now){
- const show=ramp(now,fistSpawn-2.2,fistSpawn-1.9)*(1-ramp(now,54.05,54.35))
+// Nobody runs sideways. Each player looks where they run from the centre, and
+// turns to the side the fist needs once in place.
+function deltaTurned(k,i,now){
+ const there=timeMap('delta',0)+spanOf(O,deltaPunch(k,fistSpawn)[i])/(unit*runSpeed)
+ return ramp(now,there,there+.35)
+}
+const deltaHeading=(k,i,now)=>turnTo(angleOf(deltaPunch(k,fistSpawn)[i]),fistFace(i),deltaTurned(k,i,now))
+// Shown from the start of Delta until the colours are swapped. It is the arrow
+// the small monitors turn with, and their pointed one on the diagonal run, where
+// the wide one is hard to read.
+function deltaFacing(P,now,k){
+ const show=1-ramp(now,53.75,54.05)
  return show?'<g data-player-facing="1" opacity="'+show.toFixed(3)+'">'+all.map(i=>
-  g(P[i],'<path d="M-6.5 -17.5 L0 -27 L6.5 -17.5 Z" fill="#fff" stroke="#071325" stroke-width="2" stroke-linejoin="round"/>',fistFace(i))).join('')+'</g>':''
+  frontMark(P[i],deltaHeading(k,i,now),17,35-6*deltaTurned(k,i,now))).join('')+'</g>':''
 }
 function deltaHand(pos,dir,now){
  const c=dir>0?'#ffac53':'#54f1fc',label=dir>0?'順時針':'逆時針'
@@ -1767,15 +1779,12 @@ function kyriosTime(s,f){
  return {pulse:hits.findIndex(x=>t>=x-.001&&t<x+.42)+1,beam:s===1?t>=-.001&&t<.48:t>=8.799&&t<9.35}
 }
 // One simultaneous P2 hit per boss. P5 always has one cast and a follow-up.
-// No guide rules on who attacks M. -1 keeps MT's four on him as the example,
-// 0 and 1 are the reader's own setting for MT's or ST's four.
-let maleChoice=-1
-const maleTank=()=>maleChoice===1?1:0
-const firewallTeams=()=>{
- const teams=[[0,2,4,6],[1,3,5,7]]
- return maleTank()?teams.reverse():teams
-}
-const firewallNote=()=>(maleChoice<0?'本例 ':'本隊 ')+roles[maleTank()]+' 組打 M，'+roles[1-maleTank()]+' 組打 F。'
+// No guide rules on which tank takes M. MT does unless the reader's own setting
+// gives him to ST, 1. The other six keep their boss either way.
+let maleChoice=0
+const maleTank=()=>maleChoice
+const firewallTeams=()=>[[maleTank(),2,4,6],[1-maleTank(),3,5,7]]
+const firewallNote=()=>roles[maleTank()]+' 打 M，'+roles[1-maleTank()]+' 打 F。'
 const firewallBoss=()=>[[-3*unit,0],[3*unit,0]]
 const solarHits={fire:[14.5],ray:[23.6,26.8],dworld:[105.2,108.5],sworld:[194.3,197.4],olast:[276.8,279.9]}
 // Indices into tankNames. A null slot means two mitigated hits on separate tanks.
@@ -1946,7 +1955,8 @@ function hwEvents(n,k=0){
   return {kind,ids,at,ends:ends(at),hit,clear:hit+patchDuration}
  })
  const [local,remote]=events
- const schedule={...plan,events,local,remote,near:local.at,far:remote.at}
+ const [goLocal,goFar]=paths.go[n]
+ const schedule={...plan,goLocal,goFar,go:Math.min(goLocal,goFar),events,local,remote,near:local.at,far:remote.at}
  hwSchedules.set(key,schedule)
  return schedule
 }
@@ -1984,6 +1994,8 @@ const hwTracks=new Map()
 function hwPaths(k){
  if(hwTracks.has(k))return hwTracks.get(k)
  const paths=all.map(()=>[])
+ // When each round's red-green and blue pairs leave the inner lanes.
+ paths.go=[]
  const add=(id,t,a,r,lane='')=>{
   const path=paths[id]
   // Angles are deliberately unwrapped so paired runners keep their order across north.
@@ -1994,9 +2006,16 @@ function hwPaths(k){
  for(let n=0;n<4;n++){
   const [big,share,local,far]=hwPairs(n)
   const {tower:T,appear:S,expiry:X,active,leave,contact,last}=hwPlan(n)
-  for(let j=0;j<2;j++){
+  const keyFor=j=>{
    const z=(j?1:-1)*hwLegs[n].side,axis=hwLegs[n].axis[j]
-   const key=(pair,time,angle,r,lane)=>add(pair[j],time,axis+angle*z,r,lane)
+   return (pair,time,angle,r,lane)=>add(pair[j],time,axis+angle*z,r,lane)
+  }
+  const arrival=pair=>Math.max(...pair.map(id=>{
+   const [x,y]=paths[id].slice(-2)
+   return Math.min(y.t,x.t+hwRoute(x,y)/runSpeed)
+  }))
+  for(let j=0;j<2;j++){
+   const key=keyFor(j)
    const a=big[j],b=share[j],c=local[j],d=far[j]
    if(!n){
     const opening=hwStartAngles(k),radius=k===1?7.25:10.8
@@ -2004,17 +2023,12 @@ function hwPaths(k){
      add(i,41.3,opening[i],radius)
      add(i,42.5,opening[i],radius)
     }
-    // Separate radially before rotating. In the south-ST example ST
-    // takes the outer lane beyond H2, leaving space between the Nisis.
-    const outerPass=j===1&&k!==1
-    add(a,44.4,opening[a],outerPass?17.8:bigRing,'外')
+    // Nobody knows the tower colours yet. Everyone keeps the direction of
+    // the cast spread and only steps in or out to the lane of the debuff.
+    add(a,44.4,opening[a],bigRing,'外')
     add(b,44.4,opening[b],shareRing,'環')
     add(c,44.4,opening[c],8.3,'內')
     add(d,44.4,opening[d],4.6,'內')
-    key(local,48,39,8.3,'內')
-    key(far,48,150,4.6,'內')
-    key(big,48,outerPass?114:opening[a]*z,outerPass?17.8:bigRing,'外')
-    key(share,48,j?143:121,shareRing,'環')
    }
    for(const id of [a,b,c,d]){
     const old=paths[id].at(-1)
@@ -2023,20 +2037,32 @@ function hwPaths(k){
    // Approach along lanes. Only leave the inner lanes after the Nisi holders have settled.
    // Swing a little wider while the stack comes the other way.
    if(hwTurns[n]===180)key(big,S+2.7,105,17.2,'外')
-   key(big,T-3.55,45,bigRing,'外')
+   // From the south ST passes outside H2, leaving space between the Nisis.
+   const southST=!n&&j===1&&k!==1
+   if(southST)key(big,S+4.2,100,17.8,'外')
+   key(big,southST?T-2.85:T-3.55,45,bigRing,'外')
    key(share,T-3.75,155,shareRing,'環')
-   key(share,T-3.2,155,12.502,'環')
    key(local,T-3.35,last?169:72.5,last?7:8.3,'內')
    key(far,T-3.35,150,4.6,'內')
-   key(far,T-2.55,last?148:162,8.3,'內')
-   if(last)key(far,T-2.02,161,9.65,'內')
-   key(far,T-(last?1.25:1.76),168.5,12.502,'內')
+  }
+  // Each pair goes once its own tower holders are nearly in place: red-green
+  // after the big circles, blue after the stacks.
+  const [goLocal,goFar]=[[big,local],[share,far]].map(([holders,pair])=>
+   Math.min(T-3.35,Math.max(arrival(holders)-.35,arrival(pair))))
+  for(const i of local)paths[i].at(-1).t=goLocal
+  for(const i of far)paths[i].at(-1).t=goFar
+  paths.go.push([goLocal,goFar])
+  for(let j=0;j<2;j++){
+   const key=keyFor(j),a=big[j],b=share[j],c=local[j],d=far[j]
+   key(far,goFar+.8,last?148:162,8.3,'內')
+   if(last)key(far,goFar+1.33,161,9.65,'內')
+   key(far,goFar+(last?2.1:1.59),168.5,12.502,'內')
    if(last){
     // Already inside the break distance when the fourth pair goes live.
-    key(local,T-2,167,8.3,'內')
+    key(local,goLocal+1.35,167,8.3,'內')
     key(local,active+.24,167,8.3,'內')
     key(local,T-.2,168.5,12.502,'內')
-   }else key(local,T-1.84,72.5,14.7,'內')
+   }else key(local,goLocal+1.51,72.5,14.7,'內')
    for(const id of [a,b,c,d]){
     const p=paths[id].at(-1)
     add(id,T+.53,p.a,p.r)
@@ -2085,6 +2111,7 @@ function hwPaths(k){
  hwTracks.set(k,paths)
  return paths
 }
+const hwRoute=(x,y)=>Math.hypot((y.a-x.a)*Math.PI/180*Math.max(x.r,y.r),y.r-x.r)
 function hwPosition(path,t){
  const i=path.findIndex(p=>p.t>=t-1e-7)
  if(i<=0){
@@ -2092,7 +2119,7 @@ function hwPosition(path,t){
   return {a,r,p:pt(a,r*unit),lane:''}
  }
  const x=path[i-1],y=path[i]
- const route=Math.hypot((y.a-x.a)*Math.PI/180*Math.max(x.r,y.r),y.r-x.r)
+ const route=hwRoute(x,y)
  // The handoff is a planned meeting. Breaking the tether is independent.
  const u=route<1e-5?0:ramp(t,x.t,y.lane==='交'?y.t:Math.min(y.t,x.t+route/runSpeed))
  const a=x.a+(y.a-x.a)*u,r=x.r+(y.r-x.r)*u
@@ -2731,6 +2758,8 @@ function picture(id,s,k,v,f,relayStill=false){
  const beam=(a,w=6,c=red)=>g(O,rect(-w*unit/2,-210,w*unit,210,c,.22),a)
  const lasers=(ii,c=red,w=['exa','agun'].includes(id)?8:6)=>ii.forEach(i=>fx+=beam(Math.atan2(P[i][0],-P[i][1])*180/Math.PI,w,c))
  const point=(a,t,c=cyan,r=157)=>front+=tag(pt(a,r),t,c)
+ // The eye hangs outside the arena, past the floor's edge.
+ const eyeball=(gone=false)=>front='<g data-eye="true"'+(gone?' opacity=".5"':'')+'>'+boss([0,-232],'眼')+'</g>'+front
  const clocks=(met=false,r=143)=>on(met&&k!==2?clockOrders[k].map(i=>i===0?6:i===6?0:i):clockOrders[k],arc(8,0,45,r))
 
  const hit=(p,c=gold)=>fx+=halo(p,6*unit,c)
@@ -2895,7 +2924,7 @@ function picture(id,s,k,v,f,relayStill=false){
   const showShapes=now<37.2||now>=42.15
   if(showShapes)mark(all,psDeal.map(n=>psSymbols[n]))
   if(s>=3){
-   point(0,'大眼',cyan,192)
+   eyeball()
    if(now<48.6){
     fx+=rect(-8*unit,-205,16*unit,410,red,now<48?.105:.33)
     for(const x of [-8*unit,8*unit])fx+=line([x,-205],[x,205],red,1.6,now<48?.58:.9)
@@ -2906,7 +2935,7 @@ function picture(id,s,k,v,f,relayStill=false){
   P=eye
   pairLines()
   mark(all,psDeal.map(n=>psSymbols[n]))
-  point(0,'原大眼',cyan,192)
+  eyeball(true)
 
  }else{
 
@@ -3166,12 +3195,17 @@ function picture(id,s,k,v,f,relayStill=false){
  const armAim=i=>armAt(i)+180+armSpin(i)*66
  if(now>=58.4-1e-6&&now<74.4)for(const i of handPlayers)front+=deltaHand(armOrigin(i),armSpin(i),now)
  core=boss([-171,0],'蟲',gold)+boss([167,0],'光頭',gold)
- point(0,'眼',cyan,198)
+ eyeball()
  if(delta){
  P=deltaPunch(k,now)
  if(s===2){
   if(now>=63.2-1e-6)for(const i of [0,1,6,7])fx+=halo(P[i],3*unit,gold)
   if(now<63.95)fx+=rect(-8*unit,-205,16*unit,410,red,now<63.2?.11:.36)
+ }
+ // Two share each spot once the colours are stacked.
+ for(const i of all){
+  const ids=all.filter(j=>spanOf(P[i],P[j])<1e-6)
+  if(ids.length>1&&ids[0]===i)groups.push([ids,ids.length+'人',cyan])
  }
  if(now<63.95)fx+=deltaFists(k,now,P,P)
  if(s<2||s===2&&(first!==0||now<61.2-1e-6))bond(0,1,'remote',now>=61.2-1e-6)
@@ -3271,21 +3305,24 @@ function picture(id,s,k,v,f,relayStill=false){
     }
    }
   }
-  // Approach from the dangerous side in one continuous run. Contact, not a
-  // pair of display offsets, ends the tether. Only required receivers separate.
-  const touch=between(safe,pre[runner],2*unit/spanOf(safe,pre[runner]))
+  // Approach from the dangerous side in one continuous run. Coming
+  // within range of the partner ends the tether. Only required receivers separate.
+  const touch=between(safe,pre[runner],hwRange*unit/spanOf(safe,pre[runner]))
   const through=deltaBreak+spanOf(touch,safe)/(unit*runSpeed)
   if(now<deltaBreak)P[runner]=walk(pre[runner],touch,now,deltaClear,deltaBreak)
   else P[runner]=travel([touch,safe,P[runner]],now-deltaBreak)
   P[holder]=walk(safe,P[holder],now,through)
+  fx+=hwBreakArt({kind:'local',at:deltaBreak,ends:[touch,safe]},now)
  }
  if(s===3&&now>=90.42){
   const centre=between(P[far[0]],P[far[1]],.5)
-  const wait=k===2?P.map((p,i)=>far.includes(i)?between(centre,p,3.5*unit/spanOf(centre,p)):p):
+  const wait=k===2?P.map((p,i)=>far.includes(i)?between(centre,p,deltaHold/2*unit/spanOf(centre,p)):p):
    deltaWait[k].map(([x,y])=>[x*unit,y*unit])
-  const meet=between(wait[far[0]],wait[far[1]],.5)
+  // Both run in and stop once it breaks.
+  const meet=between(wait[far[0]],wait[far[1]],.5),toward=(i,gap)=>between(meet,wait[i],gap/2*unit/spanOf(meet,wait[i]))
   P=P.map((p,i)=>now<deltaWorldClear?walk(p,wait[i],now,90.42):
-   far.includes(i)?walk(wait[i],meet,now,deltaWorldClear):wait[i])
+   far.includes(i)?walk(wait[i],toward(i,hwRange-.6),now,deltaWorldClear):wait[i])
+  fx+=hwBreakArt({kind:'local',at:deltaSecond(k),ends:far.map(i=>toward(i,hwRange))},now)
  }
  for(const ids of [near,far,[2,3]]){
   if(spanOf(P[ids[0]],P[ids[1]])<1e-6)groups.push([ids,'2人',cyan])
