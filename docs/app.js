@@ -646,12 +646,19 @@ function sigmaChoices(){
  '<p><b>外圈</b>　'+sides+'。</p><p><b>內圈</b>　'+lane('inner',route[3]+'內')+'、'+lane('centre','南內')+'。</p>'
 }
 
+function sprintNotes(){
+ const who=run=>all.filter(i=>pantoRunner[i]===run).map(i=>roles[i]).join('、')
+ return '<h3 class="how">'+icon('zap')+'疾跑走位</h3>'+
+ '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。導彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放導彈，約 2 秒後在外側放下一圈，再回人群。4 號放完導彈留在前方。</p>'+
+ '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。導彈剩約 2 秒時開疾跑，直接衝到前方放黃圈並吃導彈，不必先切內圈。</p>'
+}
+
 function refresh(){
  renderMethods()
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
  $('#copy').className=mode?'brief':''
  $('#strategyCard').classList.toggle('concise',!!mode)
- $('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`<h3>${icon('target')}機制說明</h3><p>${item.intro}</p>${signGuideHTML(item.id,method,true)}<h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>`
+ $('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`<h3>${icon('target')}機制說明</h3><p>${item.intro}</p>${signGuideHTML(item.id,method,true)}<h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true

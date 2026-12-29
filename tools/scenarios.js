@@ -354,6 +354,47 @@ for(const k of [0,1,2])for(const v of [0,1,2])for(let now=69.4;now<100;now+=.25)
  assert.equal(alone+stacked,8,'party '+now)
  assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-effect-id="3424"'))
 }
+// Two pairs sprint. Whatever the route, nobody stands in a fan, a puddle that
+// goes off, someone else's missile, or outside their own team's beam.
+for(const runs of [false,true]){
+ pantoRuns=runs
+ for(const v of fanAxes.keys())for(const k of [0,1,2])for(const spin of [1,-1]){
+  const at=now=>pantoPositions(now,k,v,spin),north=fanSafe(v,k)
+  for(let n=-1;n<=9;n++)for(const p of at(81.3+2*n)){
+   const a=((angleOf(p)-north)*spin-30*n+720)%180
+   assert(a>34&&a<146,'fan '+n)
+  }
+  for(let m=-1;m<=pantoLast;m++){
+   const drops=at(pantoLock(m))
+   at(pantoLock(m)+3).forEach((p,i)=>assert(drops.every(q=>spanOf(p,q)>5.05*unit),'puddle '+m+' '+roles[i]))
+  }
+  for(const r of [0,1,2,3]){
+   const P=at(81.3+6*r)
+   for(const team of pantoTeams){
+    const owner=team[r],aim=angleOf(P[team[(r+2)%4]])
+    P.forEach((p,i)=>{
+     assert(i===owner||spanOf(p,P[owner])>5.4*unit,'missile '+r+' '+roles[i])
+     const a=(angleOf(p)-aim)*Math.PI/180,far=Math.hypot(...p)
+     assert.equal(Math.cos(a)>0&&Math.abs(far*Math.sin(a))<3*unit,team.includes(i)&&i!==owner,'beam '+r+' '+roles[i])
+    })
+   }
+  }
+  let last
+  for(let now=75.5;now<103;now+=.05){
+   const P=at(now)
+   if(last)P.forEach((p,i)=>assert(spanOf(p,last[i])/unit/.05<(pantoRun(i)?7.9:7),'pace '+now+' '+roles[i]))
+   last=P
+  }
+ }
+}
+for(let now=69.4;now<100;now+=.25){
+ const pic=fightScripts.panto.at(now,0,0),drawn=drawPartyMembers(pic,pic.P,true)
+ const alone=all.filter(i=>sprintOn(pic,i)&&drawn.includes('data-player="'+i+'"')).length
+ assert.equal((drawn.match(/data-sprint=/g)||[]).length,alone,'sprint '+now)
+ assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-sprint'))
+}
+assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-1},i)),[true,true,true,true])
+assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-3},i)),[true,true,false,false])
 // The owner lies over the stack at one small offset and moves as they really do,
 // never bouncing towards or away from it.
 for(const team of pantoTeams)for(const n of [1,2,3]){

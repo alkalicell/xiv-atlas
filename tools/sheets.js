@@ -25,6 +25,8 @@ function posterEffects(id,frames){
 const fs=require('node:fs')
 // The sheets only show where to stand. Without swings no picture draws an auto-attack.
 for(const id in normalSwings)normalSwings[id]=[]
+// They also keep to the basic route, without the two Sprint variants.
+pantoRuns=false
 const dist='docs/'
 const stub={},document={querySelector:q=>(stub[q]??={})}
 let follow=-1
