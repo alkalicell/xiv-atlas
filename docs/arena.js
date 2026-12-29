@@ -1162,7 +1162,9 @@ let lbFrom=1
 function regroupLB(k,now,bait){
  const previous=picture('knock',3,k,lbFrom,1).P
  const puller=maleTank(),anchors=all.map(i=>i===puller?[-6.55*unit,0]:i<2?[0,-4.35*unit]:[0,47])
- const P=all.map(i=>now>=77.4?walk(anchors[i],bait,now,77.4):i===puller?fetchMale(previous[i],now):walk(previous[i],anchors[i],now,60.15))
+ // All eight reach the bait spot together, so the tiles fold straight into one.
+ const meet=77.4+Math.max(...anchors.map(p=>spanOf(p,bait)))/(runSpeed*unit)
+ const P=all.map(i=>now>=77.4?between(anchors[i],bait,ramp(now,77.4,meet)):i===puller?fetchMale(previous[i],now):walk(previous[i],anchors[i],now,60.15))
  const groups=[]
  for(const i of all){
   const same=all.filter(j=>spanOf(P[i],P[j])<.03)

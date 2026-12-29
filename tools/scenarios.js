@@ -781,6 +781,11 @@ for(maleChoice of [1,0,-1]){
  assert.deepEqual(hitAt('fire',19.4).map(e=>e.target),[roles[f],roles[m]])
  for(const k of [0,1,2]){
   fightScripts.fire.at(14.5,k).P.forEach((p,i)=>assert((p[0]<0)===firewallTeams()[0].includes(i)))
+  // The two tanks and the six fold straight into eight at the bow bait.
+  for(let t=77.4;t<82;t+=.02){
+   const labels=fightScripts.limit.at(t,k).groups.map(g=>g[1]).join()
+   assert(labels==='8人'||t<79.5&&labels==='6人',k+' '+t+' '+labels)
+  }
   const pull=fightScripts.limit.at(70,k)
   assert(pull.P[m][0]<-6*unit&&pull.P[f][1]<-4*unit)
  }
