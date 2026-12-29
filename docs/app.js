@@ -256,15 +256,10 @@ function stepNote(i){
   if(item.id==='ray'&&i===1)return roles[r.second]+' 接第二擊，'+(r.swap?'原一仇保持距離。':'同一坦的無敵仍須有效。')+'第二擊沒有讀條。'
   return (item.id==='ray'?'':text)+solarAdvice(item.id)
  }
- if(item.id==='fire'&&!i)return firewallTeams().map((ids,j)=>(j?'東組打 F 的是 ':'西組打 M 的是 ')+ids.map(n=>roles[n]).join('、')+'。').join('')+text+firewallNote()
  if(item.id==='limit'&&!i)return text+'由 '+roles[maleTank()]+' 負責 M。'
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
  if(item.id==='panto'&&!i)return text+' 斜向時，兩組各站在安區中央。'
- if(item.id==='tv'&&!i&&method===0){
-  const {order,marked}=tvProfile(method,variant)
-  return jpMonitorOrder.toUpperCase()+' 由北到南排 '+order.map(n=>roles[n]).join(' ＞ ')+'。小電視、無標各自從 1 開始數。本例小電視依序為 '+marked.map(n=>roles[n]).join('、')+'。'
- }
  if(item.id==='tv'&&method===1&&tvMirror){
   if(i===1)return '鏡像換邊式跟著王的電視對調兩側。小電視 2、3 在安全側，無點名 2、3 在王照側。無點名 1、4 在目標圈上，5 貼場邊，三人都略偏安全側。2 靠場中，3 在最遠近戰距離。'
   if(i===2)return '小電視 1 站安全側北方，往外照小電視 2、3。2 照北，3 照南。王照無點名 2、3。'
