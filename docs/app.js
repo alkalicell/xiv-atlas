@@ -652,8 +652,8 @@ let comparisonPending=false
 // screen starts open and the others start folded, each naming its contents.
 let foldsFor='',shownDifferences=''
 const openFolds=new Set()
-// Rules in words. The two entries left out here are drawn as diagrams.
-const drawnRules={stower:'塔位',kyrios:'西經南到東'}
+// Rules in words. The entries left out here are drawn as diagrams.
+const drawnRules={panto:'分組',stower:'塔位',kyrios:'西經南到東'}
 function wordedDifferences(it){
  const plain=text=>text.replace(/（.*?）/g,'')
  const differ=values=>new Set(values.map(plain)).size>1
