@@ -1082,9 +1082,12 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),deltaMarks?.[i])
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
-  const penalty=hpPenalty(pic,i)
-  if(penalty?.low>=0)labels+=g(positions[i],lowHealth(penalty.low,mini))
-  if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
+  // As in the game, the bar sits over the head. Status icons move beside it.
+  // The sheets are about positions, so they leave it out.
+  const low=mini?undefined:hpPenalty(pic,i)?.low,shown=low>=0?ramp(low,0,.18)*(1-ramp(low,lowTime-.4,lowTime)):0
+  if(low>=0)labels+=g(positions[i],lowHealth(low,shown))
+  const [x,y]=positions[i]
+  if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g([x+11.5*shown,y],marks)+'</g>'
  })
  for(const i of exchange){
   const side=bluePattern(pic.now).left.includes(i)?-1:1
@@ -1156,23 +1159,23 @@ const carrier=s=>loopPairs[(s+2)%4]
 // The Blaster cuts its carrier to 1% maximum HP for nine seconds. When that
 // ends the maximum is back but the health is not, so show a nearly empty bar.
 // The beetle's two lines before the fourth relay are the same attack.
-const loopBlasts=seq(4).map(n=>29.1+9*n),beetleBlast=261.6,penaltyTime=9,lowTime=2.6,beetleClear=beetleBlast+penaltyTime+lowTime+.4
+const loopBlasts=seq(4).map(n=>29.1+9*n),beetleBlast=261.6,penaltyTime=9,lowTime=5,beetleClear=beetleBlast+penaltyTime+lowTime+.4
 function hpPenalty(pic,i){
  let age=Infinity
  if(pic.mechanic==='olast'){
   if(worldOrder('olast',pic.k).slice(0,2).includes(i)&&pic.now>=beetleBlast-1e-6)age=pic.now-beetleBlast
  }else{
-  const now=pic.mechanic==='loop'?pic.now:pic.mechanic==='bridge'&&pic.next==='panto'?pic.clock:-1
+  const now=pic.mechanic==='loop'||pic.mechanic==='panto'?pic.now:pic.mechanic==='bridge'&&pic.next==='panto'?pic.clock:-1
   const n=loopBlasts.findLastIndex((at,n)=>now>=at-1e-6&&carrier(n).includes(i))
   if(n>=0)age=now-loopBlasts[n]
  }
  return age<penaltyTime-1e-6?{left:penaltyTime-age}:age<penaltyTime+lowTime?{low:age-penaltyTime}:null
 }
-function lowHealth(age,mini){
- const show=mini?1:ramp(age,0,.18)*(1-ramp(age,lowTime-.4,lowTime)),beat=mini?1:.7+.3*Math.cos(age*9)
+function lowHealth(age,show){
+ const beat=.7+.3*Math.cos(age*9)
  return '<g data-low-hp="1" opacity="'+show.toFixed(3)+'"><title>生命上限恢復，體力只剩 1%，等待補血</title>'+
-  '<rect x="-18" y="19.5" width="36" height="7" rx="2" fill="#160d12" stroke="#ffd9d2" stroke-width="1.2"/>'+
-  '<rect x="-16.6" y="20.9" width="3" height="4.2" rx=".8" fill="#ff4a4a" opacity="'+beat.toFixed(3)+'"/></g>'
+  '<rect x="-18" y="-27.5" width="36" height="7" rx="2" fill="#160d12" stroke="#ffd9d2" stroke-width="1.2"/>'+
+  '<rect x="-16.6" y="-26.1" width="3" height="4.2" rx=".8" fill="#ff4a4a" opacity="'+beat.toFixed(3)+'"/></g>'
 }
 function loopPosition(s){
  const P=[]

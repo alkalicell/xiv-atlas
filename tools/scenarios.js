@@ -328,8 +328,8 @@ for(const k of [0,1,2])for(const v of [0,1]){
  assert(spanOf(fightScripts.limit.at(113,k,v).P[2],guardStack(v))<1)
 }
 // Loop's carriers lose their maximum HP for nine seconds, then show low health.
-for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[11.5,0,1],[11.7,0,0]]){
- const now=at+age,pic=now<57.3?fightScripts.loop.at(now,k):{mechanic:'bridge',next:'panto',clock:now,now:0,step:0,k,v:0,P:seq(8).map(i=>pt(i*45,120)),groups:[],badges:[],colors:[],bonds:[]}
+for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[13.9,0,1],[14.1,0,0]]){
+ const now=at+age,pic=now<57.3?fightScripts.loop.at(now,k):now>=69.2?fightScripts.panto.at(now,k):{mechanic:'bridge',next:'panto',clock:now,now:0,step:0,k,v:0,P:seq(8).map(i=>pt(i*45,120)),groups:[],badges:[],colors:[],bonds:[]}
  for(const i of all){
   const state=hpPenalty(pic,i),mine=carrier(n).includes(i)
   if(!mine)continue
@@ -338,11 +338,16 @@ for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,l
  }
  const drawn=drawPartyMembers(pic,pic.P,true)
  if(left)assert.equal((drawn.match(new RegExp('data-left="'+left+'"','g'))||[]).length,2,'loop '+now)
- if(low)assert.equal((drawn.match(/data-low-hp=/g)||[]).length,2,'loop '+now)
+ if(low){
+  assert.equal((drawn.match(/data-low-hp=/g)||[]).length,2,'loop '+now)
+  assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-low-hp'),'sheet '+now)
+ }
 }
-// The beetle's carriers in P5 take the same penalty, over before the solar ray.
-assert(beetleBlast+penaltyTime+lowTime<solarHits.olast[0])
-for(const k of [0,1,2])for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[11.7,0,0]]){
+// The bar goes before the carriers' own towers two rounds later. The beetle's
+// carriers in P5 take the same penalty, over before the solar ray.
+assert(penaltyTime+lowTime<18-.02)
+assert(beetleClear<solarHits.olast[0])
+for(const k of [0,1,2])for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[13.9,0,1],[14.1,0,0]]){
  const pic=fightScripts.olast.at(beetleBlast+age,k),owners=worldOrder('olast',k).slice(0,2)
  for(const i of all){
   const state=hpPenalty(pic,i),mine=owners.includes(i)
