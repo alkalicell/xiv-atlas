@@ -287,6 +287,20 @@
    assert(Math.abs(faceOffset(P[2],k===2?90:180))<.01)
    if(k===2)assert(spanOf(P[2],O)<12*unit)
   }
+  // The two exaflare sets start from different corners. Nobody stands in either.
+  const firstFlare=id=>{
+   const tags=[...fightScripts[id].at(firstBait(id)-.5,k,0).art.matchAll(/translate\(([^)]*)\) rotate\(0\)"><rect[^>]*>(?:<[^>]*>)*1</g)]
+   return tags.map(m=>Math.round(angleOf(m[1].split(',').map(Number))+360)%360)[0]
+  }
+  assert.deepEqual(['exa','dive'].map(firstFlare),[315,135])
+  for(const id of ['exa','dive'])for(let c=2;c<13;c+=.05){
+   const P=at(id,firstBait(id)+c,k)
+   for(let j=0;j<4;j++)for(let h=0;h<7;h++){
+    if(Math.abs(c-2-j-1.1*h)>.03)continue
+    const loc=pt(315+exaTurn(id)+45*j,(24-8*h)*unit)
+    for(const p of P)assert(spanOf(p,loc)>8*unit,id+' exaflare '+[k,c.toFixed(2),j,h])
+   }
+  }
   for(const [id,t] of [['arrow',99.3],['dive',212.4]]){
    const P=at(id,t,k)
    assert(same(P,all.slice(2)))

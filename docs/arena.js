@@ -2072,7 +2072,10 @@ function sigmaFrame(now,k,v,actual){
 // Face the boss from the party's final safe spot. MT goes left, ST right.
 // Keep these bearings for the subsequent auto-attacks. The boss can choose
 // only the two closest for the tank hits and the furthest for the stack.
-const diveBearing=i=>i===0?116:i===1?-116:0
+// The second set opens from the opposite corner, so its whole route turns with it:
+// first exaflare south-east, party finishing in the south.
+const exaTurn=id=>id==='dive'?180:0
+const diveBearing=i=>exaTurn('dive')+(i===0?116:i===1?-116:0)
 const diveHit=i=>pt(diveBearing(i),i<2?6.2*unit:151)
 // Hold just beyond waymark 2 for standard auto-attacks. At the
 // second dive, preserve the bearing relative to the final puddle.
@@ -2080,10 +2083,10 @@ const autoRadius=()=>Math.hypot(...wayCoords(marks.find(m=>m[0]==='2')))+1.15*un
 const autoST=()=>pt(135,autoRadius())
 const diveAuto=i=>pt(diveBearing(i),i===1?autoRadius():i===0?6.2*unit:86)
 function diveExit(i,clock){
- const start=pt(332,151)
+ const turn=exaTurn('dive'),start=pt(332+turn,151),inside=[-3.55*unit,-8.15*unit]
  // ST passes inside the fifth bait before turning right.
  const route=i===0?[[9.62,start],[13.04,diveHit(i)]]:
-  [[9.62,start],[10.66,[-3.55*unit,-8.15*unit]],[12.61,diveHit(i)]]
+  [[9.62,start],[10.66,pt(angleOf(inside)+turn,Math.hypot(...inside))],[12.61,diveHit(i)]]
  for(let j=1;j<route.length;j++){
   const [end,b]=route[j],[begin,a]=route[j-1]
   if(clock<end)return between(a,b,ramp(clock,begin,end))
@@ -3356,12 +3359,12 @@ function picture(id,s,k,v,f,relayStill=false){
   }
  }else if(!arrows&&s<=(gun?1:0)){
   core=''
-  const route=[O,pt(247.5,74),pt(247.5,151),pt(276,151),pt(304,151),pt(332,151),pt(0,151)]
+  const turn=exaTurn(id),route=[O,...[[247.5,74],[247.5,151],[276,151],[304,151],[332,151],[0,151]].map(([a,r])=>pt(a+turn,r))]
   const clock=now-firstBait(id),baits=puddleTimes()
   const n=Math.max(0,baits.filter(t=>t<=clock+1e-5).length-1)
   const p=walk(route[n],route[n+1],clock,baits[n]+.16,baits[n]+1.77)
   for(let j=0;j<4;j++){
-   const dir=315+45*j,dt=clock-2-j
+   const dir=315+turn+45*j,dt=clock-2-j
    if(dt<0&&clock>=j-5-1e-6){
     fx+=halo(pt(dir,24*unit),8*unit,red)
     front+=tag(pt(dir,185),String(j+1),gold)
@@ -3401,7 +3404,7 @@ function picture(id,s,k,v,f,relayStill=false){
   lasers(wave,cyan,8)
   if(pulse(arrows?178.2:144.3,.65))fx+=beam(east?90:180,8,gold)
  }else{
-  const dive=id==='dive',impact=dive?212.4:99.3,angle=dive?0:225
+  const dive=id==='dive',impact=dive?212.4:99.3,angle=dive?exaTurn(id):225
   if(dive&&s===3){
    on(all,all.map(()=>O))
    P=P.map((p,i)=>walk(diveAuto(i),p,now,223.43,226.49))
