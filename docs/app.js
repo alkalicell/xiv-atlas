@@ -256,7 +256,7 @@ function stepNote(i){
   if(item.id==='ray'&&i===1)return roles[r.second]+' 接第二擊，'+(r.swap?'原一仇保持距離。':'同一坦的無敵仍須有效。')+'第二擊沒有讀條。'
   return (item.id==='ray'?'':text)+solarAdvice(item.id)
  }
- if(item.id==='fire'&&!i)return text+firewallNote()
+ if(item.id==='fire'&&!i)return firewallTeams().map((ids,j)=>(j?'東組打 F 的是 ':'西組打 M 的是 ')+ids.map(n=>roles[n]).join('、')+'。').join('')+text+firewallNote()
  if(item.id==='limit'&&!i)return text+'由 '+roles[maleTank()]+' 負責 M。'
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
@@ -485,16 +485,23 @@ function writeExample(){
  arrangeCases()
 }
 
-// The full guide opens with who goes first. The concise one lists it below.
+// The full guide opens with who goes first, or with everyone's own place. The
+// text comes from the concise guide, which lists it below.
+const leadRows={
+ loop:['優先級'],panto:['優先級'],party:['排隊'],arms:['優先級'],tv:['優先級'],
+ hw:['八方','起手站位'],kyrios:['西經南到東','六人站位','由西經南到東'],blue:['站位','左右列站位','由北到南'],rings:['站位','左右列站位','由北到南'],
+ exa:['北起順時針','八方站位','北起順時針'],agun:['北起順時針','八方站位','北起順時針'],meteor:['北起順時針','八方站位','北起順時針']
+}
 function lineUp(){
  const id=item.id
- if(mode||!['loop','panto','arms','tv'].includes(id)&&!(id==='party'&&step<2))return ''
- const [,,value]=brief[id].find(([,label])=>label==='優先級'||label==='排隊')
- const signs=id==='arms'&&method===1
- let text=signs?'不排隊，看自己的狀態原地標記。':briefText(value,method,variant).replaceAll('→','&gt;')
+ if(mode||!leadRows[id]||id==='party'&&step>1||id==='hw'&&step)return ''
+ const [label,name='排隊優先順序',way='']=leadRows[id]
+ const value=brief[id].find(row=>row[1]===label)[2]
+ let text=id==='arms'&&method===1?'不排隊，看自己的狀態原地標記。':briefText(value,method,variant).replaceAll('→','&gt;')
+ if(value===seats)text='西列 MT、D3、H1、D1<br>東列 ST、D4、H2、D2'
  if(follow>=0)text=text.replace(roles[follow],'<span class="tracked">$&</span>')
- const way=id==='tv'?['由北到南','場標 4 往 3','由北到南'][method]:''
- return '<div class="lineUp"><b>排隊優先順序'+(id==='tv'&&!method?'・'+jpMonitorOrder.toUpperCase():'')+'</b>'+(way?'<small>'+way+'</small>':'')+'<p>'+text+'</p></div>'
+ const note=id==='tv'?['由北到南','場標 4 往 3','由北到南'][method]:way
+ return '<div class="lineUp"><b>'+name+(id==='tv'&&!method?'・'+jpMonitorOrder.toUpperCase():'')+'</b>'+(note?'<small>'+note+'</small>':'')+'<p>'+text+'</p></div>'
 }
 function populateExample(){
  renderExample()
@@ -533,7 +540,7 @@ function renderExample(){
   const pass=hwPass(step),part=hwPart(step),pairs=hwPairs(pass)
   const roundButtons=hwTimes.map((time,n)=>'<button data-instant="'+(time-7.35).toFixed(2)+'" aria-pressed="'+(step>0&&step<11&&pass===n)+'">第 '+(n+1)+' 輪</button>').join('')
   const pair=(ids,j)=>'<div><b>'+hwJobs[j]+'</b> '+ids.map(i=>'<span class="'+(follow===i?'tracked':'')+'">'+roles[i]+'</span>').join(' ')+'</div>'
-  const detail=part===0?hwOpening[method]+'拿到狀態後維持散開，等塔出現再分路。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有溢位免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
+  const detail=part===0?'讀條時先站八方。拿到狀態後維持散開，等塔出現再分路。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有溢位免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
   const intent=follow<0?'選擇職位可追蹤隊員與下一輪分工。':roles[follow]+' 本輪'+hwJobs[pairs.findIndex(group=>group.includes(follow))]+(pass<3?'，下輪'+hwJobs[hwPairs(pass+1).findIndex(group=>group.includes(follow))]+'。':'。')
   const source=method===1?link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','分路解說 07:38 ↗'):method===2?link(doc(3,'hw'),'Tuufless 步驟 2–11 ↗'):link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll 巨集 ↗')
   el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p class="why"><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
@@ -712,7 +719,7 @@ function refresh(){
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
  $('#copy').className=mode?'brief':''
  $('#strategyCard').classList.toggle('concise',!!mode)
- $('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`<h3>${icon('target')}機制說明</h3><p>${item.intro}</p>${signGuideHTML(item.id,method,true)}<h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`
+ $('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${signGuideHTML(item.id,method,true)}<h3>${icon('target')}機制說明</h3><p>${item.intro}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true
