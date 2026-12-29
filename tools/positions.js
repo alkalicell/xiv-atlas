@@ -33,32 +33,31 @@
    const queue=fightScripts.tv.at(161.4,k,0).P
    for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
   }
-  // P2. The archer can stand on any hour of the clock. The tanks hold the swords
-  // two small crystals short of a large one, or on the nearest one the arrow
-  // misses. The arrow and the cones miss everyone else.
-  const hours=[bowHour,shieldHour]
-  for(const v of [0,1])for(bowHour of seq(12)){
-   shieldHour=(bowHour+5)%12
+  // P2. The tanks hold the swords two small crystals short of a large one, or on
+  // the nearest one the arrow misses. The arrow and the cones miss everyone
+  // else. Each archer position on offer asks for a different movement.
+  for(const v of [0,1])for(bowCase of [0,1,2]){
    const {sources,stops,tanks}=limitPlan(k,v),P=at('limit',95.6,k,v)
-   for(const i of all)assert(bowGap(P[i],k)>5.2,'bow '+[k,v,bowHour,i])
+   for(const i of all)assert(bowGap(P[i],k,v)>5.2,'bow '+[k,v,bowCase,i])
    for(const i of all)assert(i>1||spanOf(P[i],tanks[i])<1e-6)
-   if([0,6].includes(bowHour)&&v)assert.deepEqual(stops,[5,5])
+   const moved=stops.filter(n=>n!==2).length
+   assert.equal(moved,[0,v||k===1?2:0,1][bowCase],'moved '+[k,v,bowCase])
+   assert(bowCase===1?Math.abs(P[2][0])>5*unit:Math.abs(P[2][0])<3*unit)
    for(const i of [0,1]){
     const small=angleOf(P[i])/3.75-.5
-    assert(Math.abs(small-Math.round(small))<1e-6,'crystal '+[k,v,bowHour,i])
+    assert(Math.abs(small-Math.round(small))<1e-6,'crystal '+[k,v,bowCase,i])
     const aim=angleOf(offset(P[i],-sources[i][0],-sources[i][1]))
     for(const n of all)if(n!==i){
      const off=Math.abs((angleOf(offset(P[n],-sources[i][0],-sources[i][1]))-aim+540)%360-180)
-     assert(off>47,'blade '+[k,v,bowHour,i,n,off])
+     assert(off>47,'blade '+[k,v,bowCase,i,n,off])
     }
    }
   }
-  // Both reach their side of the shield before it lands, wherever he stands.
-  for(const v of [0,1])for(shieldHour of seq(12)){
-   bowHour=(shieldHour+7)%12
-   for(const t of [106.2,106.65])for(const i of [0,1])assert(spanOf(at('limit',t,k,v)[i],pt(30*shieldHour+(i?31:-31),7.65*unit))<1,'shield '+[k,v,shieldHour,t])
+  // Both reach their side of the shield before it lands.
+  for(const v of [0,1])for(bowCase of [0,1,2]){
+   for(const t of [106.2,106.65])for(const i of [0,1])assert(spanOf(at('limit',t,k,v)[i],pt(30*shieldHour+(i?31:-31),7.65*unit))<1,'shield '+[k,v,bowCase,t])
   }
-  ;[bowHour,shieldHour]=hours
+  bowCase=0
   // M fades and the link breaks from his end. F turns red after that, while
   // her target ring is there at once.
   {

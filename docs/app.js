@@ -35,7 +35,7 @@ const frame=6, dur=()=>item.steps.length*frame, pick=o=>Array.isArray(o)?o[metho
 let follow=roles.indexOf(init.get('role'))
 jpMonitorOrder=init.get('priority')==='htdh'?'htdh':'tdh'
 tvMirror=init.get('tv')==='mirror'
-for(const which of ['shield','bow'])if(/^([1-9]|1[0-2])$/.test(init.get(which)||''))chooseHour(which,+init.get(which)%12)
+bowCase=Math.max(0,['','north','tank'].indexOf(init.get('bow')||''))
 const maleKey='omega-p2-male-v1',maleCodes=['mt','st']
 maleChoice=maleCodes.indexOf(init.get('p2'))
 if(maleChoice<0)try{maleChoice=maleCodes.indexOf(localStorage.getItem(maleKey))}catch{}
@@ -141,7 +141,7 @@ function sync(){
   pantoStart&&item.id!=='panto'?'fan='+pantoStart:'',
   rotation===-1?'spin=-1':'',weapon?'weapon='+weapon:'',stackCase?'stack='+stackCase:'',
   lbFrom?'':'from=mid',sigmaCross?'legs=cross':'',sigmaOrigin?'origin=far':'',
-  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowHour!==10?'bow='+(bowHour||12):'',shieldHour!==3?'shield='+(shieldHour||12):'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
+  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowCase?'bow='+['','north','tank'][bowCase]:'',maleChoice<0?'':'p2='+maleCodes[maleChoice],
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:''
@@ -336,7 +336,7 @@ function markPanel(){
 // playhead crosses substeps, including the joined PT, Sigma and Omega runs.
 function arrangeCases(){
  const panel=$('#casePanel'),slot=$('#caseRows'),block=section()
- const key=[block.id,method,rotation,weapon,stackCase,omegaCode,tvMirror,sigmaCross,sigmaM,sigmaTip,jpMonitorOrder,bowHour,shieldHour,
+ const key=[block.id,method,rotation,weapon,stackCase,omegaCode,tvMirror,sigmaCross,sigmaM,sigmaTip,jpMonitorOrder,bowCase,
   ...block.parts.filter(it=>it.variants).map(branch)].join('/')
  if(slot.dataset.settings===key)return
  const row=(name,html)=>'<div class="caseRow"><div class="caseLead">'+name+'</div>'+html+'</div>'
@@ -345,8 +345,6 @@ function arrangeCases(){
   '<button type="button" data-'+attr+'="'+values[i]+'" aria-pressed="'+(values[i]===current)+'">'+label+'</button>').join('')+'</div>')
  const turnRow=(name,turn,current)=>row(name,'<select data-turn="'+turn+'" aria-label="'+name+'">'+
   [...sigmaMarks].map((m,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+m+' '+sigmaDir(i)+'</option>').join('')+'</select>')
- const hourRow=(name,which,current)=>row(name,'<select data-hour="'+which+'" aria-label="'+name+'">'+
-  seq(12).map(n=>'<option value="'+n+'"'+(n===current?' selected':'')+'>'+hourWord(n)+'</option>').join('')+'</select>')
  const variantRow=(id,label)=>{
   const it=data.find(a=>a.id===id)
   return '<div data-case="'+id+'">'+options(label,'v',it.variants,branch(it))+'</div>'
@@ -361,7 +359,7 @@ function arrangeCases(){
    options('分攤標記','stack',['同側雙標','左右各一標'],stackCase,[0,2])
   break
  case 'limit':
-  html=variantRow('limit','連線方向')+hourRow('弓的位置','bow',bowHour)+hourRow('持盾 M 的位置','shield',shieldHour)
+  html=variantRow('limit','連線方向')+options('弓的直線','bow',bowCases,bowCase)
   break
  case 'tv':
   html=variantRow('tv','王電視')+
@@ -412,6 +410,7 @@ function configureCase(b){
  else if(x.weapon!=null)weapon=+x.weapon
  else if(x.stack!=null)stackCase=+x.stack
  else if(x.legs!=null)sigmaCross=+x.legs
+ else if(x.bow!=null)bowCase=+x.bow
  else if(x.tvLayout!=null)tvMirror=!!+x.tvLayout
  else if(x.priority!=null)jpMonitorOrder=x.priority
  else if(x.shoulder!=null)tvLeft^=1<<Number(x.shoulder)
@@ -1540,9 +1539,8 @@ $('#runMethod').onchange=e=>{
 // A 180° flip keeps the other end of the axis fixed. Changing axes
 // rotates the whole setup, preserving whether the apex faces M.
 $('#caseRows').addEventListener('change',e=>{
- const {turn,hour}=e.target.dataset,n=Number(e.target.value)
- if(hour)chooseHour(hour,n)
- else if(turn==='tip'){
+ const turn=e.target.dataset.turn,n=Number(e.target.value)
+ if(turn==='tip'){
   if(n%4!==sigmaM%4)sigmaM=(n+(sigmaM===sigmaTip?0:4))%8
   sigmaTip=n
  }else if(turn==='male'){
@@ -1550,7 +1548,7 @@ $('#caseRows').addEventListener('change',e=>{
   sigmaM=n
  }else return
  refresh()
- $('#caseRows [data-'+(hour?'hour="'+hour:'turn="'+turn)+'"]').focus({preventScroll:true})
+ $('#caseRows [data-turn="'+turn+'"]').focus({preventScroll:true})
 })
 initUI();setPlaying(true)
 

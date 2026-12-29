@@ -1198,23 +1198,19 @@ function fetchMale(from,now){
 // Limitless Synergy. In 24 logged pulls the swords always held one diagonal.
 // The archer and the shield clone each took one of the twelve hours of the
 // clock, independently of the swords and never the same hour.
-let bowHour=10,shieldHour=3
-const hourWord=n=>(n||12)+' 點'+({0:'（正北）',3:'（正東）',6:'（正南）',9:'（正西）'}[n]||'')
+// Only three archer positions change anything: one that nobody has to move
+// for, the line through M's feet, and one across a tank's usual spot. Which
+// hour that last one is depends on the guide and on the diagonal.
+let bowCase=0
+const bowCases=['不影響走位','穿過王腳下','掃到一名坦克']
+const bowHour=(k,v)=>[10,0,k===1?(v?5:7):v?11:4][bowCase]
+const hourWord=n=>(n||12)+' 點'+(n?'':'（正北）')
 const compassWord=a=>['北','東北','東','東南','南','西南','西','西北'][Math.round((a%360+360)%360/45)%8]
-const bowSpot=()=>pt(30*bowHour,222),shieldSpot=()=>pt(30*shieldHour,220)
+const bowSpot=(k,v)=>pt(30*bowHour(k,v),222),shieldHour=3,shieldSpot=pt(30*shieldHour,220)
 const bowBait=k=>[0,k===1?-73:73]
-function chooseHour(which,n){
- if(which==='bow'){
-  if(n===shieldHour)shieldHour=bowHour
-  bowHour=n
- }else{
-  if(n===bowHour)bowHour=shieldHour
-  shieldHour=n
- }
-}
 // Distance from the middle of the arrow, which is ten yalms wide.
-function bowGap(p,k){
- const from=bowSpot(),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
+function bowGap(p,k,v){
+ const from=bowSpot(k,v),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
  return Math.abs(aim[0]*to[1]-aim[1]*to[0])/Math.hypot(...aim)/unit
 }
 // From the sword's corner towards the next large crystal on the rim. The tank
@@ -1227,8 +1223,8 @@ const plateCenter=(p,under)=>[Math.max(-187,Math.min(187,p[0])),under?p[1]+36:Ma
 // Clones on neighbouring hours would write over each other. Choose for each
 // nameplate, both swords and the archer, whether it goes above or below, so
 // that the least of any clone, player or other nameplate is covered.
-function platesBelow(sources,tanks,party){
- const clones=[...sources,bowSpot()]
+function platesBelow(sources,tanks,party,bow){
+ const clones=[...sources,bow]
  const cover=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0]-a[2],b[0]-b[2]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1]-a[3],b[1]-b[3]))
  const taken=[...clones.map(p=>[...p,22,22]),...[...tanks,party].map(p=>[...p,17,17]),[0,-139,52,12],[0,-101,74,24]]
  let choice,least=Infinity
@@ -1240,15 +1236,15 @@ function platesBelow(sources,tanks,party){
  return choice
 }
 function limitPlan(k,v){
- const key=[k,v,bowHour].join()
+ const key=[k,v,bowCase].join()
  if(limitPlans.has(key))return limitPlans.get(key)
  const n=v?-45:45,mtWest=k===0&&!v
  const angles=mtWest?[n+180,n]:[n,n+180]
  const sources=angles.map(a=>pt(a,222))
  const stop=(a,n)=>pt(a+bladeStop(n)*(k===1&&!v?-1:1),193)
- const stops=angles.map(a=>[2,3,1,4,0,5,-1,6,-2,-3,-4].find(n=>bowGap(stop(a,n),k)>5.4))
+ const stops=angles.map(a=>[2,3,1,4,0,5,-1,6,-2,-3,-4].find(n=>bowGap(stop(a,n),k,v)>5.4))
  const tanks=angles.map((a,i)=>stop(a,stops[i]))
- const clear=p=>bowGap(p,k)>5.6&&sources.every((q,i)=>{
+ const clear=p=>bowGap(p,k,v)>5.6&&sources.every((q,i)=>{
   const bearing=t=>angleOf(offset(t,-q[0],-q[1]))
   return Math.abs((bearing(p)-bearing(tanks[i])+540)%360-180)>49
  })
@@ -1258,21 +1254,21 @@ function limitPlan(k,v){
   const p=offset(middle,...pt(a,r*unit)),cost=r+Math.hypot(...p)/unit/50
   if(clear(p)&&cost<best){best=cost;party=p}
  }
- const plan={sources,tanks,angles,stops,party,aside:spanOf(party,middle)>unit,below:platesBelow(sources,tanks,party)}
+ const plan={sources,tanks,angles,stops,party,aside:spanOf(party,middle)>unit,below:platesBelow(sources,tanks,party,bowSpot(k,v))}
  limitPlans.set(key,plan)
  return plan
 }
 function bowNote(k,v){
  const {stops,party,aside}=limitPlan(k,v),moved=[0,1].filter(i=>stops[i]!==2)
  const place=n=>(n>0?'往回':'再過去')+'一兩三四五六'[n>0?n-1:-n]+'個小水晶'
- return '弓在 '+hourWord(bowHour)+'。'+
+ return '弓在 '+hourWord(bowHour(k,v))+'。'+
   (moved.length?moved.map(i=>roles[i]).join('、')+' 的定位在直線上，改停在大水晶'+place(stops[moved[0]])+'。':'直線不會掃到兩坦的定位。')+
   (aside?'六人往'+compassWord(angleOf(party))+'側閃開直線。':'')
 }
 
 // The party stands just south of the real M, so his token and shield stay
 // visible. Lean away from the shield clone to clear its 5 m splash.
-const guardStack=()=>[shieldSpot()[0]<-1?20:-20,42],flareEnd=110.7
+const guardStack=[-20,42],flareEnd=110.7
 
 const sigmaPairs=[[2,3],[0,1],[4,5],[6,7]],sigmaTargets=[2,3,4,5,1,7]
 function sigmaSpots(k){
@@ -2571,9 +2567,9 @@ function overheadCasts(id,now,k,v){
    case 'F':add(phase===2?[0,-10*unit]:O,name,actor,phase===2?104:120);break
    case 'blades':limitPlan(k,v).sources.forEach((p,i)=>add(p,name,'劍',103,0,limitPlan(k,v).below[i]));break
    // A tank can stand on either side of the north archer, so keep that one short.
-   case 'bow':add(bowSpot(),name,'弓',bowHour?108:76,0,limitPlan(k,v).below[2]);break
+   case 'bow':add(bowSpot(k,v),name,'弓',bowHour(k,v)?108:76,0,limitPlan(k,v).below[2]);break
    case 'memoryPair':for(const side of [-1,1])add(memoryClone(side),name,side<0?'M 分身':'F 分身',82);break
-   case 'shield':add(shieldSpot(),name,'M 盾',85,0,shieldSpot()[1]<-200);break
+   case 'shield':add(shieldSpot,name,'M 盾',85);break
    case 'deltaTV':add([167,0],name,'光頭',92,21);break
    case 'deltaBug':add([-207,-15],name,'蟲',98);break
    case 'sigmaFinal':case 'tail':add(O,name,actor==='tail'?'背部組件':'光頭',95);break
@@ -2914,7 +2910,7 @@ function picture(id,s,k,v,f,relayStill=false){
  break}
  case 'limit':{
  const {sources,tanks,party:safe}=limitPlan(k,v)
- const bait=bowBait(k),rest=all.slice(2),shield=shieldSpot(),archer=bowSpot()
+ const bait=bowBait(k),rest=all.slice(2),shield=shieldSpot,archer=bowSpot(k,v)
  core=''
  if(now<82.4){
   const returning=regroupLB(k,now,bait)
@@ -2958,7 +2954,7 @@ function picture(id,s,k,v,f,relayStill=false){
   const lean=pt(angleOf(beside),3.2*unit)
   // Everyone but the tanks holds dead centre through the shield hit, the
   // flares and the shared hit. Only then do they step off M.
-  const stack=walk(O,guardStack(),now,flareEnd),party=now<flareEnd?walk(safe,O,now,97.8):stack
+  const stack=walk(O,guardStack,now,flareEnd),party=now<flareEnd?walk(safe,O,now,97.8):stack
   on(rest,rest.map(()=>party))
   for(const i of [0,1]){
    const a=angleOf(tanks[i]),dir=sides[i],end=bearing+dir*31
@@ -2974,7 +2970,7 @@ function picture(id,s,k,v,f,relayStill=false){
      const radius=7.65+.52*ramp(age,.12,1.08)+.48*ramp(age,2.25,3.17)
      P[i]=pt(edge,radius*unit)
     }else{
-     P[i]=now<flareEnd?walk(hold[i],lean,now,106.82):walk(lean,guardStack(),now,flareEnd)
+     P[i]=now<flareEnd?walk(hold[i],lean,now,106.82):walk(lean,guardStack,now,flareEnd)
     }
    }
   }
@@ -2994,7 +2990,7 @@ function picture(id,s,k,v,f,relayStill=false){
 
  }else{
   // M's protection drops when he dies. All eight then close in on F together.
-  const stack=guardStack(),north=walk(stack,[0,-5.4*unit],now,p2Finish.male+.1)
+  const stack=guardStack,north=walk(stack,[0,-5.4*unit],now,p2Finish.male+.1)
   P=all.map(()=>north)
   groups.push([all,'8人',cyan])
   if(pulse(120.3,.86))fx+=halo(O,20*unit,purple)

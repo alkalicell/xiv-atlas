@@ -366,7 +366,7 @@ for(const k of [0,1,2])for(const v of [0,1]){
   for(const i of [2,3,4,5,6,7])assert(Math.hypot(...P[i])<1,'limit '+t)
  }
  // The other tank goes straight in and waits on the clone's side of the party.
- for(shieldHour of [0,1,3,5,6,8,9,11])for(shieldTank of [0,1]){
+ for(shieldTank of [0,1]){
   const at=t=>fightScripts.limit.at(t,k,v).P,mate=1-shieldTank,from=at(106.7)[mate]
   for(let t=106.7,last=Infinity;t<110.6;t+=.05){
    const P=at(t),left=spanOf(P[mate],at(110)[mate])
@@ -383,8 +383,8 @@ for(const k of [0,1,2])for(const v of [0,1]){
   assert(spanOf(P[mate],pt(30*shieldHour,13*unit))<11.5*unit)
   for(const i of all)assert(i===shieldTank?spanOf(P[i],P[mate])>9*unit:spanOf(P[i],P[mate])<6*unit)
  }
- shieldTank=0;shieldHour=3
- assert(spanOf(fightScripts.limit.at(113,k,v).P[2],guardStack())<1)
+ shieldTank=0
+ assert(spanOf(fightScripts.limit.at(113,k,v).P[2],guardStack)<1)
 }
 // Loop's carriers lose their maximum HP for nine seconds, then show low health.
 for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[13.9,0,1],[14.1,0,0]]){
