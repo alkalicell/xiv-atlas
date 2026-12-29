@@ -487,6 +487,11 @@ for(const [id,first] of [['arrow',84.2],['agun',160.7]])for(const k of [0,1,2])f
   for(const p of [...spots,...pic.P])for(const z of p)assert(Math.abs(Math.abs(z)-d*unit)>(beat?2.5:5)*unit,'lane '+id+' '+now)
  }
 }
+// With the centre lanes last, nobody leaves a corner before they have gone off.
+for(const [id,first] of [['arrow',84.2],['agun',160.7]])for(const k of [0,1,2]){
+ const still=fightScripts[id].at(first+5.6,k,0).P
+ for(let now=first+5.6;now<=first+8;now+=.1)for(const i of all)assert(spanOf(fightScripts[id].at(now,k,0).P[i],still[i])<.01,'early '+id+' '+now)
+}
 // Nobody is moved faster than a sprint anywhere in either set.
 for(const [id,from,to] of [['arrow',84.3,99],['agun',160.8,176]])for(const k of [0,1,2])for(const v of [0,1]){
  let last=fightScripts[id].at(from,k,v).P

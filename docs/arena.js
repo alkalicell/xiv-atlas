@@ -3292,14 +3292,13 @@ function picture(id,s,k,v,f,relayStill=false){
   const leave=!out&&ix===4?.02:lit
   const r=steps[ix]+(to-steps[ix])*ramp(tick-ix,leave,leave+Math.max(.01,Math.abs(to-steps[ix])*Math.SQRT2/12))
   const pairing=arrowPairs(k)
-  const split=ramp(tick,out?3.15:3.3,out?3.92:4.59)
+  // Hold the corner until the last centre lanes go off and open the next spot.
+  // The second set must be in place for the cannon, the first can jog.
+  const crossed=gun?4.59:4.77,split=ramp(tick,out?3.15:4.01,out?3.92:crossed)
   const cardinal=(start,n)=>{
    const end=pt(n*45,12.25*unit)
    if(split>=1)return pt(n*45,(!out&&tick<5?12.25:r)*unit)
-   if(out)return walk(start,end,now,first+6.3,first+7.84)
-   // Wait level with the end point, clear of the last centre lanes, then cross.
-   const edge=[0,1].map(i=>Math.sign(start[i])*(end[i]&&Math.abs(end[i])>1?12.25:6.4)*unit)
-   return tick<4.05?walk(start,edge,now,first+6.6):walk(edge,end,now,first+8.1,first+9.18)
+   return out?walk(start,end,now,first+6.3,first+7.84):walk(start,end,now,first+8.02,first+2*crossed)
   }
   if(gun){
    pairing.forEach((ids,j)=>{
