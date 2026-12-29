@@ -106,7 +106,7 @@ function tetherPrompt(id,k,now){
   const {tower:T,remote,clear,near,far,last}=e
   const debuff=hwWindow(e,now)
   if(last&&now>=e.towerStatus&&now<e.leave)return now<clear?[...wait('等易傷消失',2941),'藍線一起往場中']:move('藍線一起往場中')
-  if(debuff==='tower')return wait('等大圈與分攤的易傷消失',2941)
+  if(debuff==='tower')return wait('等魔法易傷消失',2941)
   if(debuff==='remote'&&!last)return wait('紅綠線等破滅之印與易傷消失')
   if(last){
    if(now>=e.go&&now<near)return move('紅綠線先靠攏，實體化就斷')
