@@ -695,7 +695,13 @@ function signSprite(key,x,y,w){
 function sigmaQueue(pic){
  return pic.mechanic==='sigma'&&pic.k!==1 ? 1-ramp(pic.now,136.5,137.15) : 0
 }
+// Held from the start of the cast until the monitors fire.
+function monitorStatus({mechanic:id,now,k,v},i){
+ if(!tvActive(id,now)||now>=tvEnd(id)-1e-6)return []
+ return tvPlan(id,k,v).filter(row=>row.owner===i).map(row=>statusTile(row.status))
+}
 function playerMarks(pic,i,rank,extra=[]){
+ extra=[...extra,...monitorStatus(pic,i)]
  const id=pic.mechanic,b=assignment(pic,i),icons=[]
  const paired=id==='arms'&&[0,1,2,4].includes(i)
  let head=''
