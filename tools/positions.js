@@ -33,26 +33,43 @@
    const queue=fightScripts.tv.at(161.4,k,0).P
    for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
   }
-  // P2. The tanks hold the swords two small crystals short of a large one, six
-  // where the bow would graze them. The cones and the line miss everyone else.
-  for(const v of [0,1])for(bowSouth of [0,1]){
-   const P=at('limit',95.6,k,v),{sources,early}=limitPlan(k,v)
-   assert.equal(early.indexOf(true),v||!bowSouth||k===1?-1:k?1:0)
-   for(const i of all)assert(bowGap(P[i],k,v)>5.2,'bow '+k+v+bowSouth+i)
+  // P2. The archer can stand on any hour of the clock. The tanks hold the swords
+  // two small crystals short of a large one, or on the nearest one the arrow
+  // misses. The arrow and the cones miss everyone else.
+  const hours=[bowHour,shieldHour]
+  for(const v of [0,1])for(bowHour of seq(12)){
+   shieldHour=(bowHour+5)%12
+   const {sources,stops,tanks}=limitPlan(k,v),P=at('limit',95.6,k,v)
+   for(const i of all)assert(bowGap(P[i],k)>5.2,'bow '+[k,v,bowHour,i])
+   for(const i of all)assert(i>1||spanOf(P[i],tanks[i])<1e-6)
+   if([0,6].includes(bowHour)&&v)assert.deepEqual(stops,[5,5])
    for(const i of [0,1]){
-    const a=((angleOf(P[i])%45)+45)%45
-    assert(Math.abs(Math.min(a,45-a)-(early[i]?20.625:5.625))<.01,'crystal '+k+v+i)
+    const small=angleOf(P[i])/3.75-.5
+    assert(Math.abs(small-Math.round(small))<1e-6,'crystal '+[k,v,bowHour,i])
     const aim=angleOf(offset(P[i],-sources[i][0],-sources[i][1]))
     for(const n of all)if(n!==i){
      const off=Math.abs((angleOf(offset(P[n],-sources[i][0],-sources[i][1]))-aim+540)%360-180)
-     assert(off>50,'blade '+k+v+i+n+' '+off)
+     assert(off>47,'blade '+[k,v,bowHour,i,n,off])
     }
    }
-   // Both reach their side of the shield before it lands, wherever he stands.
-   const face=bowCorner(v)+180
-   for(const t of [106.2,106.65])for(const i of [0,1])assert(spanOf(at('limit',t,k,v)[i],pt(face+(i?31:-31),7.65*unit))<1,'shield '+t)
   }
-  bowSouth=0
+  // Both reach their side of the shield before it lands, wherever he stands.
+  for(const v of [0,1])for(shieldHour of seq(12)){
+   bowHour=(shieldHour+7)%12
+   for(const t of [106.2,106.65])for(const i of [0,1])assert(spanOf(at('limit',t,k,v)[i],pt(30*shieldHour+(i?31:-31),7.65*unit))<1,'shield '+[k,v,shieldHour,t])
+  }
+  ;[bowHour,shieldHour]=hours
+  // M fades and the link breaks from his end. F turns red after that, while
+  // her target ring is there at once.
+  {
+   const art=t=>{const pic=fightScripts.limit.at(t,k,0);return pic.art},dashes=t=>(art(t).match(/data-link-break/g)||[]).length
+   const start=p2Finish.male
+   assert(!art(start-.02).includes('data-fallen="M"')&&art(start+.02).includes('data-fallen="M"')&&!art(start+1.1).includes('data-fallen'))
+   for(let t=start+.02;t<start+1.6;t+=.05)assert(dashes(t+.05)<=dashes(t))
+   assert(dashes(start+.02)>2&&!dashes(start+1.2))
+   assert(!art(start+.5).includes('data-warming')&&art(start+1.2).includes('data-warming="F"')&&!art(start+1.7).includes('data-warming'))
+   assert(art(start+.02).includes('data-target-ring="F"'))
+  }
   // P5. Whoever shares the first Delta monitor is drawn as a column. No tile
   // jumps on the way in or out, and none hides another while they wait.
   const blueTV=tvBlue
@@ -133,7 +150,7 @@
    const pic=fightScripts.limit.at(t,k,v),guard=t>=87.4&&t<122.3
    assert.equal(pic.art.includes('data-guard="M"'),guard)
    assert.equal(pic.art.includes('data-invulnerable="F"'),guard)
-   assert.equal(pic.art.includes('>無敵</text>'),guard)
+   assert.equal(pic.art.includes('>無敵</text>'),guard||t>=122.3&&t<123)
    assert.equal(pic.casts.includes('data-caster="F" data-cast="激光驟雨"'),t>=87.4&&t<145.2)
    if(t>=111.3&&t<145.2)assert(pic.art.includes(guard?'>優先擊殺 M</text>':'>擊殺 F</text>'))
   }
