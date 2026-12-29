@@ -1445,8 +1445,8 @@ const pantoStage=now=>now<pantoFirst-1e-6?0:now<pantoTurn-1e-6?1:2
 const pantoLock=n=>81.25+2*n
 const pantoLast=8
 // Two ways to use Sprint, shown on one pair each. D1 and D2 sprint before they
-// leave. H1 and D4 keep casting, then run one straight line to the same spot:
-// 21.6 yalms, which takes a sprint 2.8 seconds.
+// leave. H1 and D4 move with the stack and cast until two seconds are left, then
+// make one dash. They wait on its leading edge, so 15.3 yalms reach the front.
 const pantoRunner={4:'early',5:'early',2:'late',7:'late'}
 let pantoRuns=true
 const pantoRun=i=>pantoRuns?pantoRunner[i]:undefined
@@ -1455,15 +1455,16 @@ const sprintPace=1.3,sprintTime=10
 function sprintOn(pic,i){
  const run=pic.mechanic==='panto'&&pantoRun(i)
  if(!run)return false
- const age=pic.now-pantoMissile(i)+(run==='early'?4.2:2.95)
+ const age=pic.now-pantoMissile(i)+(run==='early'?4.2:2.1)
  return age>=0&&age<sprintTime
 }
 // Sprint sits on the lower-right corner, apart from the row of duty statuses.
 const sprintMark=()=>'<g data-sprint="true"><title>疾跑</title>'+sprite('reference/210101.png',9.25,-.5,statusWidth,statusWidth*4/3)+'</g>'
-// When the next owner leaves the stack, and when they reach their next stop.
+// When the next owner parts from the stack, and when they reach their next stop.
+// The casters part by one step, on the walk everyone makes to dodge the fan.
 const pantoLeave=i=>{
  const hit=pantoMissile(i)
- return pantoRun(i)==='late'?[hit-2.85,hit-.06]:[hit-3.9,hit-2.17]
+ return pantoRun(i)==='late'?[hit-3.9,hit-2.75]:[hit-3.9,hit-2.17]
 }
 function pantoCones(now,v,spin){
  if(!pantoStage(now))return ''
@@ -1514,12 +1515,13 @@ function pantoPositions(now,k,v,spin){
    const run=pantoRun(i)
    if(run){
     // Radius 5.3 keeps the second puddle, radius 5, off the far side of the boss.
-    const near=place(30*n+32,5.3),front=lead(n)
+    const near=place(30*n+32,5.3),wait=place(30*n+15,9.2)
+    const front=run==='early'?lead(n):place(30*n+127,9.3)
     const dash=(path,since)=>travel(path,(now-since)*sprintPace)
     const [off]=pantoLeave(i)
     if(age>.02&&l===3)p=dash([front,place(30*n+160,16),place(30*n+172,17.8)],hit+.02)
     else if(age>.02&&age<4.1)p=now<hit+1.99?dash([front,place(30*n+86,17.6)],hit+.02):dash([place(30*n+86,17.6),back(n+2)],hit+1.99)
-    else if(age<=.02&&now>=off)p=run==='late'?dash([back(n-1),front],off)
+    else if(age<=.02&&now>=off)p=run==='late'?now<hit-2.03?walk(back(n-2),wait,now,off,hit-2.75):dash([wait,front],hit-2.03)
      :now<hit-2.03?dash([back(n-2),back(n-1),near],off):dash([near,front],hit-2.03)
     P[i]=p
     return

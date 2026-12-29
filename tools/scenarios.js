@@ -393,12 +393,16 @@ for(let now=69.4;now<100;now+=.25){
  assert.equal((drawn.match(/data-sprint=/g)||[]).length,alone,'sprint '+now)
  assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-sprint'))
 }
-// The casters run one straight line from the stack to the usual missile spot.
+// The casters stay by the stack until two seconds are left, then dash once, in
+// a straight line, and drop both the puddle and the missile ahead of the party.
 for(const i of [2,7]){
- const at=(now,runs=true)=>{pantoRuns=runs;const p=pantoPositions(now,0,0,1)[i];pantoRuns=true;return p}
- const [off]=pantoLeave(i),hit=pantoMissile(i),from=at(off),to=at(hit-.02)
- assert(spanOf(to,at(hit-.02,false))<.01,'missile spot '+roles[i])
- for(let now=off;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now))+spanOf(at(now),to)-spanOf(from,to))<.01,'straight '+roles[i])
+ const at=now=>pantoPositions(now,0,0,1),hit=pantoMissile(i),mates=pantoTeams.find(team=>team.includes(i))
+ const from=at(hit-2.05)[i],to=at(hit-.05)[i],stack=at(hit-2.05)[mates[0]]
+ for(let now=hit-6;now<hit-2.04;now+=.1)assert(spanOf(at(now)[i],at(now)[mates[0]])<3*unit,'stays '+roles[i]+' '+(hit-now))
+ for(let now=hit-2.7;now<hit-2.04;now+=.1)assert(spanOf(at(now)[i],from)<.01,'waits '+roles[i])
+ for(let now=hit-2;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now)[i])+spanOf(at(now)[i],to)-spanOf(from,to))<.01,'straight '+roles[i])
+ assert.deepEqual(at(hit)[i],to)
+ assert(spanOf(to,stack)>15*unit,'front '+roles[i])
 }
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-1},i)),[true,true,true,true])
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-3},i)),[true,true,false,false])
