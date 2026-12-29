@@ -272,7 +272,10 @@
   for(let n=0;n<=23*30;n++){
    const pic=fightScripts.hw.at(137+n/30,k),icons=tankIcons(pic,autoIcons(pic,pic.P))
    if(prior)for(const i of all)assert(spanOf(icons[i],prior[i])<3.2,'Critical Error icon jump')
-   if(n/30>5&&n/30<20)assert(new Set(icons.map(a=>a.join())).size===8)
+   if(n/30>5&&n/30<18.8){
+    assert.deepEqual(pic.groups.map(([ids])=>ids),[[1,2,3,4,5,6,7]])
+    assert(new Set(icons.map(a=>a.join())).size===2)
+   }
    prior=icons
   }
   // Each TV's actual half-plane must have exactly the two listed recipients.

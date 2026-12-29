@@ -868,12 +868,8 @@ function autoIcons(pic,P){
  const {mechanic:id,now}=pic,times=normalSwings[id]
  if(!times)return P
  if(id==='pull')return pullIcons(pic,P)
- if(id==='hw'&&now>=137){
-  // One stable seven-person stack from Critical Error to the monitor queue.
-  // Toggling a generic overlap solver on each swing used to reorder the pile.
-  const weight=ramp(now,137,139.4)*(1-ramp(now,monitorQueue,monitorQueue+1.2))
-  return P.map(([x,y],i)=>i?[x+partyOffsets[i][0]*weight,y+partyOffsets[i][1]*weight]:P[0])
- }
+ // The seven wait for Critical Error under one tile. The swings are MT's alone.
+ if(id==='hw'&&now>=137)return P
  if(id==='hw'&&now>=125){
   // The two stack receivers overlap at the last towers. Keep their order
   // all the way through the inward turn, without pushing them across a host.
@@ -1106,7 +1102,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const owner=id==='pull'?openingTarget:solarRound(id==='omega'?'sworld':id).second
   bunch=[[all.filter(i=>i!==owner),'7人',cyan]]
  }
- if(early)bunch=[]
+ if(early&&(id!=='sigma'||pic.now>sigmaOpen))bunch=[]
  if(id==='olast'&&pic.now>=beetleBlast&&pic.now<beetleClear){
   // The two carriers join the party while still hurt. Keep them beside its
   // badge until the low health bar has gone, then let them step in.
@@ -1125,9 +1121,11 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    bunch=bunch.map(([ids,label,c])=>{const rest=ids.filter(j=>j!==i);return rest.length<ids.length?[rest,rest.length+'人',c]:[ids,label,c]}).filter(([ids])=>ids.length>1)
   }
  }
+ // Sigma opens out of its one tile so the signs can be read, then closes
+ // again on the way to the queue.
  if(id==='sigma'&&pic.now<126.6){
-  const f=1-ramp(pic.now,125.02,126.6)
-  positions=positions.map(([x,y],i)=>[x+((i%4)-1.5)*69*f,y+(i<4?-28:28)*f])
+  const f=ramp(pic.now,sigmaOpen,sigmaOpen+.9)*(1-ramp(pic.now,125.02,126.6))
+  positions=positions.map(([x,y],i)=>[x+((i%4)-1.5)*62*f,y+(i<4?-27:27)*f])
  }
  const compact=merge?bunch.filter(([ids])=>{
   const first=ids[0]
@@ -1314,6 +1312,8 @@ function sigmaPoint([x,y]){
  return offset(pt(heading+90,x),...pt(heading+180,y))
 }
 const sigmaCall=135.1
+// The party's one tile opens once the flash of the 121.7 hit is over.
+const sigmaOpen=121.7+.63
 // Each cardinal sector has two possible tower positions. Rank sectors before
 // applying the visual offset, so a tower just west of A is still first.
 function loopSlots(towers,offset){
@@ -3047,6 +3047,9 @@ function picture(id,s,k,v,f,relayStill=false){
   if(now>=monitorQueue){
    tvProfile(k,0).order.forEach((i,n)=>P[i]=walk(P[i],[k===1?-94:0,n*42-147],now,i?monitorQueue:156.5))
   }
+  // Everyone but MT folds into one tile on arrival, until the monitor queue.
+  const camp=pt(180,6.3*unit),waiting=all.filter(i=>i&&spanOf(P[i],camp)<.01)
+  if(waiting.length>1)groups.push([waiting,waiting.length+'人',cyan])
   if(pulse(150.1,.95))fx+=halo(O,20*unit,purple)
   break
  }

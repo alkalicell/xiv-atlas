@@ -323,6 +323,10 @@ for(const [id,times] of Object.entries(normalSwings)){
    // Both tanks stand apart to be hit. The others keep their shared tiles.
    for(const h of hits)assert(drawn.includes('data-player="'+h.owner+'"'),id+' '+t)
    assert(drawn.includes(id==='fire'?'3人':'6人')||id==='limit'&&t>77,id+' '+t)
+  }else if(id==='hw'&&t>137&&t<155.9){
+   // The seven gather under one tile for Critical Error, away from MT.
+   assert(drawn.includes('data-player="0"'),id+' '+t)
+   assert(t<140||drawn.includes('7人'),id+' '+t)
   }else assert.equal((drawn.match(/data-player="/g)||[]).length,8,id+' '+t)
   assert(!/8 ?人/.test(drawn),id+' '+t)
   assert(hits.every(h=>drawn.includes('data-hit-flash="'+roles[h.owner]+'"')))
@@ -916,6 +920,15 @@ for(const k of [0,1,2]){
   const text=signGuideHTML(id,k,true)
   assert(text.indexOf('頭標順位')<text.indexOf('站點・'))
   for(const {key} of orderMarks(id,k,0))if(key)assert(text.includes(signFile(key)))
+ }
+ // Sigma opens out of its single tile, never in one jump.
+ assert(render('sigma',sigmaOpen-.05).includes('8人'))
+ for(let t=sigmaOpen,last;t<126.6;t+=1/30){
+  const seen=[...render('sigma',t).matchAll(/data-player="(\d)"[^>]*><g transform="translate\(([-\d.e]+)[ ,]([-\d.e]+)\)/g)].map(m=>[+m[1],[+m[2],+m[3]]])
+  if(t>sigmaOpen+.02)assert.equal(seen.length,8)
+  const now=Object.fromEntries(seen)
+  for(const i of all)if(now[i])assert(spanOf(now[i],last?.[i]||O)<9,'sigma '+t+' '+spanOf(now[i],last?.[i]||O))
+  last=now
  }
  for(const [id,t] of [['sigma',123.8],['sigma',135.8],['stower',150],['sworld',177]]){
   const view=render(id,t)
