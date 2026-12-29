@@ -545,9 +545,7 @@ html{scrollbar-gutter:stable}
 @container (max-width:345px){
  #board #variants button{padding:4px 5px;font-size:.76rem}
 }
-#board.big{overflow-y:auto;scrollbar-gutter:stable}
 #board.big #stage{--diameter:min(100cqw,max(386px,calc(100svh - 300px)));flex:1 0 auto}
-@media(min-width:681px) and (max-aspect-ratio:1249/1000){#board.big.withDamage #stage{--diameter:min(100cqw,max(386px,calc(100svh - 395px)))}}
 #board.big #drawing{height:var(--diameter);inset:var(--above) 0 var(--below);margin:auto}
 #board.big #variants{top:12px;bottom:auto;right:157px}
 @container (max-width:780px){
@@ -1296,29 +1294,27 @@ main.wrap{overflow-anchor:none}
 #board.big{display:flex;flex-direction:column;height:100dvh;align-self:stretch}
 #board.big>*{flex-shrink:0}
 /* One size for every mechanic, with room for the chapter row where there is one. */
-@media(min-aspect-ratio:5/4) and (min-height:551px){#board.big #stage{--diameter:min(100cqw,calc((100svh - 107px)/1.024))}}
+@media(min-aspect-ratio:5/4) and (min-height:551px){#board.big #stage{--diameter:min(100cqw,calc((100svh - 117px)/1.024))}}
 #board.big #transport{order:1;position:sticky;bottom:0;z-index:6}
 /* An open event list lies over the case button as well. */
 #board.big #transport:has(:is(#cueList,#seekTip):not([hidden])){z-index:8}
 #board.big #runBar{order:2}
 #board.big #damagePanel{order:3}
 
-/* Zoomed on a phone or tablet, the board is exactly one screen. Nothing scrolls
+/* Zoomed, the board is exactly one screen on every device. Nothing scrolls
    and the field depends on the screen alone: --controls and --labels are the
    most that any mechanic needs, so it keeps one size and one place. */
-@media(max-width:940px),(max-height:550px),(pointer:coarse){
- html:has(body.lock){scrollbar-gutter:auto}
- #board.big{
-  overflow:hidden;scrollbar-gutter:auto;overscroll-behavior:contain;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
- }
- #board.big :is(#damagePanel,#runBar){display:none}
- #board.big #transport{position:relative}
- #board.big #stage{order:-1;flex:1 1 0;min-height:0}
- #board.big #casePanel{z-index:7}
- #board.big #caseRows{max-height:min(46svh,100svh - 156px)}
+html:has(body.lock){scrollbar-gutter:auto}
+#board.big{
+ overflow:hidden;overscroll-behavior:contain;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
-@media(max-width:940px) and (max-aspect-ratio:1249/1000),(pointer:coarse) and (max-aspect-ratio:1249/1000){
+#board.big :is(#damagePanel,#runBar){display:none}
+#board.big #transport{position:relative}
+#board.big #stage{order:-1;flex:1 1 0;min-height:0}
+#board.big #casePanel{z-index:7}
+#board.big #caseRows{max-height:min(46svh,100svh - 156px)}
+@media(max-aspect-ratio:1249/1000){
  #board.big #stage,#board.big.withDamage #stage{
   --controls:147px;--labels:calc(112px + var(--eye,0px));--below:38px;
   --diameter:min(100cqw,100svh - var(--controls) - var(--run,0px) - var(--labels) - var(--below) - env(safe-area-inset-top) - env(safe-area-inset-bottom))
@@ -1336,7 +1332,7 @@ main.wrap{overflow-anchor:none}
  #board.big #stage #field{width:100%;height:100%;max-height:none}
  #board.big #skipCut.burnSkip{top:calc(var(--labels) + var(--drop,0px) + var(--diameter) * .89)}
 }
-@media(min-width:581px) and (max-width:940px) and (max-aspect-ratio:1249/1000),(min-width:581px) and (pointer:coarse) and (max-aspect-ratio:1249/1000){
+@media(min-width:581px) and (max-aspect-ratio:1249/1000){
  #board.big #stage,#board.big.withDamage #stage{--controls:115px;--labels:calc(78px + var(--eye,0px))}
 }
 /* Short phones have nothing free below the map, so the list is set smaller. */
@@ -1346,7 +1342,7 @@ main.wrap{overflow-anchor:none}
 }
 @media(max-width:340px) and (orientation:portrait){#board.big #stage,#board.big.withDamage #stage{--labels:calc(118px + var(--eye,0px))}}
 /* Tall screens have room to keep the guide and playback settings in view. */
-@media(max-width:940px) and (min-height:800px) and (max-aspect-ratio:3/4),(pointer:coarse) and (min-height:800px) and (max-aspect-ratio:3/4){
+@media(min-height:800px) and (max-aspect-ratio:3/4){
  #board.big #runBar{display:grid}
  #board.big #stage,#board.big.withDamage #stage{--run:62px}
 }
@@ -1429,7 +1425,7 @@ body>header h1{transform-origin:left center}
 /* Zoomed, the settings row is out of sight, so the playback bar carries short
    versions of both controls. Tall screens still show the row itself. */
 #board #transport .zoomOnly{display:none}
-@media not (((max-width:940px) or (pointer:coarse)) and (min-height:800px) and (max-aspect-ratio:3/4)){
+@media not ((min-height:800px) and (max-aspect-ratio:3/4)){
  #board.big #transport{grid-template-columns:auto minmax(0,1fr) 38px 38px 52px 38px auto auto 38px}
  #board.big #transport .zoomOnly{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 7px;border-radius:7px;color:#b7c8db;white-space:nowrap}
  #board.big #transport .zoomOnly span{font:600 .8rem/1.1 Arial,sans-serif;color:inherit}
