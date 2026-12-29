@@ -1423,22 +1423,32 @@ body>header h1{transform-origin:left center}
  #autoNext:after{position:absolute;right:1px;top:50%;margin-top:-3px}
 }
 /* Zoomed, the settings row is out of sight, so the playback bar carries short
-   versions of both controls. Tall screens still show the row itself. */
+   versions of its controls. Tall screens still show the row itself. */
 #board #transport .zoomOnly{display:none}
 @media not ((min-height:800px) and (max-aspect-ratio:3/4)){
- #board.big #transport{grid-template-columns:auto minmax(0,1fr) 38px 38px 52px 38px auto auto 38px}
+ #board.big #transport{grid-template-columns:auto minmax(0,1fr) 38px 38px 52px 38px auto auto auto 38px}
  #board.big #transport .zoomOnly{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 7px;border-radius:7px;color:#b7c8db;white-space:nowrap}
  #board.big #transport .zoomOnly span{font:600 .8rem/1.1 Arial,sans-serif;color:inherit}
  #board.big #transport .zoomOnly .ico{flex:none;width:17px;height:17px}
+ /* The guide's name, or its first character where the row is short. */
+ #board.big #miniGuide{min-width:38px;box-shadow:inset 0 0 0 1px #31475f}
+ #miniGuide b{font:inherit}
+ #miniGuide .initial{display:none}
+ @container(max-width:760px){
+  #miniGuide .fullName{display:none}
+  #miniGuide .initial{display:inline}
+  #board.big #transport #miniGuide span{font-size:.95rem}
+ }
  #board.big #transport .zoomOnly:is(.on,[aria-pressed=true]){color:var(--cyan);background:#133d4e}
  #board.big #runBar{grid-template-columns:auto;justify-content:center}
  #board.big #runBar :is(#autoNext,#damageToggle){display:none}
  @container(max-width:565px){
-  #board.big #transport{grid-template-columns:repeat(7,minmax(0,1fr))}
+  #board.big #transport{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(48px,1fr) repeat(5,minmax(0,1fr))}
+  #board.big #miniGuide{min-width:0}
   #board.big #transport .clock{grid-area:2/1/3/4}
   #board.big #transport #cueButton{grid-area:2/4/3/-1}
   #board.big #transport .zoomOnly{flex-direction:column;gap:3px;padding:0;min-height:38px}
-  #board.big #transport .zoomOnly span{font-size:.68rem}
+  #board.big #transport .zoomOnly:not(#miniGuide) span{font-size:.68rem}
  }
 }
 /* Versions within one guide, joined to the guide buttons above them. */

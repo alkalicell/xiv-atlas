@@ -28,6 +28,7 @@
 <script src="topbar.js"></script>
 <div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
 <div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
+<div id="guideMenu" class="quickMenu" popover role="group" aria-label="選擇攻略"><button type="button" data-pick-guide="0">日野主流</button><button type="button" data-pick-guide="1">莫古力</button><button type="button" data-pick-guide="2">Tuufless</button></div>
 <div id="runMenu" class="quickMenu" popover role="group" aria-label="自動連播"><button type="button" data-run="next">以當下進度往下播放</button><button type="button" data-run="all">P1-P6完整播放</button><button type="button" data-run="off">關閉自動連播</button></div>
 <main class="wrap">
 <div class="topRows"><div>
@@ -79,6 +80,7 @@
   <div id="speedMarks" role="group" aria-label="常用倍率"><button type="button" data-speed="0.5" aria-label="0.5 倍" aria-pressed="false">0.5×</button><button type="button" data-speed="1" aria-label="1 倍" aria-pressed="false">1×</button><button type="button" data-speed="1.5" aria-label="1.5 倍" aria-pressed="true">1.5×</button><button type="button" data-speed="2" aria-label="2 倍" aria-pressed="false">2×</button><button type="button" data-speed="2.5" aria-label="2.5 倍" aria-pressed="false">2.5×</button><button type="button" data-speed="3" aria-label="3 倍" aria-pressed="false">3×</button></div>
  </div>
  <button id="repeat" data-act="repeat" data-icon="repeat" title="循環播放" aria-label="循環播放" aria-pressed="false"></button>
+ <button type="button" id="miniGuide" class="zoomOnly" popovertarget="guideMenu"><span></span></button>
  <button type="button" id="miniRun" class="zoomOnly" popovertarget="runMenu" data-icon="queue"><span></span></button>
  <button type="button" id="miniDamage" class="zoomOnly" aria-pressed="false" title="顯示傷害量" aria-label="顯示傷害量" data-icon="burst"><span>傷害</span></button>
  <button id="fullscreen" data-act="zoom" data-icon="zoom" title="放大戰術圖" aria-label="放大戰術圖"></button>

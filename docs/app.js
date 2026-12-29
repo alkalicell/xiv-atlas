@@ -1255,6 +1255,22 @@ function runHeader(){
  if(!followingGroup())autoNext=false
  continuationState()
  $('#runMethod').value=preferredGuide??method
+ // Zoomed, a button in the playback bar names the guide that is playing.
+ const pick=$('#miniGuide')
+ pick.title='攻略・'+guides[method]
+ pick.setAttribute('aria-label','選擇攻略，目前'+guides[method])
+ pick.firstElementChild.innerHTML='<b class="fullName">'+guides[method]+'</b><b class="initial">'+['日','莫','T'][method]+'</b>'
+ for(const row of $$('#guideMenu button')){
+  const on=+row.dataset.pickGuide===method
+  row.classList.toggle('active',on)
+  row.setAttribute('aria-pressed',on)
+ }
+}
+function preferGuide(k){
+ preferredGuide=k
+ try{localStorage.setItem(guideKey,String(k))}catch{}
+ changeMethod(k,true)
+ runHeader()
 }
 function beginRun(){
  setPlaying(false);preserveBranch();marathon=true
@@ -1498,6 +1514,7 @@ document.addEventListener('click',e=>{
  const quick=b.closest('.quickMenu')
  if(quick){quick.hidePopover();menuOpener(quick).focus({preventScroll:true})}
 
+ if(x.pickGuide!=null){preferGuide(+x.pickGuide);return}
  if(x.run){({next:playOnward,all:beginRun,off:stopOnward})[x.run]();return}
  if(b.closest('#caseRows,#guideStyle')||b.matches('[data-rounds],[data-caster],[data-shoulder],[data-reset-tv]')){configureCase(b);return}
  if(x.rayRound!=null){playRound(+x.rayRound);return}
@@ -1683,11 +1700,7 @@ $('#damageToggle').onclick=$('#miniDamage').onclick=()=>{damageOptions.enabled=!
 
 if(Number(init.get('pre'))>0)t=-Math.min(segment().prep,Number(init.get('pre')))
 else if(!init.has('step')&&!init.has('at'))t=-leadTime(item)
-$('#runMethod').onchange=e=>{
- preferredGuide=Number(e.target.value)
- try{localStorage.setItem(guideKey,String(preferredGuide))}catch{}
- changeMethod(preferredGuide,true)
-}
+$('#runMethod').onchange=e=>preferGuide(Number(e.target.value))
 // A 180° flip keeps the other end of the axis fixed. Changing axes
 // rotates the whole setup, preserving whether the apex faces M.
 $('#caseRows').addEventListener('change',e=>{
