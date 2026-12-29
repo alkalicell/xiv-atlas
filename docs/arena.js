@@ -1445,7 +1445,8 @@ const pantoStage=now=>now<pantoFirst-1e-6?0:now<pantoTurn-1e-6?1:2
 const pantoLock=n=>81.25+2*n
 const pantoLast=8
 // Two ways to use Sprint, shown on one pair each. D1 and D2 sprint before they
-// leave. H1 and D4 keep casting and only run once two seconds are left.
+// leave. H1 and D4 keep casting, then run one straight line to the same spot:
+// 21.6 yalms, which takes a sprint 2.8 seconds.
 const pantoRunner={4:'early',5:'early',2:'late',7:'late'}
 let pantoRuns=true
 const pantoRun=i=>pantoRuns?pantoRunner[i]:undefined
@@ -1454,7 +1455,7 @@ const sprintPace=1.3,sprintTime=10
 function sprintOn(pic,i){
  const run=pic.mechanic==='panto'&&pantoRun(i)
  if(!run)return false
- const age=pic.now-pantoMissile(i)+(run==='early'?4.2:2.1)
+ const age=pic.now-pantoMissile(i)+(run==='early'?4.2:2.95)
  return age>=0&&age<sprintTime
 }
 // Sprint sits on the lower-right corner, apart from the row of duty statuses.
@@ -1462,7 +1463,7 @@ const sprintMark=()=>'<g data-sprint="true"><title>疾跑</title>'+sprite('refer
 // When the next owner leaves the stack, and when they reach their next stop.
 const pantoLeave=i=>{
  const hit=pantoMissile(i)
- return pantoRun(i)==='late'?[hit-2,hit-.06]:[hit-3.9,hit-2.17]
+ return pantoRun(i)==='late'?[hit-2.85,hit-.06]:[hit-3.9,hit-2.17]
 }
 function pantoCones(now,v,spin){
  if(!pantoStage(now))return ''
@@ -1513,7 +1514,7 @@ function pantoPositions(now,k,v,spin){
    const run=pantoRun(i)
    if(run){
     // Radius 5.3 keeps the second puddle, radius 5, off the far side of the boss.
-    const near=place(30*n+32,5.3),front=run==='early'?place(30*n+142,11.8):place(30*n+112,6.5)
+    const near=place(30*n+32,5.3),front=lead(n)
     const dash=(path,since)=>travel(path,(now-since)*sprintPace)
     const [off]=pantoLeave(i)
     if(age>.02&&l===3)p=dash([front,place(30*n+160,16),place(30*n+172,17.8)],hit+.02)

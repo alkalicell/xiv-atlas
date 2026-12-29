@@ -393,6 +393,13 @@ for(let now=69.4;now<100;now+=.25){
  assert.equal((drawn.match(/data-sprint=/g)||[]).length,alone,'sprint '+now)
  assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-sprint'))
 }
+// The casters run one straight line from the stack to the usual missile spot.
+for(const i of [2,7]){
+ const at=(now,runs=true)=>{pantoRuns=runs;const p=pantoPositions(now,0,0,1)[i];pantoRuns=true;return p}
+ const [off]=pantoLeave(i),hit=pantoMissile(i),from=at(off),to=at(hit-.02)
+ assert(spanOf(to,at(hit-.02,false))<.01,'missile spot '+roles[i])
+ for(let now=off;now<hit;now+=.1)assert(Math.abs(spanOf(from,at(now))+spanOf(at(now),to)-spanOf(from,to))<.01,'straight '+roles[i])
+}
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-1},i)),[true,true,true,true])
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-3},i)),[true,true,false,false])
 // The owner lies over the stack at one small offset and moves as they really do,
