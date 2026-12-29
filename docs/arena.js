@@ -3058,11 +3058,7 @@ function picture(id,s,k,v,f,relayStill=false){
   for(const i of [0,1,6,7])fx+=halo(old[i],3*unit,red)
  }
  if(delta||!s){
-  for(const i of handPlayers){
-   const hand=armOrigin(i)
-   fx+=line(hand,P[i],gold,3)
-   if(!delta&&now>=68.5)fx+=g(hand,rect(-4*unit,-400,8*unit,400,gold,.1),armAim(i))
-  }
+  if(!delta&&now>=68.5)for(const i of handPlayers)fx+=g(armOrigin(i),rect(-4*unit,-400,8*unit,400,gold,.1),armAim(i))
   fx+=mechanicArrow(at(-80,0),P[2],red)
   if(!delta&&pulse(deltaShield))areas([2],5*unit,red)
  }else{
