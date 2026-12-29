@@ -600,12 +600,25 @@ for(let n=1;n<=6;n++){
  makeField(n)
  assert.equal((svgStub['#floor'].innerHTML.match(/data-base="circle"/g)||[]).length,4)
  assert.equal((svgStub['#floor'].innerHTML.match(/data-base="square"/g)||[]).length,4)
- // Rim landmarks: 8 large crystals (3 gems each) and 96 small ones, none on a large one's axis.
+ // Rim landmarks: 8 large crystals (3 gems each) and 64 small ones, every 5 degrees.
  const rim=kind=>[...svgStub['#floor'].innerHTML.split('data-rim="'+kind+'"')[1].split('</g>')[0].match(/d="([^"]+)"/)[1].matchAll(/M(\S+) ([^L]+)L/g)].map(m=>[+m[1],+m[2]])
  assert.equal(rim('large').length,24)
  const tips=rim('small').map(([x,y])=>(Math.atan2(x,-y)*180/Math.PI+360)%360).sort((a,b)=>a-b)
- assert.equal(tips.length,96)
- tips.forEach((a,i)=>assert.ok(Math.abs(a-(i+.5)*3.75)<.02))
+ assert.equal(tips.length,64)
+ tips.forEach((a,i)=>assert.ok(Math.abs(a-(Math.floor(i/8)*45+(i%8+1)*5))<.1))
+}
+// Waymarks: published coordinates and base sizes measured in game.
+{
+ makeField(1)
+ const html=svgStub['#floor'].innerHTML
+ marks.forEach((m,i)=>{
+  const part=html.split('data-waymark="'+m[0]+'"')[1],size=+part.match(i%2?/width="([\d.]+)"/:/<circle r="([\d.]+)"/)[1]
+  assert(Math.abs(size/unit-(i%2?2.25:1.28))<.001,m[0])
+  const [x,y]=wayCoords(m)
+  assert(Math.abs(Math.hypot(x,y)/unit-13)<.001)
+ })
+ // A 2-yalm P1 tile must be 2 yalms wide on the field. The source tile is 2.025.
+ assert(Math.abs(2.025*plates[1][3]-2)<.001)
 }
 console.log('OK clocks, cues, knockback, intercepts, green holders, hops, tank cooldowns, auto attacks, waymarks')
 
@@ -655,6 +668,15 @@ for(const k of [0,1,2]){
     const marks=t=>{const pic=at(t);return drawPartyMembers(pic,pic.P,true)}
     assert(T<e.towerStatus&&e.towerStatus<e.clear&&e.clear<far)
     const status='data-effect-id="2941"'
+    // The rot beside the big circle or stack icon is what tells the pairing.
+    for(const v of [0,1])for(const t of n?[T-5]:[43,T-5]){
+     const pic=fightScripts.hw.at(t,k,v),[big,share]=hwPairs(n),smell=t<44.3
+     const held=i=>(playerMarks(pic,i).match(/data-effect-id="\d+"/g)||[]).map(x=>+x.match(/\d+/)[0])
+     const red=smell?3438:3526,blue=smell?3439:3429
+     for(const i of big)assert.deepEqual(held(i),[smell?3437:3525,v?red:blue],'big circle rot '+t)
+     for(const i of share)assert.deepEqual(held(i),[smell?3436:3524,v?blue:red],'stack rot '+t)
+     for(const i of hwPairs(n).slice(2).flat())assert.equal(held(i).length,1)
+    }
     assert(!marks(T-.01).includes(status))
     assert(marks(T+.04).includes(status)&&!marks(e.clear+.01).includes(status))
     if(n<3)assert(remote.clear<near&&far<e.contact)

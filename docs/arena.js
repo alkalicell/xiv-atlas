@@ -42,6 +42,18 @@ function hwExtra(pic){
  if(!mode)return []
  return mode==='tower'?[statusTile(2941)]:[statusTile(2530,2),statusTile(3516,2)]
 }
+// The rot tells the pair's tower colour, so it sits right beside the big circle
+// or stack icon. It is a code smell for the first three seconds.
+function hwRot(pic,i){
+ const j=hwState(pic.k,pic.now).colours[i]
+ if(j<0||pic.now>=137)return []
+ return [statusTile((j===0)===!!pic.v?pic.now<44.3?3438:3526:pic.now<44.3?3439:3429)]
+}
+// A merged tile only shows a rot that everyone in it holds.
+function sharedRot(pic,ids){
+ const [first,...rest]=ids.map(i=>hwRot(pic,i)[0]?.id)
+ return first&&rest.every(id=>id===first)?hwRot(pic,ids[0]):[]
+}
 function badge(s,c='#e3efff'){
  if(s.way)return '<title>'+s.label+'</title>'+sprite(s.src,-13,-13,26,26)
  if(symbolColor[s]){
@@ -152,7 +164,7 @@ function weapons(which,mini=false){
  const rot=([x,y])=>offset(pt(angle+90,x),...pt(angle+180,y))
  const samples=[[0,-47],[72,-102.5],[115,-12],[0,51]]
  const mech=shield?circle([0,-axis],25*unit,red,30*unit,'none',.21)+circle([0,-axis],axis,red,1.5):halo([0,-axis],axis,red)
- const lanes=staff?rect(-5*unit,-220,10*unit,440,red,.22)+rect(-220,5*unit,440,10*unit,red,.22):rect(-220,-220,220-5*unit,440,red,.25)+rect(5*unit,-220,220-5*unit,440,red,.25)
+ const lanes=staff?rect(-5*unit,-220,10*unit,440,red,.22)+rect(-220,5*unit,440,10*unit,red,.22):rect(-220,-220,220-4*unit,440,red,.25)+rect(4*unit,-220,220-4*unit,440,red,.25)
  const spot=samples[which]
  const points=all.map(()=>rot(spot))
  const captions=boss(rot([0,-axis]),shield?'盾':'劍',gold)+boss(rot([0,axis]),staff?'杖':'刃',gold)
@@ -697,7 +709,7 @@ function playerMarks(pic,i,rank,extra=[]){
   head=id==='stower'?g([0,27],badge(b,pic.colors[i])):headMark(g([beside,0],badge(b,pic.colors[i])),28-q*(pic.k===0?14.5:13.5)-7*tvLine,1-.38*q-.2*tvLine)
  }
  if((id==='delta'||id==='dworld'&&pic.step<2)&&i<2)icons.push(statusTile(3442+i))
- if(id==='hw')icons.push(...hwExtra(pic))
+ if(id==='hw')icons.push(...hwRot(pic,i),...hwExtra(pic))
  const penalty=hpPenalty(pic,i)
  if(penalty?.left){
   const left=Math.ceil(penalty.left-1e-6)
@@ -1150,7 +1162,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    const held=ids.map(i=>dynamisStacks(pic,i)),same=held.every(n=>n===held[0])
    const dynamis=!same?[]:held[0]?[statusTile(3444,held[0])]:id==='memory'?[statusTile(3446)]:[]
    if(id==='hw'||deltaMarks||dynamis.length){
-    const shared=[...dynamis,...(deltaMarks?deltaMarks[ids[0]]:id==='hw'?hwExtra(pic):[])]
+    const shared=[...dynamis,...(deltaMarks?deltaMarks[ids[0]]:id==='hw'?[...sharedRot(pic,ids),...hwExtra(pic)]:[])]
     if(shared.length)result+=g(positions[ids[0]],'<g data-status-group="'+ids.join(',')+'">'+statusRow(shared)+'</g>')
    }
    if(pic.mechanic==='fire'&&pic.badges[ids[0]]){
@@ -1229,7 +1241,7 @@ function bowGap(p,k,v){
 // he backs off towards the sword, never past the large crystal. The rest step
 // out of M's middle as little as they can to a spot that the arrow and both
 // cones miss.
-const bladeStop=n=>45-(n-.5)*360/smallCrystals
+const bladeStop=n=>45-n*crystalStep
 const limitPlans=new Map()
 const plateCenter=(p,under)=>[Math.max(-187,Math.min(187,p[0])),under?p[1]+36:Math.max(-221,p[1]-30)-8]
 // Clones on neighbouring hours would write over each other. Choose for each
@@ -1254,7 +1266,7 @@ function limitPlan(k,v){
  const angles=mtWest?[n+180,n]:[n,n+180]
  const sources=angles.map(a=>pt(a,222))
  const stop=(a,n)=>pt(a+bladeStop(n)*(k===1&&!v?-1:1),193)
- const stops=angles.map(a=>[2,3,4,5,6,7,8,9,10,11].find(n=>bowGap(stop(a,n),k,v)>5.4))
+ const stops=angles.map(a=>[2,3,4,5,6,7,8].find(n=>bowGap(stop(a,n),k,v)>5.4))
  const tanks=angles.map((a,i)=>stop(a,stops[i]))
  const clear=p=>bowGap(p,k,v)>5.6&&sources.every((q,i)=>{
   const bearing=t=>angleOf(offset(t,-q[0],-q[1]))
@@ -2721,7 +2733,7 @@ function picture(id,s,k,v,f,relayStill=false){
  const point=(a,t,c=cyan,r=157)=>front+=tag(pt(a,r),t,c)
  const clocks=(met=false,r=143)=>on(met&&k!==2?clockOrders[k].map(i=>i===0?6:i===6?0:i):clockOrders[k],arc(8,0,45,r))
 
- const hit=(p,c=gold)=>fx+=halo(p,61,c)
+ const hit=(p,c=gold)=>fx+=halo(p,6*unit,c)
  const remote=v===0
  if(s===4&&['dworld','sworld','exa','agun'].includes(id)){
   const tankHits=id==='dworld'||id==='sworld'
@@ -3027,7 +3039,7 @@ function picture(id,s,k,v,f,relayStill=false){
  if(pulse(sniperHit,.65))for(const m of armDeal)if(m.effect)fx+=halo(armsFrame(sniperHit,k)[m.i],6*unit,m.effect===3426?gold:purple)
  break}
  case 'hw':{
- const h=hwState(k,now),{n,last,appear,active,tower:T,near,far,expiry,contact,towers,pairs,colours}=h
+ const h=hwState(k,now),{n,last,appear,active,tower:T,near,far,expiry,contact,towers,pairs}=h
  const [big,share,local,remote]=pairs
  const A=v?red:blue,B=v?blue:red,tones=[A,B,green,'#84bbff']
  P=h.P
@@ -3057,13 +3069,6 @@ function picture(id,s,k,v,f,relayStill=false){
  }
  if(pulse(expiry,.74)){areas(big,5*unit,A);areas(share,5*unit,B)}
  for(const ev of h.events)front+=hwBreakArt(ev,now)
- for(const i of all){
-  const j=colours[i]
-  if(j<0)continue
-  const c=tones[j]
-  fx+=circle(P[i],22,c,3,'none',1,now<44.3?'stroke-dasharray="3 4"':'')
-  if(after)badges[i]=now>=contact-1e-6&&local.concat(remote).includes(i)?(j?'分':'大'):{src:statusSrc(c===red?3526:3429),label:c===red?'紅毒':'藍毒'}
- }
  const mergeWhenTogether=(a,b,label,c)=>{
   if(spanOf(P[a],P[b])>=.0001)return
   groups.push([[a,b],label,c])
@@ -3095,7 +3100,9 @@ function picture(id,s,k,v,f,relayStill=false){
   }else if(k===0){
    // Both Astoh priority lists use the same eight monitor positions.
    const yards=([a,b])=>mirror([a*unit,b*unit])
-   on(tv,[[-9.65,-12.2],[-14,-4.8],[-14,5.9]].map(yards))
+   // Monitor 1 is just north of the waymark. 2 and 3 stay near the edge,
+   // which keeps the 7y circles of 1 and 2 ten yalms apart.
+   on(tv,[[-9.65,-12.2],[-17,-5.4],[-17,5.4]].map(yards))
    on(other,[[-1.1,-16.6],[4.3,0],[15.8,0],[-1.1,9.9],[-1.1,18.8]].map(yards))
   }else{
    // Elemental: #2 just off centre, #3 close to B/D.
@@ -3335,7 +3342,8 @@ function picture(id,s,k,v,f,relayStill=false){
    P[n]=s===0?pt(angle,v?19*unit:12.5*unit):s===1?pt(k===2?angle:angle+22.5,98):pt(out,(reach-13*(1-elapsed(152.4,153.1)))*unit)
   }
  })
- if(s===3||s===0)for(const [a,b] of [[2,3],[0,1],[4,5],[6,7]])bond(a,b,'party')
+ // In game the pairs stay tied from the cannons through the knockback to the towers.
+ for(const [a,b] of [[2,3],[0,1],[4,5],[6,7]])bond(a,b,'party')
  break}
  case 'sworld':case 'oworld':case 'olast':{
  if(id==='olast'&&s===3){
@@ -3576,9 +3584,11 @@ function picture(id,s,k,v,f,relayStill=false){
    arc(5,18,72,13*unit).forEach(p=>fx+=circle(p,unit,red,2,'#b75d3a'))
    mark([7],'LB3',gold)
   }
-  for(const y of [-114,114])fx+=halo([0,y],32,red)
+  for(const y of [-114,114])fx+=halo([0,y],3*unit,red)
   if(now>=ranged){
-   fx+=rect(-19,-181,38,362,cyan,.3)
+   // Sagittarius Arrow / Satellite Beam: 30 long, 8 wide, from the caster.
+   const caster=P[6],reach=caster[1]<0?0:-30*unit
+   fx+=g(caster,rect(-4*unit,reach,8*unit,30*unit,cyan,.3))
    if(!v&&now>=signal)front+=tag([-62,-154],'LB3',cyan)
    else mark([6],'LB3',cyan)
   }

@@ -52,7 +52,8 @@
    assert(bowCase===1?Math.abs(P[2][0])>5*unit:Math.abs(P[2][0])<3.5*unit)
    for(const p of at('limit',87,k,v))assert(Math.abs(spanOf(p,O)-5.01*unit)<.01,'bait on the ring '+k)
    for(const i of [0,1]){
-    const small=angleOf(P[i])/3.75-.5
+    const small=angleOf(P[i])/5
+    assert(Math.round(small)%9,'on a large crystal')
     assert(Math.abs(small-Math.round(small))<1e-6,'crystal '+[k,v,bowCase,i])
     const aim=angleOf(offset(P[i],-sources[i][0],-sources[i][1]))
     for(const n of all)if(n!==i){
@@ -288,7 +289,12 @@
     if(id==='tv'&&k!==1){
      const {free}=tvProfile(k,v)
      assert(spanOf(P[free[1]],O)<(k===2?2:5)*unit)
-     if(k===0)assert(P[free[4]][1]>18*unit)
+     if(k===0){
+      const [one,two,three]=tvProfile(k,v).marked
+      assert(P[free[4]][1]>18*unit)
+      assert(spanOf(P[one],P[two])>9.9*unit)
+      for(const i of [two,three])assert(spanOf(P[i],O)>17*unit&&spanOf(P[i],O)<19*unit)
+     }
     }
    }
   }

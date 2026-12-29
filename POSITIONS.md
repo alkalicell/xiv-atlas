@@ -27,11 +27,12 @@
 | 波動炮P | 雙坦北。西經南到東依序為 日野主流 的 D3 D1 H1 H2 D2 D4、莫古力的 D3 H1 D1 D2 H2 D4、Tuufless 的 H1 D1 D3 D4 D2 H2。|
 | P2 防禦程序、太陽射線 | 兩坦各在自己王的北側，同組三人在南側。兩次傷害共用一次讀條。|
 | 協作程序PT、擊退分攤 | [莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=550) 依橫排分左右。日野主流 和 [Tuufless](https://ffxiv.tuufless.com/elemental/top/02_omega_mf/) 從兩列下方補位。大眼為北，遠線右列由近到遠，[日野主流 巨集【プレステ】](https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/) 與 [莫古力 07:46](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=2&t=466) 都是 □ △ × ○，[Tuufless 步驟 4](https://ffxiv.tuufless.com/elemental/top/02_omega_mf/#party-synergy) 是 □ × △ ○。比較以圖形為準。雙標同側時，三家均由離眼較遠者與同圖搭檔換組。以排成一列的三個 M 中間那一個為北，左西、右中線南或遠線東。|
+| 場地、場標、水晶 | 以 P1 實戰截圖還原俯視後量測。場標中心離場中 13 米，方框邊長 2.25 米、圓框半徑 1.28 米。六角磚寬 2 米、列距 3.4 米，場中落在直縫上。大水晶每 45° 一顆，中間各有 8 顆小水晶，每 5° 一顆，被遮住的依等距推算。水晶圖示放大 1.8 倍。 |
 | 協作程序LB | 原 M 坦拉回中央。引弓 日野主流 與 Tuufless 在南、莫古力在北。兩個盾方向都以面向盾為準，MT 左、ST 右。未中盾的坦和其餘六人在中央。圖中人群從第 3 步後略往南、偏離盾分身站，露出場中的 M，也避開盾連擊 5 公尺的範圍。M 往 F 的虛線表示保護，不是機制連線。[F 開始讀激光驟雨](https://ffxiv.tuufless.com/elemental/top/02_omega_mf/)時，場中的 M 施放歐米茄武裝戍衛，F 進入無敵。優先擊殺 M，F 的無敵隨即解除，轉火擊殺 F。|
 | P3 機械臂 | [莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=116) 原地上標。另兩套先排同類順位。28.4 秒兩組白圈在北側各配一人，四紫各自單吃，[實戰紀錄](https://www.fflogs.com/reports/3NkpnCyjVbvf1Fa4?fight=8&type=damage-taken&view=events)中兩者同時結算。白圈配對內不指定誰必須站左邊。|
 | 你好，世界起手 | 王可選取時朝 MT，讀條時八方散開。從北順時針，[日服圖解](https://fuucdayo.com/wp-content/uploads/2024/06/p3-2-1.jpg)和 [Tuufless](https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_1.jpg) 的示例為 MT、D4、H2、D2、ST、D1、H1、D3。[莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458) 示範 ST 東、H2 南。拿到狀態後再分路。|
 | 你好，世界 | [前 3 輪](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=531) 四塔各一人，大圈與分攤各涉及兩人，先遠後近。第四輪先近後遠，大圈各一人、分攤各三人。本站共通走位為大圈走外側，分攤沿王圈走，線組走圈內。塔組就位後，線組再出圈。|
-| 探測式波動炮 | 日野主流[電視站位圖](https://fuucdayo.com/wp-content/uploads/2024/06/p3-7-1.jpg) 預設按 TDH 排序，可切換 HTDH，無標 2 在王照側內圈，4 和 5 偏安全側，5 貼近南緣。[莫古力固定式](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=1053) 小電視 2、3 在西，無標 2、3 在東。[Tuufless](https://ffxiv.tuufless.com/elemental/top/03_omega_reconfigured/) 無標 2 略離場心，3 靠 B 或 D。四面各照兩人。|
+| 探測式波動炮 | 日野主流[電視站位圖](https://fuucdayo.com/wp-content/uploads/2024/06/p3-7-1.jpg) 預設按 TDH 排序，可切換 HTDH，小電視 2、3 依[處理法說明](https://ff14.dahliris.com/db/ultimate/908)靠外周，1 與 2 相距約 10 米，無標 2 在王照側內圈，4 和 5 偏安全側，5 貼近南緣。[莫古力固定式](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=1053) 小電視 2、3 在西，無標 2、3 在東。[Tuufless](https://ffxiv.tuufless.com/elemental/top/03_omega_reconfigured/) 無標 2 略離場心，3 靠 B 或 D。四面各照兩人。|
 | P4 速射式波動炮與藍屏 | [莫古力](https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=1360) 和 日野主流 的遠程對正 D、B，近戰對 3、2。[Tuufless](https://ffxiv.tuufless.com/elemental/top/04_blue_screen/) 順序相同。三輪分攤在 C 左右各四人，雙標同側由南側點名與對面近戰換。|
 
 ### P3 你好，世界的斷線與狀態
