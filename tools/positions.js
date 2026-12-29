@@ -33,6 +33,12 @@
    const queue=fightScripts.tv.at(161.4,k,0).P
    for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
   }
+  // P6. The comparison sheet shows one spread for all three mechanics. In the
+  // meteors MT and D3 trade places, except in Tuufless, where they already have.
+  const compass=(id,t)=>at(id,t,k,0).map(p=>Math.round((angleOf(p)+360)%360/45)%8)
+  const eight=compass('exa',135.96)
+  assert.deepEqual(compass('agun',169.88),eight)
+  assert.deepEqual(compass('meteor',234.99),k===2?eight:eight.map((_,i)=>eight[i===0?6:i===6?0:i]))
   // P2. The tanks hold the swords two small crystals short of a large one, or on
   // the first one back from it that the arrow misses. The arrow and the cones miss everyone
   // else. Each archer position on offer asks for a different movement.
