@@ -565,7 +565,7 @@ function renderExample(){
   summary=`<b>${method===1?'A 側':'真南'}引弓</b>　MT 接${compass(angles[0])}，ST 接${compass(angles[1])}。${method===1?'MT 往 A，ST 往 C。':'兩坦順時針拉。'}`
  }
  if(active==='limit'){
-  if(step===3||step===4)summary='<b>盾連擊S</b>　面向盾，'+(method===2?'本例':'')+'MT 左、ST 右。'+roles[shieldTank]+' 中盾，沿目標圈外側繞行。'+roles[1-shieldTank]+' 回中與六人分攤能量投射。'
+  if(step===3||step===4)summary='<b>盾連擊S</b>　面向盾，'+(method===2?'本例':'')+'MT 左、ST 右。'+roles[shieldTank]+' 中盾，沿目標圈外側繞行。'+roles[1-shieldTank]+' 直接走到人群靠盾 M 側，和六人分攤能量投射。'
  }
  el.innerHTML=(summary?'<p>'+summary+'</p>':'')+list+next
 }

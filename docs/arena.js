@@ -2849,6 +2849,10 @@ function picture(id,s,k,v,f,relayStill=false){
   const sides=[-1,1]
   const hold=sides.map(dir=>pt(bearing+dir*31,7.65*unit))
   const age=now-106.7
+  const beside=between(hold[hit],shield,5.5*unit/spanOf(hold[hit],shield))
+  // The other tank walks straight in and stops a little on the clone's side of
+  // the party. The shared hit lands there, well clear of the tank he hit.
+  const lean=pt(angleOf(beside),3.2*unit)
   // Everyone but the tanks holds dead centre through the shield hit, the
   // flares and the shared hit. Only then do they step off M.
   const stack=walk(O,guardStack(v),now,flareEnd),party=now<flareEnd?walk([0,-sign*73*.33],O,now,97.8):stack
@@ -2867,12 +2871,11 @@ function picture(id,s,k,v,f,relayStill=false){
      const radius=7.65+.52*ramp(age,.12,1.08)+.48*ramp(age,2.25,3.17)
      P[i]=pt(edge,radius*unit)
     }else{
-     const arc=end+dir*21*ramp(age,.12,.86)
-     P[i]=between(pt(arc,(7.65+.59*ramp(age,.12,.73))*unit),stack,ramp(age,.86,2.31))
+     P[i]=now<flareEnd?walk(hold[i],lean,now,106.82):walk(lean,guardStack(v),now,flareEnd)
     }
    }
   }
-  if(age<2.31)groups.push([rest,'6人',cyan])
+  if(spanOf(P[partner],party)>1e-6)groups.push([rest,'6人',cyan])
   else groups.push([[partner,...rest],'7人',gold])
   if(age<0)core+=boss(shield,'M 盾',red)
   else{
@@ -2880,19 +2883,17 @@ function picture(id,s,k,v,f,relayStill=false){
    // The clone leaps in and stops 5.5 yalms short of the tank he hit, as in the
    // logs. He fires the shared hit from there and is gone. He keeps his name,
    // so nobody takes him for the real M.
-   const gone=ramp(now,110.1,110.7),beside=between(hold[hit],shield,5.5*unit/spanOf(hold[hit],shield))
+   const gone=ramp(now,110.1,110.7)
    if(gone<1)core+='<g data-shield-clone="'+roles[hit]+'" opacity="'+(1-gone)+'">'+boss(between(shield,beside,ramp(age,0,.41)),'M 盾',red)+'</g>'
    fx+=flareImpact(O,now-109.7)
-   if(pulse(110,.7))fx+=halo(O,6*unit,gold)
+   if(pulse(110,.7))fx+=halo(lean,6*unit,gold)
   }
 
  }else{
-  // M's protection drops when he dies. Move into range of F without
-  // teleporting the rear group or imposing a return to centre before the kill.
-  const melee=[0,1,4,5],back=[2,3,6,7],stack=guardStack(v),north=walk(stack,[0,-5.4*unit],now,p2Finish.male+.1)
-  P=all.map(i=>melee.includes(i)?north:stack)
-  if(spanOf(north,stack)<1e-6)groups.push([all,'8人',cyan])
-  else groups.push([melee,'4人',cyan],[back,'4人',cyan])
+  // M's protection drops when he dies. All eight then close in on F together.
+  const stack=guardStack(v),north=walk(stack,[0,-5.4*unit],now,p2Finish.male+.1)
+  P=all.map(()=>north)
+  groups.push([all,'8人',cyan])
   if(pulse(120.3,.86))fx+=halo(O,20*unit,purple)
   front+=p2Burn(now)
  }
@@ -3544,6 +3545,11 @@ function resolveScene(id,s,k,v,f){
   const before=phase5Target(now,k,original),after=phase5Target(now,k,pic.P)
   const ring=q=>targetArc(q.name,q.pos,5.01,q.face)
   if(before&&after)pic.art=pic.art.replace(ring(before),ring(after))
+ }
+ // The party keeps its one tile while the last tank is still on the way back.
+ if(id==='limit'){
+  const party=all.filter(i=>spanOf(pic.P[i],pic.P[7])<1e-6)
+  pic.groups=[[party,party.length+'人',cyan]]
  }
  pic.groups=pic.groups.filter(([ids])=>ids.every(i=>spanOf(pic.P[ids[0]],pic.P[i])<.01))
  return pic

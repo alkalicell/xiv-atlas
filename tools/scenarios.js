@@ -365,7 +365,25 @@ for(const k of [0,1,2])for(const v of [0,1]){
   const P=fightScripts.limit.at(t,k,v).P
   for(const i of [2,3,4,5,6,7])assert(Math.hypot(...P[i])<1,'limit '+t)
  }
- for(const t of [109.7,110])assert(Math.hypot(...fightScripts.limit.at(t,k,v).P[1-shieldTank])<1,'limit '+t)
+ // The other tank goes straight in and waits on the clone's side of the party.
+ for(shieldTank of [0,1]){
+  const at=t=>fightScripts.limit.at(t,k,v).P,mate=1-shieldTank,from=at(106.7)[mate]
+  for(let t=106.7,last=Infinity;t<110.6;t+=.05){
+   const P=at(t),left=spanOf(P[mate],at(110)[mate])
+   assert(left<=last+1e-6,'straight in '+t)
+   assert(Math.hypot(...P[mate])<=Math.hypot(...from)+1e-6)
+   last=left
+  }
+  for(let t=106.7;t<p2Finish.female;t+=.1){
+   const labels=fightScripts.limit.at(t,k,v).groups.map(g=>g[1]).join()
+   assert(t<113.5?['6人','7人','8人'].includes(labels):labels==='8人','one party '+t+' '+labels)
+  }
+  const P=at(110)
+  assert(Math.abs(Math.hypot(...P[mate])/unit-3.2)<.01)
+  assert(spanOf(P[mate],pt(v?225:135,13*unit))<11.5*unit)
+  for(const i of all)assert(i===shieldTank?spanOf(P[i],P[mate])>9*unit:spanOf(P[i],P[mate])<6*unit)
+ }
+ shieldTank=0
  assert(spanOf(fightScripts.limit.at(113,k,v).P[2],guardStack(v))<1)
 }
 // Loop's carriers lose their maximum HP for nine seconds, then show low health.

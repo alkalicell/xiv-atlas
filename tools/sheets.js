@@ -154,8 +154,8 @@ function build(k){
   ['此例 MT 接西南，ST 接東北，兩坦順時針拉。','此例 MT 接東北，ST 接西南，兩坦逆時針拉。','此例 MT 接東北，ST 接西南，兩坦順時針拉。'][k]
  ],'協作程序LB　東北與西南線')
  row('limit',[['線先連非坦克',1,1,poseAt('limit',1,87.48)],['兩坦直接接線',1,1,poseAt('limit',1,88.25)]],['六人留在引弓位，雙坦各截一條，確認劍線轉移後拉開。','線在西北與東南時，MT 接西北，ST 接東南，兩坦順時針拉。'],'極限技　接劍線',true)
- row('limit',[['盾連擊S・MT 中盾',3,0,.672],['MT 繞外、ST 回中',4,0,.32]],['雙坦面向持盾的 M 分開引盾。本例 MT 在左，ST 在右。','中盾坦沿目標圈外側繞行，另一坦回中，和其餘六人分攤能量投射。'],'協作程序LB　盾連擊S',true)
- row('limit',[['七人分攤',4,0,.68],['宇宙記憶',5,0,poseAt('limit',5,120.42)]],['雙坦一人繞外，一人回中。七人一起開減傷處理核爆與能量投射。','宇宙記憶由大眼施放，全隊補滿並開團減。'],'協作程序LB　分攤與宇宙記憶',true)
+ row('limit',[['盾連擊S・MT 中盾',3,0,.672],['MT 繞外、ST 靠盾 M 側',4,0,.32]],['雙坦面向持盾的 M 分開引盾。本例 MT 在左，ST 在右。','中盾坦沿目標圈外側繞行，另一坦直接走到人群靠盾 M 側，和其餘六人分攤能量投射。'],'協作程序LB　盾連擊S',true)
+ row('limit',[['七人分攤',4,0,.68],['宇宙記憶',5,0,poseAt('limit',5,120.42)]],['雙坦一人繞外，一人站人群靠盾 M 側。七人一起開減傷處理核爆與能量投射。','宇宙記憶由大眼施放，全隊補滿並開團減。'],'協作程序LB　分攤與宇宙記憶',true)
  row('limit',[[p2Kill.M,6,0,poseAt('limit',6,121.35)],[p2Kill.F,6,0,poseAt('limit',6,125.6)]],[p2GuardHint],'協作程序LB　擊破雙體',true)
  // Use encounter seconds for handovers and brief damage windows. The link
  // and the still then refer to the same pose even when a step is retimed.
