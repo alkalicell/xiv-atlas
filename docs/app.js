@@ -221,20 +221,6 @@ function stepNote(i){
  if(item.id==='knock'&&i===2)return text+(psDistance()?' 本例左組往 A，右組往 C。':' 本例左組往 A，右組往 D。')
  return text
 }
-function exampleRows(){
- if(item.id==='stower')return item.rows.map((row,i)=>i===1||i===2?[row[0],...towerLists(i===2)]:row)
- if(item.id==='panto'&&variant>1)return item.rows.map((row,i)=>i!==1?row:
-  ['斜向火扇','高順位'+fanTeamSide(variant,method,0)+'，低順位'+fanTeamSide(variant,method,1)+'。'])
- if(item.id==='tv'&&method===0)return item.rows.map((row,j)=>j?row:
-  [row[0],jpMonitorOrder.toUpperCase()+'　'+tvProfile(0,variant).order.map(i=>roles[i]).join(' ＞ '),...row.slice(2)])
- if(item.id==='tv'&&method===1&&tvMirror)return item.rows.map((row,j)=>{
-  if(j!==1&&j!==2)return row
-  const copy=row.slice()
-  copy[2]=j===1?'鏡像換邊式　小電視 2、3 在安全側。無點名 1、4 踩王圈，5 貼邊，2、3 在王照側一內一外。':row[1]
-  return copy
- })
- return item.rows
-}
 const tvShows=(id,s)=>id==='tv'||(id==='dworld'||id==='oworld')&&s<2
 function tvPicker(delta){
  const ids=delta?[tvBlue]:tvOwners
@@ -394,8 +380,6 @@ function arrangeCases(){
  slot.dataset.block=block.id
  slot.innerHTML=html
  slot.dataset.settings=key
- const suffix={fire:'PT',limit:'LB',sigma:'Σ',omega:'Ω'}[block.id]
- panel.querySelector('summary b').textContent='P'+block.p+(suffix?' · '+suffix:'')
 }
 function setVariant(id,value){
  branches.set(id,value)
@@ -406,7 +390,6 @@ function setVariant(id,value){
  }
  if(id==='sigma'||id==='stower'){
   sigmaOrigin=value
-  selectedShot.set('stower',value)
   branches.set('sigma',value)
   branches.set('stower',value)
  }
@@ -658,43 +641,69 @@ function refresh(){
  step=-1;paint(false)
 }
 let comparisonPending=false
-const selectedShot=new Map()
-if(item.id==='party'&&variant===0&&t>=3*frame)selectedShot.set('party',1)
-function comparisonShots(){
- const {id}=item
- const list=positionShots(id)
- if(id==='memory'||id==='magic'){
-  const isMagic=id==='magic'
-  const values=isMagic?['MT → H1 → ST → H2','雙坦議定・H1 → H2','暗黑騎士優先，其次 MT・H1 → H2']:
-   ['ST','雙坦議定','戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士']
-  list.push([isMagic?'魔數・施放順序':'宇宙記憶・TLB3',null,0,values])
- }
- return list
+// The table lists a whole phase, one fold per mechanic. The mechanic on
+// screen starts open and the others start folded, each naming its contents.
+let foldsFor='',shownDifferences=''
+const openFolds=new Set()
+// Rules in words. The two entries left out here are drawn as diagrams.
+const drawnRules={stower:'塔位',kyrios:'西經南到東'}
+function wordedDifferences(it){
+ const plain=text=>text.replace(/（.*?）/g,'')
+ const differ=values=>new Set(values.map(plain)).size>1
+ const rows=brief[it.id].filter(([,label])=>label!==drawnRules[it.id])
+  .map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]).filter(([,values])=>differ(values))
+ return rows.length||drawnRules[it.id]?rows:it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
 }
-function sideviews(){
- const shots=comparisonShots(),{id}=item
- const index=Math.min(shots.length-1,selectedShot.get(id)??(id==='stower'?variant:0))
- const title='<div class="ctop"><h2>'+icon('table')+'攻略比較表</h2><span>P'+item.p+'　/　'+item.title+'</span></div>'
- const el=$('#compare')
- if(index<0){
-  el.innerHTML=title+'<p class="sameNotice">三者攻略一樣</p>'
-  return
- }
- const [label,time,v,captions,part=id]=shots[index]
- const toggle=shots.length===1?'<h3>'+label+'</h3>':shots.map(([name],i)=>'<button data-view="'+i+'" aria-pressed="'+(i===index)+'">'+name+'</button>').join('')
+function differenceParts(block){
+ return block.parts.map((it,n)=>({it,name:block.parts.length>1?block.labels[n]:'',rows:wordedDifferences(it),shots:positionShots(it.id)}))
+  .filter(({rows,shots})=>rows.length||shots.length)
+}
+function shotPanels(id,[label,time,v,captions,part=id]){
  const groups=groupSame(captions)
  // Identical instructions share a panel. Where the sample pull assigned
  // different people, show the active guide's example.
  const panels=groups.map(({value,ids})=>{
-  const current=ids.includes(method),k=current?method:ids[0],name=methodName(ids)
-  const text='<div class="formationInfo"><strong>'+name+'</strong><span>'+value+'</span></div>'
-  if(time===null)return '<div class="formation">'+text+'</div>'
-  const map=positionDiagram(part,time,k,v)
-  return '<button class="formation" data-side="'+k+'" data-frame-id="'+part+'" data-second="'+time+'" data-pattern="'+v+'" aria-label="查看 '+name+'　'+label+'">'+text+
-   '<svg viewBox="-245 -245 490 490" role="img" aria-label="'+value+'"><use href="#floor"/>'+map+'</svg></button>'
+  const k=ids.includes(method)?method:ids[0],name=methodName(ids)
+  return '<button class="formation" data-side="'+k+'" data-frame-id="'+part+'" data-second="'+time+'" data-pattern="'+v+'" aria-label="查看 '+name+'　'+label+'">'+
+   '<div class="formationInfo"><strong>'+name+'</strong><span>'+value+'</span></div>'+
+   '<svg viewBox="-245 -245 490 490" role="img" aria-label="'+value+'"><use href="#floor"/>'+positionDiagram(part,time,k,v)+'</svg></button>'
  }).join('')
- el.innerHTML=title+'<div class="formationBar" role="group" aria-label="站位比較">'+toggle+'</div><div id="positionCompare" class="formations" style="--columns:'+groups.length+'">'+panels+'</div>'
+ return '<div class="formationBar"><h4>'+label+'</h4></div><div class="formations" style="--columns:'+groups.length+'">'+panels+'</div>'
 }
+function differenceBody(block){
+ const head='<div class="diffRow diffHead"><b></b>'+guides.map(name=>'<strong>'+name+'</strong>').join('')+'</div>'
+ return differenceParts(block).map(({it,name,rows,shots})=>(name?'<h3 class="diffPart">'+name+'</h3>':'')+
+  (rows.length?'<div class="diffTable">'+head+rows.map(([label,values])=>'<div class="diffRow"><b>'+label+'</b>'+
+   values.map((value,k)=>'<span data-guide="'+guides[k]+'">'+value+'</span>').join('')+'</div>').join('')+'</div>':'')+
+  shots.map(shot=>shotPanels(it.id,shot)).join('')).join('')
+}
+function sideviews(){
+ const here=section(),blocks=blocksOfFight.filter(b=>b.p===here.p)
+ if(foldsFor!==here.id){foldsFor=here.id;openFolds.clear();openFolds.add(here.id)}
+ const list=blocks.map((block,n)=>{
+  const title='<b>'+pad(n+1)+'</b><span class="diffTitle">'+block.title+'</span>'
+  const parts=differenceParts(block)
+  if(!parts.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>三者攻略一樣</small></div>'
+  const names=parts.flatMap(({name,rows,shots})=>[...rows.map(([label])=>label),...shots.map(([label])=>label)])
+  const open=openFolds.has(block.id)
+  return '<details class="diffFold'+(block===here?' current':'')+'" data-fold="'+block.id+'"'+(open?' open':'')+'><summary>'+title+
+   '<small>'+[...new Set(names)].join('、')+'</small></summary><div class="diffBody">'+(open?differenceBody(block):'')+'</div></details>'
+ }).join('')
+ const html='<div class="ctop"><h2>'+icon('table')+'攻略比較表</h2><span>P'+here.p+'　/　'+phases[here.p-1]+'</span></div>'+list
+ const el=$('#compare')
+ if(shownDifferences===html)return
+ shownDifferences=html
+ el.innerHTML=html
+}
+// Diagrams are drawn when their fold first opens.
+$('#compare').addEventListener('toggle',e=>{
+ const id=e.target.dataset.fold
+ if(!id)return
+ if(e.target.open)openFolds.add(id)
+ else openFolds.delete(id)
+ const body=e.target.querySelector('.diffBody')
+ if(e.target.open&&!body.innerHTML)body.innerHTML=differenceBody(blocksOfFight.find(b=>b.id===id))
+},true)
 function inspectFormation(x){
  setPlaying(false)
  preserveBranch()
@@ -1367,12 +1376,6 @@ document.addEventListener('click',e=>{
  }
  if(x.trace!=null){const i=+x.trace;selectRole(follow===i?-1:i);$('#p2panel [data-trace="'+i+'"]').focus({preventScroll:true})}
  if(x.g!=null){changeMethod(+x.g);revealField();return}
- if(x.view!=null){
-  selectedShot.set(item.id,+x.view)
-  sideviews()
-  $('#compare [data-view="'+x.view+'"]').focus({preventScroll:true})
-  return
- }
  if(x.side!=null){inspectFormation(x);return}
  if(x.mode!=null){mode=+x.mode;refresh()}
  if(x.instant!=null){
