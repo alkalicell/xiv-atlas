@@ -108,11 +108,20 @@ function bluePattern(now){
  const exchange=i=>swap.includes(i)?swap[1-swap.indexOf(i)]:i
  return {L,R,wave,shot,repeat,share,targets,left:L.map(exchange),right:R.map(exchange),swap}
 }
-function blueChange(pic){
- if(!['blue','rings'].includes(pic.mechanic))return []
- const {shot,share,swap}=bluePattern(pic.now)
- if(pic.now>=share||pic.now<shot-3.05)return []
- return swap.filter(i=>!pic.groups.some(([ids])=>ids.includes(i)))
+// Whoever changes sides for a stack, from the call until they join their new
+// team. P2's knockback and both P4 waves share one mark.
+function teamChange(pic){
+ const {mechanic:id,now}=pic
+ let plan
+ if(id==='knock'){
+  const {swap,post}=partyPlan(pic.k,!!pic.v)
+  plan={from:48.7,to:55.58,swap,left:post[0]}
+ }else if(id==='blue'||id==='rings'){
+  const {shot,share,swap,left}=bluePattern(now)
+  plan={from:shot-3.05,to:share,swap,left}
+ }
+ if(!plan||now>=plan.to||now<plan.from-1e-6)return {ids:[],left:[]}
+ return {ids:plan.swap.filter(i=>!pic.groups.some(([ids])=>ids.includes(i))),left:plan.left}
 }
 const partyIcon=i=>'assets/frame-'+(i>3?4:i)+'.png'
 const memberIcon=i=>partyIcon(i<2?1:i<4?2:3)
@@ -678,7 +687,9 @@ function playerMarks(pic,i,rank,extra=[]){
  else if(b){
   const q=sigmaQueue(pic)
   const tvLine=id==='tv'?1-ramp(pic.now,163.5,164.3):0
-  head=id==='stower'?g([0,27],badge(b,pic.colors[i])):headMark(badge(b,pic.colors[i]),28-q*(pic.k===0?14.5:13.5)-7*tvLine,1-.38*q-.2*tvLine)
+  // A shape makes room for the swap mark beside it.
+  const beside=id==='knock'&&teamChange(pic).ids.includes(i)?-13:0
+  head=id==='stower'?g([0,27],badge(b,pic.colors[i])):headMark(g([beside,0],badge(b,pic.colors[i])),28-q*(pic.k===0?14.5:13.5)-7*tvLine,1-.38*q-.2*tvLine)
  }
  if((id==='delta'||id==='dworld'&&pic.step<2)&&i<2)icons.push(statusTile(3442+i))
  if(id==='hw')icons.push(...hwExtra(pic))
@@ -925,7 +936,7 @@ function headCues(pic,pos,groups,mini){
  const {kind,ids,start,end}=c,t=Math.max(0,now-start)
  const phase=t%1,light=(1+Math.cos(phase*2*Math.PI))*.5
  const enter=1-ramp(t,0,.21),leave=1-ramp(now,end-.15,end)
- const still=mini?1:leave,exchange=blueChange(pic)
+ const still=mini?1:leave,exchange=teamChange(pic).ids
  let out=''
  for(const i of ids){
   const group=groups.find(([members])=>members.includes(i))?.[0]||[i]
@@ -1112,7 +1123,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    }
   }
  }
- const exchange=blueChange(pic)
+ const {ids:exchange,left:changeLeft}=teamChange(pic)
  const activeCues=tellWindow(pic.mechanic,pic.now,pic.k,pic.v)
  let labels=''
  const priority=i=>(deltaMarks?.[i].length||0)+(victims.includes(i)?16:0)+(id==='pull'&&i===openingTarget?8:0)+(i===follow?4:0)+(!mini&&missileLeft(pic,i)?2:0)+(exchange.includes(i)?2:0)+(activeCues?.ids.includes(i)?1:0)
@@ -1130,8 +1141,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
  })
  for(const i of exchange){
-  const side=bluePattern(pic.now).left.includes(i)?-1:1
-  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(badge('換',cyan)))+'</g>'
+  const side=changeLeft.includes(i)?-1:1
+  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
  return result+hitFeedback(pic,positions,mini)+screens.over+labels+headCues(pic,positions,compact,mini)
 }

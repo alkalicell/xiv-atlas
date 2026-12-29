@@ -343,6 +343,17 @@ for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,l
   assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-low-hp'),'sheet '+now)
  }
 }
+// P2's knockback marks the pair that trades teams, until each joins the new one.
+for(const k of [0,1,2])for(const v of [0,1])for(stackCase of [0,1,2,3])for(const now of [48.71,50,51.5,53,54.89,56,59.1]){
+ const {swap,post,side}=partyPlan(k,!!v),pic=fightScripts.knock.at(now,k,v)
+ for(const mini of [false,true]){
+  const drawn=drawPartyMembers(pic,pic.P,true,mini),shown=[...drawn.matchAll(/data-exchange="(\w+)"><title>\w+ 換到(.)組/g)].map(m=>[m[1],m[2]])
+  const want=now>54.8?[]:swap.filter(i=>!pic.groups.some(([ids])=>ids.includes(i))).map(i=>[roles[i],post[0].includes(i)?'左':'右'])
+  assert.deepEqual(shown,want,'swap '+k+v+stackCase+' '+now)
+  if(now<51)assert.equal(shown.length,side===-1?0:2)
+ }
+}
+stackCase=0
 // Pantokrator's missiles count down on the pair leaving, never on the stack.
 for(const k of [0,1,2])for(const v of [0,1,2])for(let now=69.4;now<100;now+=.25){
  const pic=fightScripts.panto.at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true)
