@@ -289,19 +289,19 @@ function drawStatus(id,s,k,v,f,pic){
   const tv=rows.find(row=>row.owner>=0&&row.owner===follow)
   if(id!=='oworld'&&focus>=0||id==='tv')pills.length=0
   const chosen=focus>=0?rows[focus]:tv
+  // Following one player keeps everyone's monitor in the list.
+  if(id==='tv'&&!hit)for(const code of monitors){
+   const a=rows.filter(r=>r.status===code).map(r=>r.owner)
+   if(a.length)show(people(a)+' '+(code===3452?'右':'左')+'側小電視',code,chosen&&a.includes(chosen.owner)?'sky':'mint')
+  }
   if(chosen){
    const {owner,status,face,aim,targets}=chosen
    const label=owner<0?'王電視':roles[owner]+' '+(status===3452?'右':'左')+'側小電視'
-   if(!hit&&status)show(label,status,'sky')
+   if(id!=='tv'&&!hit&&status)show(label,status,'sky')
    if(!hit)say(label+(owner>=0?(tvReady(id,now)?'面':'定位後面')+tvDirection(face)+'，':'')+'照'+tvDirection(aim)+'的 '+people(targets))
   }else{
    if(!hit)add('電視照'+tvDirection(rows[0].aim))
-   if(id==='tv'){
-    if(!hit)for(const code of monitors){
-     const a=rows.filter(r=>r.status===code).map(r=>r.owner)
-     if(a.length)show(people(a)+' '+(code===3452?'右':'左')+'側小電視',code,'mint')
-    }
-   }else if(id!=='oworld'&&!hit){
+   if(id!=='tv'&&id!=='oworld'&&!hit){
     const n=rows[1].status
     show(roles[tvBlue]+' '+(n===3452?'右':'左')+'側小電視',n,'mint')
    }
