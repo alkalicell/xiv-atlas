@@ -473,6 +473,11 @@ for(const team of pantoTeams)for(const n of [1,2,3]){
  }
 }
 // Both Cosmo Arrows: while a lane is lit, no tile is drawn with its middle inside.
+// The tanks stand still through each Cosmo Dive, and MT through the swings after it.
+for(const [id,from,hit,end] of [['arrow',96,99.3,110.3],['dive',210,212.4,223.3]])for(const k of [0,1,2])for(const v of [0,1]){
+ const at=t=>{const pic=fightScripts[id].at(t,k,v);return tankIcons(pic,autoIcons(pic,pic.P))},still=at(from)
+ for(let t=from;t<end;t+=.1)for(const i of t<hit+.5?[0,1]:[0])assert(spanOf(at(t)[i],still[i])<.01,id+' '+roles[i]+' '+t.toFixed(1))
+}
 for(const [id,first] of [['arrow',84.2],['agun',160.7]])for(const k of [0,1,2])for(const v of [0,1])for(const n of [0,1]){
  const lanes=(n?!v:v)?[15,7.5,2.5,2.5,7.5,12.5,17.5]:[0,7.5,12.5,17.5]
  for(const [beat,d] of lanes.entries())for(const late of [0,.1,.2,.29])for(const mini of [false,true]){

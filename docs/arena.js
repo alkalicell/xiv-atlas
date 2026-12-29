@@ -2038,7 +2038,7 @@ const diveHit=i=>pt(diveBearing(i),i<2?6.2*unit:151)
 // second dive, preserve the bearing relative to the final puddle.
 const autoRadius=()=>Math.hypot(...wayCoords(marks.find(m=>m[0]==='2')))+1.15*unit
 const autoST=()=>pt(135,autoRadius())
-const diveAuto=i=>pt(diveBearing(i),i===1?autoRadius():i===0?68:86)
+const diveAuto=i=>pt(diveBearing(i),i===1?autoRadius():i===0?6.2*unit:86)
 function diveExit(i,clock){
  const start=pt(332,151)
  // ST passes inside the fifth bait before turning right.
@@ -3380,7 +3380,9 @@ function picture(id,s,k,v,f,relayStill=false){
     const approach=(a,b)=>walk(a,b,now,96.42,impact-.42)
     const start=pt(angle,7.5*unit*Math.SQRT2)
     cluster(rest,retreat(approach(start,k===2?start:pt(angle,k===1?13*unit:158)),pt(angle,86)),'6人')
-    on([0,1],[0,1].map(i=>retreat(approach(pt(i?90:0,7.5*unit),pt(i?90:0,72)),i?autoST():pt(0,68))))
+    // Both tanks already stand closest. Hold still through the hit. MT stays
+    // for the swings that follow and only ST walks out.
+    on([0,1],[0,1].map(i=>i?retreat(pt(90,7.5*unit),autoST()):pt(0,7.5*unit)))
    }
    if(pulse(impact,.64)){areas([0,1],8*unit);fx+=halo(P[2],6*unit,gold)}
 
