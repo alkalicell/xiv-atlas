@@ -155,6 +155,24 @@ for(let k=0;k<3;k++){
   assert.notEqual(wires,linkedPlayers({...pic,now:at+.08},pic.P,0))
  }
 }
+// Delta's fists: one behind each player, outside the party to the north or south,
+// clear of every tile, in place until they strike, and one of each colour per stack.
+for(const k of [0,1,2]){
+ const at=t=>fightScripts.delta.at(t,k,0),fists=t=>[...at(t).art.matchAll(/data-fist="(\w+)" data-fist-owner="(\d)"><title>[^<]*<\/title><g transform="translate\(([^)]*)\)/g)].map(m=>[m[1],+m[2],m[3].split(',').map(Number)])
+ assert.equal(fists(fistSpawn-.05).length,0)
+ const spawn=fists(fistSpawn+.3),P=at(fistSpawn).P
+ assert.equal(spawn.length,8)
+ for(const [colour,i,p] of spawn){
+  assert(Math.abs(p[0]-P[i][0])<.01&&Math.sign(p[1])===Math.sign(P[i][1])&&Math.abs(p[1])>Math.abs(P[i][1])+25)
+  for(const q of P)assert(spanOf(p,q)>25,'fist on a tile '+k+' '+i)
+ }
+ for(const t of [57,60.7,63.4,65.9])assert.deepEqual(fists(t).map(f=>f[2].map(Math.round)),spawn.map(f=>f[2].map(Math.round)))
+ assert.equal(fists(fistHit).length,0)
+ const stacked=at(63.9).P
+ for(const [colour,i] of spawn)assert(spawn.some(([other,j])=>other!==colour&&spanOf(stacked[i],stacked[j])<.01),'colours '+k+' '+i)
+ for(const t of [52.5,53.6,57,61.5])assert(!/[黃藍]</.test(drawPartyMembers(at(t),at(t).P,true)))
+ for(const [t,on] of [[50,false],[53.6,true],[55,false]])assert.equal(drawPartyMembers(at(t),at(t).P,true).includes('data-player-facing'),on)
+}
 // Both Program Loop tethers reach the boss icon (radius 22) and their holder.
 for(let k=0;k<3;k++)for(let s=0;s<4;s++){
  const pic=scenePose('loop',s,k,0,.6),wires=pic.bonds.filter(b=>b[2]==='blast')

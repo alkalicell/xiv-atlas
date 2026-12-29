@@ -1156,7 +1156,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const side=changeLeft.includes(i)?-1:1
   result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
- return result+hitFeedback(pic,positions,mini)+screens.over+labels+headCues(pic,positions,compact,mini)
+ return result+hitFeedback(pic,positions,mini)+(id==='delta'?deltaFacing(positions,pic.now):'')+screens.over+labels+headCues(pic,positions,compact,mini)
 }
 // The M at B is the one that changed form, not the shield clone.
 let lbFrom=1
@@ -1464,6 +1464,40 @@ function deltaPunch(k,now){
   }
   return long?walk(aligned,side(-blueX,Math.sign(aligned[1])*short),now,61.24):aligned
  })
+}
+// A coloured fist appears behind each player and stays there. Logs: its recorded spot
+// is the player's own at 53 s, and it has not moved when the fists go off at 66.
+// The north half faces south and the south half north, so every fist lands on the
+// outer end of its line, clear of the party.
+const fistSpawn=53.2,fistHit=66.4,fistYellow=[1,0,1,0,0,1,1,0]
+const fistFace=i=>i%2?0:180
+const fistHome=(k,i)=>offset(deltaPunch(k,fistSpawn)[i],...pt(fistFace(i)+180,3*unit))
+function fistArt(yellow,scale=1){
+ const [skin,shade,edge]=yellow?['#ffcf4a','#b97a12','#fff0b8']:['#4f9bff','#1c4fb0','#d3e8ff']
+ return '<g transform="scale('+scale+')" stroke="#071325" stroke-width="1.8" stroke-linejoin="round">'+
+  '<path d="M-6 6 H6 L8 14 H-8 Z" fill="#8493ab"/>'+
+  '<path d="M-10 -5 Q-10 -9 -6 -9 H6 Q10 -9 10 -5 V4 Q10 8 6 8 H-6 Q-10 8 -10 4 Z" fill="'+skin+'"/>'+
+  seq(4).map(n=>'<rect x="'+(-10+5*n)+'" y="-13" width="5" height="9" rx="2.3" fill="'+skin+'"/>').join('')+
+  '<path d="M-10 0 H1 Q5 0 5 3.2 Q5 6 1 6 H-6" fill="'+shade+'"/>'+
+  '<path d="M-7 -10.5 V-8 M-2 -10.5 V-8 M3 -10.5 V-8 M8 -10.5 V-8" stroke="'+edge+'" stroke-width="1.5" stroke-linecap="round"/></g>'
+}
+// Until the fists strike, a thin line in the same colour leads from one its player has left.
+function deltaFists(k,now,P,targets){
+ if(now<fistSpawn-1e-6||now>=fistHit)return ''
+ const pop=ramp(now,fistSpawn,fistSpawn+.25),fly=ramp(now,fistHit-.38,fistHit)
+ return all.map(i=>{
+  const home=fistHome(k,i),p=between(home,targets[i],fly),yellow=fistYellow[i]
+  const away=now<63.95?ramp(spanOf(home,P[i]),3.4*unit,5*unit):0
+  const link=away?'<g opacity="'+(.62*away).toFixed(3)+'">'+line(home,P[i],yellow?'#ffcf4a':'#6fb0ff',1.8,1,'stroke-dasharray="3 5"')+'</g>':''
+  const turn=fly?angleOf(offset(targets[i],-home[0],-home[1])):fistFace(i)
+  return link+'<g data-fist="'+(yellow?'yellow':'blue')+'" data-fist-owner="'+i+'"><title>'+roles[i]+' 的'+(yellow?'黃':'藍')+'色拳頭</title>'+g(p,fistArt(yellow,.55+.45*pop),turn)+'</g>'
+ }).join('')
+}
+// A small white triangle on the tile's edge shows which way each player faces.
+function deltaFacing(P,now){
+ const show=ramp(now,fistSpawn-2.2,fistSpawn-1.9)*(1-ramp(now,54.05,54.35))
+ return show?'<g data-player-facing="1" opacity="'+show.toFixed(3)+'">'+all.map(i=>
+  g(P[i],'<path d="M-6.5 -17.5 L0 -27 L6.5 -17.5 Z" fill="#fff" stroke="#071325" stroke-width="2" stroke-linejoin="round"/>',fistFace(i))).join('')+'</g>':''
 }
 function deltaHand(pos,dir,now){
  const c=dir>0?'#ffac53':'#54f1fc',label=dir>0?'順時針':'逆時針'
@@ -3003,8 +3037,7 @@ function picture(id,s,k,v,f,relayStill=false){
   if(now>=63.2-1e-6)for(const i of [0,1,6,7])fx+=halo(P[i],3*unit,gold)
   if(now<63.95)fx+=rect(-8*unit,-205,16*unit,410,red,now<63.2?.11:.36)
  }
- if(s>=1&&s<=2)mark(all,['黃','藍','黃','藍','藍','黃','黃','藍'])
- if(s<=2)colors=[gold,blue,gold,blue,blue,gold,gold,blue]
+ if(now<63.95)fx+=deltaFists(k,now,P,P)
  if(s<2||s===2&&(first!==0||now<61.2-1e-6))bond(0,1,'remote',now>=61.2-1e-6)
  if(s<2||s===2&&(first!==2||now<61.2-1e-6))bond(2,3,'remote',now>=61.2-1e-6)
  }
@@ -3024,6 +3057,7 @@ function picture(id,s,k,v,f,relayStill=false){
    P[i]=walk(via,P[i],now,stretch?64.97:64.08,67.2)
   }
  }
+ if(delta&&s===3&&now<fistHit)fx+=deltaFists(k,now,P,picture('delta',2,k,v,1).P)
  if(delta&&s===3&&pulse(66.4)){
   const old=picture('delta',2,k,v,1).P
   for(const i of [0,1,6,7])fx+=halo(old[i],3*unit,red)

@@ -792,7 +792,7 @@ function moments(id,step,variant){
   ][part]
   return clicks.map(([time,name])=>[poseAt(id,step,time),name])
  }
- if(id==='delta'&&step===1)return [[.12,'拳頭顏色'],[poseAt('delta',1,58.48),'六手轉向']]
+ if(id==='delta'&&step===1)return [[.05,'背後出拳'],[poseAt('delta',1,58.48),'六手轉向']]
  if(id==='dworld'&&step===2)return [[.01,'分攤後'],[.08,'蟲炮範圍'],[poseAt('dworld',2,77),'等魔法受傷加重消失'],[poseAt('dworld',2,79.2),'等破滅之印消失'],[poseAt('dworld',2,deltaClear+.1),'危險側靠近'],[poseAt('dworld',2,deltaFirst(method)+.01),'第一對合斷'],[poseAt('dworld',2,85.86),'一傳站位'],[.92,'蟲炮判定']]
  if(({dworld:3,sworld:2,oworld:1,olast:1})[id]===step)return [[.003,'起爆'],...(id==='oworld'?[[.18,'電視']]:[]),[.47,'第一跳'],[.75,'第二跳'],...(id==='dworld'?[[poseAt('dworld',3,92.5),'等魔法受傷加重消失'],[poseAt('dworld',3,deltaWorldClear+.01),'靠近斷線'],[poseAt('dworld',3,deltaSecond(method)+.03),'第二對合斷']]:[])]
  return beatButtons(id,step,variant)
