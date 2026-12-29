@@ -1517,10 +1517,12 @@ function pantoPositions(now,k,v,spin){
     // Radius 5.3 keeps the second puddle, radius 5, off the far side of the boss.
     const near=place(30*n+32,5.3),wait=place(30*n+15,9.2)
     const front=run==='early'?lead(n):place(30*n+127,9.3)
+    // D1 and D2 are melee: the ring is 12 yalms, so they never pass 15.
+    const out=run==='early'?place(30*n+98,14.6):place(30*n+86,17.6)
     const dash=(path,since)=>travel(path,(now-since)*sprintPace)
     const [off]=pantoLeave(i)
-    if(age>.02&&l===3)p=dash([front,place(30*n+160,16),place(30*n+172,17.8)],hit+.02)
-    else if(age>.02&&age<4.1)p=now<hit+1.99?dash([front,place(30*n+86,17.6)],hit+.02):dash([place(30*n+86,17.6),back(n+2)],hit+1.99)
+    if(age>.02&&l===3)p=run==='early'?front:dash([front,place(30*n+160,16),place(30*n+172,17.8)],hit+.02)
+    else if(age>.02&&age<4.1)p=now<hit+1.99?dash([front,out],hit+.02):dash([out,back(n+2)],hit+1.99)
     else if(age<=.02&&now>=off)p=run==='late'?now<hit-2.03?walk(back(n-2),wait,now,off,hit-2.75):dash([wait,front],hit-2.03)
      :now<hit-2.03?dash([back(n-2),back(n-1),near],off):dash([near,front],hit-2.03)
     P[i]=p
