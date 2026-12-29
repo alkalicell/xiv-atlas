@@ -860,8 +860,12 @@ function autoIcons(pic,P){
   const w=ramp(now,127.5,128.55)*(1-ramp(now,129.35,130.55))
   return P.map(([x,y],i)=>i<4?[x+(i<2?-13:13)*w,y]:P[i])
  }
- if(id==='omega'||id==='ray'&&now>=27.5){
-  const tank=solarRound(id==='omega'?'sworld':id).second
+ if(id==='omega'){
+  const tank=solarRound('sworld').second,aside=omegaTank(now)
+  return P.map((p,i)=>i===tank?offset(p,...aside):p)
+ }
+ if(id==='ray'&&now>=27.5){
+  const tank=solarRound(id).second
   return P.map(([x,y],i)=>i===tank?[x,y-Math.max(0,35-spanOf(P[i],P[2]))]:P[i])
  }
  // P6 swings hit the two tanks, never the six stacked behind them.
@@ -870,7 +874,12 @@ function autoIcons(pic,P){
  if(id==='fire'||id==='limit')return P
  if(id==='oworld'){
   const progress=1-ramp(now,233.14,237.4)
-  const layout=P.map(([x,y],i)=>[x+partyOffsets[i][0]*progress,y+partyOffsets[i][1]*progress])
+  // The tank starts from beside the seven, where the weapons left him.
+  const tank=solarRound('sworld').second,turn=ramp(now,233.14,234.2)
+  const layout=P.map(([x,y],i)=>{
+   const [dx,dy]=i===tank&&turn<1?between(omegaTank(233.14),partyOffsets[i],turn):partyOffsets[i]
+   return [x+dx*progress,y+dy*progress]
+  })
   return id==='oworld'&&now<237.4?clearTokens(layout):layout
  }
  if(!times.some(at=>now>=at-2.3&&now<at+2.8))return P
@@ -2242,6 +2251,14 @@ function omegaPosition(now){
  const speed=Math.hypot(second[0]-first[0],second[1]-first[1])>21.5*unit?7.8:runSpeed
  const startAt=omegaTime.hit1+.055
  return between(first,second,ramp(now,startAt,startAt+spanOf(first,second)/(speed*unit)))
+}
+// The tank being hit stands beside the other seven. Each spot has room for both
+// tiles, so step along the open side of its safe area, never into a hazard.
+const omegaAside=r=>pt(90*r.dir+((r.dir-r.m+4)%2?-1:1)*[40,15,95,40][r.w],3.35*unit)
+function omegaTank(now){
+ const {rounds}=omegaActive(),spots=[[0,63],...rounds.map(omegaPoint)],aside=[[0,-35],...rounds.map(omegaAside)]
+ const n=now<omegaTime.hit1+.055?0:1
+ return between(aside[n],aside[n+1],spanOf(spots[n],omegaPosition(now))/spanOf(spots[n],spots[n+1]))
 }
 function omegaBody(now){
  const aim=omegaPosition(now),angle=angleOf(aim),distance=Math.hypot(...aim)

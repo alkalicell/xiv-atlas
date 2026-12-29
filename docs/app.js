@@ -1109,7 +1109,10 @@ function bridgePicture(){
  const source=scenePose(prev.id,prev.steps.length-1,method,branch(prev),1)
  const dest=scenePose(item.id,0,method,variant,0)
  const progress=t+duration
- const P=source.P.map((p,i)=>walk(p,dest.P[i],progress,0,duration))
+ // Ω opens with the tank out in front of the seven, still taking hits. Walk
+ // there directly and never fold into a stack of eight on the way.
+ const goal=item.id==='omega'?autoIcons(dest,dest.P):dest.P
+ const P=source.P.map((p,i)=>walk(p,goal[i],progress,0,duration))
  const groups=[],seen=new Set()
  for(let i=0;i<8;i++){
   if(seen.has(i))continue

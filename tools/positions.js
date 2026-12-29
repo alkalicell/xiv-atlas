@@ -311,14 +311,22 @@
    omegaCode=[m,turn,one,two,axis,0,0].join('')
    const second=(m+(turn?3:1))%4
    for(const [j,t] of [228.8,232.7].entries()){
-    const [x,y]=omegaPosition(t).map(n=>n/unit)
-    const angle=(45+90*(j?second:m))*Math.PI/180
-    const along=x*Math.sin(angle)-y*Math.cos(angle)
-    const across=x*Math.cos(angle)+y*Math.sin(angle)
-    const d=Math.hypot(along-10,across),w=j?two:one
-    assert(w<2?d<10:d>10,omegaCode+' M')
-    assert(w===1||w===2?Math.abs(across)>5&&Math.abs(along+10)>5:Math.abs(across)<4,omegaCode+' F')
-    assert(!!(axis^j)?Math.abs(x)>Math.sqrt(3)*Math.abs(y):Math.abs(y)>Math.sqrt(3)*Math.abs(x),omegaCode+' sweep')
+    // Both the seven and the tank's own tile are clear, and neither covers the other.
+    const pic={mechanic:'omega',now:t,k:0,v:0,P:all.map(()=>omegaPosition(t))},icons=autoIcons(pic,pic.P)
+    const tank=solarRound('sworld').second
+    assert(spanOf(icons[tank],pic.P[0])>33,omegaCode+' tank covers the stack')
+    for(const p of [pic.P[0],icons[tank]]){
+     const [x,y]=p.map(n=>n/unit)
+     const angle=(45+90*(j?second:m))*Math.PI/180
+     const along=x*Math.sin(angle)-y*Math.cos(angle)
+     const across=x*Math.cos(angle)+y*Math.sin(angle)
+     const d=Math.hypot(along-10,across),w=j?two:one,room=.9
+     assert(w<2?d<10-room:d>10+room,omegaCode+' M')
+     assert(w===1||w===2?Math.abs(across)>5+room&&Math.abs(along+10)>5+room:Math.abs(across)<4-room,omegaCode+' F')
+     const [wide,tall]=axis^j?[Math.abs(x),Math.abs(y)]:[Math.abs(y),Math.abs(x)]
+     assert(wide/2-tall*Math.sqrt(3)/2>room,omegaCode+' sweep')
+     assert(Math.hypot(x,y)<20-room,omegaCode+' rim')
+    }
    }
    layouts++
   }
