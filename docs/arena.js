@@ -3258,7 +3258,7 @@ function picture(id,s,k,v,f,relayStill=false){
    const cast=tankCast(k,magic),tank=magic?Math.max(0,cast):cast
    const i=magic?[tank,2,(f<.48?1-tank:3),4][s]:tank
    if(i>=0&&(magic||now>=64.25))mark([i],'LB3',gold)
-   if(magic||now>=64.25)point(0,(magic?roles[i]:tankLabel(k))+' LB3',c,144)
+   if(magic||now>=64.25)point(0,(magic?roles[i]:tankLabel(k))+(i<0?' TLB3':' LB3'),c,144)
   }
  }
  break}

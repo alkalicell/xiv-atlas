@@ -75,7 +75,7 @@ function partyQuery(){return '&jobs='+jobPair.join('')+'&rays='+rayChoice()}
 function tankPanel(late){
  const src=link(['https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t='+(late?1017:28),'https://ffxiv.tuufless.com/elemental/top/06_alpha_omega/'][method],['Lily Doll 巨集','莫古力 P6 解說','Tuufless P6'][method]+' ↗')
  const first=tankCast(method,true)
- const assignment=method?'<div class="caseBtns casters" data-case="'+(late?'magic':'memory')+'" role="group" aria-label="坦克 LB3 分工">'+
+ const assignment=method?'<div class="caseBtns casters" data-case="'+(late?'magic':'memory')+'" role="group" aria-label="TLB3 分工">'+
   [method===1?'雙坦議定':'依職業順位','MT 先開','ST 先開'].map((label,j)=>'<button data-caster="'+(j-1)+'" aria-pressed="'+(j-1===tankCast(method,late))+'">'+label+'</button>').join('')+'</div>':''
  const desc=late?item.rows[1][method+1]:item.rows[0][method+1]
  const order=first===1?['ST','H1','MT','H2']:['MT','H1','ST','H2']
@@ -675,7 +675,7 @@ function comparisonShots(){
   const isMagic=id==='magic'
   const values=isMagic?['MT → H1 → ST → H2','雙坦議定・H1 → H2','暗黑騎士優先，其次 MT・H1 → H2']:
    ['ST','雙坦議定','戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士']
-  list.push([isMagic?'魔數・施放順序':'宇宙記憶・坦克 LB3',null,0,values])
+  list.push([isMagic?'魔數・施放順序':'宇宙記憶・TLB3',null,0,values])
  }
  return list
 }

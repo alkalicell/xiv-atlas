@@ -33,7 +33,7 @@ let follow=-1
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#','url(#'+p).replaceAll('href="#','href="#'+p)
 function posterLB(late){
- return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場坦克 LB3 順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
+ return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場 TLB3 順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
 }
 function build(k){
  jobPair=[1,3];chosenRounds=''
@@ -367,10 +367,10 @@ function build(k){
  const compass=clockOrders[k].map(i=>roles[i]).join('、')
  const focal=['A 站 MT，B 站 H2，C 站 ST，4 站 D3。','A 站 MT，B 站 ST，C 站 H2，4 站 D3。','A 站 D3，B 站 H2，C 站 ST，4 站 MT。'][k]
  const stack=k===2?'東 B 王圈內':'南 C'
- row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','就位・坦克 LB3',65.12)],[
+ row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','就位・TLB3',65.12)],[
   'MT 直接往北穿過場心到 A 內，ST 到 2 號標點稍外。六人直走西南內圈。',
   ...(lily?['巨集原文為 ST 東外。本例往 2 號側調整，方便治療。']:[]),
-  ['巨集指定 ST 開坦克 LB3。','雙坦依陣容議定，讀條前半開坦克 LB3。',posterLB(false)][k],
+  ['巨集指定 ST 開 TLB3。','雙坦依陣容議定，讀條前半開 TLB3。',posterLB(false)][k],
   '搭配團減與護盾。之後才獲得個人回充，開場坦仍可負責魔數。'
  ],'宇宙記憶　開場站位與 LB3')
  row('arrow',[at6('arrow','天箭內先亮',81.88),at6('arrow','第一次宇宙龍炎',99.38)],[
@@ -404,8 +404,8 @@ function build(k){
  row('meteor',[at6('meteor','散開第 1 批',236.78),at6('meteor','散開第 2 批',237.78)],['首輪兩批各四人，兩批相隔約一秒。第一批之後約六秒，下一輪開始。'],'宇宙流星　分批判定',true)
  row('meteor',[at6('meteor','散開第 3 批',242.78),at6('meteor','散開第 4 批',243.78)],['新一輪點名會重抽。兩批相隔約一秒，第一批四人中招後，接著換其餘四人。'],'宇宙流星　第二輪',true)
  row('meteor',[at6('meteor','D3 有核爆，五人往南',253.6),at6('meteor','D3 無核爆，五人往北',253.6,1)],['D3 留在北側施放 LB3。核爆標記出現就分頭就位，三人散開、五人分攤。'],'宇宙流星　依 D3 調整',true)
- row('magic',[at6('magic','第一組・坦克 LB3',264.8),at6('magic','第二組・坦克 LB3',281.17)],[
-  '','各組由坦克先擋傷害，看到魔數倒數後補師才開 LB3。最後一次由近戰收尾。'
+ row('magic',[at6('magic','第一組・TLB3',264.8),at6('magic','第二組・TLB3',281.17)],[
+  '','各組由坦克先開 TLB3 擋傷害，看到魔數倒數後才開 H1 LB3，第二組換 H2 LB3。最後一次由近戰收尾。'
  ],'魔數　兩組 LB3 順序')
  console.log(key)
  web({key,title,k,defs,blocks,accent,rayRow,capture})
