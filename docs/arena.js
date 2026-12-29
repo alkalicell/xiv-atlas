@@ -1032,6 +1032,18 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   positions=positions.map(([x,y],i)=>i===hurt[0]?[Math.min(x,-60*side),y]:i===hurt[1]?[Math.max(x,42*side),y]:[x,y])
   bunch=bunch.map(([ids,,c])=>{const rest=ids.filter(i=>!hurt.includes(i));return [rest,rest.length+'人',c]}).filter(([ids])=>ids.length>1)
  }
+ if(id==='panto'&&!mini){
+  // The next owner waits inside the stack. Draw them a step in front of its
+  // badge so the countdown is readable, until they really walk off.
+  for(const team of pantoTeams)for(const n of [1,2,3]){
+   const i=team[n],last=81.3+6*(n-1),off=pantoLock(3*n-2)+.09
+   const aside=ramp(pic.now,last,last+.3)*(1-ramp(pic.now,off,off+.6))
+   if(!aside)continue
+   const [x,y]=positions[i],r=Math.hypot(x,y),inner=Math.max(0,r-48*aside)/r
+   positions=positions.map((p,j)=>j===i?[x*inner,y*inner]:p)
+   bunch=bunch.map(([ids,label,c])=>{const rest=ids.filter(j=>j!==i);return rest.length<ids.length?[rest,rest.length+'人',c]:[ids,label,c]}).filter(([ids])=>ids.length>1)
+  }
+ }
  if(id==='sigma'&&pic.now<126.6){
   const f=1-ramp(pic.now,125.02,126.6)
   positions=positions.map(([x,y],i)=>[x+((i%4)-1.5)*69*f,y+(i<4?-28:28)*f])
@@ -1088,6 +1100,9 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   if(low>=0)labels+=g(positions[i],lowHealth(low,shown))
   const [x,y]=positions[i]
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g([x+11.5*shown,y],marks)+'</g>'
+  // The missile hangs on the other shoulder, clear of the number and the neighbours.
+  const missile=mini?0:Math.ceil(missileLeft(pic,i)-1e-6)
+  if(missile)labels+='<g data-missile="'+i+'" opacity="'+opacity+'">'+g([x-33.5-11.5*shown,y],statusRow([{...statusTile(3424),left:missile,label:effectInfo[3424][1]+'　剩 '+missile+' 秒'}]))+'</g>'
  })
  for(const i of exchange){
   const side=bluePattern(pic.now).left.includes(i)?-1:1
@@ -1471,6 +1486,14 @@ function pantoPositions(now,k,v,spin){
   })
  })
  return P
+}
+// Logs: every missile is on its owner from 69.27, for 12, 18, 24 or 30 seconds.
+// Show it only on the next pair to leave, once the pair before has gone off.
+function missileLeft(pic,i){
+ if(pic.mechanic!=='panto')return 0
+ const round=pantoTeams.find(team=>team.includes(i)).indexOf(i),hit=81.3+6*round
+ const from=round?hit-6:69.27
+ return pic.now>=from-1e-6&&pic.now<hit-1e-6?hit-pic.now:0
 }
 function pantoFrame(s,f,k,v,spin){
  const now=timeMap('panto',s+f),stage=pantoStage(now)

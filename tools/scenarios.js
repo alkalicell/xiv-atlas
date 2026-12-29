@@ -343,6 +343,17 @@ for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,l
   assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-low-hp'),'sheet '+now)
  }
 }
+// Pantokrator's missiles count down on the pair leaving, never on the stack.
+for(const k of [0,1,2])for(const v of [0,1,2])for(let now=69.4;now<100;now+=.25){
+ const pic=fightScripts.panto.at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true)
+ const next=Math.max(0,Math.floor((now-81.3)/6+1+1e-7)),left=Math.ceil(81.3+6*next-now-1e-6)
+ const shown=[...drawn.matchAll(/data-missile="(\d)".*?data-left="(\d+)"/g)].map(m=>[+m[1],+m[2]])
+ assert.deepEqual(shown.sort(),next>3?[]:pantoTeams.map(team=>[team[next],left]).sort(),'missile '+now)
+ // Everyone is still drawn, alone or in a badge that counts only its own people.
+ const alone=(drawn.match(/data-player=/g)||[]).length,stacked=[...drawn.matchAll(/>(\d)人</g)].reduce((n,m)=>n+ +m[1],0)
+ assert.equal(alone+stacked,8,'party '+now)
+ assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-effect-id="3424"'))
+}
 // The bar goes before the carriers' own towers two rounds later. The beetle's
 // carriers in P5 take the same penalty, over before the solar ray.
 assert(penaltyTime+lowTime<18-.02)
