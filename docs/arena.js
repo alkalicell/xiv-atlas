@@ -2589,16 +2589,13 @@ function overheadCasts(id,now,k,v){
  let out=''
  for(const [start,end,name,actor='Ω'] of visibleCasts(id,now)){
   const progress=ramp(now,start,end)
-  // The line runs north to south through the boss. Keep the bar beside it,
-  // away from the boss monitor, until the players leave.
-  const beside=id==='tv'&&k!==1&&name==='探測式波動砲'?(v?76:-76)*(1-ramp(now,163.5,164.3)):0
   // Keep a constant baseline while an effect is active. Reserve extra
   // headroom for the monitor panels, the north tank, or an occupied stack.
   const rise=id==='oworld'&&name==='探測式波動砲'?7:actor==='deltaTV'?46:actor==='sigmaF'?86:actor==='pair'&&name==='協作程式PT'?74:
    name==='循環程式'?Math.max(0,-approach(now).P[openingTarget][1]-9):
    ({'協作程式LB':70,'合成盾':52,'擴散波動砲':34,'潛在錯誤':69,'探測式波動砲':35,'盲信':86})[name]||0
   const add=(p,label=name,source=actor,width=108,shift=0,under=false)=>{
-   const x=Math.max(-241+width/2,Math.min(241-width/2,p[0]+shift+beside)),y=under?p[1]+44:Math.max(-221,p[1]-30-rise)
+   const x=Math.max(-241+width/2,Math.min(241-width/2,p[0]+shift)),y=under?p[1]+44:Math.max(-221,p[1]-30-rise)
    const filled=progress*width
    const font=Math.min(14,(width+7)/label.length)
    const edge=filled<.5?'':'<path d="M'+filled+' -2.5v5" stroke="#fffbde" stroke-width="1.6"/>'
