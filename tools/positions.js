@@ -22,7 +22,7 @@
      for(const mark of art.matchAll(/data-(head|status-row)="[^"]+" transform="translate\(([^ ]+) ([^)]+)\)/g)){
       const x=+mark[2],y=+mark[3]
       if(mark[1]==='head')assert(x===0&&y<0,it.id)
-      else assert(x>=13&&x<=29&&y>=-19&&y<=-16,it.id)
+      else assert((x===17.75||x===29.25)&&y===-17,it.id)
      }
      diagrams++
     }

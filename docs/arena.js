@@ -23,24 +23,24 @@ const symbolColor={'○':'#ff514d','×':'#32e6ff','△':'#8aff4e','□':'#d95bff
 // corner, in the same local coordinates for live play and still diagrams.
 const headMark=(art,lift=28,scale=1)=>'<g data-head="true" transform="translate(0 -'+lift+') scale('+scale+')">'+art+'</g>'
 const statusTile=(n,count=1)=>({src:statusSrc(n,count),label:effectInfo[n][1]+(n===3444||count>1?' '+count+' 層':''),id:n,count})
-function statusRow(icons,halfWidth=16.5,hasHead=false,paired=false){
+// One rule for every status: the row starts on the upper-right corner and runs
+// right at one size. Dynamis stacks come first, then the number in line.
+const statusWidth=17
+const statusRank=({id,empty})=>empty||id===3444||id===3446?0:numbers.includes(id)?1:2
+function statusRow(icons,halfWidth=16.5){
  if(!icons.length)return ''
- const x=paired?13.75:halfWidth+(hasHead?1.25:.25),y=paired?-19:hasHead?-16.5:-17.5
- const w=paired?13.5:hasHead?16.5:18
- const stacked=!icons[0].brief&&icons.at(-1).brief
- return '<g data-status-row="'+icons.length+'" transform="translate('+x+' '+y+')">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
+ icons=[...icons].sort((a,b)=>statusRank(a)-statusRank(b))
+ return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
   if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
-  const above=stacked&&j>0,width=above?16:w,height=width*4/3
-  const dx=above?(j-icons.length/2)*width:j*w,dy=above?-20.5:0
-  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,dy-height/2,width,height)+
-   (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,dy+height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
+  const width=statusWidth,height=width*4/3,dx=j*width
+  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
+   (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
  }).join('')+'</g>'
 }
 function hwExtra(pic){
  const mode=hwWindow(hwEvents(hwRound(pic.now),pic.k),pic.now)
  if(!mode)return []
- const tiles=mode==='tower'?[statusTile(2941)]:[statusTile(2530,2),statusTile(3516,2)]
- return tiles.map(icon=>({...icon,brief:true}))
+ return mode==='tower'?[statusTile(2941)]:[statusTile(2530,2),statusTile(3516,2)]
 }
 function badge(s,c='#e3efff'){
  if(s.way)return '<title>'+s.label+'</title>'+sprite(s.src,-13,-13,26,26)
@@ -238,7 +238,7 @@ function assignment(pic,i){
  if(['sworld','oworld','olast'].includes(id)&&['攻1','攻2','攻3','攻4','手','線','電視'].includes(b))return ''
  const world=['dworld','sworld','oworld','olast'].includes(id)
  if(world&&(b==='近'||b==='遠'))return statusTile(b==='近'?3442:3443)
- if(world&&['1','2','3'].includes(b))return statusTile(3444,+b)
+ if(world&&['1','2','3'].includes(b))return ''
  return b
 }
 // Aim angles use map north = 0, clockwise positive. Shoulder is actor-relative.
@@ -607,6 +607,30 @@ function worldOrder(id,k){
  if(k===1)return [4,5,2,6,0,1,3,7]
  return [4,5,...two,0,1,...omitted]
 }
+// Who each world hits, as slots of worldOrder: the holder, then the two jumps.
+// Delta has no priority line, so its rows are players. Checked by distance in the tests.
+const worldChains={
+ dworld:k=>[[[0,2,3],[1,4,5]],[[0,7,6],[1,4,5]],[[0,4,5],[1,6,7]]][k],
+ sworld:k=>[k===2?[4,6,7]:[4,7,6],[5,2,3]],
+ oworld:k=>[k===2?[4,6,7]:[4,7,6],k===1?[5,3,2]:[5,2,3]],
+ olast:k=>[k===2?[4,6,7]:[4,7,6],k===1?[5,3,2]:[5,2,3]]
+}
+const worldStart={dworld:87,sworld:180.6,oworld:245.4,olast:263.4}
+// Logs: every world hit adds a stack at once and none is ever lost. Cosmo Memory
+// turns the three stacks into Brilliant Dynamis 2.27 s after its hit.
+const dynamisTurn=70.07
+function dynamisStacks(pic,i){
+ const chapter=pic.mechanic==='bridge'?pic.next:pic.mechanic,phase=data.find(it=>it.id===chapter)?.p
+ const now=pic.mechanic==='bridge'?pic.clock:pic.now
+ if(phase===6)return now<dynamisTurn?3:0
+ if(phase!==5)return 0
+ let count=0
+ for(const [id,start] of Object.entries(worldStart)){
+  const order=id==='dworld'?all:worldOrder(id,pic.k)
+  for(const chain of worldChains[id](pic.k))chain.forEach((slot,n)=>{if(order[slot]===i&&now>=start+n-1e-6)count++})
+ }
+ return count
+}
 const signFile=key=>'assets/sign-'+key+'.png'
 const signName=key=>({a:'攻擊',b:'鎖鏈',s:'禁止'}[key[0]]+' '+key[1])
 const orderMarks=(id,k,v)=>{
@@ -647,6 +671,9 @@ function playerMarks(pic,i,rank,extra=[]){
  const paired=id==='arms'&&[0,1,2,4].includes(i)
  let head=''
  if(id==='dworld'&&b==='0')return statusRow([{empty:true},...extra])
+ const stacks=dynamisStacks(pic,i)
+ if(stacks)icons.push(statusTile(3444,stacks))
+ else if(id==='memory')icons.push(statusTile(3446))
  if(b?.src&&!b.way)icons.push(b)
  else if(b){
   const q=sigmaQueue(pic)
@@ -665,10 +692,6 @@ function playerMarks(pic,i,rank,extra=[]){
   const {key,number,effect}=rank
   const early=id==='sigma'||id==='stower'
   if(early&&effect)icons.push(statusTile(effect))
-  if(early||id==='sworld'){
-   const zero=pic.k===0?i>=6:i===2||i===3
-   if(!zero)icons.push(statusTile(3444))
-  }
   const active=id!=='arms'||pic.now>=armSignAt(i)&&pic.now<sniperHit+.36
   if(key&&active&&(!early||pic.now>=122.2+.32*(+key[1]-1))){
    const tight=id==='arms'&&i===3?1-ramp(pic.now,armMove,armMove+.7):0
@@ -678,9 +701,9 @@ function playerMarks(pic,i,rank,extra=[]){
    }else head+=headMark(signSprite(key,0,0,paired?21:icons.length||number?23:26),paired?30:28-tight*6,1-tight*.26)
   }
   if(number)icons.push({...statusTile(numbers[number-1]),number})
-  if(key&&active||number)return '<g data-ranked="'+i+'">'+head+statusRow(icons,16.5,!!head,paired)+'</g>'
+  if(key&&active||number)return '<g data-ranked="'+i+'">'+head+statusRow(icons)+'</g>'
  }
- return head+statusRow(icons,16.5,!!head,paired)
+ return head+statusRow(icons)
 }
 
 // Each pair shares one world position. Overlap the two tiles around that point:
@@ -1077,8 +1100,11 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    result+=arrowTiles(ids,positions,mini)
   }else{
    result+=psAggregate(ids,positions[ids[0]],label,c)
-   if(id==='hw'||deltaMarks){
-    const shared=deltaMarks?deltaMarks[ids[0]]:hwExtra(pic)
+   // A badge can only speak for people who hold the same number of stacks.
+   const held=ids.map(i=>dynamisStacks(pic,i)),same=held.every(n=>n===held[0])
+   const dynamis=!same?[]:held[0]?[statusTile(3444,held[0])]:id==='memory'?[statusTile(3446)]:[]
+   if(id==='hw'||deltaMarks||dynamis.length){
+    const shared=[...dynamis,...(deltaMarks?deltaMarks[ids[0]]:id==='hw'?hwExtra(pic):[])]
     if(shared.length)result+=g(positions[ids[0]],'<g data-status-group="'+ids.join(',')+'">'+statusRow(shared)+'</g>')
    }
    if(pic.mechanic==='fire'&&pic.badges[ids[0]]){
@@ -1091,18 +1117,16 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  let labels=''
  const priority=i=>(deltaMarks?.[i].length||0)+(victims.includes(i)?16:0)+(id==='pull'&&i===openingTarget?8:0)+(i===follow?4:0)+(!mini&&missileLeft(pic,i)?2:0)+(exchange.includes(i)?2:0)+(activeCues?.ids.includes(i)?1:0)
  solo.sort((a,b)=>priority(a)-priority(b)).forEach(i=>{
-  const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),deltaMarks?.[i])
+  const missile=mini?0:Math.ceil(missileLeft(pic,i)-1e-6)
+  const extra=missile?[{...statusTile(3424),left:missile,label:effectInfo[3424][1]+'　剩 '+missile+' 秒'}]:deltaMarks?.[i]
+  const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),extra)
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
-  // As in the game, the bar sits over the head. Status icons move beside it.
+  // As in the game, the bar sits over the head, short of the status icons.
   // The sheets are about positions, so they leave it out.
-  const low=mini?undefined:hpPenalty(pic,i)?.low,shown=low>=0?ramp(low,0,.18)*(1-ramp(low,lowTime-.4,lowTime)):0
-  if(low>=0)labels+=g(positions[i],lowHealth(low,shown))
-  const [x,y]=positions[i]
-  if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g([x+11.5*shown,y],marks)+'</g>'
-  // The missile hangs on the other shoulder, clear of the number and the neighbours.
-  const missile=mini?0:Math.ceil(missileLeft(pic,i)-1e-6)
-  if(missile)labels+='<g data-missile="'+i+'" opacity="'+opacity+'">'+g([x-33.5-11.5*shown,y],statusRow([{...statusTile(3424),left:missile,label:effectInfo[3424][1]+'　剩 '+missile+' 秒'}]))+'</g>'
+  const low=mini?undefined:hpPenalty(pic,i)?.low
+  if(low>=0)labels+=g(positions[i],lowHealth(low))
+  if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
  })
  for(const i of exchange){
   const side=bluePattern(pic.now).left.includes(i)?-1:1
@@ -1186,10 +1210,10 @@ function hpPenalty(pic,i){
  }
  return age<penaltyTime-1e-6?{left:penaltyTime-age}:age<penaltyTime+lowTime?{low:age-penaltyTime}:null
 }
-function lowHealth(age,show){
- const beat=.7+.3*Math.cos(age*9)
+function lowHealth(age){
+ const show=ramp(age,0,.18)*(1-ramp(age,lowTime-.4,lowTime)),beat=.7+.3*Math.cos(age*9)
  return '<g data-low-hp="1" opacity="'+show.toFixed(3)+'"><title>生命上限恢復，體力只剩 1%，等待補血</title>'+
-  '<rect x="-18" y="-27.5" width="36" height="7" rx="2" fill="#160d12" stroke="#ffd9d2" stroke-width="1.2"/>'+
+  '<rect x="-18" y="-27.5" width="25" height="7" rx="2" fill="#160d12" stroke="#ffd9d2" stroke-width="1.2"/>'+
   '<rect x="-16.6" y="-26.1" width="3" height="4.2" rx=".8" fill="#ff4a4a" opacity="'+beat.toFixed(3)+'"/></g>'
 }
 function loopPosition(s){
@@ -1335,7 +1359,7 @@ function armsFrame(now,k){
 // The shield, monitor and shared hit each start a separate seven-second mark.
 // Use the latest expiry, not the expiry on the player closing the tether.
 const deltaShield=68.5,deltaMonitor=73.6,deltaShare=74,deltaMarkDuration=7
-const deltaWorldStart=87,deltaVulnDuration=5
+const deltaWorldStart=worldStart.dworld,deltaVulnDuration=5
 const deltaMagicClear=deltaMonitor+deltaVulnDuration
 const deltaClear=Math.max(deltaMagicClear,deltaShare+deltaMarkDuration)
 const deltaWorldClear=deltaWorldStart+2+deltaVulnDuration
@@ -1442,7 +1466,7 @@ function pantoCones(now,v,spin){
 }
 // Fresh numbers at cast completion. No team, safe axis or spin is
 // implied by the waiting positions. All variants have the same entrance.
-const pantoHome=[[-6,-59],[14,52],[-59,-7],[59,7],[-34,35],[42,-36],[-46,-47],[53,48]]
+const pantoHome=[[-6,-59],[8,54],[-59,-7],[59,7],[-34,35],[42,-36],[-46,-47],[62,38]]
 function pantoPositions(now,k,v,spin){
  const initial=fanSafe(v,k)
  const P=[]
@@ -3130,8 +3154,7 @@ function picture(id,s,k,v,f,relayStill=false){
  if(id!=='memory'||s!==2){
   const magic=id==='magic',c=magic?[blue,green,f<.48?blue:green,red][s]:s?gold:blue
   if(magic?pulse(266.7)||pulse(282.8):pulse(67.8))fx+=halo(O,20*unit,purple)
-  if(!magic&&s===1)mark(all,'輝',gold)
-  else{const tank=tankCast(k,magic)
+  if(magic||s!==1){const tank=tankCast(k,magic)
    const i=magic?[tank,2,(f<.48?(tank<0?-1:1-tank):3),4][s]:tank
    if(i>=0&&(magic||now>=64.25))mark([i],'極限',gold)
    if(magic||now>=64.25)point(0,(magic?(i>=0?roles[i]:s===0?'首坦':'次坦'):tankLabel(k))+'三級極限技',c,144)

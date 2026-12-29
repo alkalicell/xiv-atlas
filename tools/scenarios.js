@@ -347,7 +347,7 @@ for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,l
 for(const k of [0,1,2])for(const v of [0,1,2])for(let now=69.4;now<100;now+=.25){
  const pic=fightScripts.panto.at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true)
  const want=[0,1,2,3].filter(n=>now<81.3+6*n-1e-6&&(!n||now>=73.3+6*n-1e-6)).flatMap(n=>pantoTeams.map(team=>[team[n],Math.ceil(81.3+6*n-now-1e-6)]))
- const shown=[...drawn.matchAll(/data-missile="(\d)".*?data-left="(\d+)"/g)].map(m=>[+m[1],+m[2]])
+ const shown=[...drawn.matchAll(/data-mark-for="(\d)"(?:(?!data-mark-for).)*?data-effect-id="3424"(?:(?!data-mark-for).)*?data-left="(\d+)"/g)].map(m=>[+m[1],+m[2]])
  assert.deepEqual(shown.sort(),want.sort(),'missile '+now)
  // Everyone is still drawn, alone or in a badge that counts only its own people.
  const alone=(drawn.match(/data-player=/g)||[]).length,stacked=[...drawn.matchAll(/>(\d)人</g)].reduce((n,m)=>n+ +m[1],0)
@@ -389,6 +389,38 @@ for(const [id,from,to] of [['arrow',84.3,99],['agun',160.8,176]])for(const k of 
   const P=fightScripts[id].at(now,k,v).P
   for(const i of all)assert(spanOf(P[i],last[i])/unit/.05<8,'speed '+id+' '+now)
   last=P
+ }
+}
+// Every status, in every mechanic: upper-right corner, one row, one size,
+// Dynamis leading and the number in line next.
+for(const it of data)for(const k of [0,1,2])for(const v of [0,1])for(let now=timing[it.id][0][1]+.1;now<timing[it.id].at(-1)[1];now+=.7){
+ const pic=fightScripts[it.id].at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true)
+ for(const row of drawn.split('data-status-row="').slice(1)){
+  const at=row.match(/transform="translate\(([\d.]+) (-[\d.]+)\)"/)
+  assert(at&&(at[1]==='17.75'||at[1]==='29.25')&&at[2]==='-17',it.id+' '+now)
+  const count=+row.split('"')[0],part=row.split('data-mark-for=')[0]
+  const icons=(part.match(/<image[^>]*reference[^>]*>/g)||[]).slice(0,count)
+  icons.forEach(icon=>assert(icon.includes('width="17"')&&icon.includes('y="-11.3'),it.id+' '+now+' '+icon))
+  const order=[...part.matchAll(/data-effect-id="(\d+)"/g)].slice(0,count).map(m=>[3444,3446].includes(+m[1])?0:numbers.includes(+m[1])?1:2)
+  assert.deepEqual(order,[...order].sort(),it.id+' order '+now)
+ }
+}
+// Dynamis: the jumps pick these people by distance, and from then on the stacks never leave.
+for(const k of [0,1,2]){
+ for(const v of [0,1])for(const [id,start] of Object.entries(worldStart)){
+  const order=id==='dworld'?all:worldOrder(id,k)
+  for(const [far,chain] of worldChains[id](k).entries())chain.forEach((slot,n)=>
+   assert.equal(worldHops(fightScripts[id].at(start+n,k,v).P,order[chain[0]],!!far)[n],order[slot],id+' jump '+n))
+ }
+ for(const [clock,want] of [[86.9,[0,0,0,0,0,0,0,0]],[89,[0,0,1,1,1,1,1,1]],[182.6,[1,1,1,1,2,2,2,2]],[247.4,[2,2,2,2,2,2,3,3]],[265.4,[3,3,3,3,3,3,3,3]]])
+  assert.deepEqual(all.map(i=>dynamisStacks({mechanic:'olast',now:clock,k},i)).sort(),want)
+ for(const it of data.filter(it=>it.p===5||it.id==='memory'))for(const v of [0,1])for(let now=timing[it.id][0][1]+.1;now<timing[it.id].at(-1)[1]-.1;now+=.5){
+  const pic=fightScripts[it.id].at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true)
+  for(const m of drawn.matchAll(/data-player="(\d)"/g)){
+   const n=dynamisStacks(pic,+m[1]);if(!n)continue
+   const own=drawn.split('data-mark-for="'+m[1]+'"')[1]?.split('data-mark-for=')[0]||''
+   assert(own.includes('data-effect-id="3444" data-stacks="'+n+'"'),'dynamis '+it.id+' '+now+' '+roles[m[1]])
+  }
  }
 }
 // The bar goes before the carriers' own towers two rounds later. The beetle's

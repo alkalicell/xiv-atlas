@@ -13,7 +13,7 @@ function posterEffects(id,frames){
   tv:s===3?[]:[[3452,'小電視 · 左右圖示相同，看角色身側的面板']],
   delta:[[3440,'近線預兆'],[3504,'遠線預兆'],[3529,'近線'],[3530,'遠線'],...worlds],
   dworld:s===4?[stack(1)]:s===1?[[3452,'小電視'],[3529,'近線'],...worlds]:s===2?[[2941,'魔法受傷加重'],[2534,'破滅之印：貳'],[3529,'近線'],...worlds]:[[3529,'近線'],[2941,'魔法受傷加重'],...worlds,stack(1)],
-  sigma:[mid,remote],stower:[mid,remote,[3456,'循環程序']],
+  sigma:[mid,remote,stack(1)],stower:[mid,remote,[3456,'循環程序'],stack(1)],
   sworld:s===4?[stack(1),stack(2)]:[...worlds,stack(1),stack(2)],
   omega:[[3004,'第一'],[3005,'第二'],...worlds,stack(1),stack(2)],
   oworld:[[3004,'第一'],...worlds,stack(2),stack(3)],

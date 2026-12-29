@@ -502,7 +502,7 @@ function damage5(pic,add,preview){
  }
  // Use the same carrier slots and distance ordering as the world paths.
  // The first hit is debuff-based. Only the jumps choose recipients by distance.
- const start={dworld:deltaWorldStart,sworld:180.6,oworld:245.4,olast:263.4}[id]
+ const start=worldStart[id]
  if(start!==undefined&&now>=start-(preview?cueLead:0)-1e-6&&now<start+2+(preview?cueLifetime:1)){
   const [near,far]=id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)
   // A forecast must not pick a different jumper as the formation changes.
