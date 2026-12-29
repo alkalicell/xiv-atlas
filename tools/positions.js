@@ -98,7 +98,7 @@
    assert(!/團減|團滅|全隊減傷/.test(pic.art+hud))
    if(t===121.4)assert(hud.includes('優先擊殺 M'))
    if(t===122.3)assert(hud.includes('擊殺 F'))
-   if(t===66)assert(hud.includes('坦克三級極限技'))
+   if(t===66)assert(hud.includes('坦克 LB3'))
   }
   // The final instruction changes on M's kill. Never display estimated HP.
   for(const [time,mark] of [[121.2,'M'],[122.29,'M'],[122.3,'F'],[145.19,'F']]){

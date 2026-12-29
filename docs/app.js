@@ -75,12 +75,12 @@ function partyQuery(){return '&jobs='+jobPair.join('')+'&rays='+rayChoice()}
 function tankPanel(late){
  const src=link(['https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t='+(late?1017:28),'https://ffxiv.tuufless.com/elemental/top/06_alpha_omega/'][method],['Lily Doll 巨集','莫古力 P6 解說','Tuufless P6'][method]+' ↗')
  const first=tankCast(method,true)
- const assignment=method?'<div class="caseBtns casters" data-case="'+(late?'magic':'memory')+'" role="group" aria-label="坦克極限技分工">'+
+ const assignment=method?'<div class="caseBtns casters" data-case="'+(late?'magic':'memory')+'" role="group" aria-label="坦克 LB3 分工">'+
   [method===1?'雙坦議定':'依職業順位','MT 先開','ST 先開'].map((label,j)=>'<button data-caster="'+(j-1)+'" aria-pressed="'+(j-1===tankCast(method,late))+'">'+label+'</button>').join('')+'</div>':''
  const desc=late?item.rows[1][method+1]:item.rows[0][method+1]
- const order=first<0?['首坦','H1','次坦','H2']:[roles[first],'H1',roles[1-first],'H2']
+ const order=first===1?['ST','H1','MT','H2']:['MT','H1','ST','H2']
  const path=order.map(name=>'<b>'+name+'</b>').join('<i aria-hidden="true">→</i>')
- return '<section class="lbSchedule"><div class="tankTitle"><strong>三級極限技</strong>'+src+'</div>'+
+ return '<section class="lbSchedule"><div class="tankTitle"><strong>LB3</strong>'+src+'</div>'+
   '<div class="lbPair"><div class="'+(late?'':'lbHere')+'"><span>開場</span><b>'+tankLabel(method)+'</b></div>'+
   '<div class="'+(late?'lbHere':'')+'"><span>魔數</span><div class="lbPath">'+path+'</div></div></div>'+
   assignment+'<p class="why">'+desc+'</p><p class="tankMuted why">開場在潛能量轉換前施放，不影響魔數分工。</p></section>'
@@ -479,7 +479,7 @@ function renderExample(){
  const tv=tvShows(active,step)?tvPanel(active):''
  if(tv&&active!=='oworld'){el.innerHTML=tv;return}
  if(active==='dive'){
-  el.innerHTML='<p class="why"><b>近戰三級極限技</b>　這是輸出安排。莫古力和 Tuufless 建議兩人輪流施放，Lily Doll 巨集未指定。示例依莫古力影片，實際看量表與隊伍分工。</p><div class="hwRef">'+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t=812','莫古力 13:32 ↗')+'　'+link(doc(6,'dive')+'#unlimited-wave-cannon--cosmo-dive','Tuufless 原文 ↗')+'</div>'
+  el.innerHTML='<p class="why"><b>近戰 LB3</b>　這是輸出安排。莫古力和 Tuufless 建議兩人輪流施放，Lily Doll 巨集未指定。示例依莫古力影片，實際看量表與隊伍分工。</p><div class="hwRef">'+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t=812','莫古力 13:32 ↗')+'　'+link(doc(6,'dive')+'#unlimited-wave-cannon--cosmo-dive','Tuufless 原文 ↗')+'</div>'
   return
  }
  if(active==='fire'){
@@ -675,7 +675,7 @@ function comparisonShots(){
   const isMagic=id==='magic'
   const values=isMagic?['MT → H1 → ST → H2','雙坦議定・H1 → H2','暗黑騎士優先，其次 MT・H1 → H2']:
    ['ST','雙坦議定','戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士']
-  list.push([isMagic?'魔數・施放順序':'宇宙記憶・坦克三級極限技',null,0,values])
+  list.push([isMagic?'魔數・施放順序':'宇宙記憶・坦克 LB3',null,0,values])
  }
  return list
 }
@@ -740,8 +740,8 @@ function beatButtons(id,step,variant){
   arrow:[[99.3,'宇宙龍炎'],[107,'普攻 1'],[110.2,'普攻 2']],
   exa:[[149.3,'普攻 1'],[152.5,'普攻 2'],[136,'第一批直線'],[138,'第二批直線'],[144.3,'分攤']],
   agun:[[183.2,'普攻 1'],[186.4,'普攻 2'],[169.9,'第一批直線'],[171.9,'第二批直線'],[178.2,'分攤']],
-  dive:[[212.4,'宇宙龍炎'],[meleeExample[1][0],'近戰極限技示例 2'],[220.1,'普攻 1'],[223.2,'普攻 2']],
-  meteor:[[231.6,'場中放圈'],[235.6,'中央判定'],[236.7,'第 1 批'],[237.7,'第 2 批'],[239.5,'法系極限技'],[242.7,'第 3 批'],[243.7,'第 4 批'],[meteorClock.ranged,'遠敏極限技'],[meteorClock.flare,'核爆點名'],[253.6,'五人集合'],[meteorClock.hit,'分攤＋核爆']],
+  dive:[[212.4,'宇宙龍炎'],[meleeExample[1][0],'近戰 LB3 示例 2'],[220.1,'普攻 1'],[223.2,'普攻 2']],
+  meteor:[[231.6,'場中放圈'],[235.6,'中央判定'],[236.7,'第 1 批'],[237.7,'第 2 批'],[239.5,'法系 LB3'],[242.7,'第 3 批'],[243.7,'第 4 批'],[meteorClock.ranged,'遠敏 LB3'],[meteorClock.flare,'核爆點名'],[253.6,'五人集合'],[meteorClock.hit,'分攤＋核爆']],
   magic:[[266.7,'第一次命中'],[282.8,'第二次命中']],
   olast:[[271.8,'太陽射線讀條'],[276.8,'第一擊'],[279.9,'第二擊']]
  }[id]||[]
@@ -772,7 +772,7 @@ function moments(id,step,variant){
   const at=sec=>poseAt(id,step,firstBait(id)+sec+.06)
   const edge=step?[]:[[at(-5),'首道地火'],[at(-2),'四道地火']]
   if(id==='exa'&&!step)return edge
-  return [...edge,...puddleTimes().map((v,n)=>[at(v),'第 '+(n+1)+' 圈']),[at(11.84),id==='exa'?'八方散開':'雙坦切入'],...(id==='dive'?[[poseAt(id,0,meleeExample[0][0]+.02),'近戰極限技示例 1']]:[])]
+  return [...edge,...puddleTimes().map((v,n)=>[at(v),'第 '+(n+1)+' 圈']),[at(11.84),id==='exa'?'八方散開':'雙坦切入'],...(id==='dive'?[[poseAt(id,0,meleeExample[0][0]+.02),'近戰 LB3 示例 1']]:[])]
  }
  if(id==='limit'&&!step)return [[.13,'確認仇恨'],[.28,'M 坦拉中'],[.42,'雙體重合'],[.67,'集中引弓']]
  if(id==='limit'&&step===3)return [[.225,'沿外側移動'],[.55,'盾前分開'],[.671,'盾連擊S']]
@@ -1260,7 +1260,7 @@ function openModal(type,id,phase=item.p){
  <h3>場地與圖示</h3><p>P3、P4 使用 Tuufless 相同場地的三張攻略圖，對齊未被隊員擋住的地板。</p>${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_01.jpg','Tuufless・轉場 1')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_03.jpg','Tuufless・轉場 3')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_0a.jpg','Tuufless・你好世界')}<p>場標取自遊戲圖示 061241～061248，隊員使用 062571～062574 方框。站位仍以隊內代號為準。</p>${link('https://v2.xivapi.com/api/asset?path=ui/icon/061000/061241_hr1.tex&format=png','場標 A')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/062000/062571_hr1.tex&format=png','職能圖示')}<p>點戰術圖右上角「地標」可查空場圖、座標與實戰截圖。場底參照莫古力一圖流。紅綠線與藍線按實戰和攻略圖重繪。遮擋區以其他紋路拼接，角色移動與技能範圍為教學示例。狀態表按 XIVAPI 的狀態編號顯示圖示。實戰截圖與參照圖出自 Tuufless。</p><p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 莫古力攻略組、Nanjolno灰。</p>`
  }else{
  title='圖例與操作說明'
- body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。在「機制變化」選擇會改變走位的情境。小電視點名、無敵輪次與極限技分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
+ body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。在「機制變化」選擇會改變走位的情境。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
  <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>開啟「自動播放下一個機制」會接著目前的進度往下播，再按一次就會在本機制結束時停止。點「P1–P6 連播」從頭播放全戰，可切換攻略或跳到指定階段。結束連播後保留當前進度。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、導彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程序圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}

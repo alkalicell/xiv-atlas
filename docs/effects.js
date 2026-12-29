@@ -48,7 +48,7 @@ const effectInfo={
  3444:['層','潛能量高漲','每輪兩條世界鏈各三人，各得一層。進 P6 前八人都需要三層。'],
  3446:['輝','潛能量的光芒','減少受到的傷害。個人第一次使用極限技後，返還剛消耗的格數，並轉為「潛能量的光輝」。'],
  3448:['光','潛能量的光輝','保留減傷，已用過個人回充。再次使用極限技會消耗量表。倒下會失去潛能量保護。'],
- 3532:['6秒','魔數','兩次全體傷害後各出現一次。六秒內由補師三級極限技消除。等狀態實際出現才施放。']
+ 3532:['6秒','魔數','兩次全體傷害後各出現一次。六秒內由補師 LB3 消除。等狀態實際出現才施放。']
 }
 const variantsOf={3424:[3424,3495,3496,3497],3507:[3507,3508,3509,3510]}
 const numbers=[3004,3005,3006,3451],filters=[3499,3500],world=[3442,3443,3444],monitors=[3452,3453],shine=[3446,3448]
@@ -279,18 +279,18 @@ function drawStatus(id,s,k,v,f,pic){
    const hit=[236.7,237.7,242.7,243.7].findIndex(t=>now>=t-1e-5&&now<t+.55)
    show(hit<0?'等待下一批':'四人分散 '+(hit+1)+' / 4',0,'yellow')
   }else if(id==='meteor'&&s===2){
-   show('D3 北向南・遠敏三級極限技',0,'sky')
+   show('D3 北向南・遠敏 LB3',0,'sky')
   }else if(id==='meteor'&&s===3){
    show(now>=meteorClock.hit?'核爆＋五人分攤':v?'D3 無核爆・五人北 A':'D3 有核爆・五人南 C',0,'yellow')
   }else if(id==='memory'&&s===0){
    show('潛能量 × 3',3444,'yellow')
-   show(now<61.8?'MT 往 A，ST 往 2 外':now<64.25?'宇宙記憶讀條':now<67.8?tankLabel(k)+' ・ 坦克三級極限技':'宇宙記憶',0,'sky')
+   show(now<61.8?'MT 往 A，ST 往 2 外':now<64.25?'宇宙記憶讀條':now<67.8?tankLabel(k)+' ・ 坦克 LB3':'宇宙記憶',0,'sky')
   }
-  else if(id==='magic'&&(s===1||s===2&&f>=.48))show('魔數 · 補三級極限技清除',3532,'red')
+  else if(id==='magic'&&(s===1||s===2&&f>=.48))show('魔數 · 補 LB3 清除',3532,'red')
   else if(id==='magic'&&s===3)show('光輝 · 不回充',3448,'silver')
   else if(id==='dive'){
    const lb=meleeExample.findIndex(([a,b])=>now>=a&&now<b)
-   if(lb>=0)show('輸出示例・第'+(lb?'二':'一')+'位近戰三級極限技',3446,'yellow')
+   if(lb>=0)show('輸出示例・第'+(lb?'二':'一')+'位近戰 LB3',3446,'yellow')
    else if(s===3)show('回中引導流星',0,'sky')
    else if(now>=meleeExample[0][1]&&now<meleeExample[1][0])show('等極限技量表回滿',0,'silver')
   }
@@ -597,7 +597,7 @@ const damageBook=[
  ['omega','代碼：＊能＊（歐米茄）',140],
  ['olast','衝擊波',48],
  ['olast','盲信',60,'','成功轉場'],
- ['memory','宇宙記憶',375,'','坦克三級極限技前'],
+ ['memory','宇宙記憶',375,'','坦克 LB3 前'],
  ['memory arrow exa agun dive','普攻',38.4,'T','一仇、最遠各一擊'],
  ['arrow dive','宇宙龍炎（近）',280,'T'],
  ['arrow dive','宇宙龍炎（分攤）',100,'','6 人分攤'],
@@ -607,7 +607,7 @@ const damageBook=[
  ['meteor','宇宙流星',110,'','每批 4 人'],
  ['meteor','宇宙流星（核爆）',85,'','法系區間上緣，隨距離變動'],
  ['meteor','宇宙流星（分攤）',85,'','5 人組，採末段全體參考'],
- ['magic','魔數',300,'','每次，坦克三級極限技前']
+ ['magic','魔數',300,'','每次，坦克 LB3 前']
 ].map(([ids,skill,amount,role,note,summary,key=''])=>({
  ids:ids.split(' '),skill,damage:Math.round(amount*1000),tank:role==='T',note,summary,key
 }))

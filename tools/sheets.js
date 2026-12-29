@@ -33,7 +33,7 @@ let follow=-1
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#','url(#'+p).replaceAll('href="#','href="#'+p)
 function posterLB(late){
- return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場坦克三級極限技順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
+ return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場坦克 LB3 順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
 }
 function build(k){
  jobPair=[1,3];chosenRounds=''
@@ -85,7 +85,7 @@ function build(k){
    if(id==='kyrios')lines[1]='由西經南到東　D3、H1、D1、D2、H2、D4'
 
 
-   if(id==='magic')lines[0]='預排兩組坦克和補師，每人各用一次三級極限技。'
+   if(id==='magic')lines[0]='預排兩組坦克和補師，每人各用一次 LB3。'
   }
 
 
@@ -367,12 +367,12 @@ function build(k){
  const compass=clockOrders[k].map(i=>roles[i]).join('、')
  const focal=['A 站 MT，B 站 H2，C 站 ST，4 站 D3。','A 站 MT，B 站 ST，C 站 H2，4 站 D3。','A 站 D3，B 站 H2，C 站 ST，4 站 MT。'][k]
  const stack=k===2?'東 B 王圈內':'南 C'
- row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','就位・坦克三級極限技',65.12)],[
+ row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','就位・坦克 LB3',65.12)],[
   'MT 直接往北穿過場心到 A 內，ST 到 2 號標點稍外。六人直走西南內圈。',
   ...(lily?['巨集原文為 ST 東外。本例往 2 號側調整，方便治療。']:[]),
-  ['巨集指定 ST 開坦克三級極限技。','雙坦依陣容議定，讀條前半開坦克三級極限技。',posterLB(false)][k],
+  ['巨集指定 ST 開坦克 LB3。','雙坦依陣容議定，讀條前半開坦克 LB3。',posterLB(false)][k],
   '搭配團減與護盾。之後才獲得個人回充，開場坦仍可負責魔數。'
- ],'宇宙記憶　開場站位與極限技')
+ ],'宇宙記憶　開場站位與 LB3')
  row('arrow',[at6('arrow','天箭內先亮',81.88),at6('arrow','第一次宇宙龍炎',99.38)],[
   '六人西南。天箭炸過後，MT 從西北提前切北，ST 從東南切東。',
   '宇宙龍炎時 MT 北內、ST 東內吃最近，六人留西南最遠。'
@@ -395,7 +395,7 @@ function build(k){
  row('agun',[at6('agun','第一批直線',169.98),at6('agun','第二批直線',171.96)],['先打坦補是這次的例子。等第二批與最後一拍天箭結束再集合。'],'天箭　兩批波動炮',true)
  row('dive',[at6('dive','第六圈鎖定後，雙坦切入',208.6),at6('dive','原方向分攤',212.48)],[
   '第六圈固定後面向王，MT 走左前、ST 走右前。六人留在外側分攤。',
-  k===0?'近戰三級極限技的時機依隊伍安排，巨集未指定。':'輸出安排　第一位近戰走出第六圈後放三級極限技，另一位等量表回滿再放。'
+  k===0?'近戰 LB3 的時機依隊伍安排，巨集未指定。':'輸出安排　第一位近戰走出第六圈後放 LB3，另一位等量表回滿再放。'
  ],'地火與宇宙龍炎',true)
  row('meteor',[at6('meteor','D3 北、MT 西北',234.99),at6('meteor','法系瞄準中央五顆小隕石',237.62)],[
   k===1?'ST 在 B、H2 在 C。':'H2 在 B、ST 在 C。',
@@ -403,10 +403,10 @@ function build(k){
  ],'宇宙流星　八方站位')
  row('meteor',[at6('meteor','散開第 1 批',236.78),at6('meteor','散開第 2 批',237.78)],['首輪兩批各四人，兩批相隔約一秒。第一批之後約六秒，下一輪開始。'],'宇宙流星　分批判定',true)
  row('meteor',[at6('meteor','散開第 3 批',242.78),at6('meteor','散開第 4 批',243.78)],['新一輪點名會重抽。兩批相隔約一秒，第一批四人中招後，接著換其餘四人。'],'宇宙流星　第二輪',true)
- row('meteor',[at6('meteor','D3 有核爆，五人往南',253.6),at6('meteor','D3 無核爆，五人往北',253.6,1)],['D3 留在北側施放極限技。核爆標記出現就分頭就位，三人散開、五人分攤。'],'宇宙流星　依 D3 調整',true)
- row('magic',[at6('magic','第一組・坦克三級極限技',264.8),at6('magic','第二組・坦克三級極限技',281.17)],[
-  '','各組由坦克先擋傷害，看到魔數倒數後補師才開三級極限技。最後一次由近戰收尾。'
- ],'魔數　兩組極限技順序')
+ row('meteor',[at6('meteor','D3 有核爆，五人往南',253.6),at6('meteor','D3 無核爆，五人往北',253.6,1)],['D3 留在北側施放 LB3。核爆標記出現就分頭就位，三人散開、五人分攤。'],'宇宙流星　依 D3 調整',true)
+ row('magic',[at6('magic','第一組・坦克 LB3',264.8),at6('magic','第二組・坦克 LB3',281.17)],[
+  '','各組由坦克先擋傷害，看到魔數倒數後補師才開 LB3。最後一次由近戰收尾。'
+ ],'魔數　兩組 LB3 順序')
  console.log(key)
  web({key,title,k,defs,blocks,accent,rayRow,capture})
 }

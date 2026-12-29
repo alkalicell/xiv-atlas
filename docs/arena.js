@@ -972,8 +972,9 @@ function headCues(pic,pos,groups,mini){
    if(queue<.5&&halo<.64)art+='<ellipse cy="'+(h+4)+'" rx="'+(8+18*halo)+'" ry="'+(4+9*halo)+'" fill="none" stroke="#ff9354" stroke-width="2" opacity="'+(.85*(1-halo/.64))+'"/>'
    art+='<g opacity="'+(mini?1:.79+.21*light)+'">'+cueImage(kind,0,h,(28+2*light)*shrink,(wave?27:32)*shrink)+'</g>'
   }else{
-   // The three arrows surround the role tile, or the shared party tile.
-   art=ffSign('player-prox',O,82+(mini?0:6*light))
+   // The three arrows surround the role tile, or the shared party tile. Raised,
+   // so the top one clears the tile and the lower two do not hang beneath it.
+   art=ffSign('player-prox',[0,-8],82+(mini?0:6*light))
   }
   out+='<g data-cue="'+kind+'" data-owner="'+roles[i]+'" '+(kind==='wave'?'data-wave-target="'+i+'" ':'')+'opacity="'+((focus?1:.76)*still)+'"><title>'+roles[i]+' '+name+'</title>'+g([x,y],art)+'</g>'
  }
@@ -3252,10 +3253,12 @@ function picture(id,s,k,v,f,relayStill=false){
  if(id!=='memory'||s!==2){
   const magic=id==='magic',c=magic?[blue,green,f<.48?blue:green,red][s]:s?gold:blue
   if(magic?pulse(266.7)||pulse(282.8):pulse(67.8))fx+=halo(O,20*unit,purple)
-  if(magic||s!==1){const tank=tankCast(k,magic)
-   const i=magic?[tank,2,(f<.48?(tank<0?-1:1-tank):3),4][s]:tank
-   if(i>=0&&(magic||now>=64.25))mark([i],'極限',gold)
-   if(magic||now>=64.25)point(0,(magic?(i>=0?roles[i]:s===0?'首坦':'次坦'):tankLabel(k))+'三級極限技',c,144)
+  if(magic||s!==1){
+   // With no caster chosen, Magic Number goes MT first, then ST.
+   const cast=tankCast(k,magic),tank=magic?Math.max(0,cast):cast
+   const i=magic?[tank,2,(f<.48?1-tank:3),4][s]:tank
+   if(i>=0&&(magic||now>=64.25))mark([i],'LB3',gold)
+   if(magic||now>=64.25)point(0,(magic?roles[i]:tankLabel(k))+' LB3',c,144)
   }
  }
  break}
@@ -3405,13 +3408,13 @@ function picture(id,s,k,v,f,relayStill=false){
  if(now>=235.6&&now<beamEnd){
   if(now<242.48){
    arc(5,18,72,13*unit).forEach(p=>fx+=circle(p,unit,red,2,'#b75d3a'))
-   mark([7],'極限',gold)
+   mark([7],'LB3',gold)
   }
   for(const y of [-114,114])fx+=halo([0,y],32,red)
   if(now>=ranged){
    fx+=rect(-19,-181,38,362,cyan,.3)
-   if(!v&&now>=signal)front+=tag([-62,-154],'極限',cyan)
-   else mark([6],'極限',cyan)
+   if(!v&&now>=signal)front+=tag([-62,-154],'LB3',cyan)
+   else mark([6],'LB3',cyan)
   }
  }
  if(s===3){

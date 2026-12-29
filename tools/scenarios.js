@@ -473,6 +473,11 @@ for(const team of pantoTeams)for(const n of [1,2,3]){
  }
 }
 // Both Cosmo Arrows: while a lane is lit, no tile is drawn with its middle inside.
+// Tanks are always named MT or ST, and a limit break is LB3.
+for(const id of ['memory','magic'])for(const k of [0,1,2])for(let now=timing[id][0][1]+.1;now<timing[id].at(-1)[1];now+=.7){
+ const pic=fightScripts[id].at(now,k,0)
+ assert(!/首坦|次坦|三級極限/.test(JSON.stringify(pic)),id+' '+now)
+}
 // The tanks stand still through each Cosmo Dive, and MT through the swings after it.
 for(const [id,from,hit,end] of [['arrow',96,99.3,110.3],['dive',210,212.4,223.3]])for(const k of [0,1,2])for(const v of [0,1]){
  const at=t=>{const pic=fightScripts[id].at(t,k,v);return tankIcons(pic,autoIcons(pic,pic.P))},still=at(from)
