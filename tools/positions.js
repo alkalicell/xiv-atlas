@@ -28,6 +28,11 @@
     }
    }
   }
+  // P3. Everyone already stands in the monitor queue when Hello World ends.
+  for(jpMonitorOrder of ['htdh','tdh']){
+   const queue=fightScripts.tv.at(161.4,k,0).P
+   for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
+  }
   // P1. Both tanks take the cone cannon on one spot and never step apart.
   for(let t=102.8;t<=117.3;t+=.1){
    const pic=fightScripts.kyrios.at(t,k),icons=tankIcons(pic,pic.P)

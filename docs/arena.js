@@ -839,6 +839,9 @@ function clearTokens(points){
  }
  return out
 }
+// The party leaves early enough for the longest walk to reach the monitor
+// queue before Hello World ends at 160.16. MT takes the swing at 156.45 first.
+const monitorQueue=155.9
 function autoIcons(pic,P){
  const {mechanic:id,now}=pic,times=normalSwings[id]
  if(!times)return P
@@ -846,7 +849,7 @@ function autoIcons(pic,P){
  if(id==='hw'&&now>=137){
   // One stable seven-person stack from Critical Error to the monitor queue.
   // Toggling a generic overlap solver on each swing used to reorder the pile.
-  const weight=ramp(now,137,139.4)*(1-ramp(now,157.4,158.6))
+  const weight=ramp(now,137,139.4)*(1-ramp(now,monitorQueue,monitorQueue+1.2))
   return P.map(([x,y],i)=>i?[x+partyOffsets[i][0]*weight,y+partyOffsets[i][1]*weight]:P[0])
  }
  if(id==='hw'&&now>=125){
@@ -2905,8 +2908,8 @@ function picture(id,s,k,v,f,relayStill=false){
  const A=v?red:blue,B=v?blue:red,tones=[A,B,green,'#84bbff']
  P=h.P
  if(now>=137){
-  if(now>=157.4){
-   tvProfile(k,0).order.forEach((i,n)=>P[i]=walk(P[i],[k===1?-94:0,n*42-147],now,157.4))
+  if(now>=monitorQueue){
+   tvProfile(k,0).order.forEach((i,n)=>P[i]=walk(P[i],[k===1?-94:0,n*42-147],now,i?monitorQueue:156.5))
   }
   if(pulse(150.1,.95))fx+=halo(O,20*unit,purple)
   break
