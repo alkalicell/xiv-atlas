@@ -683,16 +683,17 @@ function playerMarks(pic,i,rank,extra=[]){
  return head+statusRow(icons,16.5,!!head,paired)
 }
 
-// Each pair shares one world position. Render the two role labels around that point.
+// Each pair shares one world position. Overlap the two tiles around that point:
+// spreading them out to show both names would put someone in the next lane.
 const arrowPairs=k=>k===1?[[0,6],[1,7],[2,4],[3,5]]:[[0,6],[3,7],[2,4],[1,5]]
 function arrowTiles(ids,positions,mini){
  const [a,b]=ids
  const p=positions[a],q=positions[b]
- const gap=Math.max(0,34-spanOf(p,q))/2
+ const gap=Math.max(0,20-spanOf(p,q))/2
  const sign=p[0]===q[0]?Math.sign(p[0]||1):Math.sign(p[0]-q[0])
  return ids.map((i,n)=>{
-  const [x,y]=positions[i]
-  return '<g data-player="'+i+'" opacity="'+(mini||follow<0||follow===i?1:.62)+'">'+player(i,[x+Math.sign(x)*Math.max(0,35-Math.abs(x))*(gap/17)+(n?-1:1)*sign*gap,y])+'</g>'
+  const [x,y]=positions[i],side=(n?-1:1)*gap
+  return '<g data-player="'+i+'" opacity="'+(mini||follow<0||follow===i?1:.62)+'">'+player(i,[x+sign*side,y-side*.6])+'</g>'
  }).join('')
 }
 
@@ -1033,14 +1034,13 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   bunch=bunch.map(([ids,,c])=>{const rest=ids.filter(i=>!hurt.includes(i));return [rest,rest.length+'人',c]}).filter(([ids])=>ids.length>1)
  }
  if(id==='panto'&&!mini){
-  // The next owner waits inside the stack. Draw them a step in front of its
-  // badge so the countdown is readable, until they really walk off.
+  // The next owner waits in the stack. Lay them over its badge, a little
+  // inward, and let that offset run out along their own walk to the middle.
   for(const team of pantoTeams)for(const n of [1,2,3]){
-   const i=team[n],last=81.3+6*(n-1),off=pantoLock(3*n-2)+.09
-   const aside=ramp(pic.now,last,last+.3)*(1-ramp(pic.now,off,off+.6))
-   if(!aside)continue
-   const [x,y]=positions[i],r=Math.hypot(x,y),inner=Math.max(0,r-48*aside)/r
-   positions=positions.map((p,j)=>j===i?[x*inner,y*inner]:p)
+   const i=team[n],off=pantoLock(3*n-2)+.09,done=pantoLock(3*n-1)-.04
+   if(!missileLeft(pic,i)||pic.now>=done)continue
+   const [x,y]=positions[i],r=Math.hypot(x,y),near=Math.max(0,1-18*(1-ramp(pic.now,off,done))/r)
+   positions=positions.map((p,j)=>j===i?[x*near,y*near]:p)
    bunch=bunch.map(([ids,label,c])=>{const rest=ids.filter(j=>j!==i);return rest.length<ids.length?[rest,rest.length+'人',c]:[ids,label,c]}).filter(([ids])=>ids.length>1)
   }
  }
@@ -1089,7 +1089,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  const exchange=blueChange(pic)
  const activeCues=tellWindow(pic.mechanic,pic.now,pic.k,pic.v)
  let labels=''
- const priority=i=>(deltaMarks?.[i].length||0)+(victims.includes(i)?16:0)+(id==='pull'&&i===openingTarget?8:0)+(i===follow?4:0)+(exchange.includes(i)?2:0)+(activeCues?.ids.includes(i)?1:0)
+ const priority=i=>(deltaMarks?.[i].length||0)+(victims.includes(i)?16:0)+(id==='pull'&&i===openingTarget?8:0)+(i===follow?4:0)+(!mini&&missileLeft(pic,i)?2:0)+(exchange.includes(i)?2:0)+(activeCues?.ids.includes(i)?1:0)
  solo.sort((a,b)=>priority(a)-priority(b)).forEach(i=>{
   const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),deltaMarks?.[i])
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
@@ -1488,11 +1488,11 @@ function pantoPositions(now,k,v,spin){
  return P
 }
 // Logs: every missile is on its owner from 69.27, for 12, 18, 24 or 30 seconds.
-// Show it only on the next pair to leave, once the pair before has gone off.
+// Show it only on the pair about to leave, for its last eight seconds.
 function missileLeft(pic,i){
  if(pic.mechanic!=='panto')return 0
  const round=pantoTeams.find(team=>team.includes(i)).indexOf(i),hit=81.3+6*round
- const from=round?hit-6:69.27
+ const from=round?hit-8:69.27
  return pic.now>=from-1e-6&&pic.now<hit-1e-6?hit-pic.now:0
 }
 function pantoFrame(s,f,k,v,spin){
@@ -3150,30 +3150,35 @@ function picture(id,s,k,v,f,relayStill=false){
   const w=width*unit,c=warn?gold:red,opacity=warn?.135:.33
   for(const j of dist?[-1,1]:[0])fx+=rect(-210,dist*unit*j-w/2,420,w,c,opacity)+rect(dist*unit*j-w/2,-210,w,420,c,opacity)
  }
+ // Lanes stay red for .3 s after the hit. Nobody sets off before they are out.
+ const lit=.15
  if(arrows){
   for(const n of [0,1]){
    const t=tick-n,side=n?!out:out
    const offsets=side?[15,7.5,2.5,2.5,7.5,12.5,17.5]:[0,7.5,12.5,17.5]
    if(t>=-3&&t<-.000001)lane(offsets[0],10,true)
    const hit=Math.floor(t+1e-6)
-   if(hit>=0&&hit<offsets.length&&t-hit<.29)lane(offsets[hit],hit?5:10)
+   if(hit>=0&&hit<offsets.length&&t-hit<lit)lane(offsets[hit],hit?5:10)
   }
  }
  const lastLane=out?172.7:174.7
  const gather=gun?elapsed(arrows?lastLane+.105:138.8,arrows?177.85:143.6):0
  if(arrows&&(gun?now<lastLane+.105:tick<6.07)){
-  const steps=out?[7.5,11.9,11.9,7.5,12.25,7.5,7.5]:[7.5,2.5,2.5,7.5,7.5,12.25,7.5,7.5]
+  const steps=out?[7.5,12.5,12.5,7.5,12.25,7.5,7.5]:[7.5,2.5,2.5,7.5,7.5,12.25,7.5,7.5]
   const ix=Math.max(0,Math.min(Math.floor(tick),steps.length-1))
   const to=steps[ix+1]||steps[ix]
-  const r=steps[ix]+(to-steps[ix])*ramp(tick-ix,.055,.055+Math.max(.01,Math.abs(to-steps[ix])*Math.SQRT2/12))
+  // The step out for the wave cannon only moves away from the lit lanes.
+  const leave=!out&&ix===4?.02:lit
+  const r=steps[ix]+(to-steps[ix])*ramp(tick-ix,leave,leave+Math.max(.01,Math.abs(to-steps[ix])*Math.SQRT2/12))
   const pairing=arrowPairs(k)
-  const split=ramp(tick,out?3.06:3.61,out?3.82:4.58)
+  const split=ramp(tick,out?3.15:3.3,out?3.92:4.59)
   const cardinal=(start,n)=>{
    const end=pt(n*45,12.25*unit)
-   if(split>=1)return pt(n*45,r*unit)
-   if(out)return walk(start,end,now,first+6.12,first+7.64)
-   const edge=n%4?[start[0],start[1]*.713]:[start[0]*.713,start[1]]
-   return tick<4.01?walk(start,edge,now,first+7.22):walk(edge,end,now,first+8.02,first+9.16)
+   if(split>=1)return pt(n*45,(!out&&tick<5?12.25:r)*unit)
+   if(out)return walk(start,end,now,first+6.3,first+7.84)
+   // Wait level with the end point, clear of the last centre lanes, then cross.
+   const edge=[0,1].map(i=>Math.sign(start[i])*(end[i]&&Math.abs(end[i])>1?12.25:6.4)*unit)
+   return tick<4.05?walk(start,edge,now,first+6.6):walk(edge,end,now,first+8.1,first+9.18)
   }
   if(gun){
    pairing.forEach((ids,j)=>{

@@ -346,13 +346,50 @@ for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,l
 // Pantokrator's missiles count down on the pair leaving, never on the stack.
 for(const k of [0,1,2])for(const v of [0,1,2])for(let now=69.4;now<100;now+=.25){
  const pic=fightScripts.panto.at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true)
- const next=Math.max(0,Math.floor((now-81.3)/6+1+1e-7)),left=Math.ceil(81.3+6*next-now-1e-6)
+ const want=[0,1,2,3].filter(n=>now<81.3+6*n-1e-6&&(!n||now>=73.3+6*n-1e-6)).flatMap(n=>pantoTeams.map(team=>[team[n],Math.ceil(81.3+6*n-now-1e-6)]))
  const shown=[...drawn.matchAll(/data-missile="(\d)".*?data-left="(\d+)"/g)].map(m=>[+m[1],+m[2]])
- assert.deepEqual(shown.sort(),next>3?[]:pantoTeams.map(team=>[team[next],left]).sort(),'missile '+now)
+ assert.deepEqual(shown.sort(),want.sort(),'missile '+now)
  // Everyone is still drawn, alone or in a badge that counts only its own people.
  const alone=(drawn.match(/data-player=/g)||[]).length,stacked=[...drawn.matchAll(/>(\d)人</g)].reduce((n,m)=>n+ +m[1],0)
  assert.equal(alone+stacked,8,'party '+now)
  assert(!drawPartyMembers(pic,pic.P,true,true).includes('data-effect-id="3424"'))
+}
+// The owner lies over the stack at one small offset and moves as they really do,
+// never bouncing towards or away from it.
+for(const team of pantoTeams)for(const n of [1,2,3]){
+ const spot=now=>{
+  const pic=fightScripts.panto.at(now,0,0),drawn=drawPartyMembers(pic,pic.P,true)
+  const m=drawn.match(new RegExp('data-player="'+team[n]+'"[^>]*><g transform="translate\\((-?[\\d.e-]+)[ ,]+(-?[\\d.e-]+)'))
+  assert(m,'owner '+now)
+  return {drawn:[+m[1],+m[2]],real:pic.P[team[n]]}
+ }
+ const off=pantoLock(3*n-2)+.09
+ for(let now=73.32+6*n;now<off;now+=.05){const s=spot(now);assert(Math.abs(spanOf(s.drawn,s.real)-18)<.01,'offset '+now)}
+ let last=spot(73.32+6*n)
+ for(let now=73.37+6*n;now<81.3+6*n;now+=.05){
+  const s=spot(now),slip=[0,1].map(a=>s.drawn[a]-last.drawn[a]-s.real[a]+last.real[a])
+  assert(Math.hypot(...slip)<1,'bounce '+now)
+  last=s
+ }
+}
+// Both Cosmo Arrows: while a lane is lit, no tile is drawn with its middle inside.
+for(const [id,first] of [['arrow',84.2],['agun',160.7]])for(const k of [0,1,2])for(const v of [0,1])for(const n of [0,1]){
+ const lanes=(n?!v:v)?[15,7.5,2.5,2.5,7.5,12.5,17.5]:[0,7.5,12.5,17.5]
+ for(const [beat,d] of lanes.entries())for(const late of [0,.1,.2,.29])for(const mini of [false,true]){
+  const now=first+2*(n+beat)+late,pic=fightScripts[id].at(now,k,v),drawn=drawPartyMembers(pic,pic.P,true,mini)
+  const spots=[...drawn.matchAll(/data-player="\d"[^>]*><g transform="translate\(([^)]*)\)/g)].map(m=>m[1].split(',').map(Number))
+  assert(id==='arrow'||spots.length===8)
+  for(const p of [...spots,...pic.P])for(const z of p)assert(Math.abs(Math.abs(z)-d*unit)>(beat?2.5:5)*unit,'lane '+id+' '+now)
+ }
+}
+// Nobody is moved faster than a sprint anywhere in either set.
+for(const [id,from,to] of [['arrow',84.3,99],['agun',160.8,176]])for(const k of [0,1,2])for(const v of [0,1]){
+ let last=fightScripts[id].at(from,k,v).P
+ for(let now=from+.05;now<to;now+=.05){
+  const P=fightScripts[id].at(now,k,v).P
+  for(const i of all)assert(spanOf(P[i],last[i])/unit/.05<8,'speed '+id+' '+now)
+  last=P
+ }
 }
 // The bar goes before the carriers' own towers two rounds later. The beetle's
 // carriers in P5 take the same penalty, over before the solar ray.
