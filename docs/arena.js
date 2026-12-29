@@ -588,14 +588,9 @@ function tvLayers(pic,P,mini){
      rect(-x+2,-y+1.5,width-4,h-3,'#43ceff',.12+.32*intensity,.3)
    bank+=g(O,g([0,-r],panel),a*(large?31:main?34:35))
   }
-  const length=tight?72:large?85:main?62:53,bottom=r+h/2+2
-  const chevron=`<path d="M-9 -${length-10} L0 -${length} L9 -${length-10}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`+
-    `<path d="M0 -${bottom} V-${length-2}" fill="none"/>`
-  const arrow=`<g stroke="#071728" stroke-width="7.6">${chevron}</g><g stroke="${edge}" stroke-width="4">${chevron}</g>`
-  // Keep the queue readable before players have moved out. Full arrows appear on departure.
-  const indicator=id==='tv'&&!pic.step&&main?'':arrow
+  // The bank alone shows where the monitor aims. No arrow on top of it.
   const token=`<title>${main?'王電視':roles[owner]+' '+(status===3452?'右':'左')+'側小電視，面向'+tvDirection(looking)}，照${tvDirection(heading)}</title>`
-  panels+=`<g data-monitor="${owner}" data-status="${status}" data-aim="${heading}" data-face="${looking}" opacity="${muted ? .43 : 1}">${token}${g(src,bank+indicator,heading)}</g>`
+  panels+=`<g data-monitor="${owner}" data-status="${status}" data-aim="${heading}" data-face="${looking}" opacity="${muted ? .43 : 1}">${token}${g(src,bank,heading)}</g>`
   if(!main){
    // The rank sits at twelve o'clock. Keep the facing cue visible beyond it.
    if(id==='tv'&&pic.step===0)continue

@@ -278,7 +278,7 @@ function tvPanel(id){
  }).join('')
  return `<div class="tvControl"><div class="tvTitle"><b>定位後的照向</b><button data-tvsnap>看判定</button><button data-isolate="-1" aria-pressed="${tvFocus<0}">全部</button></div>
  <div class="tvHead"><span>${omega?'來源':'小電視'}</span><div><span>角色</span><span>面向</span><span>照向</span><span>命中兩人</span></div></div>${body}
- <p class="why">${omega?'':`<strong>白箭頭</strong>指角色正面，`}<strong class="aqua">藍箭頭</strong>指照射方向。${manual}</p>
+ <p class="why">${omega?'':`<strong>白箭頭</strong>指角色正面，`}<strong class="aqua">藍色電視</strong>朝照射方向。${manual}</p>
  ${!omega?'<p class="tvTip why">點表中角色查看單面範圍。</p>'+tvPicker(delta):' '}</div>`
 }
 function adjustTV(button){
@@ -1265,7 +1265,7 @@ function openModal(type,id,phase=item.p){
  <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程序圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
  <h3>戰術圖例</h3><p>Ω 為王的中心。A 北、B 東、C 南、D 西，數字 1～4 從東北順時針起算。地標使用 Tuufless 座標，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。實戰請依出現位置整體旋轉站位，地標留在原位。</p>
- <p>預設以 1.5× 自動播放。點倍率後拖曳滑桿，1× 為實戰速度。時間軸採用遊戲內的秒數。</p><p>多重金環是塔，紫色連線是需要引開的攻擊。色帶代表作用範圍。電視的金色數字代表小電視順位，白色數字代表無標順位。白箭頭指角色正面，藍箭頭指照射方向。點藍色面板可查看這一面會照到哪兩人。P5 世界結算後的火焰圖示顯示潛能量層數。</p>
+ <p>預設以 1.5× 自動播放。點倍率後拖曳滑桿，1× 為實戰速度。時間軸採用遊戲內的秒數。</p><p>多重金環是塔，紫色連線是需要引開的攻擊。色帶代表作用範圍。電視的金色數字代表小電視順位，白色數字代表無標順位。白箭頭指角色正面，藍色電視朝照射方向。點藍色面板可查看這一面會照到哪兩人。P5 世界結算後的火焰圖示顯示潛能量層數。</p>
  <div class="strandLegend"><span>${strandPreview('local',68)}紅綠線・靠近斷線</span><span>${strandPreview('remote',68)}藍線・拉開斷線</span></div><p>先確認線已實體化，再按機制指定的順序與時機斷線。</p>
  <h3>標點與麻將</h3><p>頭標在職位正上方，麻將和其他狀態貼在職位右上角。攻擊、鎖鏈、禁止由隊伍分配，詳見動畫旁的本例分工。Tuufless 原圖的 △ 是近世界、＋ 是遠世界，動畫以狀態顯示。點分工表或圖中角色可追蹤該玩家，再點一次回到全隊。</p>${[['攻擊','a',6],['鎖鏈','b',3],['禁止','s',2]].map(([name,p,n])=>'<div class="rankOrder"><b>'+name+'</b>'+seq(n).map(i=>rankIcon(signFile(p+(i+1)),signName(p+(i+1)))).join('')+'</div>').join('')}<div class="rankOrder"><b>麻將</b>${numbers.map(statusImage).join('')}</div>
  <h3>隊伍用語</h3><p>散開就是各自離開，分攤則要一起承傷。踩塔是在圈裡等它結算。引導是站到指定位置讓攻擊朝你打。死刑是坦克重擊。</p><p>HTDH 的優先順序為 ${priority}。同組內才需要比較先後，順位靠前的人先取位置。</p>`

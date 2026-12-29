@@ -222,7 +222,7 @@ function build(k){
   k===1?'探測式波動炮　東西固定':'探測式波動炮　依王換側',false)
  const two=tvPlan('tv',k,0)[2],who=roles[two.owner],duo=two.targets.map(i=>roles[i]).join('、')
  row('tv',[tvShot(who+' 左側・面'+tvDirection(two.aim+90),170.8,0,1),tvShot(who+' 右側・面'+tvDirection(two.aim-90),170.8,0,2)],[
-  '白箭頭指角色正面，藍箭頭指小電視照向。2 照北，3 照南。',
+  '白箭頭指角色正面，藍色電視朝小電視照向。2 照北，3 照南。',
   '本例只標出 2 號小電視的半場。'+who+' 兩種面向都照到 '+duo+'。'],'小電視　左右轉身',true)
  row('tv',[tvShot('四面電視・王照東',171.54),tvShot('四面電視・王照西',171.54,1)],[
   '每面照兩人，每人只中一次。保持面向到結算，別站進別人的圓。'],'探測式波動炮　結算',true)
