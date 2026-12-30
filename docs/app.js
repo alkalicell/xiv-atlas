@@ -763,7 +763,7 @@ let foldsFor='',shownDifferences=''
 const openFolds=new Set()
 // A mechanic with pictures needs no words, except for a rule that no single
 // picture can show, such as a timing or what changes with the pattern.
-const wordsBeside={dworld:['先斷紅綠線','最後斷線'],stower:['找塔'],sworld:['世界位置']}
+const wordsBeside={dworld:['先斷紅綠線'],stower:['找塔'],sworld:['世界位置']}
 function wordedDifferences(part){
  const {it}=part
  const plain=text=>text.replace(/（.*?）/g,'')
