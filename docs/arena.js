@@ -611,7 +611,7 @@ function stillLayers(pic,f,merged=false){
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
  // Everyone at their monitor spot takes one 7y circle. Show that they stay apart.
- const reach=id==='tv'&&pic.now>=169.66&&pic.now<tvEnd(id)-1e-6&&!(pic.onlyScreen>=0)?'<g clip-path="url(#clip)">'+P.map((p,i)=>circle(p,7*unit,'#84ecff',1.8,'#549bff',.85,'fill-opacity=".15" data-reach="'+i+'"')).join('')+'</g>':''
+ const reach=id==='tv'&&pic.now>=169.66&&pic.now<tvEnd(id)-1e-6&&!(pic.onlyScreen>=0)?'<g clip-path="url(#clip)">'+P.map((p,i)=>circle(p,7*unit,'#84ecff',.8,'#549bff',.85,'fill-opacity=".15" stroke-opacity=".4" data-reach="'+i+'"')).join('')+'</g>':''
  // The lines lower maximum HP. The beetle carries that once for both holders.
  const curse=passing&&id==='olast'&&all.some(i=>hpPenalty(pic,i))?
   g(offset(spinPoint([0,-216],omegaActive().bug),-17.75,-18.5),'<g data-curse="1">'+statusRow([statusTile(3401)])+'</g>'):''
@@ -3216,13 +3216,13 @@ function picture(id,s,k,v,f,still=false){
  if(!s){core='';P=queue}
  else{
   if(fixedTV(k)){
-   const pin=1.2*unit,ring=12.502*unit,axis=Math.sqrt(ring*ring-pin*pin)
+   const pin=1.2*unit,ring=12.502*unit
    on(tv,[[-x*7.1*unit,-16.9*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]])
-   on(other,[[-x*pin,markLine],[ring,0],[19.66*unit,0],[-x*pin,axis],[-x*pin,19.58*unit]])
+   on(other,[[-x*pin,markLine],[ring,0],[19.66*unit,0],[-x*pin,11.3*unit],[-x*pin,19.58*unit]])
   }else if(k===1){
-   const pin=1.2*unit,ring=12.502*unit,axis=Math.sqrt(ring*ring-pin*pin)
+   const pin=1.2*unit
    on(tv,[[-7.1*unit,-16.9*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]].map(mirror))
-   on(other,[[-pin,markLine],[3.4*unit,0],[15.4*unit,0],[-pin,axis],[-pin,19.58*unit]].map(mirror))
+   on(other,[[-pin,markLine],[3.4*unit,0],[15.4*unit,0],[-pin,11.3*unit],[-pin,19.58*unit]].map(mirror))
   }else if(k===0){
    // Both Astoh priority lists use the same eight monitor positions.
    const yards=([a,b])=>mirror([a*unit,b*unit])
