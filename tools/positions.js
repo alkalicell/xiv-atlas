@@ -320,10 +320,16 @@
      assert(spanOf(P[free[1]],O)<(k===2?2:5)*unit)
      if(k===0){
       const [one,two,three]=tvProfile(k,v).marked
-      assert(P[free[4]][1]>18*unit)
-      assert(spanOf(P[one],P[two])>9.9*unit)
-      for(const i of [two,three])assert(spanOf(P[i],O)>17*unit&&spanOf(P[i],O)<19*unit)
+      assert(P[free[4]][1]>18*unit&&P[free[0]][1]<-18*unit)
+      // 1 is level with the waymark and inside it. 2 and 3 still reach the boss.
+      assert(Math.abs(P[one][1]+9.192*unit)<.5*unit&&Math.abs(P[one][0])<8*unit)
+      for(const i of [two,three])assert(spanOf(P[i],O)<=14.6*unit)
      }
+    }
+    if(id==='tv'){
+     // Eight circles of 7y, one on each player, must not reach anyone else.
+     for(const i of all)for(const j of all)if(i<j)assert(spanOf(P[i],P[j])>(k===0?8:7)*unit,[k,v,tvMirror,roles[i],roles[j],spanOf(P[i],P[j])/unit].join(' '))
+     if(k===1)assert(Math.abs(P[tvProfile(k,v).free[0]][1]+9.192*unit)<1e-6)
     }
    }
   }

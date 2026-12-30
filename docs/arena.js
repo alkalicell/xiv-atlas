@@ -3206,25 +3206,27 @@ function picture(id,s,k,v,f,still=false){
  case 'tv':{
  const {order:ix,marked:tv,free:other,sign:x}=tvProfile(k,v)
  const mirror=p=>[p[0]*x,p[1]]
+ // Moogle's first free player stands level with the waymarks 4 and 1.
+ const markLine=-9.192*unit
  const queue=[]
  ix.forEach((i,n)=>queue[i]=[monitorLine(k),n*42-147])
  if(!s){core='';P=queue}
  else{
   if(fixedTV(k)){
    const pin=1.2*unit,ring=12.502*unit,axis=Math.sqrt(ring*ring-pin*pin)
-   on(tv,[[-x*5.85*unit,-18.3*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]])
-   on(other,[[-x*pin,-axis],[ring,0],[19.66*unit,0],[-x*pin,axis],[-x*pin,19.58*unit]])
+   on(tv,[[-x*7.1*unit,-16.9*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]])
+   on(other,[[-x*pin,markLine],[ring,0],[19.66*unit,0],[-x*pin,axis],[-x*pin,19.58*unit]])
   }else if(k===1){
    const pin=1.2*unit,ring=12.502*unit,axis=Math.sqrt(ring*ring-pin*pin)
-   on(tv,[[-5.85*unit,-18.3*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]].map(mirror))
-   on(other,[[-pin,-axis],[3.4*unit,0],[15.4*unit,0],[-pin,axis],[-pin,19.58*unit]].map(mirror))
+   on(tv,[[-7.1*unit,-16.9*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]].map(mirror))
+   on(other,[[-pin,markLine],[3.4*unit,0],[15.4*unit,0],[-pin,axis],[-pin,19.58*unit]].map(mirror))
   }else if(k===0){
    // Both Astoh priority lists use the same eight monitor positions.
    const yards=([a,b])=>mirror([a*unit,b*unit])
-   // Monitor 1 is just north of the waymark. 2 and 3 stay near the edge,
-   // which keeps the 7y circles of 1 and 2 ten yalms apart.
-   on(tv,[[-9.65,-12.2],[-17,-5.4],[-17,5.4]].map(yards))
-   on(other,[[-1.1,-16.6],[4.3,0],[15.8,0],[-1.1,9.9],[-1.1,18.8]].map(yards))
+   // Monitor 1 is straight inside the waymark. 2 and 3 stay in melee range
+   // of the 12y hitbox. All three are over 8.5y apart, clear of the 7y circles.
+   on(tv,[[-6.6,-9.3],[-13.9,-4.4],[-13.9,4.4]].map(yards))
+   on(other,[[-1.1,-19.1],[4.3,0],[15.8,0],[-1.1,9.9],[-1.1,18.8]].map(yards))
   }else{
    // Elemental: #2 just off centre, #3 close to B/D.
    on(tv,[[-85,-138],[-151,-43],[-151,43]].map(mirror))
