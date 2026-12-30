@@ -279,6 +279,11 @@
    }
    assert(Math.abs(from[0]-to[0])<2&&to[1]<from[1]-40)
   }
+  // The old poison of all four hosts goes off with room to spare.
+  {
+   const P=at('hw',fourth.expiry,k)
+   for(const i of hwPairs(3).slice(0,2).flat())for(const j of all)if(i!==j)assert(spanOf(P[i],P[j])>8*unit,'poison '+roles[i]+' '+roles[j])
+  }
   const turn=at('hw',fourth.leave,k)
   for(const i of far)assert(spanOf(O,turn[i])<7*unit)
   for(let t=fourth.tower;t<137;t+=1/60){

@@ -2093,6 +2093,8 @@ function hwPaths(k){
     // on the inside, maintaining the tether until the vulnerability clears.
     // Red-green follows them straight up, clear of the old hosts' explosion.
     key(local,T+2.12,167.5,7.2,'直')
+    // The stack hosts back away, so that their old poison goes off well clear.
+    key(share,T+2.12,152,15.5,'直')
     key(far,leave,163.9,4.57,'直')
     key(far,T+4.4,111,9.5,'直')
     for(const id of [a,b,c,d]){
