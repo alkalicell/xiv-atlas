@@ -42,17 +42,23 @@ for(const it of data){
   assert(new Set(frames).size>1,title)
  }
 }
-// The arms and the first split point each player at the spot they take from the
-// line-up. The monitor and Sigma queues show their order alone.
+// The arms point each player at the spot they take from the line-up. The other
+// queues show their order alone. Who changes groups in P2 only wears a 換 tag,
+// and nobody does in Moogle's row.
 for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['party',32.7,0],['tv',162.8,0],['tv',162.8,1],['sigma',130.55,0]]){
- const arrows=[...positionDiagram(id,at,k,v).matchAll(/data-spot="([^"]+)"/g)].map(m=>m[1].split(',').map(Number))
- const late=id==='arms'?18:36,from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(late,k,v).P
- if(id==='tv'||id==='sigma'||id==='arms'&&k===1){assert.equal(arrows.length,0);continue}
- const movers=all.filter(i=>id==='party'?from[i][0]*to[i][0]<0:spanOf(from[i],to[i])>=31)
- if(id==='arms')for(const [a,b] of [[4,0],[7,6]])assert(spanOf(to[a],to[b])<34&&spanOf(to[a],to[b])*1.8<spanOf(to[4],to[6]),'pairs stand together')
- if(id==='arms')assert.deepEqual([...positionDiagram(id,at,k,v).matchAll(/data-arm-spot="(\w+)"/g)].map(m=>m[1]),['purple1','purple2','purple3','purple4','white1','white2'])
+ const still=positionDiagram(id,at,k,v)
+ const arrows=[...still.matchAll(/data-spot="([^"]+)"/g)].map(m=>m[1].split(',').map(Number))
+ if(id==='party'){
+  assert.deepEqual([...still.matchAll(/data-exchange="(\w+)"><title>\w+ 換到(.)組/g)].map(m=>m[1]+m[2]).sort(),k===1?[]:['D2左','MT右'])
+  assert(!still.includes('data-target-ring'),'no bosses on the line-up')
+ }
+ if(id!=='arms'||k===1){assert.equal(arrows.length,0);continue}
+ const from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(18,k,v).P
+ const movers=all.filter(i=>spanOf(from[i],to[i])>=31)
+ for(const [a,b] of [[4,0],[7,6]])assert(spanOf(to[a],to[b])<34&&spanOf(to[a],to[b])*1.8<spanOf(to[4],to[6]),'pairs stand together')
+ assert.deepEqual([...still.matchAll(/data-arm-spot="(\w+)"/g)].map(m=>m[1]),['purple1','purple2','purple3','purple4','white1','white2'])
  assert(movers.length>=2&&arrows.length>=movers.length,id+' arrows '+k)
- for(const i of movers)assert(arrows.some(q=>spanOf(q,to[i])<(id==='party'?48:32)),id+' arrow '+k+' '+roles[i])
+ for(const i of movers)assert(arrows.some(q=>spanOf(q,to[i])<32),id+' arrow '+k+' '+roles[i])
 }
 // Stills are about positions: no hits, and no debuffs on the opening spread.
 for(const it of data)for(const [title,at,v] of positionShots(it.id))for(const k of [0,1,2]){

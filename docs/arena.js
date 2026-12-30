@@ -122,10 +122,14 @@ function bluePattern(now){
 }
 // Whoever changes sides for a stack, from the call until they join their new
 // team. P2's knockback and both P4 waves share one mark.
-function teamChange(pic){
+function teamChange(pic,still=false){
  const {mechanic:id,now}=pic
  let plan
- if(id==='knock'){
+ if(still&&id==='party'){
+  // The picture of the line-up. Moogle's row has nobody to move.
+  const {movers,left}=partyPlan(pic.k,true)
+  plan={from:32.6,to:33.55,swap:movers,left}
+ }else if(id==='knock'){
   const {swap,post}=partyPlan(pic.k,!!pic.v)
   plan={from:48.7,to:55.58,swap,left:post[0]}
  }else if(id==='blue'||id==='rings'){
@@ -531,23 +535,20 @@ function sigmaTurnLabel(clockwise){
 }
 // The sheet folds each later relay into the cell that assigns it. There the
 // hands or the monitor stay visible under the arrows.
-// Line-ups. The stills of two queues also show where each player goes from
-// it. The other queues show their order alone, without the spots taken later.
+// Line-ups. Only the Phase 3 arms also show where each player goes from it.
+// The other queues show their order alone, without the spots taken later.
 // The pose they leave for, or null when the picture has no arrows.
-function queueGoal({mechanic:id,now,k,v}){
- const at=id==='arms'&&k!==1&&now<10.52?14.2:id==='party'&&now>=32.6&&now<33.55?36:0
- return at?fightScripts[id].at(at,k,v).P:null
-}
+const queueGoal=({mechanic:id,now,k,v})=>id==='arms'&&k!==1&&now<10.52?fightScripts.arms.at(14.2,k,v).P:null
 // No monitor panels cover the monitor queue.
 const queueStill=pic=>pic.mechanic==='tv'&&pic.now>=162.7&&pic.now<163.5
 // Slim arrows in the role's colour.
 const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
 const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
 // It bends only as far as it must to pass the other plates.
-function goPath(p,q,blocks,bends,lean=.5){
+function goPath(p,q,blocks,bends){
  const span=spanOf(p,q),side=[(q[1]-p[1])/span,(p[0]-q[0])/span]
  const curve=bend=>{
-  const mid=offset(between(p,q,lean),side[0]*bend*2,side[1]*bend*2)
+  const mid=offset(between(p,q,.5),side[0]*bend*2,side[1]*bend*2)
   return seq(81).map(n=>between(between(p,mid,n/80),between(mid,q,n/80),n/80))
  }
  return bends.map(curve).map(path=>[path.filter(a=>blocks.some(([o,m])=>nearBox(a,o,m))).length,path]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
@@ -565,15 +566,12 @@ function armSpots(goal){
 function queueArrows(pic){
  const goal=queueGoal(pic)
  if(!goal)return ''
- // Splitting into two groups only sends those who change sides anywhere.
- const swap=pic.mechanic==='party',row=swap&&pic.k===1
- const circles=swap?[]:armSpots(goal)
- const ribbons=all.filter(i=>!swap||pic.P[i][0]*goal[i][0]<0).map(i=>{
-  // In Moogle's single row they enter the other group between two of its plates.
-  const p=pic.P[i],q=row?[Math.sign(goal[i][0])*40,0]:goal[i],ring=circles.find(o=>o.ids.includes(i))
-  const clear=a=>ring?spanOf(a,ring.at)>ring.r+4:!nearBox(a,q,row&&p[0]<q[0]?37:21)
+ const circles=armSpots(goal)
+ const ribbons=all.map(i=>{
+  const p=pic.P[i],q=goal[i],ring=circles.find(o=>o.ids.includes(i))
+  const clear=a=>spanOf(a,ring.at)>ring.r+4
   const blocks=all.filter(n=>n!==i).map(n=>[pic.P[n],20])
-  const path=goPath(p,q,blocks,swap?[row?54:24]:[0,10,-10,18,-18,26,-26,34,-34],row?.82:.5)
+  const path=goPath(p,q,blocks,[0,10,-10,18,-18,26,-26,34,-34])
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
    relayRibbon(path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1),goTints[i],true)+'</g>'
  })
@@ -585,7 +583,9 @@ function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
  const relay=landed||merged&&!!relayStep[id]
- const art=turnedArt(landed?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
+ // The shape line-up leaves out both bosses.
+ const bare=landed||id==='party'&&pic.step===0
+ const art=turnedArt(bare?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
  const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaTurnLabel(v):''
  const chains=relay?relayChains(P,id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)):[]
  // Show who had held the beetle's lines, already spent by this moment.
@@ -1216,7 +1216,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    }
   }
  }
- const {ids:exchange,left:changeLeft}=teamChange(pic)
+ const {ids:exchange,left:changeLeft}=teamChange(pic,mini)
  const activeCues=tellWindow(pic.mechanic,pic.now,pic.k,pic.v)
  let labels=''
  const priority=i=>(deltaMarks?.[i].length||0)+(victims.includes(i)?16:0)+(id==='pull'&&i===openingTarget?8:0)+(i===follow?4:0)+(!mini&&missileLeft(pic,i)?2:0)+(exchange.includes(i)?2:0)+(activeCues?.ids.includes(i)?1:0)
@@ -1234,9 +1234,11 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   if(!mini&&sprintOn(pic,i))labels+=g(positions[i],sprintMark())
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
  })
+ // Beside the line-up the tag has room of its own, on the outer side.
  for(const i of exchange){
   const side=changeLeft.includes(i)?-1:1
-  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
+  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],id==='party'?g([-34*side,0],'<g transform="scale(1.3)">'+badge('換',cyan)+'</g>'):
+   headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
  // Stills show where to stand, never a hit landing.
  return result+(mini?'':hitFeedback(pic,positions,mini))+(id==='delta'?deltaFacing(positions,pic.now,pic.k):'')+screens.over+labels+headCues(pic,positions,compact,mini)
@@ -2811,7 +2813,7 @@ function bridgeTargets(prevId,nextId,f,k,v,P){
  return result.rings?result.core+result.rings:''
 }
 
-function picture(id,s,k,v,f,relayStill=false){
+function picture(id,s,k,v,f,still=false){
  const now=timeMap(id,s+f),pulse=(time,width=.55)=>now>=time-1e-6&&now<time+width,elapsed=(start,end)=>ramp(now,start,end)
  const scale=1
  let panto=null
@@ -2971,7 +2973,7 @@ function picture(id,s,k,v,f,relayStill=false){
    }
   }else pairLines()
   if(s===0&&k!==1)core=boss([-23,0],'M')+boss([23,0],'F')
-  if(s<2)movers.forEach(i=>fx+=circle(P[i],21,gold,2.5))
+  if(s<2&&!still)movers.forEach(i=>fx+=circle(P[i],21,gold,2.5))
   if(s===1)front+=tag([-87,-141],'左組')+tag([87,-141],'右組')
   if(s===2){fx+=view.fx;core=view.labels}
   // Priority columns and the eye spread have distinct positions. All eight
@@ -3393,7 +3395,7 @@ function picture(id,s,k,v,f,relayStill=false){
  }
  if(s===3){
  const n=k===0?[2,3]:near
- if(f<.84){if(!relayStill)fx+=worldPaths(P,0,1,f)}
+ if(f<.84){if(!still)fx+=worldPaths(P,0,1,f)}
  else {mark([0,1,...n,...far],'1',gold);mark(k===0?near:[2,3],'0')}
  }
  }
@@ -3490,7 +3492,7 @@ function picture(id,s,k,v,f,relayStill=false){
   if(last&&s===0)mark([0,1].filter(i=>bonds.some(b=>b[1]===actual[i+2])),'3',gold)
   mark([4,5],['近','遠'],gold)
   if(s===(sigma?2:1)){
-   if(!relayStill)fx+=worldPaths(P,4,5,f)
+   if(!still)fx+=worldPaths(P,4,5,f)
   }
  }else mark(all,last?'3':sigma?actual.map(i=>[4,5,...(k===0?[2,3]:[6,7])].includes(i)?'2':'1'):actual.map(i=>(k===0?[2,3]:[6,7]).includes(i)?'3':'2'),gold)
  if(last&&s===2){
@@ -3733,7 +3735,7 @@ function picture(id,s,k,v,f,relayStill=false){
   const ids=[0,1,3].filter(i=>i!==tvBlue)
   groups.push([ids,ids.length+'人',cyan])
  }
- const target=arenaTargets(id,now,k,v,P,core,s)
+ const target=still&&id==='party'?{core:'',rings:''}:arenaTargets(id,now,k,v,P,core,s)
  core=target.core
  // The two Limitless helpers cast together while the real F channels.
  if(id==='limit'&&now>=113.8&&now<118.8)for(const side of [-1,1])core+=boss(memoryClone(side),side<0?'M':'F',gold)
