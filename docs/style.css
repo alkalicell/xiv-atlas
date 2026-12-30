@@ -44,7 +44,8 @@ h1{font-size:1.48rem;font-weight:750;letter-spacing:.09em}
 #stage{isolation:isolate;position:relative;flex:auto;min-height:clamp(425px,34vw,552px);background:#0b1321;overflow:hidden}
 #drawing{position:absolute;inset:1.5% 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 #field{height:100%;width:100%;overflow:visible;max-height:620px}
-svg:has([data-eye]){overflow:visible}
+svg:has([data-eye],[data-curse]){overflow:visible}
+.formation svg:has([data-curse]){margin-top:4%}
 /* Enlarged, the labels of Delta need to stay clear of the eye above the map. */
 #stage[data-group="delta"],#stage[data-group="dworld"]{--eye:30px}
 .stageTitle{position:absolute;top:20px;left:23px;pointer-events:none;max-width:30%;z-index:2;text-shadow:0 2px 5px #060e1f}

@@ -2,6 +2,7 @@
 :root{background:#080f1b;color:#eef4fd;color-scheme:dark;font:16px/1.6 Inter,Arial,"PingFang TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
 body,h1,h2,h3,p{margin:0}
 svg:has([data-eye]){overflow:visible;margin-top:3%}
+svg:has([data-curse]){overflow:visible;margin-top:4%}
 .wrap{max-width:970px;margin:auto;padding:0 24px}
 a,button{font:inherit;color:var(--ac);text-decoration:none;touch-action:manipulation}
 button{border:1px solid #354561;border-radius:7px;background:transparent;padding:8px 13px;margin:15px 20px 0 0;cursor:pointer}

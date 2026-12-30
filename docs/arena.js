@@ -30,10 +30,10 @@ const statusRank=({id,empty})=>empty||id===3444||id===3446?0:numbers.includes(id
 function statusRow(icons,halfWidth=16.5){
  if(!icons.length)return ''
  icons=[...icons].sort((a,b)=>statusRank(a)-statusRank(b))
- return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left,faint},j)=>{
+ return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
   if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
   const width=statusWidth,height=width*4/3,dx=j*width
-  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+(faint?' opacity=".5"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
+  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
    (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
  }).join('')+'</g>'
 }
@@ -598,7 +598,10 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
- return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},P,true,true)
+ // The lines lower maximum HP. The beetle carries that once for both holders.
+ const curse=passing&&id==='olast'&&all.some(i=>hpPenalty(pic,i))?
+  g(offset(spinPoint([0,-216],omegaActive().bug),-17.75,-18.5),'<g data-curse="1">'+statusRow([statusTile(3401)])+'</g>'):''
+ return (relay?relayBlasts(chains,P):'')+spent+art+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},P,true,true)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -778,11 +781,10 @@ function playerMarks(pic,i,rank,extra=[],swapping=false){
  }
  if((id==='delta'||id==='dworld'&&pic.step<2)&&i<2)icons.push(statusTile(3442+i))
  if(id==='hw')icons.push(...hwRot(pic,i),...hwExtra(pic))
- const penalty=hpPenalty(pic,i)
+ const penalty=!pic.passing&&hpPenalty(pic,i)
  if(penalty?.left){
   const left=Math.ceil(penalty.left-1e-6)
-  // Behind the relay it is only a reminder of who took the beetle's lines.
-  icons.push(pic.passing?{...statusTile(3401),faint:true}:{...statusTile(3401),left,label:effectInfo[3401][1]+'　剩 '+left+' 秒'})
+  icons.push({...statusTile(3401),left,label:effectInfo[3401][1]+'　剩 '+left+' 秒'})
  }
  icons.push(...extra)
  if(rank){

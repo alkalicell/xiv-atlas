@@ -105,14 +105,15 @@ assert.equal(positionShots('dworld').length,1)
 assert.equal(positionShots('hw').length,1)
 assert.equal(positionShots('sworld').filter(([name])=>name.includes('引手')).length,1)
 // The fourth relay goes by the stacks held before it. The two with three take
-// the beetle's lines, and their lowered maximum HP is only a faint reminder.
+// the beetle's lines, and the beetle alone carries the lowered maximum HP.
 for(const k of [0,1,2])for(const merged of [false,true]){
  const still=positionDiagram('olast',265.48,k,0,merged)
  const held=[...still.matchAll(/data-mark-for="(\d)"(?:(?!data-mark-for).)*?data-effect-id="3444" data-stacks="(\d)"/g)].map(m=>[+m[1],+m[2]])
  assert.equal(held.length,8)
  assert.deepEqual(held.filter(([,n])=>n===3).map(([i])=>i).sort(),worldOrder('olast',k).slice(0,2).sort())
  assert.equal(held.filter(([,n])=>n===2).length,6)
- assert.equal(still.split('data-effect-id="3401" data-stacks="1" opacity=".5"').length-1,2)
+ assert.equal(still.split('data-effect-id="3401"').length-1,1)
+ assert(/data-curse="1"><g data-status-row="1"[^>]*><g data-effect-id="3401" data-stacks="1"><title>/.test(still),'beetle '+k)
  assert(!still.includes('data-left='))
 }
 for(const k of [0,1,2]){
