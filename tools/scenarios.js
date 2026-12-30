@@ -540,6 +540,24 @@ for(const [id,from,hit,end] of [['arrow',96,99.3,110.3],['dive',210,212.4,223.3]
  const at=t=>{const pic=fightScripts[id].at(t,k,v);return tankIcons(pic,autoIcons(pic,pic.P))},still=at(from)
  for(let t=from;t<end;t+=.1)for(const i of t<hit+.5?[0,1]:[0])assert(spanOf(at(t)[i],still[i])<.01,id+' '+roles[i]+' '+t.toFixed(1))
 }
+// The third World opens with one straight walk each, never back or sideways.
+for(const k of [0,1,2])for(const code of [omegaKit.base,'2030100','3002010']){
+ omegaCode=code
+ const drawn=(id,t)=>{const pic=fightScripts[id].at(t,k);return autoIcons(pic,pic.P)}
+ const first=drawn('oworld',233.14),last=drawn('oworld',239.2)
+ drawn('omega',233.14).forEach((p,i)=>assert(spanOf(p,first[i])<.01,'jump '+roles[i]))
+ let prev=first
+ for(let t=233.16;t<239.2;t+=1/30){
+  const now=drawn('oworld',t)
+  for(const i of all){
+   assert(spanOf(now[i],last[i])<=spanOf(prev[i],last[i])+.01,'back '+roles[i]+' '+t.toFixed(2))
+   assert(spanOf(first[i],now[i])+spanOf(now[i],last[i])<spanOf(first[i],last[i])+.1,'sideways '+roles[i]+' '+t.toFixed(2))
+   assert(spanOf(now[i],prev[i])<3,'fast '+roles[i]+' '+t.toFixed(2))
+  }
+  prev=now
+ }
+}
+omegaCode=omegaKit.base
 for(const [id,first] of [['arrow',84.2],['agun',160.7]])for(const k of [0,1,2])for(const v of [0,1])for(const n of [0,1]){
  const lanes=(n?!v:v)?[15,7.5,2.5,2.5,7.5,12.5,17.5]:[0,7.5,12.5,17.5]
  for(const [beat,d] of lanes.entries())for(const late of [0,.1,.2,.29])for(const mini of [false,true]){

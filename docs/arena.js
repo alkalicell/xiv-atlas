@@ -856,7 +856,6 @@ function pullIcons(pic,P){
 }
 // Apply spacing to tokens only. Boss facing, intercepts and distances use pic.P.
 // Keep the same arrangement between consecutive hits, including Ω's run.
-const partyOffsets=[[0,-24],[0,0],[-27,-24],[27,-24],[-27,0],[27,0],[-14,24],[14,24]]
 // Pairwise clearance for moving tokens that are *almost* stacked.
 // Never mutate the underlying world coordinates or spread AoE centres.
 function clearTokens(points){
@@ -898,14 +897,13 @@ function autoIcons(pic,P){
  // P2's M and F only swing at their tanks, who stand apart from the stacks.
  if(id==='fire'||id==='limit')return P
  if(id==='oworld'){
-  const progress=1-ramp(now,233.14,237.4)
-  // The tank starts from beside the seven, where the weapons left him.
-  const tank=solarRound('sworld').second,turn=ramp(now,233.14,234.2)
-  const layout=P.map(([x,y],i)=>{
-   const [dx,dy]=i===tank&&turn<1?between(omegaTank(233.14),partyOffsets[i],turn):partyOffsets[i]
-   return [x+dx*progress,y+dy*progress]
-  })
-  return id==='oworld'&&now<237.4?clearTokens(layout):layout
+  if(now>=239)return P
+  // Everyone fans out of the one stack along their own line. The tank starts
+  // from beside the seven, where the weapons left him, and that offset runs
+  // out over his own walk.
+  const tank=solarRound('sworld').second,from=omegaPosition(233.14),to=fightScripts.oworld.at(239,pic.k,pic.v).P[tank]
+  const aside=omegaTank(233.14),left=Math.min(1,spanOf(P[tank],to)/spanOf(from,to))
+  return P.map((p,i)=>i===tank?offset(p,...aside.map(n=>n*left)):p)
  }
  if(!times.some(at=>now>=at-2.3&&now<at+2.8))return P
  const copy=P.slice()
@@ -1107,8 +1105,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  if(pic.mechanic==='olast'&&pic.now>=exitClock.cut+.39)return ''
  // One shared badge is accurate only while everyone under it has the same effects.
  let bunch=pic.groups||[]
- if(id==='pull'||id==='omega'||id==='ray'&&pic.now>=27.5){
-  const owner=id==='pull'?openingTarget:solarRound(id==='omega'?'sworld':id).second
+ if(id==='pull'||id==='omega'||id==='oworld'&&pic.now<233.2||id==='ray'&&pic.now>=27.5){
+  const owner=id==='pull'?openingTarget:solarRound(id==='ray'?id:'sworld').second
   bunch=[[all.filter(i=>i!==owner),'7人',cyan]]
  }
  if(early&&(id!=='sigma'||pic.now>sigmaOpen))bunch=[]
