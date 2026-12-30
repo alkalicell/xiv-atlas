@@ -10,7 +10,7 @@
  const write=(box,key,value)=>{try{value?box.setItem(key,JSON.stringify(value)):box.removeItem(key)}catch{}}
  const make=(tag,props={},...children)=>{const el=Object.assign(document.createElement(tag),props);el.append(...children);return el}
  document.head.append(make('style',{textContent:`
-#textEditOn{border:1px solid #3d5c78;border-radius:9px;background:#13233a;color:#d9ecff;font:inherit;font-size:.86rem;padding:7px 12px;cursor:pointer;white-space:nowrap}
+#textEditOn{margin:0;border:1px solid #3d5c78;border-radius:9px;background:#13233a;color:#d9ecff;font:inherit;font-size:.86rem;padding:7px 12px;cursor:pointer;white-space:nowrap}
 #textEditOn[hidden],#textBar [hidden]{display:none}
 #textEditOn:hover{border-color:#5ce8ff}
 #textBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 20px);padding:10px 14px;border:1px solid #5ce8ff;border-radius:14px;background:#0b1829;color:#e8f3ff;box-shadow:0 8px 30px #000a;font-size:14px;line-height:1.5}
