@@ -1437,6 +1437,13 @@ body>header h1{transform-origin:left center}
  }
 }
 /* Versions within one guide, joined to the guide buttons above them. */
+#patternNote:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;margin-top:9px;padding-left:10px;border-left:2px solid #2f6d82;color:#a9bfd6;font-size:.88rem;line-height:1.5}
+#patternNote>:is(b,span){grid-column:1}
+#patternNote>b{color:#dce9f7}
+#patternNote i{margin-right:.8em;font-style:normal}
+#patternNote .mine{color:var(--cyan)}
+#patternNote button{grid-area:1/2/span 3;min-height:36px;padding:4px 12px;border:1px solid #315569;border-radius:7px;background:#152e40;color:#94e6f3;font-size:.86rem}
+#patternNote button:hover{border-color:#6be5ef}
 #guideStyle:not([hidden]){display:flex;align-items:center;gap:10px;margin-top:8px;padding-left:10px;border-left:2px solid #2f6d82}
 #guideStyle>span{color:#a9bfd6;font-size:.86rem;line-height:1.35}
 #guideStyle>div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;flex:1;min-width:0}

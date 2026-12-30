@@ -266,7 +266,7 @@ function stepNote(i){
  if(item.id==='limit'&&!i)return text+'由 '+roles[maleTank()]+' 負責 M。'
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
- if(item.id==='panto'&&!i)return text+' 斜向時，兩組各站在安區中央。'
+ if(item.id==='panto'&&!i)return text+' '
  if(item.id==='tv'&&crossTV(method)&&i<3)return [
   '坦補站北與東，輸出站西與南，坦克近戰在內圈。各看自己這組四人，把全隊調整成橫軸兩台、直軸一台。搭檔是 MT 和 ST、H1 和 H2、D1 和 D2、D3 和 D4，每組最多換一對。只有一台且在直軸，和搭檔換到橫軸。兩台在同一軸，由 MT 和 ST 或 D1 和 D2 換。三台而直軸有兩台，由無點名和搭檔換。',
   '直軸四人往王照的反方向偏，小電視那位走得比其他三人更外側。橫軸無點名不動，小電視往自己要照的方向走一步。',
@@ -662,13 +662,14 @@ function markBrief(step){
   else row.removeAttribute('aria-current')
  }
 }
-// One tab per distinct party assignment in the active pattern.
+// One tab per guide that differs anywhere in the mechanic. A difference stays in
+// sight in the patterns and steps where the guides agree.
 // Keep the source preference for the next mechanic and for recording links.
 function methodGroups(){
  const id=item.id
- if(rayAtStep(id,step)||item.rows.every(r=>r.length===2)||id==='panto'&&variant!==1)return [[0,1,2]]
  if(id==='panto')return [[0],[1,2]]
- if(['arms','meteor'].includes(id)||['party','knock'].includes(id)&&!psDistance()||id==='limit'&&variant)return [[0,2],[1]]
+ if(['arms','meteor'].includes(id))return [[0,2],[1]]
+ if(id!=='hw'&&item.rows.every(r=>r.length===2))return [[0,1,2]]
  return [[0],[1],[2]]
 }
 const methodName=ids=>ids.length===3?'三套共通':ids.map(i=>guides[i]).join(' · ')
@@ -680,6 +681,14 @@ function renderMethods(){
   const selected=ids.includes(method),i=selected?method:ids[0]
   return '<button data-g="'+i+'" aria-pressed="'+selected+'">'+methodName(ids)+'</button>'
  }).join('')
+ // A difference that only one pattern brings out is spelled out in every pattern.
+ const only=patternDifferences[section().id],note=$('#patternNote')
+ note.hidden=!only
+ if(only){
+  const {when,ways,shot}=only,[,at,v]=positionShots(section().id)[shot]
+  note.innerHTML='<b>'+when+'</b>'+ways.map(([ids,text])=>'<span'+(ids.includes(method)?' class="mine"':'')+'><i>'+methodName(ids)+'</i>'+text+'</span>').join('')+
+   '<button type="button" data-side="'+method+'" data-frame-id="'+section().id+'" data-second="'+shotTime(at,method)+'" data-pattern="'+v+'">看示範</button>'
+ }
  // Versions of the chosen guide. They are agreed on beforehand, so they stay
  // out of the panel for patterns the fight picks at random.
  const style=item.id==='tv'&&[
@@ -725,8 +734,8 @@ function sigmaChoices(){
 function sprintNotes(){
  const who=run=>all.filter(i=>pantoRunner[i]===run).map(i=>roles[i]).join('、')
  return '<h3 class="how">'+icon('zap')+'疾跑走位</h3>'+
- '<p><b>疾跑組</b>（動畫示範 '+who('early')+'）　離隊前開疾跑，移動速度變成 1.3 倍。飛彈剩約 2 秒時，在王腳下靠自己隊伍的這一側放黃圈，離中心稍遠，圈才不會露到對面。接著跑到前方放飛彈，約 2 秒後在人群外側放下一圈，再回人群。外側那一圈放在目標圈外 3 公尺內，近戰全程都打得到王。4 號放完飛彈後沒有別的事，直接回場中。</p>'+
- '<p><b>詠唱疾跑組</b>（動畫示範 '+who('late')+'）　先留在人群裡詠唱，跟著放黃圈。飛彈剩約 2.4 秒、腳下的黃圈一出現就開疾跑，直線往前方的飛彈位衝，把下一個黃圈和飛彈都放在前面。中途不停留。</p>'
+ '<p><b>若近戰想不丟GCD，可考慮使用疾跑。</b>（動畫示範 '+who('early')+'） <br>離隊前先預開疾跑，飛彈剩約 2 秒時，先在王腳下靠自己隊伍一側放黃圈（這是為了避免圈露到對面。）接著跑到前方放飛彈，約 2 秒後在人群外側放下一圈，再回人群。</p>'+
+ '<p><b>詠唱職業同時也可考慮疾跑。</b>（動畫示範 '+who('late')+'）<br>離隊前先預開疾跑，飛彈剩約 2.4 秒、腳下的黃圈一出現後，直線往前方的飛彈位衝，把下一個黃圈和飛彈都放在前面，中途不停留。<br>以上走位屬於進階方法請酌量參考。</p>'
 }
 
 function refresh(){
@@ -1127,7 +1136,6 @@ function stageCaption(){
 const guideSteps=()=>guideParts().flatMap(p=>seq(p.to-p.from).map(n=>[p,p.from+n]))
 function writeSteps(){
  stageHeading()
- if(rayIds.includes(item.id))renderMethods()
  writeTimeline()
  writeExample()
  const marked=$('#copy .signGuide')
