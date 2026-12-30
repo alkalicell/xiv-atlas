@@ -424,20 +424,21 @@ function relayArrow(a,b,[height,gap=23],color){
  // Stop short of the role plates, and of a status icon on the way in.
  return relayRibbon(path.slice(path.findIndex(p=>spanOf(p,a)>=24),path.findLastIndex(p=>spanOf(p,b)>=gap)+1),color)
 }
-function relayRibbon(curve,color,bold=1){
- const tip=curve.at(-1),neck=Math.max(1,curve.findIndex(p=>spanOf(p,tip)<=(bold>1?14:10)))
+// An even one keeps a single width all along and has a dark edge.
+function relayRibbon(curve,color,even=false){
+ const tip=curve.at(-1),neck=Math.max(1,curve.findIndex(p=>spanOf(p,tip)<=(even?12:10)))
  const body=curve.slice(0,neck+1),left=[],right=[]
  body.forEach((p,n)=>{
   const q=body[Math.min(n+1,neck)],o=body[Math.max(n-1,0)],l=spanOf(o,q)||1
-  const w=(.6+.9*n/neck)*bold,nx=(o[1]-q[1])/l*w,ny=(q[0]-o[0])/l*w
+  const w=even?1.55:.6+.9*n/neck,nx=(o[1]-q[1])/l*w,ny=(q[0]-o[0])/l*w
   left.push(offset(p,nx,ny));right.unshift(offset(p,-nx,-ny))
  })
  const base=body.at(-1),l=spanOf(base,tip),ux=(tip[0]-base[0])/l,uy=(tip[1]-base[1])/l
  // Same side first, so shaft and head are one outline with no line between them.
  const wing=n=>offset(base,-uy*n,ux*n)
- const pts=[...left,wing(bold>1?8:4.6),tip,wing(bold>1?-8:-4.6),...right].map(p=>p.map(n=>+n.toFixed(2)))
+ const pts=[...left,wing(even?6.2:4.6),tip,wing(even?-6.2:-4.6),...right].map(p=>p.map(n=>+n.toFixed(2)))
  // A soft hairline is enough to lift it off the floor.
- return '<path d="M'+pts.join(' L')+'Z" stroke-linejoin="round" fill="'+color+'" stroke="#0b1a2a" '+(bold>1?'stroke-width="3.2" stroke-opacity=".85" paint-order="stroke"':'stroke-width=".8" stroke-opacity=".5"')+'/>'
+ return '<path d="M'+pts.join(' L')+'Z" stroke-linejoin="round" fill="'+color+'" stroke="#0b1a2a" '+(even?'stroke-width="2.6" stroke-opacity=".85" paint-order="stroke"':'stroke-width=".8" stroke-opacity=".5"')+'/>'
 }
 const relayStep={dworld:3,sworld:2,oworld:1,olast:1}
 const relayChains=(P,[near,far]=[0,1])=>[['near',near,false,green,'#a5f7d3'],['far',far,true,gold,'#ffe5a3']].map(([key,start,far,color,tint])=>({key,color,tint,ids:worldHops(P,start,far)}))
@@ -537,7 +538,7 @@ function queueGoal({mechanic:id,now,k,v}){
   id==='sigma'&&now>=130&&now<134?142.82:id==='tv'&&now>=162.7&&now<163.5?170.8:0
  return at?fightScripts[id].at(at,k,v).P:null
 }
-// A bolder cut of the relays' ribbon in the role's colour leads to a small
+// An even, slim arrow in the role's colour leads to a small
 // plate on the spot itself. The full plates stay the queue.
 const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
 const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
@@ -582,7 +583,7 @@ function queueArrows(pic){
   const shaft=path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1)
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
    // Plates side by side need no arrow between them.
-   (shaft.length>1&&spanOf(shaft[0],shaft.at(-1))>14?relayRibbon(shaft,goTints[i],2.6):'')+'</g>'
+   (shaft.length>1&&spanOf(shaft[0],shaft.at(-1))>14?relayRibbon(shaft,goTints[i],true):'')+'</g>'
  })
  const plates=swap?[]:circles.length?circles.map(o=>g(o.at,'<g data-arm-spot="'+(o.ids.length>1?'white':'purple')+o.n+'">'+
   circle(O,o.r,'#0a1626',5,'#0a1626')+circle(O,o.r,o.c,2.6,o.c+'40')+txt(O,o.n,'#ffffff',o.r*1.15)+'</g>')):movers.map(i=>g(spots[i],'<g data-go-plate="'+roles[i]+'">'+
