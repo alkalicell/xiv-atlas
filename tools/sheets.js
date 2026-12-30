@@ -14,10 +14,10 @@ function posterEffects(id,frames){
   delta:[[3440,'近線預兆'],[3504,'遠線預兆'],[3529,'近線'],[3530,'遠線'],...worlds],
   dworld:s===4?[stack(1)]:s===1?[[3452,'小電視'],[3529,'近線'],...worlds]:s===2?[[2941,'魔法受傷加重'],[2534,'破滅之印：貳'],[3529,'近線'],...worlds]:frames[0][3]===.02?[[3529,'近線'],...worlds]:[[3529,'近線'],[2941,'魔法受傷加重'],...worlds,stack(1)],
   sigma:[mid,remote,stack(1)],stower:[mid,remote,[3456,'循環程式'],stack(1)],
-  sworld:s===4?[stack(1),stack(2)]:[...worlds,stack(1),stack(2)],
+  sworld:s===4?[stack(1),stack(2)]:[...worlds,stack(1)],
   omega:[[3004,'第一'],[3005,'第二'],...worlds,stack(1),stack(2)],
-  oworld:[[3004,'第一'],...worlds,stack(2),stack(3)],
-  olast:s>=2?[stack(3)]:[[3005,'第二'],...worlds,stack(3),...(s===1?[[3401,'HP衰減']]:[])],
+  oworld:[[3004,'第一'],...worlds,stack(1),stack(2)],
+  olast:s>=2?[stack(3)]:[[3005,'第二'],...worlds,stack(2),stack(3),...(s===1?[[3401,'HP衰減']]:[])],
   memory:frames[1]?.[1]===0?[stack(3)]:[stack(3),[3446,'潛能量的光芒']],arrow:[[3446,'潛能量的光芒']],exa:[[3446,'潛能量的光芒']],agun:[[3446,'潛能量的光芒']],
   dive:shine,meteor:shine,magic:[[3532,'魔數'],...shine]
  })[id]||[]

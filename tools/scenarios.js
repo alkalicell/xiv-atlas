@@ -104,6 +104,17 @@ assert.equal(positionShots('kyrios').length,1)
 assert.equal(positionShots('dworld').length,1)
 assert.equal(positionShots('hw').length,1)
 assert.equal(positionShots('sworld').filter(([name])=>name.includes('引手')).length,1)
+// The fourth relay goes by the stacks held before it. The two with three take
+// the beetle's lines, and their lowered maximum HP is only a faint reminder.
+for(const k of [0,1,2])for(const merged of [false,true]){
+ const still=positionDiagram('olast',265.48,k,0,merged)
+ const held=[...still.matchAll(/data-mark-for="(\d)"(?:(?!data-mark-for).)*?data-effect-id="3444" data-stacks="(\d)"/g)].map(m=>[+m[1],+m[2]])
+ assert.equal(held.length,8)
+ assert.deepEqual(held.filter(([,n])=>n===3).map(([i])=>i).sort(),worldOrder('olast',k).slice(0,2).sort())
+ assert.equal(held.filter(([,n])=>n===2).length,6)
+ assert.equal(still.split('data-effect-id="3401" data-stacks="1" opacity=".5"').length-1,2)
+ assert(!still.includes('data-left='))
+}
 for(const k of [0,1,2]){
  const still=positionDiagram('dworld',89.06,k,0)
  assert(!/data-effect-id="(3444|2941)"/.test(still)&&/data-effect-id="3442"/.test(still)&&/data-effect-id="3443"/.test(still),'only the Worlds '+k)

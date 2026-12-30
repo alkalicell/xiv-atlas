@@ -30,10 +30,10 @@ const statusRank=({id,empty})=>empty||id===3444||id===3446?0:numbers.includes(id
 function statusRow(icons,halfWidth=16.5){
  if(!icons.length)return ''
  icons=[...icons].sort((a,b)=>statusRank(a)-statusRank(b))
- return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
+ return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left,faint},j)=>{
   if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
   const width=statusWidth,height=width*4/3,dx=j*width
-  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
+  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+(faint?' opacity=".5"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
    (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
  }).join('')+'</g>'
 }
@@ -590,9 +590,9 @@ function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
  const relay=landed||merged&&!!relayStep[id]
- // The relay itself needs only the two Worlds. The stacks and the magic
- // vulnerability it hands out say nothing about where to stand.
- const passing=landed||id==='dworld'&&pic.step===3&&f<.84
+ // A relay is assigned by the stacks held before it, none in the first one.
+ // What it hands out itself says nothing about where to stand.
+ const passing=landed||relayStep[id]===pic.step&&f<.84
  // The shape line-up leaves out both bosses.
  const bare=landed||id==='party'&&pic.step===0
  const art=turnedArt(bare?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
@@ -711,9 +711,8 @@ const worldStart={dworld:87,sworld:180.6,oworld:245.4,olast:263.4}
 // turns the three stacks into Brilliant Dynamis 2.27 s after its hit.
 const dynamisTurn=70.07
 function dynamisStacks(pic,i){
- if(pic.passing)return 0
  const chapter=pic.mechanic==='bridge'?pic.next:pic.mechanic,phase=data.find(it=>it.id===chapter)?.p
- const now=pic.mechanic==='bridge'?pic.clock:pic.now
+ const now=pic.mechanic==='bridge'?pic.clock:pic.passing?worldStart[pic.mechanic]-.01:pic.now
  if(phase===6)return now<dynamisTurn?3:0
  if(phase!==5)return 0
  let count=0
@@ -785,7 +784,8 @@ function playerMarks(pic,i,rank,extra=[],swapping=false){
  const penalty=hpPenalty(pic,i)
  if(penalty?.left){
   const left=Math.ceil(penalty.left-1e-6)
-  icons.push({...statusTile(3401),left,label:effectInfo[3401][1]+'　剩 '+left+' 秒'})
+  // Behind the relay it is only a reminder of who took the beetle's lines.
+  icons.push(pic.passing?{...statusTile(3401),faint:true}:{...statusTile(3401),left,label:effectInfo[3401][1]+'　剩 '+left+' 秒'})
  }
  icons.push(...extra)
  if(rank){
