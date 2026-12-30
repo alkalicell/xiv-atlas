@@ -356,38 +356,26 @@ function adjustTV(button){
 const rankIcon=(src,alt,klass='')=>`<img width="27" height="27" class="${klass}" src="${fileAt(src)}" title="${alt}" alt="${alt}">`
 const statusImage=n=>rankIcon(statusSrc(n),effectInfo[n][1],'statusMini')
 function markPanel(){
- const {id}=item,k=method,first=id==='panto'
- if(id==='loop')return ''
+ const {id}=item,k=method
+ if(hasTiles(id))return ''
  const pick=(i,content,note,style='')=>`<button type="button" class="markPick ${style}" data-trace="${i}" aria-pressed="${i===follow}" title="追蹤 ${roles[i]}"><span>${content}<b>${roles[i]}</b></span><small>${note}</small></button>`
  let body='',note='',label='',extra=''
- if(first){
-  label='新麻將號碼'
-  const seats=pantoTeams[0].map((_,j)=>pantoTeams.map(team=>team[j]))
-  body=seats.map(([a,b],j)=>{
-   const n=j+1
-   const job=step===n?'飛彈':step===(j+2)%4+1?'引光束':step?'分攤':''
-   const rank=i=>`<button type="button" data-trace="${i}" aria-pressed="${i===follow}">${roles[i]}</button>`
-   return `<div class="numPair"><div>${statusImage(numbers[j])}</div><span>${rank(a)}<i class="rankCmp" aria-label="優先於">&gt;</i>${rank(b)}</span>${job?'<small>'+job+'</small>':''}</div>`
-  }).join('')
-  note=pantoStage(timeMap(id,t/frame))?'第一對火扇決定分組，第二對才看得出轉向。':'號碼會重新分配。第一對火扇出現前，先確認自己的號碼。'
- }else{
-  const plan=orderMarks(id,k,variant)
-  if(!plan.length)return ''
-  const sigma=id==='sworld',arms=id==='arms',last=id==='olast'
-  label=arms?(k===1?'轉場手標':'同類排位'):k===2?'Tuufless 標記範例':sigma?'二傳分標':last?'四傳重新分標':'三傳分標'
-  body=plan.map(({i,key,effect,number,note})=>{
-   const icon=key?rankIcon(signFile(key),signName(key)):effect?statusImage(effect):'<i>無</i>'
-   const desc=arms?(effect===3425?'紫':effect===3426?'白':'無')+'・'+note:effect?(effect===3442?'近':'遠')+'・'+note:note
-   return pick(i,(number?statusImage(numbers[number-1]):'')+icon,desc)
-  }).join('')
-  if(arms){
-   note=k===1?'紫圈標攻擊 1～4，從西經南往東。白圈標鎖鏈，沒點名標禁止，同號配一組。':'從左往右數，紫圈、白圈、無點名分開排。第 1 個白圈配第 1 個無點名，第 2 個也一樣。'
-   extra=k===1?'鎖鏈 1 與禁止 1 在西北分攤，鎖鏈 2 與禁止 2 在東北分攤。':''
-  }else if(id==='oworld'&&k===1){
-   note='本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。'
-  }
+ const plan=orderMarks(id,k,variant)
+ if(!plan.length)return ''
+ const sigma=id==='sworld',arms=id==='arms',last=id==='olast'
+ label=arms?(k===1?'轉場手標':'同類排位'):k===2?'Tuufless 標記範例':sigma?'二傳分標':last?'四傳重新分標':'三傳分標'
+ body=plan.map(({i,key,effect,number,note})=>{
+  const icon=key?rankIcon(signFile(key),signName(key)):effect?statusImage(effect):'<i>無</i>'
+  const desc=arms?(effect===3425?'紫':effect===3426?'白':'無')+'・'+note:effect?(effect===3442?'近':'遠')+'・'+note:note
+  return pick(i,(number?statusImage(numbers[number-1]):'')+icon,desc)
+ }).join('')
+ if(arms){
+  note=k===1?'紫圈標攻擊 1～4，從西經南往東。白圈標鎖鏈，沒點名標禁止，同號配一組。':'從左往右數，紫圈、白圈、無點名分開排。第 1 個白圈配第 1 個無點名，第 2 個也一樣。'
+  extra=k===1?'鎖鏈 1 與禁止 1 在西北分攤，鎖鏈 2 與禁止 2 在東北分攤。':''
+ }else if(id==='oworld'&&k===1){
+  note='本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。'
  }
- return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${first?"看號碼":id==="arms"&&k!==1?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}${extra&&!mode?'<p class="markExtra">'+extra+'</p>':''}</section>`
+ return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${id==="arms"&&k!==1?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}${extra&&!mode?'<p class="markExtra">'+extra+'</p>':''}</section>`
 }
 // Follow the selected navigation tab. Its controls stay mounted as the
 // playhead crosses substeps, including the joined PT and Sigma runs.
@@ -544,8 +532,6 @@ function populateExample(){
 function renderExample(){
  const el=$('#p2panel')
  const active=item.id
- const cue=active==='panto'?pantoStage(timeMap('panto',t/frame)):2
- el.dataset.cue=cue
  if(rayAtStep(active,step)){el.innerHTML=rayPanel(active);return}
  if(active==='olast'&&step===3){el.innerHTML='';return}
  if(active==='memory'||active==='magic'){el.innerHTML=tankPanel(active==='magic');return}
@@ -570,8 +556,8 @@ function renderExample(){
   el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p class="why"><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
   return
  }
- if(active==='loop'){
-  // The steps say it all, with the number tiles in them.
+ if(hasTiles(active)){
+  // The steps say it all.
   el.innerHTML=''
   return
  }
@@ -579,15 +565,6 @@ function renderExample(){
   const r=omegaActive()
   const explain=(a,n)=>'<p><b>第'+(n?'二':'一')+'組</b>　'+a.summary+'</p>'
   el.innerHTML=r.rounds.map(explain).join('')+'<p><b>'+r.shift+' 90°</b>　'+r.rounds.map(x=>x.note).join(' → ')+'</p>'
-  return
- }
- if(active==='panto'){
-  if(cue<2){
-   el.innerHTML=!cue?'<p class="why"><b>先確認自己的號碼</b>　等待第一對火扇，現在還看不出轉向。</p>':'<p><b>第一對火扇</b>　高順位往'+fanTeamSide(variant,method,0)+'，低順位往'+fanTeamSide(variant,method,1)+'。等第二對出現再跟著轉。</p>'
-   return
-  }
-  const row=(team,j)=>'<p><b>'+fanTeamSide(variant,method,j)+'組</b>　'+team.map((i,n)=>'<span class="'+(follow===i?'tracked':'')+'">'+(n+1)+' '+roles[i]+'</span>').join('　')+'</p>'
-  el.innerHTML=pantoTeams.map(row).join('')+'<p class="why">黃圈鎖定腳下，退色後在原地爆炸。紅圈是飛彈，藍色直線由後方三人分攤。</p>'
   return
  }
  if(active==='sigma'){
@@ -664,7 +641,7 @@ function briefPanel(){
  for(const p of guideParts()){
   for(const [steps,label,value] of briefRows(p)){
    const written=briefText(value,method,branch(p.it)).replaceAll('→','&gt;')
-   const text=p.it.id==='loop'?numberTiles(written):written
+   const text=hasTiles(p.it.id)?numberTiles(written):written
    const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
    // A rule that holds in both halves of a section is listed once.
    const same=listed.find(row=>unmarked(row.label+row.text)===unmarked(label+text))
@@ -1125,8 +1102,10 @@ function stageHeading(){
  stageCaption()
 }
 // Numbers of P1 as the tiles over the players' heads. The local text editor needs
-// the words themselves.
-const numberTiles=text=>unmarked(text)===text?text.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1])):text
+// the words themselves. Lists such as 2、3、4 count too, but not rounds.
+const hasTiles=id=>id==='loop'||id==='panto'
+const numberTiles=text=>unmarked(text)!==text?text:text.replace(/([1-4](?:、[1-4])*)\s*號|([1-4](?:、[1-4])+)(?!、[1-4]|\s*輪)/g,
+ (_,a,b)=>(a||b).split('、').map(n=>statusIcon(numbers[n-1])).join(''))
 // The step in words, or what the moment asks for instead. Rounds keep their number.
 let shownCaption=''
 function stageCaption(){
@@ -1140,7 +1119,7 @@ function stageCaption(){
  if(key===shownCaption)return
  shownCaption=key
  const line=$('#stageStep')
- if(['loop','panto'].includes(item.id))todo=numberTiles(todo)
+ if(hasTiles(item.id))todo=numberTiles(todo)
  // A line that is too long breaks between the two parts first.
  line.innerHTML=[todo,tail].filter(Boolean).map(part=>'<span>'+part+'</span>').join('　')
 }
@@ -1158,7 +1137,7 @@ function writeSteps(){
  }
  explain(()=>{
   const all=guideSteps(),now=Math.max(0,all.findIndex(([p,n])=>p===part&&n===step))
-  const words=item.id==='loop'?numberTiles:text=>text
+  const words=hasTiles(item.id)?numberTiles:text=>text
   $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${words(stepTitle(item,step))}</strong><p>${words(stepNote(step))}</p></div>`
   if(mode)markBrief(now)
   else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${words(stepTitle(p.it,n))}${i===now?`<em>${words(stepNote(step))}</em>`:''}</span></button>`).join('')
@@ -1172,7 +1151,6 @@ function paint(animate){
  const change=bridging!==$('#board').classList.contains('bridging')
  if(change)$('#board').classList.toggle('bridging',bridging)
  if(idx!==step||change){step=idx;writeSteps()}
- else if(item.id==='panto'&&+$('#p2panel').dataset.cue!==pantoStage(timeMap('panto',t/frame))){writeExample();sync()}
  updateClock()
  $('#transport [data-act=prev]').disabled=!canPrev();$('#transport [data-act=next]').disabled=!canNext()
  const skip=$('#skipCut'),phaseTime=timeMap(item.id,t/frame)
@@ -1571,7 +1549,7 @@ document.addEventListener('click',e=>{
  if(x.p)choose(blocksOfFight.find(b=>b.p===+x.p))
  if(x.m){choose(blocksOfFight.find(b=>b.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
  if(x.holdSigns!=null){
-  const pose={panto:.06,arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
+  const pose={arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
   setPlaying(false);t=pose*frame;paint(false);sync()
   if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
   return

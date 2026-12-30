@@ -454,19 +454,16 @@ th,td{padding:12px}#transport{gap:16px}
 @media(max-width:390px),(min-width:941px) and (max-width:1120px){.hwPairs{font-size:.81rem;gap:5px}.hwPairs>div{gap:.18em}}
 
 /* Examples follow the selected method, variant and party member. */
-.markTitle,.markPick span,.numPair>div,.numPair>span{display:flex;align-items:center;gap:4px;justify-content:center}
+.markTitle,.markPick span{display:flex;align-items:center;gap:4px;justify-content:center}
 .markTitle{color:#e6f3ff;justify-content:space-between;gap:6px;flex-wrap:wrap;line-height:1.45}
 .markTitle small,.markPlan .markExtra{color:#aebed1;font-size:.84rem}
 .markGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0}
-.markPick,.numPair{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:5px 1px;border:1px solid #304459;border-radius:7px;line-height:1.35;background:#122237;color:#eef5ff}
+.markPick{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:5px 1px;border:1px solid #304459;border-radius:7px;line-height:1.35;background:#122237;color:#eef5ff}
 .markPick span{gap:2px;font-size:.88rem;min-height:28px}
 .markGrid img{width:26px;height:26px;object-fit:contain;flex:none;display:block}
 .markGrid img.statusMini{width:20px;height:27px}
 .markGrid i{font-style:normal;color:#afc5da;font-size:.78rem;margin-right:3px}
 .markGrid small{display:block;color:#b5cbe0;font-size:.79rem}
-.numPair b{font-size:.86rem}
-.numPair>span{width:100%;gap:2px}
-.numPair button{color:#eef5ff;font-size:.87rem;font-weight:bold;min-width:0;width:45%;min-height:30px;padding:0;border:1px solid transparent;background:transparent;border-radius:6px}
 .markGrid button[aria-pressed=true]{border-color:#65deee;background:#174351;color:#91f3f0}
 .markGrid button:hover{background:#203b50}
 .markPlan:has(+*){border-bottom:1px solid #2a4056;padding-bottom:10px;margin-bottom:10px}
@@ -475,7 +472,7 @@ th,td{padding:12px}#transport{gap:16px}
 #info{container-type:inline-size}
 @container (max-width:420px){
  .markGrid{gap:4px}
- .markPick span,.numPair b,.numPair button{font-size:.79rem}
+ .markPick span{font-size:.79rem}
  .markGrid img{width:23px;height:23px}
  .markGrid img.statusMini{width:17px;height:23px}
  .markGrid small{font-size:.75rem}
@@ -483,8 +480,6 @@ th,td{padding:12px}#transport{gap:16px}
 @container (max-width:325px){
  .markGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .markPick{flex-direction:row;gap:5px;min-height:44px}
- .numPair{grid-template-columns:auto 1fr;display:grid;min-height:44px}
- .numPair small{grid-column:1/-1}
 }
 
 
@@ -661,8 +656,6 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 #runBar #damageToggle[aria-pressed=true] i{background:#62dfec;box-shadow:none}
 #damageToggle[aria-pressed=true] i:before{transform:translateX(14px);background:#052136}
 #runBar #autoNext.on,#runBar #damageToggle[aria-pressed=true],#runBar :is(#autoNext,#damageToggle):not(:disabled):hover{color:#94efff}
-.numPair>span{gap:0}
-.numPair .rankCmp{color:#7edcea;font:600 .9rem/1 Arial,sans-serif;flex:none}
 @container(max-width:340px){#runBar :is(#autoNext,#damageToggle){gap:5px}}
 @media(min-width:941px) and (max-width:1150px){.head .tools{gap:15px}.head .tools>button{font-size:.87rem}.head .mode button{padding-inline:10px}.head>.skillSwitch>span{display:none}}
 @media(min-width:681px) and (max-width:830px){.head h1{font-size:1.08rem}.head .tools{gap:8px}.head .mode button{padding-inline:8px}.head .tools #posters .ico,.head .mode .ico{display:none}}
