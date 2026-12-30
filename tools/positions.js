@@ -328,7 +328,7 @@
     }
     if(id==='tv'){
      // Eight circles of 7y, one on each player, must not reach anyone else.
-     for(const i of all)for(const j of all)if(i<j)assert(spanOf(P[i],P[j])>(k===0?8:7)*unit,[k,v,tvMirror,roles[i],roles[j],spanOf(P[i],P[j])/unit].join(' '))
+     for(const i of all)for(const j of all)if(i<j)assert(spanOf(P[i],P[j])>(k===2?7:8)*unit,[k,v,tvMirror,roles[i],roles[j],spanOf(P[i],P[j])/unit].join(' '))
      if(k===1){const y=P[tvProfile(k,v).free[0]][1]/unit;assert(y>-11&&y<-9.5)}
     }
    }

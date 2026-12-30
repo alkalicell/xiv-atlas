@@ -3216,13 +3216,13 @@ function picture(id,s,k,v,f,still=false){
  if(!s){core='';P=queue}
  else{
   if(fixedTV(k)){
-   const pin=1.2*unit,ring=12.502*unit
-   on(tv,[[-x*7.1*unit,-16.9*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]])
-   on(other,[[-x*pin,markLine],[ring,0],[19.66*unit,0],[-x*pin,11.3*unit],[-x*pin,19.58*unit]])
+   const pin=1.2*unit
+   on(tv,[[-x*6.7*unit,-17.35*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]])
+   on(other,[[-x*pin,markLine],[10.7*unit,0],[19.66*unit,0],[-x*pin,9.7*unit],[-x*pin,19.58*unit]])
   }else if(k===1){
    const pin=1.2*unit
-   on(tv,[[-7.1*unit,-16.9*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]].map(mirror))
-   on(other,[[-pin,markLine],[3.4*unit,0],[15.4*unit,0],[-pin,11.3*unit],[-pin,19.58*unit]].map(mirror))
+   on(tv,[[-6.7*unit,-17.35*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]].map(mirror))
+   on(other,[[-pin,markLine],[3.4*unit,0],[15.4*unit,0],[-pin,9.7*unit],[-pin,19.58*unit]].map(mirror))
   }else if(k===0){
    // Both Astoh priority lists use the same eight monitor positions.
    const yards=([a,b])=>mirror([a*unit,b*unit])
