@@ -367,9 +367,9 @@ function positionShots(id){
    ['Δ・藍線與同色拳',53.55,0,['蟲側內長外短・內換','光頭側內長外短・外換','蟲側外長內短・內換']]
   ],
   dworld:[['Δ・一傳',89.06,0,[
-   '近世界　無世界藍線\n遠世界　內綠',
-   '近世界　外綠\n遠世界　內綠',
-   '近世界　內綠\n遠世界　外綠'
+   '近世界傳給沒有世界的兩名藍線\n遠世界傳給還沒斷的紅綠線（內組）',
+   '近世界傳給先斷的紅綠線（外組）\n遠世界傳給還沒斷的紅綠線（內組）',
+   '近世界傳給先斷的紅綠線（內組）\n遠世界傳給還沒斷的紅綠線（外組）'
   ]]],
   sigma:[
    ['Σ・圖形排隊',130.55,0,sigmaM?['M 前兩列','M 前兩橫排','兩臂之間兩列']:['北側 M 前兩列','北側兩橫排','兩臂之間兩列']],
@@ -576,6 +576,9 @@ function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
  const relay=landed||merged&&!!relayStep[id]
+ // The relay itself needs only the two Worlds. The stacks and the magic
+ // vulnerability it hands out say nothing about where to stand.
+ const passing=landed||id==='dworld'&&pic.step===3&&f<.84
  // The shape line-up leaves out both bosses.
  const bare=landed||id==='party'&&pic.step===0
  const art=turnedArt(bare?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
@@ -584,7 +587,7 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
- return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers(pic,P,true,true)
+ return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},P,true,true)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -694,6 +697,7 @@ const worldStart={dworld:87,sworld:180.6,oworld:245.4,olast:263.4}
 // turns the three stacks into Brilliant Dynamis 2.27 s after its hit.
 const dynamisTurn=70.07
 function dynamisStacks(pic,i){
+ if(pic.passing)return 0
  const chapter=pic.mechanic==='bridge'?pic.next:pic.mechanic,phase=data.find(it=>it.id===chapter)?.p
  const now=pic.mechanic==='bridge'?pic.clock:pic.now
  if(phase===6)return now<dynamisTurn?3:0
@@ -1562,7 +1566,7 @@ function deltaEffects(pic,mini=false){
   // Freeze each pair at its own impact. Players move in after the last jump.
   for(let n=0;n<3;n++){
    const at=deltaWorldStart+n
-   if(!active(at,deltaVulnDuration))continue
+   if(pic.passing||!active(at,deltaVulnDuration))continue
    const P=n?fightScripts.dworld.at(at,k,v).P:null
    for(const i of [0,1]){
     const target=n?worldHops(P,i,!!i)[n]:i

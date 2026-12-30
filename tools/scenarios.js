@@ -106,6 +106,7 @@ assert.equal(positionShots('hw').length,1)
 assert.equal(positionShots('sworld').filter(([name])=>name.includes('引手')).length,1)
 for(const k of [0,1,2]){
  const still=positionDiagram('dworld',89.06,k,0)
+ assert(!/data-effect-id="(3444|2941)"/.test(still)&&/data-effect-id="3442"/.test(still)&&/data-effect-id="3443"/.test(still),'only the Worlds '+k)
  const P=fightScripts.dworld.at(89.06,k).P
  for(const start of [0,1]){
   const [a,b,c]=worldHops(P,start,!!start)
