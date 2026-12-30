@@ -270,6 +270,15 @@
     if(t>fourth.appear+3.2)assert(spanOf(p,to)<.01,'waits '+roles[i]+' '+t.toFixed(2))
    }
   }
+  // Afterwards red-green follows blue straight up and stops behind it.
+  for(const i of hwPairs(3)[2]){
+   const from=at('hw',fourth.tower,k)[i],to=at('hw',136.9,k)[i]
+   for(let t=fourth.tower;t<136.9;t+=.05){
+    const p=at('hw',t,k)[i]
+    assert(spanOf(from,p)+spanOf(p,to)<spanOf(from,to)+.01,'follows '+roles[i]+' '+t.toFixed(2))
+   }
+   assert(Math.abs(from[0]-to[0])<2&&to[1]<from[1]-40)
+  }
   const turn=at('hw',fourth.leave,k)
   for(const i of far)assert(spanOf(O,turn[i])<7*unit)
   for(let t=fourth.tower;t<137;t+=1/60){

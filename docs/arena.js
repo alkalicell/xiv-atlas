@@ -2091,11 +2091,10 @@ function hwPaths(k){
    }else{
     // No fourth-round Nisi transfer. Both blue players leave the stack
     // on the inside, maintaining the tether until the vulnerability clears.
-    // Take opposite sides of the inner ring before the old hosts explode.
-    key(local,T+2.12,149,4.9,'退')
-    key(far,leave,168.5,6.5,'內')
-    key(far,T+2.65,130,7.7,'拉')
-    key(far,T+4.4,111,9.5,'退')
+    // Red-green follows them straight up, clear of the old hosts' explosion.
+    key(local,T+2.12,167.5,7.2,'直')
+    key(far,leave,163.9,4.57,'直')
+    key(far,T+4.4,111,9.5,'直')
     for(const id of [a,b,c,d]){
      const pos=paths[id].at(-1)
      add(id,137,pos.a,pos.r)
