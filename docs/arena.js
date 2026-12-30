@@ -3208,8 +3208,9 @@ function picture(id,s,k,v,f,still=false){
  case 'tv':{
  const {order:ix,marked:tv,free:other,sign:x}=tvProfile(k,v)
  const mirror=p=>[p[0]*x,p[1]]
- // Moogle's first free player stands level with the waymarks 4 and 1.
- const markLine=-9.192*unit
+ // Moogle's first free player stands just below A: the number over the head
+ // ends at the lower edge of the waymark.
+ const markLine=-10.1*unit
  const queue=[]
  ix.forEach((i,n)=>queue[i]=[monitorLine(k),n*42-147])
  if(!s){core='';P=queue}
@@ -3226,9 +3227,10 @@ function picture(id,s,k,v,f,still=false){
    // Both Astoh priority lists use the same eight monitor positions.
    const yards=([a,b])=>mirror([a*unit,b*unit])
    // Monitor 1 is straight inside the waymark. 2 and 3 stay in melee range
-   // of the 12y hitbox. All three are over 8.5y apart, clear of the 7y circles.
-   on(tv,[[-6.6,-9.3],[-13.9,-4.4],[-13.9,4.4]].map(yards))
-   on(other,[[-1.1,-19.1],[4.3,0],[15.8,0],[-1.1,9.9],[-1.1,18.8]].map(yards))
+   // of the 12.5y hitbox, as does free player 3. All are over 8.5y apart,
+   // clear of the 7y circles.
+   on(tv,[[-6.6,-9.3],[-14.4,-5],[-14.4,5]].map(yards))
+   on(other,[[-1.1,-19.1],[4.3,0],[14.4,0],[-1.1,9.9],[-1.1,18.8]].map(yards))
   }else{
    // Elemental: #2 just off centre, #3 close to B/D.
    on(tv,[[-85,-138],[-151,-43],[-151,43]].map(mirror))
