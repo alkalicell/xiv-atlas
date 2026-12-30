@@ -867,14 +867,6 @@ const monitorQueue=155.9
 function autoIcons(pic,P){
  const {mechanic:id,now}=pic
  if(id==='pull')return pullIcons(pic,P)
- // The seven wait for Critical Error under one tile. The swings are MT's alone.
- if(id==='hw'&&now>=137)return P
- if(id==='hw'&&now>=125){
-  // The two stack receivers overlap at the last towers. Keep their order
-  // all the way through the inward turn, without pushing them across a host.
-  const w=ramp(now,127.5,128.55)*(1-ramp(now,129.35,130.55))
-  return P.map(([x,y],i)=>i<4?[x+(i<2?-13:13)*w,y]:P[i])
- }
  if(id==='omega'){
   const tank=solarRound('sworld').second,aside=omegaTank(now)
   return P.map((p,i)=>i===tank?offset(p,...aside):p)
@@ -2038,27 +2030,34 @@ function hwPaths(k){
    if(southST)key(big,S+4.2,100,17.8,'外')
    key(big,southST?T-2.85:T-3.55,45,bigRing,'外')
    key(share,T-3.75,155,shareRing,'環')
-   key(local,T-3.35,last?169:72.5,last?7:8.3,'內')
-   key(far,T-3.35,150,4.6,'內')
+   if(last){
+    // Nobody can run into them this time. All four walk straight to the gap
+    // between the two stacks and stay there, blue in front of red-green.
+    key(local,T-3.35,173,12.87,'直')
+    key(far,T-3.35,171.3,10.36,'直')
+   }else{
+    key(local,T-3.35,72.5,8.3,'內')
+    key(far,T-3.35,150,4.6,'內')
+   }
   }
   // Each pair goes once its own tower holders are nearly in place: red-green
   // after the big circles, blue after the stacks.
-  const [goLocal,goFar]=[[big,local],[share,far]].map(([holders,pair])=>
+  // In the fourth round they need not wait for anybody.
+  const [goLocal,goFar]=last?[S,S]:[[big,local],[share,far]].map(([holders,pair])=>
    Math.min(T-3.35,Math.max(arrival(holders)-.35,arrival(pair))))
-  for(const i of local)paths[i].at(-1).t=goLocal
-  for(const i of far)paths[i].at(-1).t=goFar
+  if(!last){
+   for(const i of local)paths[i].at(-1).t=goLocal
+   for(const i of far)paths[i].at(-1).t=goFar
+  }
   paths.go.push([goLocal,goFar])
   for(let j=0;j<2;j++){
    const key=keyFor(j),a=big[j],b=share[j],c=local[j],d=far[j]
-   key(far,goFar+.8,last?148:162,8.3,'內')
-   if(last)key(far,goFar+1.33,161,9.65,'內')
-   key(far,goFar+(last?2.1:1.59),168.5,12.502,'內')
-   if(last){
-    // Already inside the break distance when the fourth pair goes live.
-    key(local,goLocal+1.35,167,8.3,'內')
-    key(local,active+.24,167,8.3,'內')
-    key(local,T-.2,168.5,12.502,'內')
-   }else key(local,goLocal+1.51,72.5,14.7,'內')
+   // The fourth red-green pair is inside its break distance when it goes live.
+   if(!last){
+    key(far,goFar+.8,162,8.3,'內')
+    key(far,goFar+1.59,168.5,12.502,'內')
+    key(local,goLocal+1.51,72.5,14.7,'內')
+   }
    for(const id of [a,b,c,d]){
     const p=paths[id].at(-1)
     add(id,T+.53,p.a,p.r)
@@ -2115,6 +2114,10 @@ function hwPosition(path,t){
   return {a,r,p:pt(a,r*unit),lane:''}
  }
  const x=path[i-1],y=path[i]
+ if(y.lane==='直'){
+  const from=pt(x.a,x.r*unit),to=pt(y.a,y.r*unit),p=walk(from,to,t,x.t,y.t)
+  return {a:angleOf(p),r:Math.hypot(...p)/unit,p,lane:y.lane}
+ }
  const route=hwRoute(x,y)
  // The handoff is a planned meeting. Breaking the tether is independent.
  const u=route<1e-5?0:ramp(t,x.t,y.lane==='交'?y.t:Math.min(y.t,x.t+route/runSpeed))
@@ -3104,7 +3107,6 @@ function picture(id,s,k,v,f,relayStill=false){
   if(spanOf(P[a],P[b])>=.0001)return
   groups.push([[a,b],label,c])
  }
- if(last)for(let j=0;j<2;j++)mergeWhenTogether(local[j],remote[j],'2人',B)
  if(!last&&now>T&&now<contact+.7){
   for(const [givers,receivers,c] of [[big,local,A],[share,remote,B]]){
    givers.forEach((i,j)=>mergeWhenTogether(i,receivers[j],now>=contact-1e-6?'接毒':'靠近',c))

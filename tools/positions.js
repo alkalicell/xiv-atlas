@@ -225,13 +225,15 @@
   for(const i of lanes.pairs.slice(2).flat())assert(Math.hypot(...lanes.P[i])<12.502*unit)
   // Scan through the last tower. The only uncoloured players allowed
   // near a carrier are that round's assigned recipients after the tower.
+  // The fourth round has no handoff, so there the lines may cross a carrier.
   const meetings=new Set()
   for(let tick=4130;tick<=12880;tick++){
    const {P,colours,n,pairs,tower,contact,last}=hwState(k,tick/100)
+   if(last)break
    for(const i of all)if(colours[i]!==-1)for(const j of all){
     if(colours[i]===colours[j]||spanOf(P[i],P[j])>2*unit)continue
     const kind=colours[i],side=pairs[kind].indexOf(i)
-    assert(!last&&tick/100>tower&&tick/100<contact&&j===pairs[kind+2][side],
+    assert(tick/100>tower&&tick/100<contact&&j===pairs[kind+2][side],
       'Unexpected Hello World contact '+[k,tick,i,j].join('/'))
     meetings.add([n,i,j].join('/'))
    }
@@ -259,6 +261,15 @@
   // meet either stack holder, and should break only after the debuff.
   const fourth=hwEvents(3,k),[,hosts,,far]=hwPairs(3)
   assert(fourth.clear<fourth.leave&&fourth.leave<fourth.far)
+  // The four on the lines walk one straight line between the stacks and wait.
+  for(const i of hwPairs(3).slice(2).flat()){
+   const from=at('hw',fourth.appear,k)[i],to=at('hw',fourth.tower,k)[i]
+   for(let t=fourth.appear;t<fourth.tower;t+=.05){
+    const p=at('hw',t,k)[i]
+    assert(spanOf(from,p)+spanOf(p,to)<spanOf(from,to)+.01,'straight '+roles[i]+' '+t.toFixed(2))
+    if(t>fourth.appear+3.2)assert(spanOf(p,to)<.01,'waits '+roles[i]+' '+t.toFixed(2))
+   }
+  }
   const turn=at('hw',fourth.leave,k)
   for(const i of far)assert(spanOf(O,turn[i])<7*unit)
   for(let t=fourth.tower;t<137;t+=1/60){

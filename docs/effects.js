@@ -212,7 +212,7 @@ function drawStatus(id,s,k,v,f,pic){
     else if(reached(tower)&&last)say('三人分攤 × 2')
     else if(!reached(tower)&&!(last&&reached(near))){
      const early=!pass&&now>=44.4&&!reached(appear)
-     if(!early&&now>appear-1&&now<round.go)say('線組在圈內等')
+     if(!early&&!last&&now>appear-1&&now<round.go)say('線組在圈內等')
      show(v?'紅大藍分':'藍大紅分',s===0&&now<44.3?3437:3525,'violet')
     }
     if(patch&&patch!=='tower')show('破滅之印：參',2530,'patchMark')
