@@ -345,6 +345,7 @@ function positionShots(id){
   '右列 '+psShape(swap[0])+' 與同圖搭檔換組':'離眼較遠者與同圖搭檔換組')
  const grid=['A MT・B H2・C ST・4 D3','A MT・B ST・C H2・4 D3','A D3・B H2・C ST・4 MT']
  const front=['南 C・雙坦在前','南 C・雙坦在前','東 B 王圈內・雙坦在前']
+ const mirrored='全員根據王照東西鏡像站位'
  const shots={
   panto:[['全能之主・正東西安地',74.6,1,['右高左低','左高右低','左高右低']]],
   kyrios:[['波動砲P・從西經南到東',107.985,0,kyriosOrder.map(ids=>'左 ← '+ids.map(i=>roles[i]).join(' ')+' → 右')]],
@@ -360,7 +361,7 @@ function positionShots(id){
   ],
   tv:[
    ['探測式波動砲・排隊',162.8,1,[jpMonitorOrder==='htdh'?'北往南・HTDH 法':'北往南・TDH 法，另有 HTDH','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
-   ['王照西・小電視 2、3',170.8,1,['東側・分照北南',tvMirror?'東側・分照北南':'固定西側・分照北南','東側微斜・無標 2 靠中']]
+   ['探測式波動砲・站位',170.8,1,[mirrored,tvMirror?mirrored:'2、3 號固定，其餘根據王照東西鏡像站位',mirrored]]
   ],
   delta:[
    ['Δ・藍線與同色拳',53.55,0,['蟲側內長外短・內換','光頭側內長外短・外換','蟲側外長內短・內換']],
