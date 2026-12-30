@@ -765,6 +765,13 @@ function arrowTiles(pic,ids,positions,mini){
 // SVG sources are kept at their native viewBox. All instances in a
 // frame can reuse the same paths without decoding another image.
 const ffSign=(name,p,size,opacity=1)=>g(p,'<g data-symbol="ff-'+name+'" opacity="'+opacity+'" transform="scale('+size/100+') translate(-50 -50)"><use href="#ff-'+name+'"/></g>')
+// The sign's own triangle is not centred on a square. Place its top arrow three
+// times instead, each the same small gap away from the role or party tile.
+const flareSign=out=>'<g data-symbol="ff-player-prox" fill="none" stroke="#061831" stroke-linejoin="round" stroke-width="3.6" paint-order="stroke fill">'+
+ [[0,0,-27],[125,25.2,20.5],[-125,-25.2,20.5]].map(([turn,x,y])=>{
+  const far=1+out/Math.hypot(x,y)
+  return '<g transform="translate('+x*far+' '+y*far+') rotate('+turn+') scale(.82) translate(-51.1 -20)"><use href="#player-prox-RaidPlan_02_2"/><use href="#player-prox-RaidPlan_01_1"/></g>'
+ }).join('')+'</g>'
 const conePath='M12 1c5.52 0 10 1.494 10 4.002v.5a1 1 0 0 1 -.121 .477l-8.139 15.006a2 2 0 0 1 -3.489 -.016l-8.13 -14.99a1 1 0 0 1 -.121 -.475v-.5c0 -2.509 4.48 -4.004 10 -4.004'
 const cueImage=(key,x,y,w,h=w)=>'<g transform="translate('+x+' '+y+') scale('+w/24+' '+h/24+') translate(-12 -12)"><path d="'+conePath+'" stroke-width="1.08" stroke="'+(key==='stack'?'#fff3b0':'#ffc6a1')+'" fill="url(#'+(key==='stack'?'cueGold':'cueRed')+')"/></g>'
 function pushCue(now,at,land){
@@ -970,9 +977,7 @@ function headCues(pic,pos,groups,mini){
    if(queue<.5&&halo<.64)art+='<ellipse cy="'+(h+4)+'" rx="'+(8+18*halo)+'" ry="'+(4+9*halo)+'" fill="none" stroke="#ff9354" stroke-width="2" opacity="'+(.85*(1-halo/.64))+'"/>'
    art+='<g opacity="'+(mini?1:.79+.21*light)+'">'+cueImage(kind,0,h,(28+2*light)*shrink,(wave?27:32)*shrink)+'</g>'
   }else{
-   // The three arrows surround the role tile, or the shared party tile. Raised,
-   // so the top one clears the tile and the lower two do not hang beneath it.
-   art=ffSign('player-prox',[0,-8],82+(mini?0:6*light))
+   art=flareSign(mini?0:2.5*light)
   }
   out+='<g data-cue="'+kind+'" data-owner="'+roles[i]+'" '+(kind==='wave'?'data-wave-target="'+i+'" ':'')+'opacity="'+((focus?1:.76)*still)+'"><title>'+roles[i]+' '+name+'</title>'+g([x,y],art)+'</g>'
  }
