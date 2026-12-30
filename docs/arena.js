@@ -360,7 +360,7 @@ function positionShots(id){
    ['Hello, World・起手八方',41.35,0,['東 H2・南 ST','東 ST・南 H2','東 H2・南 ST']]
   ],
   tv:[
-   ['探測式波動砲・排隊',162.8,1,[jpMonitorOrder==='htdh'?'北往南・HTDH 法':'北往南・TDH 法，另有 HTDH','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
+   ['探測式波動砲・排隊',162.8,1,[jpMonitorOrder==='htdh'?'4 往 3・HTDH 法':'4 往 3・TDH 法，另有 HTDH','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
    ['探測式波動砲・站位',170.8,1,[mirrored,tvMirror?mirrored:'2、3 號固定，其餘根據王照東西鏡像站位',mirrored]]
   ],
   delta:[
@@ -2061,6 +2061,9 @@ function hwBreakArt(ev,t){
 // The cast spreads are independent of the debuff roll. Source examples:
 // fuucdayo p3-2-1, Moogle P3 07:38, Elemental hello_world_0_1.
 // Keep the angles signed so D1/D3 and D2/D4 use their respective sides.
+// Where the line-up for the monitors stands. Lily's own sources only give the
+// order; the video they follow lines up on the west side. Tuufless uses the middle.
+const monitorLine=k=>k===2?0:-94
 const hwStartAngles=k=>k===1?[0,90,-90,180,-135,135,-45,45]:[0,180,-90,90,-135,135,-45,45]
 const hwTracks=new Map()
 function hwPaths(k){
@@ -3161,7 +3164,7 @@ function picture(id,s,k,v,f,still=false){
  P=h.P
  if(now>=137){
   if(now>=monitorQueue){
-   tvProfile(k,0).order.forEach((i,n)=>P[i]=walk(P[i],[k===1?-94:0,n*42-147],now,i?monitorQueue:156.5))
+   tvProfile(k,0).order.forEach((i,n)=>P[i]=walk(P[i],[monitorLine(k),n*42-147],now,i?monitorQueue:156.5))
   }
   // Everyone but MT folds into one tile on arrival, until the monitor queue.
   const camp=pt(180,6.3*unit),waiting=all.filter(i=>i&&spanOf(P[i],camp)<.01)
@@ -3204,7 +3207,7 @@ function picture(id,s,k,v,f,still=false){
  const {order:ix,marked:tv,free:other,sign:x}=tvProfile(k,v)
  const mirror=p=>[p[0]*x,p[1]]
  const queue=[]
- ix.forEach((i,n)=>queue[i]=[k===1?-94:0,n*42-147])
+ ix.forEach((i,n)=>queue[i]=[monitorLine(k),n*42-147])
  if(!s){core='';P=queue}
  else{
   if(fixedTV(k)){

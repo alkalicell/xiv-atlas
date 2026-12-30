@@ -122,6 +122,11 @@ for(const k of [0,1,2]){
   assert(at[1]<0&&at[0]<0===west,'hand '+k+' '+way)
  }
 }
+// Lily and Moogle line up for the monitors on the same line, Tuufless in the middle.
+for(const k of [0,1,2]){
+ const P=fightScripts.tv.at(162.8,k,1).P
+ tvProfile(k,1).order.forEach((i,n)=>assert(spanOf(P[i],[k===2?0:-94,n*42-147])<1e-6,'monitor line '+k+' '+roles[i]))
+}
 // The fourth relay goes by the stacks held before it. The two with three take
 // the beetle's lines, and the beetle alone carries the lowered maximum HP.
 for(const k of [0,1,2])for(const merged of [false,true]){

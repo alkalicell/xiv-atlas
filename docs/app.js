@@ -513,7 +513,7 @@ function lineUp(){
  let text=id==='arms'&&method===1?'不排隊，看自己的狀態原地標記。':briefText(value,method,variant).replaceAll('→','&gt;')
  if(value===seats)text='西列 MT、D3、H1、D1<br>東列 ST、D4、H2、D2'
  if(follow>=0)text=text.replace(roles[follow],'<span class="tracked">$&</span>')
- const note=id==='tv'?['由北到南','場標 4 往 3','由北到南'][method]:way
+ const note=id==='tv'?(method===2?'由北到南':'場標 4 往 3'):way
  return '<div class="lineUp"><b>'+name+(id==='tv'&&!method?'・'+jpMonitorOrder.toUpperCase():'')+'</b>'+(note?'<small>'+note+'</small>':'')+'<p>'+text+'</p></div>'
 }
 function populateExample(){

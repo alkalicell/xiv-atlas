@@ -203,7 +203,7 @@ function build(k){
   '全員集合補血，確認有溢位免疫抵消嚴重錯誤的大圈。'],'Hello, World　結束',true)
  const tvShot=(caption,sec,v=0,w=0)=>still34('tv',(lily?'TDH 法・':'')+caption,sec,v,w)
  const tvLine=tvProfile(k,0),tvNames=list=>list.map(i=>roles[i]).join(' → ')
- row('tv',[tvShot(k===1?'場標 4 往 3 排':'由北往南排',162.8),tvShot('王照東・看兩組順位',170.05)],[
+ row('tv',[tvShot(k===2?'由北往南排':'場標 4 往 3 排',162.8),tvShot('王照東・看兩組順位',170.05)],[
   (lily?'TDH 法排隊　':'排隊　')+tvNames(tvLine.order),
   '有小電視和無點名各自從 1 開始數。'+(k===1?'不用手標。':''),
   '小電視　'+tvNames(tvLine.marked)+'　　無點名　'+tvNames(tvLine.free)],lily?'探測式波動砲　TDH 法，另有 HTDH':'探測式波動砲　排隊',false)
