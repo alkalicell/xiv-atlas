@@ -533,19 +533,16 @@ function sigmaTurnLabel(clockwise){
  return '<g data-tail-spin="'+(clockwise?'cw':'ccw')+'">'+circle(O,48,gold,1,'#0a1626',.95,'stroke-opacity=".45"')+
   arc(-66)+arc(114)+txt([.1,.7],clockwise?'順時針':'逆時針','#ffe5a3',18)+'</g>'
 }
-// The picture shows one turn of the cannon. Dashed arcs show where the runners
-// go on the other turn, from the north and south ends. In Tuufless the player
-// in the north stays there on both turns.
-function sigmaOtherWay(clockwise,k){
- const turn=clockwise?-1:1,r=154,word=clockwise?'逆時針走':'順時針走'
- return (k===2?[180]:[0,180]).map(from=>{
-  const at=(n,d=r)=>pt(from+turn*n,d),path=seq(43).map(n=>at(n*2)),tip=at(86),base=at(81.5)
-  const d='d="M'+path.slice(0,-2).map(p=>p.map(n=>n.toFixed(1))).join(' L')+'" fill="none" stroke-linecap="butt"'
-  return '<g data-other-way="'+(from?'south':'north')+'"><path '+d+' stroke="#071325" stroke-width="5.4" stroke-opacity=".7"/>'+
-   '<path '+d+' stroke="#f2f8ff" stroke-width="2.6" stroke-dasharray="8 5"/>'+
-   '<path d="M'+[tip,at(81,r+6.5),base,at(81,r-6.5)].map(p=>p.map(n=>n.toFixed(1))).join(' L')+'Z" fill="#f2f8ff" stroke="#071325" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>'+
-   g(at(27,r+14),'<g paint-order="stroke" stroke="#071325" stroke-width="3.5" stroke-linejoin="round">'+txt(O,word,'#f2f8ff',13.5)+'</g>',turn*27)+'</g>'
- }).join('')
+// Of the two who bait hands beside F, one runs counterclockwise: attack 1 in
+// Lily, 3 in Moogle and 2 in Tuufless. A dashed arc shows that run along the
+// edge. In Tuufless someone already stands at its start.
+function counterRun(k){
+ const r=193,from=k===2?-8:0,to=-33,word=k===2?-23.5:-16.5,at=(n,d=r)=>pt(n,d).map(x=>x.toFixed(1))
+ const d='d="M'+seq(31).map(n=>at(from+(to+2.6-from)*n/30)).join(' L')+'" fill="none"'
+ return '<g data-counter-run="1"><path '+d+' stroke="#071325" stroke-width="4" stroke-opacity=".7"/>'+
+  '<path '+d+' stroke="#f2f8ff" stroke-width="2.6" stroke-dasharray="8 5"/>'+
+  '<path d="M'+[at(to),at(to+4,r+6.5),at(to+3.6),at(to+4,r-6.5)].join(' L')+'Z" fill="#f2f8ff" stroke="#071325" stroke-width=".9" stroke-linejoin="round"/>'+
+  g(pt(word,r-15),'<g paint-order="stroke" stroke="#071325" stroke-width="2" stroke-linejoin="round">'+txt(O,'逆時針走','#f2f8ff',13.5)+'</g>',word)+'</g>'
 }
 // The sheet folds each later relay into the cell that assigns it. There the
 // hands or the monitor stay visible under the arrows.
@@ -596,7 +593,7 @@ function stillLayers(pic,f,merged=false){
  // The shape line-up leaves out both bosses.
  const bare=landed||id==='party'&&pic.step===0
  const art=turnedArt(bare?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
- const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaOtherWay(v,k)+sigmaTurnLabel(v):''
+ const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?counterRun(k)+sigmaTurnLabel(v):''
  const chains=relay?relayChains(P,id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)):[]
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>

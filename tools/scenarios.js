@@ -177,16 +177,13 @@ for(const k of [0,1,2]){
  for(const v of [0,1]){
   const frame=positionDiagram('sworld',179.94,k,v)
   assert(frame.includes('data-tail-spin="'+(v?'cw':'ccw')+'"'))
-  // The dashed arcs are the other turn: they start where the runners do and
-  // reach the bearings those runners take when the cannon really turns so.
-  assert.equal((frame.match(/data-other-way/g)||[]).length,k===2?1:2)
-  assert(frame.includes(v?'逆時針走':'順時針走'))
-  const bearing=p=>(Math.atan2(p[0],-p[1])*180/Math.PI+360)%360
-  const from=fightScripts.sworld.at(172.5,k,1-v).P,to=fightScripts.sworld.at(179.94,k,1-v).P
-  for(const [,end,path] of frame.matchAll(/data-other-way="(\w+)"><path d="M([^"]+)"/g)){
-   const last=bearing(path.split(' L').at(-1).split(',').map(Number)),south=end==='south'
-   assert(all.some(i=>(from[i][1]>0)===south&&Math.abs(bearing(to[i])-last)<12),'other way '+k+' '+v+' '+end)
-  }
+  // One dashed arc, from below F to the one who runs against the clock.
+  assert.equal(frame.split('data-counter-run').length-1,1)
+  assert.equal(frame.split('逆時針走').length-1,1)
+  const P=fightScripts.sworld.at(179.94,k,v).P,path=frame.match(/data-counter-run="1"><path d="M([^"]+)"/)[1].split(' L').map(p=>p.split(',').map(Number))
+  const runner=all.reduce((a,b)=>spanOf(P[b],path.at(-1))<spanOf(P[a],path.at(-1))?b:a)
+  if(v)assert.equal(orderMarks('sworld',k,v).find(m=>m.i===runner).key,['a1','a3','a2'][k])
+  assert(spanOf(P[runner],path.at(-1))<50&&all.every(i=>path.every(q=>spanOf(P[i],q)>22)),'counter run '+k+' '+v)
  }
  // No one heads for a tower before the first set appears.
  for(const t of [44.4,50,55.3])hwState(k,t).xy.forEach((o,i)=>assert(Math.abs(o.a-hwStartAngles(k)[i])<1e-6))
