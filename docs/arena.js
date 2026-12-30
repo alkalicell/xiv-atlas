@@ -610,10 +610,12 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
+ // Everyone at their monitor spot takes one 7y circle. Show that they stay apart.
+ const reach=id==='tv'&&pic.now>=169.66&&pic.now<tvEnd(id)-1e-6&&!(pic.onlyScreen>=0)?'<g clip-path="url(#clip)">'+P.map((p,i)=>circle(p,7*unit,'#84ecff',1.8,'#549bff',.85,'fill-opacity=".15" data-reach="'+i+'"')).join('')+'</g>':''
  // The lines lower maximum HP. The beetle carries that once for both holders.
  const curse=passing&&id==='olast'&&all.some(i=>hpPenalty(pic,i))?
   g(offset(spinPoint([0,-216],omegaActive().bug),-17.75,-18.5),'<g data-curse="1">'+statusRow([statusTile(3401)])+'</g>'):''
- return (relay?relayBlasts(chains,P):'')+spent+art+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},id==='panto'&&pic.now<75?openTrios(P):P,true,true)
+ return (relay?relayBlasts(chains,P):'')+reach+spent+art+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},id==='panto'&&pic.now<75?openTrios(P):P,true,true)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.

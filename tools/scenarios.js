@@ -127,6 +127,11 @@ for(const k of [0,1,2]){
  const P=fightScripts.tv.at(162.8,k,1).P
  tvProfile(k,1).order.forEach((i,n)=>assert(spanOf(P[i],[k===2?0:-94,n*42-147])<1e-6,'monitor line '+k+' '+roles[i]))
 }
+// The monitor spots show the circle each player takes, and only there.
+for(const k of [0,1,2])for(const v of [0,1]){
+ const count=t=>positionDiagram('tv',t,k,v).split('data-reach=').length-1
+ assert.deepEqual([162.8,170.8,171.54].map(count),[0,8,0])
+}
 // The fourth relay goes by the stacks held before it. The two with three take
 // the beetle's lines, and the beetle alone carries the lowered maximum HP.
 for(const k of [0,1,2])for(const merged of [false,true]){
