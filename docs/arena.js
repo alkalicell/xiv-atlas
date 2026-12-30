@@ -552,11 +552,10 @@ function counterRun(k){
 const queueGoal=({mechanic:id,now,k,v})=>id==='arms'&&k!==1&&now<10.52?fightScripts.arms.at(14.2,k,v).P:null
 // No monitor panels cover the monitor queue.
 const queueStill=pic=>pic.mechanic==='tv'&&pic.now>=162.7&&pic.now<163.5
-// Slim arrows in the role's colour.
-const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
 const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
 // The Phase 3 arms number their spots instead: purple circles 1 to 4, and one
 // white circle for each pair, since the count is what decides who goes there.
+// Each arrow wears the colour of the circle it leads to.
 function armSpots(goal){
  const purple=armDeal.filter(m=>m.effect===3425).map((m,n)=>({ids:[m.i],n:n+1,c:'#c47afa',r:16,at:goal[m.i]}))
  const white=armDeal.filter(m=>m.effect===3426).map((m,n)=>{
@@ -577,7 +576,7 @@ function queueArrows(pic){
   const from=Math.abs(step)<60&&step?offset(p,step<0?-12:4,0):p
   const path=seq(121).map(n=>between(from,q,n/120)),clear=a=>spanOf(a,q)>ring.r+(mate===undefined?4:8)
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
-   relayRibbon(path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1),goTints[i],true)+'</g>'
+   relayRibbon(path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1),ring.c,true)+'</g>'
  })
  return ribbons.join('')+circles.map(o=>g(o.at,'<g data-arm-spot="'+(o.ids.length>1?'white':'purple')+o.n+'">'+
   circle(O,o.r,'#0a1626',5,'#0a1626')+circle(O,o.r,o.c,2.6,o.c+'40')+txt(O,o.n,'#ffffff',o.r*1.15)+'</g>')).join('')

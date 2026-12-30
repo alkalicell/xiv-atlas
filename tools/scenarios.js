@@ -66,6 +66,8 @@ for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['
    .replace('</g>','')).length-1,k===1?0:2,'the shape makes room')
  }
  if(id!=='arms'||k===1){assert.equal(arrows.length,0);continue}
+ // Each arrow has the colour of its circle, so there are four of each.
+ for(const c of ['#c47afa','#f2f8ff'])assert.equal(still.split('data-go="').slice(1).filter(a=>a.slice(0,a.indexOf('</g>')).includes(c)).length,4,c)
  const from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(18,k,v).P
  const movers=all.filter(i=>spanOf(from[i],to[i])>=31)
  for(const [a,b] of [[4,0],[7,6]])assert(spanOf(to[a],to[b])<34&&spanOf(to[a],to[b])*1.8<spanOf(to[4],to[6]),'pairs stand together')
