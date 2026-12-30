@@ -427,6 +427,14 @@ function build(k){
  console.log(key)
  web({key,title,k,defs,blocks,accent,rayRow,capture})
 }
+// Japanese pick-up groups mark the third and fourth relays in more than one way.
+function sheetSigns(id,k){
+ const html=signGuideHTML(id,k)
+ if(k!==0||id!=='oworld'&&id!=='olast')return html
+ const label='頭標順位</span>'
+ if(!html.includes(label))throw Error('No sign label for '+id)
+ return html.replace(label,label+'<span class="signCheck">實際野團標法不一，需先確認</span>')
+}
 // A second, position-only view uses the comparison frames. It deliberately
 // excludes the lesson text, common beats, status strips and timing captions.
 function comparisonFrame(g,link,draw,at,label,round){
@@ -436,7 +444,7 @@ function comparisonFrame(g,link,draw,at,label,round){
   jpMonitorOrder=way||'tdh'
   // The menu itself names the choice, so the caption need not list the others.
   const note=way?positionShots(id)[n][3][g].replace(/，另有.*/,''):at[2]
-  const desc=round?signGuideHTML(round,g):'<strong'+wayTag(way)+'>'+escape(note)+'</strong>'
+  const desc=round?sheetSigns(round,g):'<strong'+wayTag(way)+'>'+escape(note)+'</strong>'
   return ['<svg'+wayTag(way)+' viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+draw(g)+'</svg>',desc]
  })
  jpMonitorOrder='tdh'
@@ -565,7 +573,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
  const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns,way},i)=>{
   const cross=name.endsWith(' ・ 共通')?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+['lily','moogle','tuufless'].map((key,n)=>n===k?'':'<a href="'+key+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
   const header=blocks[i-1]?.p===p?'':`<h2 id="p${p}"><span>P${p}</span> ${phases[p-1]}</h2>${quick[p]}`
-  return header+(id==="omega"?omegaSettings:"")+(ix===rows[0].ix?tankControls:"")+`<article id="${id}-${ix}${way&&way!=='tdh'?'-'+way:''}"${wayTag(way)}${name.endsWith(" ・ 共通")?' class="common"':""}><div class="sheetHeading"><h3><span>${String(ix).padStart(2,'0')}</span>${name}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p>${hasSigns?signGuideHTML(id,k):''}<div class="frames">${frames.map(({svg,url,cap})=>`<a href="${url.replaceAll('&','&amp;')}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}${way?wayMenu:''}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(([n,label,stacks])=>`<span title="${statusNames[n][0]}　#${n}">${statusIcon(n,stacks)}${label}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+escape(x)+'</li>').join('')}</ul></article>`
+  return header+(id==="omega"?omegaSettings:"")+(ix===rows[0].ix?tankControls:"")+`<article id="${id}-${ix}${way&&way!=='tdh'?'-'+way:''}"${wayTag(way)}${name.endsWith(" ・ 共通")?' class="common"':""}><div class="sheetHeading"><h3><span>${String(ix).padStart(2,'0')}</span>${name}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p>${hasSigns?sheetSigns(id,k):''}<div class="frames">${frames.map(({svg,url,cap})=>`<a href="${url.replaceAll('&','&amp;')}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}${way?wayMenu:''}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(([n,label,stacks])=>`<span title="${statusNames[n][0]}　#${n}">${statusIcon(n,stacks)}${label}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+escape(x)+'</li>').join('')}</ul></article>`
  }).join('')
  const html=`<!doctype html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -224,6 +224,7 @@ article,h2,.positionShot{scroll-margin-top:calc(var(--bar-min) + 8px)}
 .signGuide{display:grid;gap:4px;width:100%;min-width:0;text-align:left;background:#0a1626;border-radius:10px;font-size:.96rem;line-height:1.5;padding:12px 15px}
 .signLabel{font-weight:700;color:var(--ac)}
 .signRule{color:#e1edfa}
+.signCheck{color:#ffd477;font-weight:700}
 .signRule+.signLabel{margin-top:5px;padding-top:7px;border-top:1px solid #283b50}
 .signSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}
 .signSlot{display:flex;align-items:center;gap:6px;color:#dae8f9;min-height:30px}
