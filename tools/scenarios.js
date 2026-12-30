@@ -49,6 +49,7 @@ for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['
  if(id==='arms'&&k===1){assert.equal(arrows.length,0);continue}
  const movers=all.filter(i=>id==='party'?from[i][0]*to[i][0]<0:spanOf(from[i],to[i])>=31)
  if(id==='arms')for(const [a,b] of [[4,0],[7,6]])assert(spanOf(to[a],to[b])<34&&spanOf(to[a],to[b])*1.8<spanOf(to[4],to[6]),'pairs stand together')
+ if(id==='arms')assert.deepEqual([...positionDiagram(id,at,k,v).matchAll(/data-arm-spot="(\w+)"/g)].map(m=>m[1]),['purple1','purple2','purple3','purple4','white1','white2'])
  assert(movers.length>=2&&arrows.length>=movers.length,id+' arrows '+k)
  for(const i of movers)assert(arrows.some(q=>spanOf(q,to[i])<(id==='party'?48:32)),id+' arrow '+k+' '+roles[i])
 }

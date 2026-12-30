@@ -555,6 +555,16 @@ function goPath(p,q,blocks,bends,lean=.5){
  }
  return bends.map(curve).map(path=>[path.filter(a=>blocks.some(([o,m])=>nearBox(a,o,m))).length,path]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
 }
+// The Phase 3 arms number their spots instead: purple circles 1 to 4, and one
+// white circle for each pair, since the count is what decides who goes there.
+function armSpots(goal){
+ const purple=armDeal.filter(m=>m.effect===3425).map((m,n)=>({ids:[m.i],n:n+1,c:'#c47afa',r:16,at:goal[m.i]}))
+ const white=armDeal.filter(m=>m.effect===3426).map((m,n)=>{
+  const mate=armDeal.filter(o=>!o.effect)[n]
+  return {ids:[m.i,mate.i],n:n+1,c:'#f2f8ff',r:19,at:between(goal[m.i],goal[mate.i],.5)}
+ })
+ return [...purple,...white]
+}
 function queueArrows(pic){
  const goal=queueGoal(pic)
  if(!goal)return ''
@@ -563,16 +573,19 @@ function queueArrows(pic){
  const movers=all.filter(i=>swap?pic.P[i][0]*goal[i][0]<0:spanOf(pic.P[i],goal[i])>=30)
  // In Moogle's single row they enter the other group between two of its plates.
  const spots=goal.map((q,i)=>swap?(row?[Math.sign(q[0])*40,0]:q):goSpot(q,pic.P.filter((_,n)=>n!==i)))
+ const circles=pic.mechanic==='arms'?armSpots(goal):[]
  const ribbons=movers.map(i=>{
-  const p=pic.P[i],q=spots[i]
-  const blocks=[...all.filter(n=>n!==i).map(n=>[pic.P[n],20]),...(swap?[]:movers.filter(n=>n!==i).map(n=>[spots[n],15]))]
+  const p=pic.P[i],q=spots[i],ring=circles.find(o=>o.ids.includes(i))
+  const clear=a=>ring?spanOf(a,ring.at)>ring.r+4:!nearBox(a,q,row&&p[0]<q[0]?37:swap?21:15)
+  const blocks=[...all.filter(n=>n!==i).map(n=>[pic.P[n],20]),...(swap?[]:movers.filter(n=>n!==i&&!ring?.ids.includes(n)).map(n=>[spots[n],15]))]
   const path=goPath(p,q,blocks,swap?[row?54:24]:[0,10,-10,18,-18,26,-26,34,-34],row?.82:.5)
-  const shaft=path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(a=>!nearBox(a,q,row&&p[0]<q[0]?37:swap?21:15))+1)
+  const shaft=path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1)
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
    // Plates side by side need no arrow between them.
    (shaft.length>1&&spanOf(shaft[0],shaft.at(-1))>14?relayRibbon(shaft,goTints[i],2.6):'')+'</g>'
  })
- const plates=swap?[]:movers.map(i=>g(spots[i],'<g data-go-plate="'+roles[i]+'">'+
+ const plates=swap?[]:circles.length?circles.map(o=>g(o.at,'<g data-arm-spot="'+(o.ids.length>1?'white':'purple')+o.n+'">'+
+  circle(O,o.r,'#0a1626',5,'#0a1626')+circle(O,o.r,o.c,2.6,o.c+'40')+txt(O,o.n,'#ffffff',o.r*1.15)+'</g>')):movers.map(i=>g(spots[i],'<g data-go-plate="'+roles[i]+'">'+
   '<rect x="-13.5" y="-13.5" width="27" height="27" rx="6" fill="#0a1626" stroke="#0a1626" stroke-width="4"/>'+
   '<rect x="-13.5" y="-13.5" width="27" height="27" rx="6" fill="'+goTints[i]+'" fill-opacity=".24" stroke="'+goTints[i]+'" stroke-width="2"/>'+txt(O,roles[i],'#ffffff',13)+'</g>'))
  return ribbons.join('')+plates.join('')
