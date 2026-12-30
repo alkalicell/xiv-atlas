@@ -444,7 +444,7 @@ function comparisonFrame(g,link,draw,at,label,round){
   jpMonitorOrder=way||'tdh'
   // The menu itself names the choice, so the caption need not list the others.
   const note=way?positionShots(id)[n][3][g].replace(/，另有.*/,''):at[2]
-  const desc=round?sheetSigns(round,g):'<strong'+wayTag(way)+'>'+escape(note)+'</strong>'
+  const desc=round?sheetSigns(round,g):'<strong'+wayTag(way)+'>'+escape(note).replaceAll('&lt;br&gt;','<br>')+'</strong>'
   return ['<svg'+wayTag(way)+' viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+draw(g)+'</svg>',desc]
  })
  jpMonitorOrder='tdh'
@@ -642,18 +642,18 @@ function updateTanks(data){
    const title=document.createElement('b')
    title.textContent=['Δ 前','Σ 前','Ω 前','盲信前'][i]
    const label=document.createElement('strong'),move=document.createElement('span')
-   label.textContent=plan.label[i][0];move.textContent=plan.label[i][1]
+   label.innerHTML=plan.label[i][0];move.innerHTML=plan.label[i][1]
    jump.append(title,label,move)
    tabs.append(jump)
    a.querySelector('h3').lastChild.textContent=r.name
    a.querySelector('ul').replaceChildren(...r.lines.map(line=>{
     const li=document.createElement('li')
-    li.textContent=line
+    li.innerHTML=line
     return li
    }))
    a.querySelectorAll('.frames a').forEach((frame,n)=>{
     const [label,num]=r.pics[n]
-    frame.querySelector('strong').textContent=label
+    frame.querySelector('strong').innerHTML=label
     frame.setAttribute('aria-label','開啟動畫　'+r.name+' '+label)
     const svg=frame.querySelector('svg')
     svg.setAttribute('aria-label',label)
@@ -681,13 +681,13 @@ function setupOmega(kit,{times,imgs,ix,world}){
  function render(){
   const {rounds,shift,tv,bug}=kit.evaluate(code)
   bar.innerHTML=kit.controls(code)
-  document.getElementById('omegaAnswer').textContent=rounds[0].note+'　→　'+shift+' 90°　→　'+rounds[1].note
+  document.getElementById('omegaAnswer').innerHTML=rounds[0].note+'　→　'+shift+' 90°　→　'+rounds[1].note
   const apply=(card,pictures,captions,stamps)=>{
    card.querySelectorAll('.frames a').forEach((a,n)=>{
     if(stamps)a.setAttribute('href',a.getAttribute('href').replace(/&at=[^&]+/,'&at='+stamps[n]))
     if(captions){
      const label=captions[n]
-     a.querySelector('strong').textContent=label
+     a.querySelector('strong').innerHTML=label
      a.setAttribute('aria-label','開啟動畫　'+label)
      a.querySelector('svg').setAttribute('aria-label',label)
     }

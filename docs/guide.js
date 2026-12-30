@@ -39,9 +39,9 @@ const loops=['站塔 / 接線','站塔 1、2、3、4　｜　接線 3、4、1、
 // Only leads into the first round, so it has step names for the caption and the
 // timeline but no text of its own. The guide column explains the loop instead.
 add(1,'pull','開場普攻','循環程式','',
-[['MT 穿過場心，讓王面向 A',''],['循環程式讀條，MT 回人群',''],['再接兩次普攻，準備接線','']],[])
+[['MT 拉王至場中面 A',''],['循環程式讀條，MT 回人群',''],['再接兩次普攻，準備接線','']],[])
 add(1,'loop','循環程式','清除記憶污染S · 衝擊波',
-'開場 MT 往 A 走，讓王正面朝 A，讀條時回到 C 側人群。每號兩人，每輪兩塔兩線，接線的人往沒有塔的正點拉。上一輪炸完再換手。線爆炸後，持線者的生命上限降至 1%，持續 9 秒，並獲得一層「破滅之印：貳」。累積兩層會附加「死亡宣告」。',
+'開場 MT 讓王置中面 A，讀條時回人群。每號兩人，每輪兩塔兩線，接線的人往沒有塔的正點拉。上一輪炸完再換手。線爆炸後，持線者的生命上限降至 1%，持續 9 秒，並獲得一層「破滅之印：貳」。累積兩層會附加「死亡宣告」。',
 [
 ['第 1 輪　1 號踩塔，3 號接線','全隊在南側集合，3 號接好線再拉開。本例 1 號踩北、西塔，3 號拉東、南。'],
 ['第 2 輪　2 號踩塔，4 號接線','3 號的線爆炸後，4 號從側面切入王與 3 號之間，接走兩條線後，D3 拉南、H2 拉西。ST 進 A 偏西的北塔，D4 進東塔。'],
@@ -275,7 +275,7 @@ const p5Assignments=(()=>{
 function signGuideHTML(id,k,detail=false){
  const book=p5Assignments[id]?.[k]
  if(!book)return ''
- const esc=str=>str.replaceAll('&','&amp;').replaceAll('>','&gt;').replaceAll('<','&lt;')
+ const esc=str=>str.replaceAll('&','&amp;').replaceAll('>','&gt;').replaceAll('<','&lt;').replaceAll('&lt;br&gt;','<br>')
  const badge=key=>key==='△'||key==='＋'?key:'<img width="26" height="26" alt="'+signName(key)+'" title="'+signName(key)+'" src="'+fileAt(signFile(key))+'">'
  const position=([keys,text])=>'<span class="signSlot"><span class="signKeys">'+(keys?keys.split(' ').map(badge).join(''):'無標')+'</span><span>'+text+'</span></span>'
  return '<span class="signGuide" data-round="'+id+'"><span class="signLabel">頭標順位'+(k===2?'・常用示例':'')+'</span>'+

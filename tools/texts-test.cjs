@@ -20,6 +20,27 @@ for(const quote of ["'",'`',undefined]){
  assert.notEqual(out[file],found.sources[file])
  if(quote)assert(texts.index(out).texts.some(t=>t.text===texts.clean(odd)))
 }
+// Line breaks and spaces survive a save, each line can be edited again, and an
+// emptied line takes its line break with it.
+{
+ const id=found.texts.findIndex((t,i)=>t.quote==="'"&&!t.breaks&&!found.texts[i+1].breaks),{file,text}=found.texts[id]
+ const save=(state,...edits)=>texts.index(texts.change(state,edits.map(([i,to])=>({id:id+i,from:state.texts[id+i].text,to}))))
+ const lines=(state,n)=>state.texts.slice(id,id+n).map(t=>[t.text,t.breaks||0])
+ const three=save(found,[0,'\n甲  乙 \nMT D1\n\n　丙丁\n'])
+ assert(three.sources[file].includes("甲\u00a0 乙\u00a0<br>MT D1<br><br>\u2003丙丁"))
+ assert.deepEqual(lines(three,4),[['甲\u00a0 乙\u00a0',0],['MT D1',1],['\u2003丙丁',2],[found.texts[id+1].text,0]])
+ assert.deepEqual(lines(save(three,[1,'']),2),[['甲\u00a0 乙\u00a0',0],['\u2003丙丁',2]])
+ assert.deepEqual(lines(save(three,[0,''],[1,'']),1),[['\u2003丙丁',0]])
+ assert.deepEqual(save(three,[0,text],[1,''],[2,'']).sources,found.sources)
+}
+// A line break never gets into a picture, where it would cut the drawing off.
+{
+ const broken=texts.change(found,found.texts.flatMap((t,id)=>/^docs\/(guide|arena|brief)/.test(t.file)?[{id,from:t.text,to:t.text+'\n字'}]:[]))
+ for(const [name,html] of Object.entries(texts.sheets(broken))){
+  assert(html.includes('<br>字'),name)
+  assert(!/<text [^>]*>[^<]*<br>/.test(html),name+' has a line break inside a picture')
+ }
+}
 assert.throws(()=>texts.change(found,[{id:0,from:'不是原文',to:'x'}]))
 assert.throws(()=>texts.change(found,[{id:-1,from:'x',to:'x'}]))
 // The numbered sheets are the published ones. Only label boxes and letter sizes

@@ -77,7 +77,7 @@ const server=http.createServer((req,res)=>{
     if(t.file!==file){file=t.file;line=0}
     while(starts[file][line]<=t.start)line++
     while(starts[file][line-1]>t.start)line--
-    return [t.file,line,t.text]
+    return [t.file,line,t.text,t.breaks||0]
    })})
   }
   const file=path.join(docs,name),edit=url.searchParams.has('edit')

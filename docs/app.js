@@ -356,21 +356,20 @@ function adjustTV(button){
 const rankIcon=(src,alt,klass='')=>`<img width="27" height="27" class="${klass}" src="${fileAt(src)}" title="${alt}" alt="${alt}">`
 const statusImage=n=>rankIcon(statusSrc(n),effectInfo[n][1],'statusMini')
 function markPanel(){
- const {id}=item,k=method,first=id==='loop'||id==='panto'
- const activePanto=id==='panto',cue=activePanto?pantoStage(timeMap(id,t/frame)):2
+ const {id}=item,k=method,first=id==='panto'
+ if(id==='loop')return ''
  const pick=(i,content,note,style='')=>`<button type="button" class="markPick ${style}" data-trace="${i}" aria-pressed="${i===follow}" title="追蹤 ${roles[i]}"><span>${content}<b>${roles[i]}</b></span><small>${note}</small></button>`
  let body='',note='',label='',extra=''
  if(first){
-  label=activePanto?'新麻將號碼':'麻將與接線輪次'
-  const seats=activePanto?pantoTeams[0].map((_,j)=>pantoTeams.map(team=>team[j])):loopPairs
+  label='新麻將號碼'
+  const seats=pantoTeams[0].map((_,j)=>pantoTeams.map(team=>team[j]))
   body=seats.map(([a,b],j)=>{
    const n=j+1
-   const job=activePanto?(step===n?'飛彈':step===(j+2)%4+1?'引光束':step?'分攤':''):(step===j?'踩塔':step===(j+2)%4?'接線':'')
+   const job=step===n?'飛彈':step===(j+2)%4+1?'引光束':step?'分攤':''
    const rank=i=>`<button type="button" data-trace="${i}" aria-pressed="${i===follow}">${roles[i]}</button>`
    return `<div class="numPair"><div>${statusImage(numbers[j])}</div><span>${rank(a)}<i class="rankCmp" aria-label="優先於">&gt;</i>${rank(b)}</span>${job?'<small>'+job+'</small>':''}</div>`
   }).join('')
-  note=activePanto&&!cue?'號碼會重新分配。第一對火扇出現前，先確認自己的號碼。':
-   (activePanto?'第一對火扇決定分組，第二對才看得出轉向。':'從北順時針找塔和空位，兩者分開數。高順位取第一個，低順位取第二個。')
+  note=pantoStage(timeMap(id,t/frame))?'第一對火扇決定分組，第二對才看得出轉向。':'號碼會重新分配。第一對火扇出現前，先確認自己的號碼。'
  }else{
   const plan=orderMarks(id,k,variant)
   if(!plan.length)return ''
@@ -572,12 +571,8 @@ function renderExample(){
   return
  }
  if(active==='loop'){
-  if(!step){
-   el.innerHTML='<p class="why"><b>南側集合</b>　3 號兩人一起往正前方攔線，看到兩條線都接到後才分開。其他人留在人群等接線完成。</p>'
-   return
-  }
-  const take=carrier(step),previous=carrier(step-1)
-  el.innerHTML='<p><b>本輪接線</b>　'+previous.map((i,j)=>roles[i]+' → '+roles[take[j]]).join('　／　')+'</p><p class="why">上一輪爆炸後，接手者切入線段，確認接到再向外拉。</p>'
+  // The steps say it all, with the number tiles in them.
+  el.innerHTML=''
   return
  }
  if(active==='omega'){
@@ -668,7 +663,8 @@ function briefPanel(){
  let first=0
  for(const p of guideParts()){
   for(const [steps,label,value] of briefRows(p)){
-   const text=briefText(value,method,branch(p.it)).replaceAll('→','&gt;')
+   const written=briefText(value,method,branch(p.it)).replaceAll('→','&gt;')
+   const text=p.it.id==='loop'?numberTiles(written):written
    const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
    // A rule that holds in both halves of a section is listed once.
    const same=listed.find(row=>unmarked(row.label+row.text)===unmarked(label+text))
@@ -957,11 +953,11 @@ function writeTimeline(){
    if(at>start+.01)marks.push({time:start,label:'準備就位',block,main:true})
    for(let s=from;s<to;s++){
     const time=at+localTime(it.id,s)-base
-    marks.push({time,label:stepTitle(it,s),block,main:true})
+    marks.push({time,label:oneLine(stepTitle(it,s)),block,main:true})
     if(!marathon&&(n||s>from))tick(time,'stepTick')
     for(const [f,desc] of moments(it.id,s,branch(it))){
      const sec=at+localTime(it.id,s+f)-base
-     marks.push({time:sec,label:desc,block})
+     marks.push({time:sec,label:oneLine(desc),block})
      if(!marathon)tick(sec,'cueTick')
     }
    }
@@ -1125,9 +1121,12 @@ document.addEventListener('focusin',e=>{
 
 // The current mechanic sits top left, what to do now bottom right.
 function stageHeading(){
- $('#title').textContent=(marathon?'P'+item.p+'　':'')+stepName(item,Math.max(0,step))
+ $('#title').textContent=(marathon?'P'+item.p+'　':'')+oneLine(stepName(item,Math.max(0,step)))
  stageCaption()
 }
+// Numbers of P1 as the tiles over the players' heads. The local text editor needs
+// the words themselves.
+const numberTiles=text=>unmarked(text)===text?text.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1])):text
 // The step in words, or what the moment asks for instead. Rounds keep their number.
 let shownCaption=''
 function stageCaption(){
@@ -1141,7 +1140,7 @@ function stageCaption(){
  if(key===shownCaption)return
  shownCaption=key
  const line=$('#stageStep')
- if(['loop','panto'].includes(item.id))todo=todo.replace(/([1-4])\s*號/g,(_,n)=>statusIcon(numbers[n-1]))
+ if(['loop','panto'].includes(item.id))todo=numberTiles(todo)
  // A line that is too long breaks between the two parts first.
  line.innerHTML=[todo,tail].filter(Boolean).map(part=>'<span>'+part+'</span>').join('　')
 }
@@ -1159,11 +1158,12 @@ function writeSteps(){
  }
  explain(()=>{
   const all=guideSteps(),now=Math.max(0,all.findIndex(([p,n])=>p===part&&n===step))
-  $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${stepTitle(item,step)}</strong><p>${stepNote(step)}</p></div>`
+  const words=item.id==='loop'?numberTiles:text=>text
+  $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${words(stepTitle(item,step))}</strong><p>${words(stepNote(step))}</p></div>`
   if(mode)markBrief(now)
-  else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${stepTitle(p.it,n)}${i===now?`<em>${stepNote(step)}</em>`:''}</span></button>`).join('')
+  else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${words(stepTitle(p.it,n))}${i===now?`<em>${words(stepNote(step))}</em>`:''}</span></button>`).join('')
  })
- $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+stepTitle(item,step))
+ $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+oneLine(stepTitle(item,step)))
  sync()
 }
 function paint(animate){
@@ -1571,8 +1571,7 @@ document.addEventListener('click',e=>{
  if(x.p)choose(blocksOfFight.find(b=>b.p===+x.p))
  if(x.m){choose(blocksOfFight.find(b=>b.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
  if(x.holdSigns!=null){
-  if(item.id==='pull')seekStep(part.to)
-  const pose={loop:.67,panto:.06,arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
+  const pose={panto:.06,arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
   setPlaying(false);t=pose*frame;paint(false);sync()
   if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
   return

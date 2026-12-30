@@ -24,7 +24,9 @@
 text-bit{outline:1px dashed #5ce8ff66;outline-offset:1px;border-radius:2px;pointer-events:auto!important;cursor:text}
 text-bit:hover{outline-color:#5ce8ff}
 text-bit:focus{outline:2px solid #5ce8ff;background:#5ce8ff1c}
-text-bit:empty{display:inline-block;min-width:1.5em;min-height:1em}
+text-bit,#textBox{white-space-collapse:preserve}
+text-bit[hidden]{display:none}
+text-bit:empty:not([hidden]){display:inline-block;min-width:1.5em;min-height:1em}
 tspan[data-text-id]{text-decoration:underline dotted;pointer-events:auto!important;cursor:text}
 [data-text-changed]{outline-color:#ffd477!important;background:#ffd4771f}
 tspan[data-text-changed]{fill:#ffd477}
@@ -75,13 +77,18 @@ tspan[data-text-changed]{fill:#ffd477}
  keep()
 
  const mark=/[\uE000-\uF8FF]/,allMarks=/[\uE000-\uF8FF]/g
- const clean=s=>s.replace(allMarks,'').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g,' ').replaceAll('<','＜').replaceAll('&','＆')
+ // The same as in tools/texts.cjs, which has the last word.
+ const clean=s=>s.replace(allMarks,'').replace(/\r\n?|[\u2028\u2029]/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g,' ')
+  .replaceAll('<','＜').replaceAll('&','＆').replace(/^\n+|\n+$/g,'')
+  .replace(/^[ \u3000]+|[ \u3000]+$/gm,s=>s.replaceAll(' ','\u00a0').replaceAll('\u3000','\u2003'))
+  .replace(/ {2,}/g,s=>'\u00a0'.repeat(s.length-1)+' ')
  const bits=id=>document.querySelectorAll('[data-text-id="'+id+'"]')
  // A bit may show only the end of its text, when the page cut off the start.
  const shown=new WeakMap()
  // Some panels draw the arrows of an order as >.
  const drawn=(bit,text)=>'textArrow' in bit.dataset?text.replaceAll('→','>'):text
- const written=(bit,text)=>texts[bit.dataset.textId][2].slice(0,bit.dataset.skip)+clean('textArrow' in bit.dataset?text.replaceAll('>','→'):text)
+ const value=id=>changes.get(id)??texts[id][2]
+ const written=(bit,text)=>text===shown.get(bit)?value(+bit.dataset.textId):texts[bit.dataset.textId][2].slice(0,bit.dataset.skip)+clean('textArrow' in bit.dataset?text.replaceAll('>','→'):text)
  function show(bit){
   const id=+bit.dataset.textId,skip=+bit.dataset.skip,from=texts[id][2],to=changes.get(id)
   const fits=to!==undefined&&to.startsWith(from.slice(0,skip))
@@ -89,6 +96,49 @@ tspan[data-text-changed]{fill:#ffd477}
   shown.set(bit,text)
   if(bit.textContent!==text)bit.textContent=text
   bit.toggleAttribute('data-text-changed',fits)
+  showBreaks(bit)
+ }
+ // Lines of one paragraph are texts of their own with line breaks between them.
+ // A line that is left empty goes away together with the breaks before it.
+ function breaksBefore(bit){
+  const count=+bit.dataset.skip?0:texts[bit.dataset.textId][3],list=[]
+  let node=bit
+  while(count&&!node.previousSibling&&node.parentNode?.localName==='text-row')node=node.parentNode
+  while(list.length<count){
+   node=node.previousSibling
+   if(node?.localName!=='br')return null
+   list.push(node)
+  }
+  if(!count)return null
+  node=node.previousSibling
+  if(node?.localName==='text-row')node=node.lastChild
+  return {list,bit:+node?.dataset?.textId===bit.dataset.textId-1?node:null}
+ }
+ function showBreaks(bit){
+  const id=+bit.dataset.textId
+  if(!texts[id][3])return
+  let j=id-1
+  while(!value(j)&&texts[j][3])j--
+  const gone=!value(id)||!value(j),breaks=breaksBefore(bit)
+  if(!breaks)return
+  for(const br of breaks.list)br.hidden=gone
+  bit.hidden=!value(id)
+ }
+ // Moves a line up to the end of the one before it.
+ function join(bit){
+  const count=texts[bit.dataset.textId][3]
+  let to=breaksBefore(bit)?.bit
+  while(to&&!value(+to.dataset.textId))to=breaksBefore(to)?.bit
+  if(!to)return false
+  const start=value(+to.dataset.textId),rest=value(+bit.dataset.textId)
+  closeBox(false)
+  if(bit===document.activeElement){bit.textContent='';bit.blur()}
+  set(+to.dataset.textId,start+'\n'.repeat(count-1)+rest)
+  set(+bit.dataset.textId,'')
+  const at=to.textContent.length-rest.length
+  if(direct(to)==='inline'){to.focus();getSelection().collapse(to.firstChild||to,Math.max(0,at))}
+  else{openBox(to);box.setSelectionRange(at,at)}
+  return true
  }
  // How a text opens: in place, in a box on a click, or with the pen where the
  // click itself still has to work, such as on buttons and links to other pages.
@@ -98,6 +148,8 @@ tspan[data-text-changed]{fill:#ffd477}
   if(holder.matches('.frames a,.toFrame,[aria-current="step"]')||holder.localName==='a'&&holder.origin!==location.origin)return 'box'
   return 'pen'
  }
+ // Pictures, headings and most buttons have room for one line only.
+ const oneLine=bit=>!!bit.closest('svg,h1,h2,h3,h4')||direct(bit)==='pen'&&!bit.closest('.step')
  function split(node){
   let parent=node.parentNode
   if(!parent)return
@@ -179,7 +231,7 @@ tspan[data-text-changed]{fill:#ffd477}
   dropButton.classList.remove('sure');dropButton.textContent='放棄'
   saveButton.disabled=!changes.size
   status.textContent='文字編輯中，已改 '+changes.size+' 處'
-  hint.textContent=message||'點有虛線的字就能改。按鈕上的字，移過去再按 ✎。'
+  hint.textContent=message||'點有虛線的字就能改，Enter 換行，改完點旁邊。按鈕上的字，移過去再按 ✎。'
   hint.classList.toggle('bad',!!bad)
  }
  function set(id,text){
@@ -188,6 +240,7 @@ tspan[data-text-changed]{fill:#ffd477}
    if(text===texts[i][2])changes.delete(i)
    else changes.set(i,text)
    for(const bit of bits(i))if(bit!==document.activeElement)show(bit)
+   for(let j=i+1;texts[j]?.[3];j++)bits(j).forEach(showBreaks)
   }
   keep();bar()
   const rest=twins(id).filter(i=>(changes.get(i)??texts[i][2])!==text)
@@ -195,7 +248,7 @@ tspan[data-text-changed]{fill:#ffd477}
   more.textContent='旁邊另有 '+rest.length+' 處相同的字，一起改'
   more.onclick=()=>{for(const i of rest)set(i,text);more.hidden=true}
  }
- const typed=bit=>written(bit,bit.textContent)
+ const typed=bit=>written(bit,oneLine(bit)?bit.textContent.replace(/\s*\n\s*/g,' '):bit.textContent)
 
  // A floating box for words inside pictures, links and buttons.
  let box,boxBit
@@ -203,7 +256,7 @@ tspan[data-text-changed]{fill:#ffd477}
   if(!box)return
   const old=box,bit=boxBit
   box=null
-  const text=written(bit,old.value)
+  const text=written(bit,oneLine(bit)?old.value.replace(/\s*\n\s*/g,' '):old.value)
   old.remove()
   if(save)set(+bit.dataset.textId,text)
  }
@@ -223,6 +276,7 @@ tspan[data-text-changed]{fill:#ffd477}
   const value=bit.textContent
   box=make('textarea',{id:'textBox',rows:1,value,spellcheck:false,ariaLabel:'修改文字'})
   box.onblur=()=>closeBox(true)
+  box.oninput=placeBox
   layer(bit).append(box)
   placeBox()
   box.focus({preventScroll:true});box.select()
@@ -269,8 +323,28 @@ tspan[data-text-changed]{fill:#ffd477}
   if(!inline&&!ours(e))return
   e.stopImmediatePropagation()
   if(type!=='keydown'||e.isComposing||e.keyCode===229)return
-  if(e.key!=='Enter'&&e.key!=='Escape'||!inline&&e.target!==box)return
+  if(!inline&&e.target!==box)return
+  const bit=inline||boxBit
+  // At the start of a line, Backspace joins it to the one above.
+  if(e.key==='Backspace'&&texts[bit.dataset.textId][3]){
+   const picked=getSelection()
+   const first=inline?picked.isCollapsed&&caret(bit)===0:!box.selectionStart&&!box.selectionEnd
+   if(first&&join(bit))e.preventDefault()
+   return
+  }
+  if(e.key!=='Enter'&&e.key!=='Escape')return
   e.preventDefault()
+  if(e.key==='Enter'&&!oneLine(bit)&&!e.metaKey&&!e.ctrlKey){
+   if(!inline){box.setRangeText('\n',box.selectionStart,box.selectionEnd,'end');placeBox();return}
+   // The last line break only shows with another one behind it.
+   const range=getSelection().getRangeAt(0)
+   range.deleteContents()
+   const at=caret(bit),text=bit.textContent,rest=text.slice(at)
+   bit.textContent=text.slice(0,at)+'\n'+(rest||'\n')
+   getSelection().collapse(bit.firstChild,at+1)
+   set(+bit.dataset.textId,typed(bit))
+   return
+  }
   if(!inline)closeBox(e.key==='Enter')
   else{
    if(e.key==='Escape')e.target.textContent=e.target.dataset.before
@@ -279,6 +353,11 @@ tspan[data-text-changed]{fill:#ffd477}
    getSelection().removeAllRanges()
   }
  },true)
+ function caret(bit){
+  const range=getSelection().getRangeAt(0).cloneRange()
+  range.setStart(bit,0)
+  return range.toString().length
+ }
  addEventListener('focusin',e=>{
   if(!e.target.isContentEditable||!bitAt(e.target))return
   pause()

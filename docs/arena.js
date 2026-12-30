@@ -8,7 +8,9 @@ const between=(a,b,u)=>[a[0]*(1-u)+b[0]*u,a[1]*(1-u)+b[1]*u]
 const g=(p,s,angle=0)=>`<g transform="translate(${p}) rotate(${angle})">${s}</g>`
 const circle=([x,y],r,c,w=1,f='none',op=1,ext='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}" opacity="${op}" ${ext}/>`
 const line=(a,b,c,w=2,op=1,dash='')=>`<path d="M${a} L${b}" stroke="${c}" stroke-width="${w}" stroke-opacity="${op}" stroke-dasharray="${dash||'none'}" fill="none" stroke-linecap="round"/>`
-const txt=(p,s,c='#fff',n=15)=>`<text x="${p[0]}" y="${p[1]+n*.345}" font-size="${n}" font-family="Arial, Noto Sans CJK TC, sans-serif" font-weight="700" fill="${c}" text-anchor="middle">${s}</text>`
+// Texts can have line breaks. Pictures, names and the time bar show them in one line.
+const oneLine=text=>text.replaceAll('<br>',' ')
+const txt=(p,s,c='#fff',n=15)=>`<text x="${p[0]}" y="${p[1]+n*.345}" font-size="${n}" font-family="Arial, Noto Sans CJK TC, sans-serif" font-weight="700" fill="${c}" text-anchor="middle">${oneLine(String(s))}</text>`
 const rect=(x,y,w,h,c,op=.18,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="${c}" stroke-width="1.2" fill="${c}" fill-opacity="${op}" rx="${r}"/>`
 const tag=(p,s,c=cyan)=>g(p,`<rect x="${-s.length*7.2-8}" y="-13" width="${s.length*14.4+16}" height="26" rx="5" stroke="${c}" stroke-opacity=".7" fill="#0b1728"/>`+txt(O,s,c,14))
 const mechanicArrow=(a,b,c)=>line(a,b,c,2.6,.92)+g(b,`<path d="M-6 3 0 -8 6 3 0 0Z" fill="${c}"/>`,Math.atan2(b[0]-a[0],a[1]-b[1])*180/Math.PI)
@@ -144,6 +146,7 @@ function teamChange(pic,still=false){
 const partyIcon=i=>'assets/frame-'+(i>3?4:i)+'.png'
 const memberIcon=i=>partyIcon(i<2?1:i<4?2:3)
 function roleBadge(src,text,color='#e8bf67',size=33){
+ text=oneLine(text)
  const twoHan=/^[\u3400-\u9fff]{2}$/.test(text)
  const font=size*(twoHan?.35:text.length>2?.345:.456)
  const top=font*.352

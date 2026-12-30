@@ -98,9 +98,16 @@ function cook(src,start,end,html){
 const entity={'&gt;':'>','&lt;':'<','&amp;':'&','&nbsp;':'\u00a0'}
 const decode=s=>s.replace(/&(gt|lt|amp|nbsp);/g,m=>entity[m])
 const unread=/^(script|style|title|option|textarea)$/i
+// Spaces typed at the edge of a line are kept as no-break or em spaces. These two
+// are part of the text, so that they can be removed again.
+const blank=/[ \t\r\n\f\v\u3000\ufeff]/
 // The pieces of text between tags. Attributes and embedded scripts are left out.
+// Lines joined by <br> all count when one of them has Chinese in it, and each
+// knows how many line breaks stand before it.
 function pieces(src,parts,html){
  const found=[]
+ let line=[]
+ const finish=()=>{if(line.some(p=>chinese.test(p.text)))found.push(...line);line=[]}
  let inside=false,hidden='',first=true
  for(const [start,end] of parts){
   const chars=cook(src,start,end,html),text=chars.map(c=>c.ch).join('')
@@ -110,9 +117,15 @@ function pieces(src,parts,html){
   const flush=to=>{
    if(from<0)return
    let a=from,b=to
-   while(a<b&&/\s/.test(text[a]))a++
-   while(b>a&&/\s/.test(text[b-1]))b--
-   if(chinese.test(text.slice(a,b)))found.push({start:chars[a].start,end:chars[b-1].end,text:decode(text.slice(a,b)),coded:/&(gt|lt|amp|nbsp);/.test(text.slice(a,b))})
+   while(a<b&&blank.test(text[a]))a++
+   while(b>a&&blank.test(text[b-1]))b--
+   if(a<b){
+    const piece={start:chars[a].start,end:chars[b-1].end,text:decode(text.slice(a,b)),coded:/&(gt|lt|amp|nbsp);/.test(text.slice(a,b))}
+    const breaks=line.length?/^(?:<br>)+$/.exec(src.slice(line.at(-1).end,piece.start)):null
+    if(breaks)piece.breaks=breaks[0].length/4
+    else finish()
+    line.push(piece)
+   }
    from=-1
   }
   // Offsets into the joined text match the list, except for astral escapes.
@@ -134,6 +147,7 @@ function pieces(src,parts,html){
   }
   if(!inside&&!hidden)flush(text.length)
  }
+ finish()
  return found
 }
 
@@ -186,7 +200,7 @@ function reserved(tokensByFile){
   }
   })
  }
- return {skip:(token,text)=>own.has(token)||[...text].length<2||names.has(text)||[...endings].some(end=>text.endsWith(end))}
+ return {skip:(token,text,lines)=>own.has(token)||!lines&&([...text].length<2||names.has(text)||[...endings].some(end=>text.endsWith(end)))}
 }
 
 const readAll=()=>Object.fromEntries(files.map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]))
@@ -197,7 +211,8 @@ function index(sources=readAll()){
   const src=sources[file],add=p=>texts.push({file,...p})
   if(file.endsWith('.html'))pieces(src,[[0,src.length]],true).forEach(add)
   else for(const list of tokens[file])for(const token of list)if(token.t==='str'){
-   for(const p of pieces(src,token.parts,false))if(!skip(token,p.text))add({...p,quote:token.quote})
+   const list=pieces(src,token.parts,false)
+   list.forEach((p,i)=>{if(!skip(token,p.text.trim(),p.breaks||list[i+1]?.breaks))add({...p,quote:token.quote})})
   }
  }
  if(firstMark+texts.length>lastMark)throw Error('Too many texts to number: '+texts.length)
@@ -216,16 +231,27 @@ function marked({sources,texts}){
  return out
 }
 
-// New words must never turn into code or markup.
+// New words must never turn into code or markup. Line breaks and spaces stay as
+// typed: a page would otherwise join several spaces and drop those at the edges.
 function clean(text){
- return text.replace(marks,'').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g,' ').replaceAll('<','＜').replaceAll('&','＆')
+ return text.replace(marks,'').replace(/\r\n?|[\u2028\u2029]/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g,' ')
+  .replaceAll('<','＜').replaceAll('&','＆').replace(/^\n+|\n+$/g,'')
+  .replace(/^[ \u3000]+|[ \u3000]+$/gm,s=>s.replaceAll(' ','\u00a0').replaceAll('\u3000','\u2003'))
+  .replace(/ {2,}/g,s=>'\u00a0'.repeat(s.length-1)+' ')
 }
 function encode(text,{quote,coded}){
  text=clean(text)
  if(coded||!quote)text=text.replaceAll('>','&gt;').replaceAll('\u00a0','&nbsp;')
- if(!quote)return text
+ if(!quote)return text.replaceAll('\n','<br>')
  text=text.replaceAll('\\','\\\\').replaceAll(quote,'\\'+quote)
- return quote==='`'?text.replaceAll('${','\\${'):text
+ if(quote==='`')text=text.replaceAll('${','\\${')
+ return text.replaceAll('\n','<br>')
+}
+// The lines that follow a text within the same paragraph.
+function chain(texts,id){
+ const out=[]
+ while(texts[++id]?.breaks)out.push(id)
+ return out
 }
 function change({sources,texts},edits){
  const out={...sources},seen=new Set()
@@ -233,9 +259,21 @@ function change({sources,texts},edits){
   const t=texts[id]
   if(!t||t.text!==from||typeof to!=='string'||seen.has(id))throw Error('找不到要改的原文：'+from)
   seen.add(id)
-  return {...t,to}
- }).sort((a,b)=>b.start-a.start)
- for(const t of list)out[t.file]=out[t.file].slice(0,t.start)+encode(t.to,t)+out[t.file].slice(t.end)
+  return {...t,id,to}
+ })
+ // A line left empty goes away together with the line breaks before it.
+ const now=new Map(list.map(t=>[t.id,clean(t.to)])),value=i=>now.get(i)??texts[i].text
+ const joined=i=>{
+  if(!texts[i]?.breaks)return false
+  if(!value(i))return true
+  let j=i-1
+  while(!value(j)&&texts[j].breaks)j--
+  return !value(j)
+ }
+ const near=new Set(list.flatMap(t=>[t.id,...chain(texts,t.id)]))
+ for(const i of near)if(joined(i))list.push({file:texts[i].file,start:texts[i].start-4*texts[i].breaks,end:texts[i].start,cut:true})
+ list.sort((a,b)=>b.start-a.start)
+ for(const t of list)out[t.file]=out[t.file].slice(0,t.start)+(t.cut?'':encode(t.to,t))+out[t.file].slice(t.end)
  for(const [file,src] of Object.entries(out))if(file.endsWith('.js')&&src!==sources[file]&&file!=='tools/sheets.js')new vm.Script(src,{filename:file})
  return out
 }
