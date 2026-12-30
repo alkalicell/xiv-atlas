@@ -23,6 +23,7 @@ article{background:#111c2e;border-bottom:1px solid #283d58;padding:20px 26px 16p
 h3{gap:14px;font-size:1.28rem}h3 span{font-weight:500;font-size:.95rem;color:#98aeca}
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .frames a{display:block;text-align:center;padding:8px 0 0;border:1px solid transparent;border-radius:10px;min-width:0}
+.frames a:only-child{grid-column:1/-1;width:min(100%,650px);margin:auto}
 .frames a:hover{border-color:#456380;background:#142135}
 .frames svg{display:block;width:100%;height:auto}
 .frames strong{display:block;font-size:1.05rem;line-height:1.5}

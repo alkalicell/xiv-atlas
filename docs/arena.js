@@ -331,6 +331,8 @@ const sigmaHandRules=[
  '攻擊 2 順著轉向\n攻擊 3 逆著轉向',
  '攻擊 1 順著轉向\n攻擊 2 逆著轉向'
 ]
+// Moogle has no line-up in Phase 3, so its picture is of a later moment.
+const shotTime=(time,k)=>Array.isArray(time)?time[k]:time
 function positionShots(id){
  // Compare symbol slots, not the roles dealt to them by the earlier split.
  // A change of starting side by itself is already covered by 圖形分組.
@@ -348,7 +350,7 @@ function positionShots(id){
   ],
   knock:[['協作程式PT・遠線換組',50,1,swaps]],
   limit:[['協作程式LB・東北與西南線',92.1,0,['南引弓・MT 拉西・ST 拉東','北引弓・MT 拉北・ST 拉南','南引弓・MT 拉東・ST 拉西']]],
-  arms:[['機械臂・起手分組',10.54,0,['橫排・同類比順位','原地標攻擊、鎖鏈、禁止','橫排・同類比順位']]],
+  arms:[['機械臂・起手分組',[10.5,14.2,10.5],0,['橫排・同類比順位','標攻擊、鎖鏈、禁止・照標就位','橫排・同類比順位']]],
   hw:[
    ['Hello, World・起手八方',41.35,0,['東 H2・南 ST','東 ST・南 H2','東 H2・南 ST']]
   ],
@@ -528,6 +530,47 @@ function sigmaTurnLabel(clockwise){
 }
 // The sheet folds each later relay into the cell that assigns it. There the
 // hands or the monitor stay visible under the arrows.
+// Line-ups. A still of the queue also shows where each player goes from it.
+// The pose they leave for, or null when the picture is not of a queue.
+function queueGoal({mechanic:id,now,k,v}){
+ const at=id==='arms'&&k!==1&&now<10.52?14.2:id==='party'&&now>=32.6&&now<33.55?36:
+  id==='sigma'&&now>=130&&now<134?142.82:id==='tv'&&now>=162.7&&now<163.5?170.8:0
+ return at?fightScripts[id].at(at,k,v).P:null
+}
+// An arrow bends just enough to pass the other tiles, and it ends beside a
+// tile that covers its spot. Trading places always bends, to part the two, and
+// stops short of the tile that is leaving.
+function goArrow(p,q,others,swap){
+ const box=17,under=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
+ const cover=others.find(o=>under(q,o,box+3))
+ if(cover&&!swap){
+  const dx=q[0]-cover[0],dy=q[1]-cover[1],far=box+4
+  q=Math.abs(dx)>Math.abs(dy)||Math.abs(dy)<8?[cover[0]+(dx<0?-far:far),q[1]]:[q[0],cover[1]+(dy<0?-far:far)]
+ }
+ const span=spanOf(p,q),side=[(q[1]-p[1])/span,(p[0]-q[0])/span]
+ const via=bend=>offset(between(p,q,.5),side[0]*bend*2,side[1]*bend*2)
+ const curve=(mid,u)=>between(between(p,mid,u),between(mid,q,u),u)
+ const hits=bend=>Array.from({length:39},(_,n)=>curve(via(bend),(n+1)/40)).filter(a=>others.some(o=>under(a,o,box+2))).length
+ const bends=(swap?[24]:[0,12,-12,20,-20,28,-28,36,-36]).map(bend=>[hits(bend),bend])
+ const mid=via(bends.reduce((a,b)=>b[0]<a[0]?b:a)[1])
+ const turn=Math.atan2(q[0]-mid[0],mid[1]-q[1])*180/Math.PI
+ if(swap)q=offset(q,...pt(turn+180,21))
+ const neck=offset(q,...pt(turn+180,11))
+ const d='M'+p.map(n=>n.toFixed(1))+' Q'+mid.map(n=>n.toFixed(1))+' '+neck.map(n=>n.toFixed(1))
+ const head=g(q,'<path d="M0 0L8.5 14H-8.5Z" fill="#fff" stroke="#071325" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke"/>',turn)
+ return '<g data-go="'+q.map(n=>n.toFixed(1))+'" fill="none"><path d="'+d+'" stroke="#071325" stroke-width="8.5"/>'+head+'<path d="'+d+'" stroke="#fff" stroke-width="5"/></g>'
+}
+function queueArrows(pic){
+ const goal=queueGoal(pic)
+ if(!goal)return ''
+ const swap=pic.mechanic==='party'
+ return all.map(i=>{
+  const p=pic.P[i],q=goal[i]
+  // Splitting into two groups only sends those who change sides anywhere.
+  if(spanOf(p,q)<30||swap&&p[0]*q[0]>0)return ''
+  return goArrow(p,q,pic.P.filter((_,n)=>n!==i),swap)
+ }).join('')
+}
 function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
@@ -538,7 +581,7 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
- return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+drawPartyMembers(pic,P,true,true)+turnedCasts(pic)
+ return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers(pic,P,true,true)+turnedCasts(pic)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -554,6 +597,7 @@ function turnedArt(art,{turn,k}){
 const turnedCasts=({casts,turn})=>turn?casts.replace(/(data-cast="探測式波動砲"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47]):casts
 const turnedFloor=turn=>'<g transform="rotate('+90*turn+')"><use href="#ground"/></g>'+marks.map((m,i)=>way(m,i,turn)).join('')
 function positionDiagram(id,time,k,v,merged=false){
+ time=shotTime(time,k)
  let pic=fightScripts[id].at(time,k,v)
  if(merged&&id==='oworld')pic=monitorUp(pic)
  const f=timeMap(id,time,true)-pic.step
@@ -1170,7 +1214,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  solo.sort((a,b)=>priority(a)-priority(b)).forEach(i=>{
   const missile=mini?0:Math.ceil(missileLeft(pic,i)-1e-6)
   const extra=missile?[{...statusTile(3424),left:missile,label:effectInfo[3424][1]+'　剩 '+missile+' 秒'}]:deltaMarks?.[i]
-  const marks=playerMarks(pic,i,ranks.find(m=>m.i===i),extra)
+  // The opening spread of Hello, World comes before anyone has a task.
+  const marks=mini&&id==='hw'&&pic.now<42.38?'':playerMarks(pic,i,ranks.find(m=>m.i===i),extra)
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
   // As in the game, the bar sits over the head, short of the status icons.
@@ -1184,7 +1229,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const side=changeLeft.includes(i)?-1:1
   result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
- return result+hitFeedback(pic,positions,mini)+(id==='delta'?deltaFacing(positions,pic.now,pic.k):'')+screens.over+labels+headCues(pic,positions,compact,mini)
+ // Stills show where to stand, never a hit landing.
+ return result+(mini?'':hitFeedback(pic,positions,mini))+(id==='delta'?deltaFacing(positions,pic.now,pic.k):'')+screens.over+labels+headCues(pic,positions,compact,mini)
 }
 // The M at B is the one that changed form, not the shield clone.
 let lbFrom=1

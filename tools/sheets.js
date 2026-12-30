@@ -7,7 +7,7 @@ function posterEffects(id,frames){
  return ({
   loop:[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四'],[3456,'循環程式'],[3401,'HP衰減']],
   panto:s===0?[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四']]:[[3424,'追蹤飛彈P'],[3507,'大功率波動砲P']],
-  fire:filters,party:s>=3?[v?mid:remote]:s===2?[]:[...filters,mid,remote],knock:frames[1][2]!==v?[mid,remote]:[v?remote:mid],
+  fire:filters,party:s>=3?[v?mid:remote]:s===2?[]:[...filters,mid,remote],knock:frames[1]?.[2]!==v?[mid,remote]:[v?remote:mid],
   arms:[[3425,'紫圈單吃'],[3426,'白圈分攤']],
   hw:s===2||s===3||s===10?[[2530,'破滅之印：參',2],[3516,'魔法受傷加重',2],[2941,'大圈與分攤易傷']]:[[3525,'大圈'],[3524,'分攤'],[3526,'紅毒'],[3429,'藍毒'],[3503,'近線預兆'],[3441,'遠線預兆']],
   tv:s===3?[]:[[3452,'小電視 · 左右圖示相同，看角色身側的面板']],
@@ -18,7 +18,7 @@ function posterEffects(id,frames){
   omega:[[3004,'第一'],[3005,'第二'],...worlds,stack(1),stack(2)],
   oworld:[[3004,'第一'],...worlds,stack(2),stack(3)],
   olast:s>=2?[stack(3)]:[[3005,'第二'],...worlds,stack(3),...(s===1?[[3401,'HP衰減']]:[])],
-  memory:frames[1][1]===0?[stack(3)]:[stack(3),[3446,'潛能量的光芒']],arrow:[[3446,'潛能量的光芒']],exa:[[3446,'潛能量的光芒']],agun:[[3446,'潛能量的光芒']],
+  memory:frames[1]?.[1]===0?[stack(3)]:[stack(3),[3446,'潛能量的光芒']],arrow:[[3446,'潛能量的光芒']],exa:[[3446,'潛能量的光芒']],agun:[[3446,'潛能量的光芒']],
   dive:shine,meteor:shine,magic:[[3532,'魔數'],...shine]
  })[id]||[]
 }
@@ -164,7 +164,7 @@ function build(k){
   return [caption,step,v,at-step,w]
  }
  const armShot=(caption,sec)=>still34('arms',caption,sec)
- row('arms',[armShot(k===1?'先看狀態，原地標記':'橫排，同類各自數順位',k===1?10.8:9.9),armShot('四人散開，兩組配對',17.8)],
+ row('arms',k===1?[armShot('原地標完，直接站到頭標的位置',14.2)]:[armShot('橫排，同類各自數順位',9.9),armShot('四人散開，兩組配對',17.8)],
   k===1?['先看狀態，各自標好再移動。紫圈標攻擊 1～4，由西繞南到東。','白圈標鎖鏈，無點名標禁止。同號分攤，1 去西北，2 去東北。']:
   ['由左至右　'+order,'紫圈依序去西、西南、東南、東。白圈和無標各自排序。','白圈與無標同順位配對。第一組西北，第二組東北。'],
   k===1?'轉場　原地標記':'轉場　橫排分組',false)
@@ -175,7 +175,7 @@ function build(k){
   '兩組白圈各兩人分攤，四個紫圈各自單吃，兩者同時結算。',
   '最外圈後還有第二批拳頭，等拳頭結算再集合。'],'轉場　狙擊與拳頭',true)
  const hwShot=(caption,sec)=>still34('hw',caption,sec)
- row('hw',[hwShot('讀條結束・起手八方',41.35),hwShot('大圈靠外、線組靠內，等塔',46.4)],[
+ row('hw',[hwShot('起手八方',41.35),hwShot('大圈靠外、線組靠內，等塔',46.4)],[
   '北起順時針　'+all.slice().sort((a,b)=>turnTV(hwStartAngles(k)[a])-turnTV(hwStartAngles(k)[b])).map(i=>roles[i]).join(' → '),
   '王朝 MT。拿到狀態後維持散開，等塔出現再分路。'
  ],'Hello, World　起手八方')
@@ -431,15 +431,18 @@ function positionsEdition(k){
  const groups={}
  for(let p=1;p<=6;p++){
   const shots=data.filter(it=>it.p===p).flatMap(({id})=>sheetComparisons(id).map(([label,time,v,captions,merged],n)=>{
-   const pose=timeMap(id,time,true),step=Math.floor(pose)
-   const href='./#m='+id+'&g='+k+'&step='+(step+1)+'&v='+v+'&at='+(pose-step)
+   const link=g=>{
+    const pose=timeMap(id,shotTime(time,g),true),step=Math.floor(pose)
+    return './#m='+id+'&g='+g+'&step='+(step+1)+'&v='+v+'&at='+(pose-step)
+   }
+   const href=link(k)
    const svg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,k,v,merged),'p'+p)
    // Compare the actual slot assignments. Identical captions share one
    // layout, even when the example players happened to roll different jobs.
    const round=!n&&p5Assignments[id]?id:null
    const peers=captions.map((other,g)=>{
     if(other===captions[k])return ''
-    const peerHref=href.replace('&g='+k+'&','&g='+g+'&')
+    const peerHref=link(g)
     const peerSvg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,g,v,merged),'p'+p)
     return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'
    }).join('')

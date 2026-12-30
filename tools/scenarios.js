@@ -36,11 +36,31 @@ for(const it of data){
  for(const [title,at,v,captions] of positionShots(it.id)){
   assert.equal(captions.length,3,title)
   assert(new Set(captions).size>1,title)
-  assert(at>=timing[it.id][0][1]&&at<=timing[it.id].at(-1)[1],title)
+  for(const k of [0,1,2])assert(shotTime(at,k)>=timing[it.id][0][1]&&shotTime(at,k)<=timing[it.id].at(-1)[1],title)
   const frames=guides.map((_,k)=>positionDiagram(it.id,at,k,v))
   assert(frames.every(s=>!(/NaN|Infinity|undefined/.test(s))),title)
   assert(new Set(frames).size>1,title)
  }
+}
+// A picture of a line-up points each player at the spot they take from it.
+for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['party',32.7,0],['tv',162.8,0],['tv',162.8,1],['sigma',130.55,0]]){
+ const arrows=[...positionDiagram(id,at,k,v).matchAll(/data-go="([^"]+)"/g)].map(m=>m[1].split(',').map(Number))
+ const late={arms:18,party:36,tv:171,sigma:142.85}[id],from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(late,k,v).P
+ if(id==='arms'&&k===1){assert.equal(arrows.length,0);continue}
+ const movers=all.filter(i=>id==='party'?from[i][0]*to[i][0]<0:spanOf(from[i],to[i])>=31)
+ assert(movers.length>=2&&arrows.length>=movers.length,id+' arrows '+k)
+ for(const i of movers)assert(arrows.some(q=>spanOf(q,to[i])<(id==='party'?48:32)),id+' arrow '+k+' '+roles[i])
+}
+// Stills are about positions: no hits, and no debuffs on the opening spread.
+for(const it of data)for(const [title,at,v] of positionShots(it.id))for(const k of [0,1,2]){
+ const still=positionDiagram(it.id,shotTime(at,k),k,v)
+ assert(!still.includes('data-hit-sparks'),title)
+ if(it.id==='hw')assert(!still.includes('data-mark-for'),title)
+}
+// Moogle's comparison picture has everyone at the spot of their head mark.
+{
+ const at=shotTime(positionShots('arms')[0][1],1),now=fightScripts.arms.at(at,1,0).P,end=fightScripts.arms.at(17.8,1,0).P
+ assert(all.every(i=>spanOf(now[i],end[i])<2))
 }
 for(const [id,names] of Object.entries(stepNames)){
  const it=data.find(x=>x.id===id)

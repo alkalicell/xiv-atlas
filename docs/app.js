@@ -775,7 +775,7 @@ function wordedDifferences(part){
 }
 // The positions that P6 repeats get a fold of their own above its mechanics.
 const sharedFold={id:'shared',title:'八方散開與擋槍'}
-const ownShots=({it:{id},from,to})=>positionShots(id).filter(([label,at])=>(!p6Users.includes(id)||label==='宇宙天箭・配對')&&partAt(id,timeMap(id,at,true)).from===from)
+const ownShots=({it:{id},from,to})=>positionShots(id).filter(([label,at])=>(!p6Users.includes(id)||label==='宇宙天箭・配對')&&partAt(id,timeMap(id,shotTime(at,0),true)).from===from)
 // One table for the whole section, then its pictures.
 function differences(block){
  if(block===sharedFold)return {rows:[],shots:p6Shared().map(shot=>['exa',shot])}
@@ -787,7 +787,7 @@ function shotPanels(id,[label,time,v,captions,part=id]){
  // different people, show the active guide's example.
  const panels=groups.map(({value,ids})=>{
   const k=ids.includes(method)?method:ids[0],name=methodName(ids)
-  return '<button class="formation" data-side="'+k+'" data-frame-id="'+part+'" data-second="'+time+'" data-pattern="'+v+'" aria-label="查看 '+name+'　'+label+'">'+
+  return '<button class="formation" data-side="'+k+'" data-frame-id="'+part+'" data-second="'+shotTime(time,k)+'" data-pattern="'+v+'" aria-label="查看 '+name+'　'+label+'">'+
    '<div class="formationInfo"><strong>'+name+'</strong><span>'+value+'</span></div>'+
    '<svg viewBox="-245 -245 490 490" role="img" aria-label="'+value+'"><use href="#floor"/>'+positionDiagram(part,time,k,v)+'</svg></button>'
  }).join('')
