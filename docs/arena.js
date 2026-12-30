@@ -1782,6 +1782,8 @@ const firewallNote=()=>roles[maleTank()]+' 打 M，'+roles[1-maleTank()]+' 打 F
 const firewallBoss=()=>[[-3*unit,0],[3*unit,0]]
 const solarHits={fire:[14.5],ray:[23.6,26.8],dworld:[105.2,108.5],sworld:[194.3,197.4],olast:[276.8,279.9]}
 // Indices into tankNames. A null slot means two mitigated hits on separate tanks.
+// The beetle of Run: Dynamis Delta holds this one spot until it has fired.
+const deltaBeetle=[-207,-15]
 const rayIds=['ray','dworld','sworld','olast'],rayWhen=['Δ 前','Σ 前','Ω 前','盲信前']
 const invuln=['死鬥','神聖領域','行屍走肉','超火流星']
 const jobShort=['戰','騎','暗','槍']
@@ -2618,7 +2620,7 @@ function overheadCasts(id,now,k,v){
    case 'memoryPair':for(const side of [-1,1])add(memoryClone(side),name,side<0?'M 分身':'F 分身',82);break
    case 'shield':add(shieldSpot,name,'M 盾',85);break
    case 'deltaTV':add([167,0],name,'光頭',92,21);break
-   case 'deltaBug':add([-207,-15],name,'蟲',98);break
+   case 'deltaBug':add(deltaBeetle,name,'蟲',98);break
    case 'sigmaFinal':case 'tail':add(O,name,actor==='tail'?'背部組件':'光頭',95);break
    case 'sigmaF':add([0,-10*unit],sigmaCross?'歐米茄大暴雪':'劍連擊B','F',96);break
    case 'firstPair':case 'secondPair':{
@@ -3191,7 +3193,7 @@ function picture(id,s,k,v,f,relayStill=false){
  const armOrigin=i=>pt(armAt(i),20*unit)
  const armAim=i=>armAt(i)+180+armSpin(i)*66
  if(now>=58.4-1e-6&&now<74.4)for(const i of handPlayers)front+=deltaHand(armOrigin(i),armSpin(i),now)
- core=boss([-171,0],'蟲',gold)+boss([167,0],'光頭',gold)
+ core=boss(deltaBeetle,'蟲',gold)+boss([167,0],'光頭',gold)
  eyeball()
  if(delta){
  P=deltaPunch(k,now)
@@ -3266,7 +3268,7 @@ function picture(id,s,k,v,f,relayStill=false){
  else{
  // Swivel Cannon (31636/31637), 60y, 105 degrees each side of the cast axis.
  // Here the beetle is west, facing north for the cleave. The eye is inside it.
- core=boss([-207,-15],'蟲',gold)
+ core=boss(deltaBeetle,'蟲',gold)
  if(s===2&&now>=76.4-1e-6&&now<86.74){
   const origin=[-20*unit,0],end=offset(origin,...pt(105,60*unit))
   fx+='<g data-swivel="210">'+g(origin,sector(0,210,60*unit,red))+

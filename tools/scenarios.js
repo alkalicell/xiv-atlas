@@ -570,6 +570,12 @@ for(const [id,from,hit,end] of [['arrow',96,99.3,110.3],['dive',210,212.4,223.3]
   for(const i of all)assert(spanOf(p[i],q[i])<.1,from+' to '+to+' '+roles[i])
  }
 }
+// The beetle of the first Dynamis run never moves.
+for(const k of [0,1,2])for(const id of ['delta','dworld'])for(let t=timing[id][0][1];t<86.7;t+=.2){
+ if(t>=timing[id].at(-1)[1])break
+ const seen=fightScripts[id].at(t,k).art
+ if(seen.includes('>蟲<'))assert(seen.includes(boss(deltaBeetle,'蟲',gold)),'beetle '+id+' '+t.toFixed(1))
+}
 // The third World opens with one straight walk each, never back or sideways.
 for(const k of [0,1,2])for(const code of [omegaKit.base,'2030100','3002010']){
  omegaCode=code
