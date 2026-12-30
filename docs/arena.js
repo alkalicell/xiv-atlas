@@ -375,7 +375,7 @@ function positionShots(id){
    ['Σ・圖形排隊',130.55,0,sigmaM?['M 前兩列','M 前兩橫排','兩臂之間兩列']:['北側 M 前兩列','北側兩橫排','兩臂之間兩列']],
    ['Σ・引手八方（M 為北）',142.82,0,sigmaRules.map(([bait,a,b])=>[bait,'有標搭檔走對角',a,b].join('\n'))]
   ],
-  stower:[['Σ・中線六塔',155.78,0,towerLists(false)],['Σ・遠線五塔',155.78,1,towerLists(true)]],
+  stower:[['Σ・中線六塔',155.78,0,towerRules],['Σ・遠線五塔',155.78,1,towerRules]],
   sworld:[
    ['Σ・旋轉砲引手（F 為北）',179.94,1,sigmaHandRules],
    ['Σ・順轉二傳（F 為北）',182.66,1,['近給無標・遠給攻擊 3、4','近給禁止・遠給攻擊 1、4','近給鎖鏈・遠給禁止']]
@@ -395,8 +395,11 @@ function positionShots(id){
   ],
   meteor:[['宇宙流星・八方',234.99,0,['B H2・C ST','B ST・C H2','B H2・C ST']]]
  }[id]||[]
- return shots.filter(([,time,,labels])=>new Set(labels).size>1)
+ return shots.filter(([,,,labels])=>new Set(shotKeys(id,labels)).size>1)
 }
+// Guides with the same words share one picture. Not for the monitors: all may
+// mirror with the boss and still stand in different spots.
+const shotKeys=(id,captions)=>id==='tv'?captions.map((text,k)=>k+text):captions
 // P6 repeats one eight-way spread and one stack. Comparisons draw each once,
 // on the first mechanic that uses it, and name the others.
 const p6Users=['exa','agun','meteor']
@@ -593,9 +596,23 @@ function openTrios(P){
  }
  return spread
 }
+// How each guide finds its tower. The one straight ahead never counts.
+const halfTurnRule='回場中，順時針轉 22.5 度\n無視面前的塔，找左右最近的塔\n一樣近時 2 人塔 > 1 人塔'
+const towerRules=[halfTurnRule,halfTurnRule,'塔尖當北，依散開時站的地標去固定的塔\n每人下方的地標就是散開時站的位置']
+// Two in the middle of one tower stand side by side in a still, each on the
+// side of their own partner, so that both can be read.
+function towerPairs({mechanic:id,now,bonds},P){
+ if(id!=='stower'||now<153.1)return P
+ const spread=[...P],mate=i=>P[bonds.flatMap(([a,b])=>a===i?[b]:b===i?[a]:[])[0]]
+ for(const i of all)for(const j of all)if(i<j&&spanOf(P[i],P[j])<2){
+  const side=mate(i)[0]<mate(j)[0]?-1:1
+  spread[i]=offset(P[i],side*17,0);spread[j]=offset(P[j],-side*17,0)
+ }
+ return spread
+}
 // Stills are about positions, so they carry no cast bars.
 function stillLayers(pic,f,merged=false){
- const {mechanic:id,k,v,P}=pic
+ const {mechanic:id,k,v}=pic,P=towerPairs(pic,pic.P)
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
  const relay=landed||merged&&!!relayStep[id]
  // A relay is assigned by the stacks held before it, none in the first one.
@@ -1247,7 +1264,9 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const missile=mini?0:Math.ceil(missileLeft(pic,i)-1e-6)
   const extra=missile?[{...statusTile(3424),left:missile,label:effectInfo[3424][1]+'　剩 '+missile+' 秒'}]:deltaMarks?.[i]
   // The opening spread of Hello, World comes before anyone has a task.
-  const marks=mini&&id==='hw'&&pic.now<42.38?'':playerMarks(pic,i,ranks.find(m=>m.i===i),extra,exchange.includes(i))
+  // A tower still shows who goes where. Only Tuufless reads the waymarks.
+  const place=mini&&id==='stower'
+  const marks=place?(pic.k===2&&pic.badges[i]?g([0,27],badge(assignment(pic,i),pic.colors[i])):''):mini&&id==='hw'&&pic.now<42.38?'':playerMarks(pic,i,ranks.find(m=>m.i===i),extra,exchange.includes(i))
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
   // As in the game, the bar sits over the head, short of the status icons.

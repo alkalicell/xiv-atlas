@@ -782,10 +782,11 @@ function differences(block){
  return {rows:block.parts.flatMap(wordedDifferences),shots:block.parts.flatMap(p=>ownShots(p).map(shot=>[p.it.id,shot]))}
 }
 function shotPanels(id,[label,time,v,captions,part=id]){
- const groups=groupSame(captions)
+ const groups=groupSame(shotKeys(id,captions))
  // Identical instructions share a panel. Where the sample pull assigned
  // different people, show the active guide's example.
- const panels=groups.map(({value,ids})=>{
+ const panels=groups.map(({ids})=>{
+  const value=captions[ids[0]]
   const k=ids.includes(method)?method:ids[0],name=methodName(ids)
   return '<button class="formation" data-side="'+k+'" data-frame-id="'+part+'" data-second="'+shotTime(time,k)+'" data-pattern="'+v+'" aria-label="查看 '+name+'　'+label+'">'+
    '<div class="formationInfo"><strong>'+name+'</strong><span>'+value+'</span></div>'+

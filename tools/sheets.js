@@ -298,14 +298,11 @@ function build(k){
   sigmaBait+'　／　'+sigmaFirst+'　／　'+sigmaSecond
  ],'Σ　八方與引手')
  row('stower',[['中線・認領六塔',1,0,.97],['遠線・認領五塔',1,1,.97]],[
-  k===2?'以星尖為北。本例星尖在 A，密側在 C，依原地標認領。':
-   '順時針轉 22.5°，跳過正外側的塔，選最近的一座。等距時選雙人塔。',
-  '從最北一排左側起順時針讀。＋ 表示兩人同塔。',
-  '中線　'+towerLists(false)[k],'遠線　'+towerLists(true)[k]
+  ...towerRules[k].split('\n').map(line=>line+'。')
  ],k===2?'Σ　依地標認塔':'Σ　順時針 22.5° 認塔')
  row('stower',[['中線・落在塔心',3,0,.54],['遠線・靠塔外緣',3,1,.54]],[
   '回中朝目標塔走出一段，預留 13 單位擊退。遠線同塔兩人分開微調。',
-  '圖中小標是上一輪散開的地標。確認塔內人數和搭檔距離。'
+  '確認塔內人數和搭檔距離。'
  ],'Σ　擊退落點')
  const run=(cap,sec,cross=0,v=1)=>[cap,1,v,poseAt('sworld',1,sec),cross]
  row('sworld',[['順轉・起跑位',0,1,.93],['尾砲開始旋轉',1,1,.06]],[
@@ -441,7 +438,8 @@ function positionsEdition(k){
    // layout, even when the example players happened to roll different jobs.
    const round=!n&&p5Assignments[id]?id:null
    const peers=captions.map((other,g)=>{
-    if(other===captions[k])return ''
+    const keys=shotKeys(id,captions)
+    if(keys[g]===keys[k])return ''
     const peerHref=link(g)
     const peerSvg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,g,v,merged),'p'+p)
     return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'

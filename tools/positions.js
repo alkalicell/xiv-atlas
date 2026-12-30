@@ -536,6 +536,13 @@ for(const v of [0,1]){
   })
  }
  assert.deepEqual(groupSame(positionShots('stower')[v][3]).map(g=>g.ids),[[0,1],[2]])
+ // Stills name the spread waymark for Tuufless alone, and show all eight tiles apart.
+ for(const k of [0,1,2]){
+  const still=positionDiagram('stower',155.78,k,v)
+  assert(!still.includes('data-effect-id')&&!still.includes('data-ranked'),'tower still '+k)
+  const pic=fightScripts.stower.at(155.78,k,v),P=towerPairs(pic,pic.P)
+  for(const i of all)for(const j of all)if(i<j)assert(spanOf(P[i],P[j])>30,[k,v,roles[i],roles[j]].join(' '))
+ }
 }
 {
  let prev=fightScripts.dworld.at(76.4,0).P

@@ -35,7 +35,7 @@ for(const it of data){
  if(lead)assert(overheadCasts(it.id,timing[it.id][0][1]-lead*.5,0,0).includes('data-caster'),it.id)
  for(const [title,at,v,captions] of positionShots(it.id)){
   assert.equal(captions.length,3,title)
-  assert(new Set(captions).size>1,title)
+  assert(new Set(shotKeys(it.id,captions)).size>1,title)
   for(const k of [0,1,2])assert(shotTime(at,k)>=timing[it.id][0][1]&&shotTime(at,k)<=timing[it.id].at(-1)[1],title)
   const frames=guides.map((_,k)=>positionDiagram(it.id,at,k,v))
   assert(frames.every(s=>!(/NaN|Infinity|undefined/.test(s))),title)
