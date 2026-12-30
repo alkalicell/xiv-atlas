@@ -63,6 +63,16 @@ for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['
  assert.deepEqual([...still.matchAll(/data-arm-spot="(\w+)"/g)].map(m=>m[1]),['purple1','purple2','purple3','purple4','white1','white2'])
  assert(movers.length>=2&&arrows.length>=movers.length,id+' arrows '+k)
  for(const i of movers)assert(arrows.some(q=>spanOf(q,to[i])<32),id+' arrow '+k+' '+roles[i])
+ // Each head points at the middle of its circle.
+ const spots=[...still.matchAll(/<g transform="translate\(([-\d.]+),([-\d.]+)\)[^>]*><g data-arm-spot/g)].map(m=>[+m[1],+m[2]])
+ assert.equal(spots.length,6)
+ for(const [,role,path] of still.matchAll(/data-go="(\w+)"[^>]*><path d="M([^Z]+)Z/g)){
+  const pts=path.split(' L').map(p=>p.split(',').map(Number)),n=(pts.length-3)/2
+  const tip=pts[n+1],base=between(pts[n],pts[n+2],.5),dir=between(base,tip,1/spanOf(base,tip)).map((c,d)=>c-base[d])
+  const aim=spots.reduce((a,b)=>spanOf(b,tip)<spanOf(a,tip)?b:a)
+  const off=Math.abs((aim[0]-tip[0])*dir[1]-(aim[1]-tip[1])*dir[0])
+  assert(off<2.5,'arrow head '+k+' '+role+' misses the middle by '+off.toFixed(1))
+ }
 }
 // Stills are about positions: no hits, and no debuffs on the opening spread.
 for(const it of data)for(const [title,at,v] of positionShots(it.id))for(const k of [0,1,2]){

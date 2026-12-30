@@ -543,6 +543,7 @@ const queueGoal=({mechanic:id,now,k,v})=>id==='arms'&&k!==1&&now<10.52?fightScri
 const queueStill=pic=>pic.mechanic==='tv'&&pic.now>=162.7&&pic.now<163.5
 // Slim arrows in the role's colour.
 const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
+const headRoom=32*Math.PI/180
 const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
 // It bends only as far as it must to pass the other plates.
 function goPath(p,q,blocks,bends){
@@ -568,10 +569,15 @@ function queueArrows(pic){
  if(!goal)return ''
  const circles=armSpots(goal)
  const ribbons=all.map(i=>{
-  const p=pic.P[i],q=goal[i],ring=circles.find(o=>o.ids.includes(i))
+  // Aim at the middle of the circle, also when two people share it.
+  const p=pic.P[i],ring=circles.find(o=>o.ids.includes(i)),q=ring.at
   const clear=a=>spanOf(a,ring.at)>ring.r+4
   const blocks=all.filter(n=>n!==i).map(n=>[pic.P[n],20])
-  const path=goPath(p,q,blocks,[0,10,-10,18,-18,26,-26,34,-34])
+  // Two that end on one circle bow apart just enough for both heads to fit.
+  const mate=ring.ids.find(n=>n!==i),turn=a=>Math.atan2(a[0]-q[0],a[1]-q[1])
+  const apart=mate===undefined?0:turn(p)-turn(pic.P[mate])
+  const bow=mate===undefined?0:-Math.sign(apart)*spanOf(p,q)*Math.tan(Math.max(0,headRoom-Math.abs(apart))/2)/4
+  const path=goPath(p,q,blocks,[bow,10,-10,18,-18,26,-26,34,-34])
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
    relayRibbon(path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1),goTints[i],true)+'</g>'
  })
