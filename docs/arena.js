@@ -533,6 +533,20 @@ function sigmaTurnLabel(clockwise){
  return '<g data-tail-spin="'+(clockwise?'cw':'ccw')+'">'+circle(O,48,gold,1,'#0a1626',.95,'stroke-opacity=".45"')+
   arc(-66)+arc(114)+txt([.1,.7],clockwise?'順時針':'逆時針','#ffe5a3',18)+'</g>'
 }
+// The picture shows one turn of the cannon. Dashed arcs show where the runners
+// go on the other turn, from the north and south ends. In Tuufless the player
+// in the north stays there on both turns.
+function sigmaOtherWay(clockwise,k){
+ const turn=clockwise?-1:1,r=154,word=clockwise?'逆時針走':'順時針走'
+ return (k===2?[180]:[0,180]).map(from=>{
+  const at=(n,d=r)=>pt(from+turn*n,d),path=seq(43).map(n=>at(n*2)),tip=at(86),base=at(81.5)
+  const d='d="M'+path.slice(0,-2).map(p=>p.map(n=>n.toFixed(1))).join(' L')+'" fill="none" stroke-linecap="butt"'
+  return '<g data-other-way="'+(from?'south':'north')+'"><path '+d+' stroke="#071325" stroke-width="5.4" stroke-opacity=".7"/>'+
+   '<path '+d+' stroke="#f2f8ff" stroke-width="2.6" stroke-dasharray="8 5"/>'+
+   '<path d="M'+[tip,at(81,r+6.5),base,at(81,r-6.5)].map(p=>p.map(n=>n.toFixed(1))).join(' L')+'Z" fill="#f2f8ff" stroke="#071325" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/>'+
+   g(at(27,r+14),'<g paint-order="stroke" stroke="#071325" stroke-width="3.5" stroke-linejoin="round">'+txt(O,word,'#f2f8ff',13.5)+'</g>',turn*27)+'</g>'
+ }).join('')
+}
 // The sheet folds each later relay into the cell that assigns it. There the
 // hands or the monitor stay visible under the arrows.
 // Line-ups. Only the Phase 3 arms also show where each player goes from it.
@@ -582,7 +596,7 @@ function stillLayers(pic,f,merged=false){
  // The shape line-up leaves out both bosses.
  const bare=landed||id==='party'&&pic.step===0
  const art=turnedArt(bare?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
- const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaTurnLabel(v):''
+ const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?sigmaOtherWay(v,k)+sigmaTurnLabel(v):''
  const chains=relay?relayChains(P,id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)):[]
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
