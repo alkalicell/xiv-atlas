@@ -703,7 +703,7 @@ function monitorStatus({mechanic:id,now,k,v},i){
 function playerMarks(pic,i,rank,extra=[]){
  extra=[...extra,...monitorStatus(pic,i)]
  const id=pic.mechanic,b=assignment(pic,i),icons=[]
- const paired=id==='arms'&&[0,1,2,4].includes(i)
+ const paired=id==='arms'&&armDeal.some(m=>m.i===i&&m.effect!==3425)
  let head=''
  if(id==='dworld'&&b==='0')return statusRow([{empty:true},...extra])
  const stacks=dynamisStacks(pic,i)
@@ -1453,9 +1453,10 @@ const walk=(p,q,now,start,end=Infinity)=>travel([p,q],now-start,end-start)
 
 // One pull. Status, sign, partner and destination all reference the same role.
 // Keep role order independent of the priority line or the order of the markers.
+// The colours are mixed along the line, so that each kind has to be counted.
 const armDeal=[
- [5,3425,'a1','西'],[6,3425,'a2','西南'],[7,3425,'a3','東南'],[3,3425,'a4','東'],
- [2,3426,'b1','西北'],[1,3426,'b2','東北'],[0,0,'s1','西北'],[4,0,'s2','東北']
+ [2,3425,'a1','西'],[1,3425,'a2','西南'],[5,3425,'a3','東南'],[3,3425,'a4','東'],
+ [4,3426,'b1','西北'],[7,3426,'b2','東北'],[0,0,'s1','西北'],[6,0,'s2','東北']
 ].map(([i,effect,key,note])=>Object.freeze({i,effect,key,note}))
 const armStart=9.3,armMark=10.06,armMove=11.15,sniperHit=28.4
 const armSignAt=i=>armMark+[.27,.14,.04,.37,.46,0,.17,.32][i]
@@ -1464,9 +1465,9 @@ function armsFrame(now,k){
  // 12–18 band on both third pulses. Step in only after its resolution.
  const radius=19.48-3.0*(ramp(now,18.52,19.02)-ramp(now,20.53,21.03))
  // Moogle assigns signs in place, without forming the priority line.
- const bearings=[-8,8,-18.5,98,18.5,-98,-142,142]
- const finish=[-43,43,-55,77,55,-77,-163,163]
- const crowd=[[-17,-52],[30,-39],[-67,-33],[82,32],[79,-14],[-86,29],[-33,47],[22,54]]
+ const bearings=[-18.5,-142,-98,98,-8,142,8,18.5]
+ const finish=[-55,-163,-77,77,-43,163,43,55]
+ const crowd=[[-67,-33],[-33,47],[-86,29],[82,32],[-17,-52],[22,54],[30,-39],[79,-14]]
  return bearings.map((a,i)=>{
   const dest=pt(a,radius*unit)
   if(now>=26.68){
@@ -1474,11 +1475,8 @@ function armsFrame(now,k){
    return walk(dest,end,now,26.68,28.64)
   }
   if(k===1)return walk(crowd[i],dest,now,armMove)
-  const slot=high.indexOf(i)
-  const origin=[(slot-3.5)*40,-16]
-  if(slot<4)return walk(origin,dest,now,10.3)
-  const gate=[[-47,41],[-10,66],[70,65],[126,24]][slot-4]
-  return travel([origin,gate,dest],now-10.51)
+  // No two of these lines cross, so everyone leaves together and straight.
+  return walk([(high.indexOf(i)-3.5)*40,-16],dest,now,10.51)
  })
 }
 
