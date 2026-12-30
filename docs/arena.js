@@ -3555,7 +3555,7 @@ function picture(id,s,k,v,f,relayStill=false){
   }
   for(let i=0;i<6;i++){
    const age=clock-baits[i]
-   if(age>=-.00001&&age<3.36)fx+=circle(route[i],6*unit,gold,age<3?1.8:3.4,gold,age<3?.19:.52)
+   if(age>=-.00001&&age<3.36)fx+=circle(route[i],6*unit,gold,age<3?2.8:4,gold,.95,'fill-opacity="'+(age<3?.34:.62)+'"')
   }
   if(gun&&clock>9.62){
    on(all,all.map(i=>exaExit(i,k,clock)))
