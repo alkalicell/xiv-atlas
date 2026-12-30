@@ -51,6 +51,10 @@ for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['
  if(id==='party'){
   assert.deepEqual([...still.matchAll(/data-exchange="(\w+)"><title>\w+ 換到(.)組/g)].map(m=>m[1]+m[2]).sort(),k===1?[]:['D2左','MT右'])
   assert(!still.includes('data-target-ring'),'no bosses on the line-up')
+  // The same tag as in play: over the head, right of the shape.
+  assert.equal(still.split(headMark(g([13,0],badge('換',cyan)))).length-1,k===1?0:2)
+  assert.equal(still.split('<g data-head="true" transform="translate(0 -28) scale(1)">'+g([-13,0],'')
+   .replace('</g>','')).length-1,k===1?0:2,'the shape makes room')
  }
  if(id!=='arms'||k===1){assert.equal(arrows.length,0);continue}
  const from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(18,k,v).P

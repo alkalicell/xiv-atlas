@@ -752,7 +752,7 @@ function monitorStatus({mechanic:id,now,k,v},i){
  if(!tvActive(id,now)||now>=tvEnd(id)-1e-6)return []
  return tvPlan(id,k,v).filter(row=>row.owner===i).map(row=>statusTile(row.status))
 }
-function playerMarks(pic,i,rank,extra=[]){
+function playerMarks(pic,i,rank,extra=[],swapping=false){
  extra=[...extra,...monitorStatus(pic,i)]
  const id=pic.mechanic,b=assignment(pic,i),icons=[]
  const paired=id==='arms'&&armDeal.some(m=>m.i===i&&m.effect!==3425)
@@ -766,7 +766,7 @@ function playerMarks(pic,i,rank,extra=[]){
   const q=sigmaQueue(pic)
   const tvLine=id==='tv'?1-ramp(pic.now,163.5,164.3):0
   // A shape makes room for the swap mark beside it.
-  const beside=id==='knock'&&teamChange(pic).ids.includes(i)?-13:0
+  const beside=swapping?-13:0
   head=id==='stower'?g([0,27],badge(b,pic.colors[i])):headMark(g([beside,0],badge(b,pic.colors[i])),28-q*(pic.k===0?14.5:13.5)-7*tvLine,1-.38*q-.2*tvLine)
  }
  if((id==='delta'||id==='dworld'&&pic.step<2)&&i<2)icons.push(statusTile(3442+i))
@@ -1224,7 +1224,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   const missile=mini?0:Math.ceil(missileLeft(pic,i)-1e-6)
   const extra=missile?[{...statusTile(3424),left:missile,label:effectInfo[3424][1]+'　剩 '+missile+' 秒'}]:deltaMarks?.[i]
   // The opening spread of Hello, World comes before anyone has a task.
-  const marks=mini&&id==='hw'&&pic.now<42.38?'':playerMarks(pic,i,ranks.find(m=>m.i===i),extra)
+  const marks=mini&&id==='hw'&&pic.now<42.38?'':playerMarks(pic,i,ranks.find(m=>m.i===i),extra,exchange.includes(i))
   const opacity=mini||victims.includes(i)||follow<0||follow===i||id==='pull'&&i===openingTarget?1:.62
   result+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,positions[i])+'</g>'
   // As in the game, the bar sits over the head, short of the status icons.
@@ -1234,11 +1234,9 @@ function drawPartyMembers(pic,positions,merge,mini=false){
   if(!mini&&sprintOn(pic,i))labels+=g(positions[i],sprintMark())
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(positions[i],marks)+'</g>'
  })
- // Beside the line-up the tag has room of its own, on the outer side.
  for(const i of exchange){
   const side=changeLeft.includes(i)?-1:1
-  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],id==='party'?g([-34*side,0],'<g transform="scale(1.3)">'+badge('換',cyan)+'</g>'):
-   headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
+  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
  // Stills show where to stand, never a hit landing.
  return result+(mini?'':hitFeedback(pic,positions,mini))+(id==='delta'?deltaFacing(positions,pic.now,pic.k):'')+screens.over+labels+headCues(pic,positions,compact,mini)
