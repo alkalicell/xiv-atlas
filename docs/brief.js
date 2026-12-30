@@ -178,4 +178,11 @@ const brief={
   [[2],'第二輪','另一位坦克 TLB3 → H2 LB3'],
   [[3],'收尾','近戰']]
 }
+// The cross replaces the queue and its numbers.
+const tvCrossRows=[
+ [[0],'起手站位','坦補　北 H1、MT，東 ST、H2<br>輸出　西 D3、D1，南 D2、D4'],
+ [[0],'換位','坦補、輸出各看四人，換成橫軸兩台、直軸一台。<br>1 台　在直軸就和搭檔換到橫軸。<br>2 台　同軸就 MT 和 ST、D1 和 D2 換。<br>3 台　直軸有兩台時，無點名那對換。'],
+ [[1],'直軸',(k,v)=>'偏'+awayFromTV(v)+'側。小電視那位再多走一步。'],
+ [[1],'橫軸','無點名不動。小電視往自己要照的方向走一步。'],
+ [[2,3],'小電視照向',(k,v)=>'直軸照'+awayFromTV(v)+'。橫軸西側照北、東側照南，同側兩台時內側照反向。']]
 const briefText=(value,k,v)=>typeof value==='function'?value(k,v):Array.isArray(value)?value[k]:value

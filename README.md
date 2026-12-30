@@ -4,7 +4,7 @@
 
 P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流。預設以 1.5× 播放，時間軸使用遊戲時間。點段落、選判定或拖曳時間軸會停在選定位置。「機制變化」只顯示目前分頁可用的選項。合併播放的段落共用同一區，切換分頁後會保留選擇。可切換中、英、日招式名稱。
 
-日野主流依「りりど／検知アストTDH／デルタハムカツ／シグマ22.5」整理。P3 電視在攻略按鈕下方可切換 [TDH](https://alkalicell.github.io/omega-protocol-atlas/#m=tv&g=0) 和 [HTDH](https://alkalicell.github.io/omega-protocol-atlas/#m=tv&g=0&priority=htdh)。P5 的 [Σ 擊退塔](https://alkalicell.github.io/omega-protocol-atlas/#m=stower&g=0) 採 22.5° 法。舊連結 `lily.html` 及 `g=0` 仍可使用。[站位與來源](POSITIONS.md) 列出實際調整。
+日野主流依「りりど／検知アストTDH／デルタハムカツ／シグマ22.5」整理。P3 電視在攻略按鈕下方可切換 [TDH](https://alkalicell.github.io/omega-protocol-atlas/#m=tv&g=0)、[HTDH](https://alkalicell.github.io/omega-protocol-atlas/#m=tv&g=0&priority=htdh) 和 [十字式](https://alkalicell.github.io/omega-protocol-atlas/#m=tv&g=0&priority=cross)，一圖流在電視圖左下角選。P5 的 [Σ 擊退塔](https://alkalicell.github.io/omega-protocol-atlas/#m=stower&g=0) 採 22.5° 法。舊連結 `lily.html` 及 `g=0` 仍可使用。[站位與來源](POSITIONS.md) 列出實際調整。
 
 播放列的「預設攻略」會記住這台裝置選擇的攻略。分享連結指定的攻略優先。點「自動連播」可選「以當下進度往下播放」或「P1-P6完整播放」。頁首右上的箭頭可收合頂部選單，動畫頁和一圖流共用這個設定。動畫頁收合後，用頂欄中間的 P 和機制編號選單切換。
 

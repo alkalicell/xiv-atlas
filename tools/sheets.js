@@ -35,14 +35,21 @@ const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#
 function posterLB(late){
  return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場 TLB3 順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
 }
+// Lily's monitors come in three versions on one page. A menu on the picture
+// shows one of them; the stylesheet hides the others.
+const monitorWays=Object.keys(jpMonitorWays)
+const wayTag=way=>way?' data-monitor-way="'+way+'"':''
+const wayMenu='<select class="wayMenu" data-monitor-menu aria-label="日野主流的電視打法">'+monitorWays.map(way=>'<option value="'+way+'">'+jpMonitorWays[way]+'</option>').join('')+'</select>'
+const wayQuery=way=>way&&way!=='tdh'?'&priority='+way:''
 function build(k){
+ let way=''
  jobPair=[1,3];chosenRounds=''
  const lily=k===0,title=guides[k],accent=k===1?'#ffba90':lily?'#67e8f3':'#b4b3ff',key=['lily','moogle','tuufless'][k]
  const blocks=[]
  let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]
  const tvExample=w=>w===1?tvDefault|sideBit:tvDefault&~sideBit
- const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+'&v='+v+'&mode=0&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
+ const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+wayQuery(way)+'&v='+v+'&mode=0&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&marked=457':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
  const phase=p=>{
   if(part===p)return
   part=p
@@ -52,10 +59,13 @@ function build(k){
  const capture=(id,s,v,f,w)=>{
   sigmaCross=id==='sworld'?w:0
   weapon=id==='tv'?0:w
-  jpMonitorOrder='tdh'
-  tvLeft=id==='tv'&&w?tvExample(w):tvDefault
+  jpMonitorOrder=way||'tdh'
+  // Example 3 has both west monitors on one side.
+  const paired=id==='tv'&&w===3
+  tvOwners=paired?[4,5,7]:[0,2,4]
+  tvLeft=id==='tv'&&w&&!paired?tvExample(w):tvDefault
   const pic=scenePose(id,s,k,v,f)
-  if(id==='tv'&&w)pic.onlyScreen=2
+  if(id==='tv'&&w&&!paired)pic.onlyScreen=2
   return id==='oworld'?monitorUp(pic):pic
  }
  const rayRow=(id,emit=row)=>{
@@ -92,7 +102,7 @@ function build(k){
   if(id==='magic')lines[0]=['MT → H1 → ST → H2。','雙坦先議定順序，H1 再 H2。暗黑騎士採復活打法時先開。',posterLB(true)][k]
   ix++
   const effects=posterEffects(id,frames),name=(heading||item.title)+(common?' ・ 共通':'')
-  blocks.push({p:item.p,id,name,ix,lines,effects,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
+  blocks.push({p:item.p,id,name,ix,way,lines,effects,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
    const pic=capture(id,s,v,f,w)
    const svg=prefix(floorFor(pic.turn)+stillLayers(pic,f),'p'+part)
    return {cap,url:path(id,s,v,w,f),svg}
@@ -201,26 +211,40 @@ function build(k){
  row('hw',[hwShot('一起往場中，等易傷消失',lastHW.clear-.06),hwShot('從內側向兩邊拉斷藍線',lastHW.remote.hit+.11)],[
   '分攤後藍線一起往中央，易傷消失後向兩側拉斷，避開分攤塔主和舊毒。',
   '全員集合補血，確認有溢位免疫抵消嚴重錯誤的大圈。'],'Hello, World　結束',true)
- const tvShot=(caption,sec,v=0,w=0)=>still34('tv',(lily?'TDH 法・':'')+caption,sec,v,w)
+ const tvFrom=ix
+ for(way of lily?monitorWays:['']){
+ ix=tvFrom
+ jpMonitorOrder=way||'tdh'
+ const cross=crossTV(k),wayName=way?jpMonitorWays[way]+(cross?'':' 法'):''
+ const tvShot=(caption,sec,v=0,w=0)=>still34('tv',(way?wayName+'・':'')+caption,sec,v,w)
  const tvLine=tvProfile(k,0),tvNames=list=>list.map(i=>roles[i]).join(' → ')
- row('tv',[tvShot(k===2?'由北往南排':'場標 4 往 3 排',162.8),tvShot('王照東・看兩組順位',170.05)],[
-  (lily?'TDH 法排隊　':'排隊　')+tvNames(tvLine.order),
+ if(cross)row('tv',[tvShot('起手站位與換位',162.8),tvShot('同側兩台・王照東',170.8,0,3)],[
+  ...tvCrossRows.slice(0,2).flatMap(([,,text])=>text.split('<br>')),
+  '左圖小電視是 MT、H1、D1。坦補兩台都在直軸，MT 和 ST 互換。',
+  '右圖小電視是 D1、D2、D4。D3 和 D4 互換，西側兩台外側照北、內側照南。'],'探測式波動砲　十字式',false)
+ else row('tv',[tvShot(k===2?'由北往南排':'場標 4 往 3 排',162.8),tvShot('王照東・看兩組順位',170.05)],[
+  (lily?wayName+'排隊　':'排隊　')+tvNames(tvLine.order),
   '有小電視和無點名各自從 1 開始數。'+(k===1?'不用手標。':''),
-  '小電視　'+tvNames(tvLine.marked)+'　　無點名　'+tvNames(tvLine.free)],lily?'探測式波動砲　TDH 法，另有 HTDH':'探測式波動砲　排隊',false)
+  '小電視　'+tvNames(tvLine.marked)+'　　無點名　'+tvNames(tvLine.free)],lily?'探測式波動砲　'+wayName:'探測式波動砲　排隊',false)
  row('tv',[tvShot('王照東',170.8),tvShot('王照西',170.8,1)],
+  cross?['王照東時直軸四人偏西，王照西時偏東。小電視那位走得最外，朝外照。',
+   '橫軸無點名不動。小電視西側照北、東側照南，往照的方向走一步。',
+   '同一側有兩台時，外側不變，內側照相反方向。']:
   k===1?['小電視 2、3 固定西側 D 點上下。無點名 2、3 固定東側，2 在王圈內側、3 貼邊。',
    '王照東選無點名 2、3，照西選小電視 2、3。小電視 1 在斜角場標北側照另一組。',
    '無點名 1、4、5 偏安全側。1 在 A 場標下緣，4 在王圈內側，5 貼南側場邊。']:
   [(lily?'小電視 1 站斜角場標正內側，2、3 站安全側打得到王的距離':'小電視 2、3 站安全側')+'，無點名 2、3 站王照側。王改照另一側就左右對調。',
    '王照無點名 2、3。小電視 1 朝外照小電視 2、3。無點名 1、4、5 偏安全側。',
    ...(k===2?['無點名 2 靠場心，3 靠 B 或 D。小電視 2、3 稍斜，避開無點名 3。']:[])],
-  k===1?'探測式波動砲　東西固定':'探測式波動砲　依王換側',false)
+  k===1?'探測式波動砲　東西固定':cross?'探測式波動砲　直軸依王換側':'探測式波動砲　依王換側',false)
  const two=tvPlan('tv',k,0)[2],who=roles[two.owner],duo=two.targets.map(i=>roles[i]).join('、')
  row('tv',[tvShot(who+' 左側・面'+tvDirection(two.aim+90),170.8,0,1),tvShot(who+' 右側・面'+tvDirection(two.aim-90),170.8,0,2)],[
-  '白箭頭指角色正面，藍色電視朝小電視照向。2 照北，3 照南。',
-  '本例只標出 2 號小電視的半場。'+who+' 兩種面向都照到 '+duo+'。'],'小電視　左右轉身',true)
+  '白箭頭指角色正面，藍色電視朝小電視照向。'+(cross?'橫軸西側照北、東側照南。':'2 照北，3 照南。'),
+  '本例只標出 '+(cross?who:'2 號小電視')+' 的半場。'+who+' 兩種面向都照到 '+duo+'。'],'小電視　左右轉身',true)
  row('tv',[tvShot('四面電視・王照東',171.54),tvShot('四面電視・王照西',171.54,1)],[
   '每面照兩人，每人只中一次。保持面向到結算，別站進別人的圓。'],'探測式波動砲　結算',true)
+ }
+ way='';jpMonitorOrder='tdh'
  const p4Shot=(caption,sec)=>still34(sec<29?'blue':'rings',caption,sec)
  row('blue',[p4Shot('左列雙標・MT 和 H1',21.9),p4Shot('H1 往右，D2 補左',23.3)],[
   '左列　MT、D3、H1、D1　　　右列　ST、D4、H2、D2',
@@ -405,10 +429,19 @@ function build(k){
 }
 // A second, position-only view uses the comparison frames. It deliberately
 // excludes the lesson text, common beats, status strips and timing captions.
-function comparisonFrame(g,href,svg,note,label,round){
- const name=guides[g]
- const desc=round?signGuideHTML(round,g):'<strong>'+escape(note)+'</strong>'
- return '<a class="toFrame" data-guide="'+g+'" href="'+escape(href)+'" aria-label="開啟動畫　'+name+'　'+label+'"><b>'+name+'</b><svg viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+svg+'</svg>'+desc+'</a>'
+function comparisonFrame(g,link,draw,at,label,round){
+ const name=guides[g],[id,n]=at
+ const ways=id==='tv'&&g===0?monitorWays:['']
+ const parts=ways.map(way=>{
+  jpMonitorOrder=way||'tdh'
+  // The menu itself names the choice, so the caption need not list the others.
+  const note=way?positionShots(id)[n][3][g].replace(/，另有.*/,''):at[2]
+  const desc=round?signGuideHTML(round,g):'<strong'+wayTag(way)+'>'+escape(note)+'</strong>'
+  return ['<svg'+wayTag(way)+' viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+draw(g)+'</svg>',desc]
+ })
+ jpMonitorOrder='tdh'
+ const frame='<a class="toFrame" data-guide="'+g+'" href="'+escape(link(g))+'" aria-label="開啟動畫　'+name+'　'+label+'"><b>'+name+'</b>'+parts.map(p=>p[0]).join('')+parts.map(p=>p[1]).join('')+'</a>'
+ return ways.length>1?'<div class="wayFrame">'+frame+wayMenu+'</div>':frame
 }
 // The sheet drops the later relay cells, so the sign cells carry the relay's name.
 const sheetNames={'Σ・旋轉砲引手（F 為北）':'Σ・二傳','Ω・電視分標':'Ω・三傳','Ω・蟲線分標':'Ω・四傳'}
@@ -432,24 +465,21 @@ function positionsEdition(k){
     const pose=timeMap(id,shotTime(time,g),true),step=Math.floor(pose)
     return './#m='+id+'&g='+g+'&step='+(step+1)+'&v='+v+'&at='+(pose-step)
    }
-   const href=link(k)
-   const svg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,k,v,merged),'p'+p)
+   const draw=g=>prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,g,v,merged),'p'+p)
    // Compare the actual slot assignments. Identical captions share one
    // layout, even when the example players happened to roll different jobs.
    const round=!n&&p5Assignments[id]?id:null
    const peers=captions.map((other,g)=>{
     const keys=shotKeys(id,captions)
     if(keys[g]===keys[k])return ''
-    const peerHref=link(g)
-    const peerSvg=prefix(floorFor(merged&&id==='oworld'&&monitorTurn())+positionDiagram(id,time,g,v,merged),'p'+p)
-    return '<template data-peer="'+g+'">'+comparisonFrame(g,peerHref,peerSvg,other,label,round)+'</template>'
+    return '<template data-peer="'+g+'">'+comparisonFrame(g,link,draw,[id,n,other],label,round)+'</template>'
    }).join('')
-   return {label,n,id,href,svg,round,note:captions[k],peers}
+   return {label,n,id,peers,frame:comparisonFrame(k,link,draw,[id,n,captions[k]],label,round)}
   }))
   if(!shots.length){groups[p]='';continue}
-  groups[p]='<div class="positionGrid">'+shots.map(({id,n,href,svg,round,note,label,peers})=>{
+  groups[p]='<div class="positionGrid">'+shots.map(({id,n,label,peers,frame})=>{
    const slug='pos-'+id+'-'+n
-   return '<section id="'+slug+'" class="positionShot" hidden><h3>'+label+'</h3>'+comparisonFrame(k,href,svg,note,label,round)+peers+'</section>'
+   return '<section id="'+slug+'" class="positionShot" hidden><h3>'+label+'</h3>'+frame+peers+'</section>'
   }).join('')+'</div>'
  }
  return groups
@@ -532,10 +562,10 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
 
 
  const quick=positionsEdition(k)
- const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns},i)=>{
+ const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns,way},i)=>{
   const cross=name.endsWith(' ・ 共通')?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+['lily','moogle','tuufless'].map((key,n)=>n===k?'':'<a href="'+key+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
   const header=blocks[i-1]?.p===p?'':`<h2 id="p${p}"><span>P${p}</span> ${phases[p-1]}</h2>${quick[p]}`
-  return header+(id==="omega"?omegaSettings:"")+(ix===rows[0].ix?tankControls:"")+`<article id="${id}-${ix}"${name.endsWith(" ・ 共通")?' class="common"':""}><div class="sheetHeading"><h3><span>${String(ix).padStart(2,'0')}</span>${name}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p>${hasSigns?signGuideHTML(id,k):''}<div class="frames">${frames.map(({svg,url,cap})=>`<a href="${url.replaceAll('&','&amp;')}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(([n,label,stacks])=>`<span title="${statusNames[n][0]}　#${n}">${statusIcon(n,stacks)}${label}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+escape(x)+'</li>').join('')}</ul></article>`
+  return header+(id==="omega"?omegaSettings:"")+(ix===rows[0].ix?tankControls:"")+`<article id="${id}-${ix}${way&&way!=='tdh'?'-'+way:''}"${wayTag(way)}${name.endsWith(" ・ 共通")?' class="common"':""}><div class="sheetHeading"><h3><span>${String(ix).padStart(2,'0')}</span>${name}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p>${hasSigns?signGuideHTML(id,k):''}<div class="frames">${frames.map(({svg,url,cap})=>`<a href="${url.replaceAll('&','&amp;')}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}${way?wayMenu:''}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(([n,label,stacks])=>`<span title="${statusNames[n][0]}　#${n}">${statusIcon(n,stacks)}${label}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+escape(x)+'</li>').join('')}</ul></article>`
  }).join('')
  const html=`<!doctype html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

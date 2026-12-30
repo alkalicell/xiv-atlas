@@ -135,6 +135,8 @@ function teamChange(pic,still=false){
  }else if(id==='blue'||id==='rings'){
   const {shot,share,swap,left}=bluePattern(now)
   plan={from:shot-3.05,to:share,swap,left}
+ }else if(id==='tv'&&crossTV(pic.k)){
+  plan={from:162,to:169.66,swap:crossPlan(pic.v).swaps.flat(),left:[]}
  }
  if(!plan||now>=plan.to||now<plan.from-1e-6)return {ids:[],left:[]}
  return {ids:plan.swap.filter(i=>!pic.groups.some(([ids])=>ids.includes(i))),left:plan.left}
@@ -271,7 +273,56 @@ function assignment(pic,i){
 const tvDefault=(1<<4)|(1<<3)
 let tvMirror=false
 const fixedTV=k=>k===1&&!tvMirror
+// The three ways Japanese parties take the monitors: two queues, or the cross.
+const jpMonitorWays={tdh:'TDH',htdh:'HTDH',cross:'十字式'}
 let jpMonitorOrder='tdh'
+const crossTV=k=>k===0&&jpMonitorOrder==='cross'
+// Everyone's own arm and ring in the cross, in player order. Tanks and healers
+// hold north and east, damage dealers west and south, melee on the inside.
+const crossHome=[[0,-1],[1,0],[0,-2],[2,0],[-1,0],[0,1],[-2,0],[0,2]]
+const crossSpot=([x,y],[a,b]=[0,0])=>{
+ const reach=Math.abs(x+y)===2?17:8.8
+ return [(Math.sign(x)*reach+a)*unit,(Math.sign(y)*reach+b)*unit]
+}
+// Each half of the party trades one pair at most, so that two monitors end up
+// on the east-west arms and one on the north-south arms.
+function crossPlan(v){
+ const slot=all.slice(),swaps=[]
+ const cell=i=>crossHome[slot[i]],flat=i=>!cell(i)[1]
+ for(const pairs of [[[0,1],[2,3]],[[4,5],[6,7]]]){
+  const held=pairs.flat().filter(i=>tvOwners.includes(i)),n=held.length
+  if(held.filter(flat).length===[0,1,1,2][n])continue
+  const [a,b]=n===1?pairs.find(p=>p.includes(held[0])):n===2?pairs[0]:pairs.find(p=>p.some(i=>!held.includes(i)))
+  ;[slot[a],slot[b]]=[slot[b],slot[a]]
+  swaps.push([a,b])
+ }
+ // The boss covers one side. Whoever stands north or south leans to the other,
+ // and the monitor among them leans furthest and covers that side.
+ const away=v?1:-1
+ const at=(x,y)=>all.find(i=>cell(i)[0]===x&&cell(i)[1]===y)
+ const arm=aim=>{const [x,y]=[[0,-1],[1,0],[0,1],[-1,0]][aim/90];return [at(x,y),at(2*x,2*y)]}
+ const aim=[],spots=all.map(i=>{
+  const [x,y]=cell(i),held=tvOwners.includes(i)
+  if(y){
+   if(held)aim[i]=away>0?90:270
+   return crossSpot([x,y],[away*(held?3:1),0])
+  }
+  if(!held)return crossSpot([x,y])
+  // West covers north and east covers south. With two on one side, the outer
+  // one keeps that direction and the inner one takes the other.
+  const paired=Math.abs(x)===1&&tvOwners.includes(at(2*x,0))
+  aim[i]=x<0!==paired?0:180
+  return crossSpot([x,y],[0,aim[i]?3:-3])
+ })
+ return {swaps,spots,aim,arm,flat}
+}
+// Where everyone waits before the monitors are handed out.
+const monitorSpots=k=>{
+ if(crossTV(k))return crossHome.map(cell=>crossSpot(cell))
+ const spots=[]
+ tvProfile(k,0).order.forEach((i,n)=>spots[i]=[monitorLine(k),n*42-147])
+ return spots
+}
 let tvLeft=tvDefault,tvFocus=-1,tvOwners=[0,2,4],tvBlue=3
 const tvSide=i=>(tvLeft&(1<<i))?3453:3452
 const turnTV=a=>(a%360+360)%360
@@ -293,6 +344,10 @@ function tvPlan(id,k,v){
  }
  if(id==='tv'){
   const {marked:m,free:u,sign:x}=tvProfile(k,v)
+  if(crossTV(k)){
+   const {aim,arm}=crossPlan(v)
+   return [set(-1,x*90,O,arm(v?270:90)),...m.map(i=>set(i,aim[i],null,arm(aim[i])))]
+  }
   // In the Moogle fixed formation the two west / east pairs never
   // exchange places. The boss and monitor 1 exchange their targets.
   if(fixedTV(k)){
@@ -360,8 +415,8 @@ function positionShots(id){
    ['Hello, World・起手八方',41.35,0,['東 H2・南 ST','東 ST・南 H2','東 H2・南 ST']]
   ],
   tv:[
-   ['探測式波動砲・排隊',162.8,1,[jpMonitorOrder==='htdh'?'4 往 3・HTDH 法':'4 往 3・TDH 法，另有 HTDH','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
-   ['探測式波動砲・站位',170.8,1,[mirrored,tvMirror?mirrored:'2、3 號固定，其餘根據王照東西鏡像站位',mirrored]]
+   ['探測式波動砲・排隊',162.8,1,[jpMonitorOrder==='cross'?'坦補站北與東，輸出站西與南，換成橫軸兩台、直軸一台':jpMonitorOrder==='htdh'?'4 往 3・HTDH 法':'4 往 3・TDH 法，另有 HTDH、十字式','4 往 3・H1 排頭、H2 排尾','北往南・雙補、雙坦、輸出']],
+   ['探測式波動砲・站位',170.8,1,[jpMonitorOrder==='cross'?'橫軸西照北、東照南，直軸偏向王照的反方向並朝外照':mirrored,tvMirror?mirrored:'2、3 號固定，其餘根據王照東西鏡像站位',mirrored]]
   ],
   delta:[
    ['Δ・藍線與同色拳',53.55,0,['蟲側內長外短・內換','光頭側內長外短・外換','蟲側外長內短・內換']]
@@ -1290,7 +1345,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  })
  for(const i of exchange){
   const side=changeLeft.includes(i)?-1:1
-  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+' 換到'+(side<0?'左':'右')+'組</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
+  result+='<g data-exchange="'+roles[i]+'"><title>'+roles[i]+(id==='tv'?' 換位':' 換到'+(side<0?'左':'右')+'組')+'</title>'+g(positions[i],headMark(g([symbolColor[pic.badges[i]]?13:0,0],badge('換',cyan))))+'</g>'
  }
  // Stills show where to stand, never a hit landing.
  return result+(mini?'':hitFeedback(pic,positions,mini))+(id==='delta'?deltaFacing(positions,pic.now,pic.k):'')+screens.over+labels+headCues(pic,positions,compact,mini)
@@ -2714,7 +2769,8 @@ function overheadCasts(id,now,k,v){
   // Keep a constant baseline while an effect is active. Reserve extra
   // headroom for the monitor panels, the north tank, or an occupied stack.
   const rise=id==='oworld'&&name==='探測式波動砲'?7:actor==='deltaTV'?46:actor==='sigmaF'?86:actor==='pair'&&name==='協作程式PT'?74:
-   name==='循環程式'?Math.max(0,-approach(now).P[openingTarget][1]-9):
+   // The cross has a player right in front of the boss.
+   id==='tv'&&crossTV(k)&&name==='探測式波動砲'?11:name==='循環程式'?Math.max(0,-approach(now).P[openingTarget][1]-9):
    ({'協作程式LB':70,'合成盾':52,'擴散波動砲':34,'潛在錯誤':69,'探測式波動砲':35,'盲信':86})[name]||0
   const add=(p,label=name,source=actor,width=108,shift=0,under=false)=>{
    const x=Math.max(-241+width/2,Math.min(241-width/2,p[0]+shift)),y=under?p[1]+44:Math.max(-221,p[1]-30-rise)
@@ -3203,7 +3259,7 @@ function picture(id,s,k,v,f,still=false){
  P=h.P
  if(now>=137){
   if(now>=monitorQueue){
-   tvProfile(k,0).order.forEach((i,n)=>P[i]=walk(P[i],[monitorLine(k),n*42-147],now,i?monitorQueue:156.5))
+   monitorSpots(k).forEach((p,i)=>P[i]=walk(P[i],p,now,i?monitorQueue:156.5))
   }
   // Everyone but MT folds into one tile on arrival, until the monitor queue.
   const camp=pt(180,6.3*unit),waiting=all.filter(i=>i&&spanOf(P[i],camp)<.01)
@@ -3243,16 +3299,16 @@ function picture(id,s,k,v,f,still=false){
  break}
 
  case 'tv':{
- const {order:ix,marked:tv,free:other,sign:x}=tvProfile(k,v)
+ const {marked:tv,free:other,sign:x}=tvProfile(k,v),cross=crossTV(k)
  const mirror=p=>[p[0]*x,p[1]]
  // Moogle's first free player stands just below A: the number over the head
  // ends at the lower edge of the waymark.
  const markLine=-10.1*unit
- const queue=[]
- ix.forEach((i,n)=>queue[i]=[monitorLine(k),n*42-147])
+ const queue=monitorSpots(k)
  if(!s){core='';P=queue}
  else{
-  if(fixedTV(k)){
+  if(cross)P=crossPlan(v).spots
+  else if(fixedTV(k)){
    const pin=1.2*unit
    on(tv,[[-x*6.7*unit,-17.35*unit],[-13.2*unit,-5.4*unit],[-13.2*unit,5.4*unit]])
    on(other,[[-x*pin,markLine],[10.7*unit,0],[19.66*unit,0],[-x*pin,9.7*unit],[-x*pin,19.58*unit]])
@@ -3275,7 +3331,8 @@ function picture(id,s,k,v,f,still=false){
   }
   P=P.map((p,i)=>walk(queue[i],p,now,163.5,169.66))
  }
- if(now<172.1){mark(tv,['1','2','3'],gold);mark(other,['1','2','3','4','5'])}
+ // The cross needs no numbers.
+ if(now<172.1&&!cross){mark(tv,['1','2','3'],gold);mark(other,['1','2','3','4','5'])}
  break}
  case 'blue':case 'rings':{
  const {L,R,left,right,wave,shot,repeat,share,targets,swap}=bluePattern(now)

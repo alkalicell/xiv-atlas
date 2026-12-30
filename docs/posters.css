@@ -274,3 +274,17 @@ body{padding-top:var(--bar-full)}
  .links{grid-template-columns:auto 1fr auto auto}
  .links #foldTop{grid-area:1/4}
 }
+/* Lily's monitors: one of three versions, chosen on the picture itself. */
+body:not([data-monitors=htdh],[data-monitors=cross]) [data-monitor-way]:not([data-monitor-way=tdh]),
+body[data-monitors=htdh] [data-monitor-way]:not([data-monitor-way=htdh]),
+body[data-monitors=cross] [data-monitor-way]:not([data-monitor-way=cross]){display:none}
+.wayMenu{position:absolute;left:0;bottom:4px;font:inherit;font-size:.95rem;font-weight:600;height:38px;padding:0 6px;color:#ebf5ff;background:#122236;border:1px solid #3ac9e5;border-radius:8px;cursor:pointer}
+.wayMenu:focus-visible{outline:2px solid var(--ac)}
+.frames:has(.wayMenu){position:relative}
+.wayFrame{position:relative;min-width:0;container-type:inline-size;--map:min(100cqw - 10px,580px)}
+.wayFrame .toFrame>b{height:24px;line-height:24px}
+.wayFrame .wayMenu{bottom:auto;left:calc(50cqw - var(--map)/2);top:calc(35px + var(--map) - 38px)}
+/* On a phone the corner of the map is too small for it. */
+@media(max-width:600px){
+ .wayMenu,.wayFrame .wayMenu{position:static;display:block;width:max-content;margin:2px 5px;height:34px;font-size:.87rem}
+}

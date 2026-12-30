@@ -39,7 +39,7 @@ const gameTime=()=>localTime(item.id,t/frame)
 const timestamp=sec=>{const ds=Math.round(sec*10);return stamp(ds/10)+'.'+(ds%10)}
 const frame=6, pick=o=>Array.isArray(o)?o[method]:o,modal=$('#modal')
 let follow=roles.indexOf(init.get('role'))
-jpMonitorOrder=init.get('priority')==='htdh'?'htdh':'tdh'
+jpMonitorOrder=Object.hasOwn(jpMonitorWays,init.get('priority'))?init.get('priority'):'tdh'
 tvMirror=init.get('tv')==='mirror'
 bowCase=Math.max(0,['','north','tank'].indexOf(init.get('bow')||''))
 const maleKey='omega-p2-male-v1',maleCodes=['mt','st']
@@ -149,7 +149,7 @@ function sync(){
   pantoStart&&item.id!=='panto'?'fan='+pantoStart:'',
   rotation===-1?'spin=-1':'',weapon?'weapon='+weapon:'',stackCase?'stack='+stackCase:'',
   lbFrom?'':'from=mid',sigmaCross?'legs=cross':'',sigmaOrigin?'origin=far':'',
-  follow>=0?'role='+roles[follow]:'',jpMonitorOrder==='htdh'?'priority=htdh':'',tvMirror?'tv=mirror':'',bowCase?'bow='+['','north','tank'][bowCase]:'',maleChoice?'p2='+maleCodes[maleChoice]:'',
+  follow>=0?'role='+roles[follow]:'',jpMonitorOrder!=='tdh'?'priority='+jpMonitorOrder:'',tvMirror?'tv=mirror':'',bowCase?'bow='+['','north','tank'][bowCase]:'',maleChoice?'p2='+maleCodes[maleChoice]:'',
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:''
@@ -254,6 +254,8 @@ function rebuild(){
  refresh()
 }
 const psDistance=()=>item.id==='party'?!variant:!!variant
+const crossTitles=['站十字，確認要不要換位','照王的電視偏開']
+const stepTitle=(it,i)=>it.id==='tv'&&crossTV(method)&&crossTitles[i]||it.steps[i][0]
 function stepNote(i){
  const text=pick(item.steps[i][1])
  if(rayAtStep(item.id,i)&&!(item.id==='ray'&&i===2)){
@@ -265,6 +267,11 @@ function stepNote(i){
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
  if(item.id==='panto'&&!i)return text+' 斜向時，兩組各站在安區中央。'
+ if(item.id==='tv'&&crossTV(method)&&i<3)return [
+  '坦補站北與東，輸出站西與南，坦克近戰在內圈。各看自己這組四人，把全隊調整成橫軸兩台、直軸一台。搭檔是 MT 和 ST、H1 和 H2、D1 和 D2、D3 和 D4，每組最多換一對。只有一台且在直軸，和搭檔換到橫軸。兩台在同一軸，由 MT 和 ST 或 D1 和 D2 換。三台而直軸有兩台，由無點名和搭檔換。',
+  '直軸四人往王照的反方向偏，小電視那位走得比其他三人更外側。橫軸無點名不動，小電視往自己要照的方向走一步。',
+  '直軸小電視照王的反方向。橫軸西側照北、東側照南。同一側有兩台時，外側不變，內側照相反方向。面向王或背對王，就能照準北或南。'
+ ][i]
  if(item.id==='tv'&&method===1&&tvMirror){
   if(i===1)return '鏡像換邊式跟著王的電視對調兩側。小電視 2、3 在安全側，無點名 2、3 在王照側。無點名 1、4 在目標圈上，5 貼場邊，三人都略偏安全側。2 靠場中，3 在最遠近戰距離。'
   if(i===2)return '小電視 1 站安全側北方，往外照小電視 2、3。2 照北，3 照南。王照無點名 2、3。'
@@ -310,7 +317,7 @@ function changeTVs(button){
 function tvPanel(id){
  const rows=tvPlan(id,method,variant)
  const omega=id==='oworld',delta=id==='dworld'
- const manual=delta?(tvBlue===2?'H1 同時中盾，單獨站在走廊邊緣，往南照。其餘三名藍線分攤。':roles[tvBlue]+' 的小電視朝南。H1 中盾離開，另三名藍線分攤。'):omega?'兩位兩層者站到電視側。這輪沒有人帶小電視。':'金色數字是小電視順位，白色數字是無標順位。'
+ const manual=delta?(tvBlue===2?'H1 同時中盾，單獨站在走廊邊緣，往南照。其餘三名藍線分攤。':roles[tvBlue]+' 的小電視朝南。H1 中盾離開，另三名藍線分攤。'):omega?'兩位兩層者站到電視側。這輪沒有人帶小電視。':crossTV(method)?'':'金色數字是小電視順位，白色數字是無標順位。'
  const body=rows.map(({owner,aim,face,status,targets},j)=>{
   const me=owner===follow&&follow>=0,main=owner===-1,name=main?'王電視':roles[owner],side=status===3452?'右':'左'
   const label=main?name:name+' '+side+'側小電視'
@@ -509,18 +516,23 @@ function lineUp(){
  const id=item.id
  if(mode||!leadRows[id]||id==='party'&&step>1||id==='hw'&&step)return ''
  const [label,name='排隊優先順序',way='']=leadRows[id]
- const value=brief[id].find(row=>row[1]===label)[2]
+ const cross=id==='tv'&&crossTV(method)
+ const value=(cross?tvCrossRows:brief[id]).find(row=>row[1]===(cross?'起手站位':label))[2]
  let text=id==='arms'&&method===1?'不排隊，看自己的狀態原地標記。':briefText(value,method,variant).replaceAll('→','&gt;')
  if(value===seats)text='西列 MT、D3、H1、D1<br>東列 ST、D4、H2、D2'
  if(follow>=0)text=text.replace(roles[follow],'<span class="tracked">$&</span>')
- const note=id==='tv'?(method===2?'由北到南':'場標 4 往 3'):way
- return '<div class="lineUp"><b>'+name+(id==='tv'&&!method?'・'+jpMonitorOrder.toUpperCase():'')+'</b>'+(note?'<small>'+note+'</small>':'')+'<p>'+text+'</p></div>'
+ const note=id==='tv'?(cross?'':method===2?'由北到南':'場標 4 往 3'):way
+ return '<div class="lineUp"><b>'+(cross?'起手站位':name)+(id==='tv'&&!method?'・'+jpMonitorWays[jpMonitorOrder]:'')+'</b>'+(note?'<small>'+note+'</small>':'')+'<p>'+text+'</p></div>'
 }
 function populateExample(){
  renderExample()
  if(rayAtStep(item.id,step)||item.id==='olast'&&step===3)return
  const p=$('#p2panel')
- if(item.id==='tv'){
+ if(item.id==='tv'&&crossTV(method)){
+  const {swaps,aim,flat}=crossPlan(variant)
+  const list=ids=>ids.map(i=>'<span class="'+(follow===i?'tracked':'')+'">'+roles[i]+' 照'+tvCardinal(aim[i])+'</span>').join('　')
+  p.insertAdjacentHTML('afterbegin','<div class="markPlan"><p><b>換位</b>　'+(swaps.map(pair=>pair.map(i=>'<span class="'+(follow===i?'tracked':'')+'">'+roles[i]+'</span>').join(' ⇄ ')).join('　')||'不用換')+'</p><p><b>橫軸電視</b>　'+list(tvOwners.filter(flat))+'</p><p><b>直軸電視</b>　'+list(tvOwners.filter(i=>!flat(i)))+'</p></div>')
+ }else if(item.id==='tv'){
   const {marked,free}=tvProfile(method,variant)
   const note=fixedTV(method)?'<p><b>固定式</b>　小電視 2、3 固定西側，無點名 2、3 固定東側。'+(variant?'王照西側小電視，1 照東側無點名。':'王照東側無點名，1 照西側小電視。')+'</p>':''
   const list=team=>team.map((i,j)=>'<span class="'+(follow===i?'tracked':'')+'">'+(j+1)+' '+roles[i]+'</span>').join('　')
@@ -649,7 +661,7 @@ function renderExample(){
  el.innerHTML=(summary?'<p>'+summary+'</p>':'')+list
 }
 
-const briefRows=({it,from,to})=>brief[it.id].filter(([steps])=>!steps||steps.some(n=>n>=from&&n<to))
+const briefRows=({it,from,to})=>(it.id==='tv'&&crossTV(method)?tvCrossRows:brief[it.id]).filter(([steps])=>!steps||steps.some(n=>n>=from&&n<to))
 // Priority and positions only. A row that belongs to a step jumps to it.
 function briefPanel(){
  const listed=[]
@@ -698,7 +710,7 @@ function renderMethods(){
  // Versions of the chosen guide. They are agreed on beforehand, so they stay
  // out of the panel for patterns the fight picks at random.
  const style=item.id==='tv'&&[
-  ['排隊順位','priority',['tdh','htdh'],['TDH','HTDH'],jpMonitorOrder],
+  ['電視打法','priority',Object.keys(jpMonitorWays),Object.values(jpMonitorWays),jpMonitorOrder],
   ['站法','tv-layout',['0','1'],['固定式','鏡像換邊式'],String(+tvMirror)]
  ][method]
  const box=$('#guideStyle')
@@ -927,7 +939,7 @@ function moments(id,step,variant){
 let landmarks=[],timelineKey='',currentCue,hoverFrame=0
 function writeTimeline(){
  const {segments,end}=playTrack()
- const key=[method,marathon,section().id,end,rayChoice(),omegaCode,
+ const key=[method,crossTV(method),marathon,section().id,end,rayChoice(),omegaCode,
   ...segments.filter(s=>s.it.variants).map(s=>branch(s.it))].join('/')
  if(timelineKey!==key){
   timelineKey=key
@@ -945,7 +957,7 @@ function writeTimeline(){
    if(at>start+.01)marks.push({time:start,label:'準備就位',block,main:true})
    for(let s=from;s<to;s++){
     const time=at+localTime(it.id,s)-base
-    marks.push({time,label:it.steps[s][0],block,main:true})
+    marks.push({time,label:stepTitle(it,s),block,main:true})
     if(!marathon&&(n||s>from))tick(time,'stepTick')
     for(const [f,desc] of moments(it.id,s,branch(it))){
      const sec=at+localTime(it.id,s+f)-base
@@ -1121,7 +1133,7 @@ let shownCaption=''
 function stageCaption(){
  let todo=bridgeNote,tail=''
  if(t>=0){
-  const words=item.steps[Math.max(0,step)][0],round=words.match(/^第 \d 輪　/)?.[0]||''
+  const words=stepTitle(item,Math.max(0,step)),round=words.match(/^第 \d 輪　/)?.[0]||''
   todo=stageNote.say?round+stageNote.say:words
   tail=stageNote.tail
  }
@@ -1147,11 +1159,11 @@ function writeSteps(){
  }
  explain(()=>{
   const all=guideSteps(),now=Math.max(0,all.findIndex(([p,n])=>p===part&&n===step))
-  $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${item.steps[step][0]}</strong><p>${stepNote(step)}</p></div>`
+  $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${stepTitle(item,step)}</strong><p>${stepNote(step)}</p></div>`
   if(mode)markBrief(now)
-  else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${p.it.steps[n][0]}${i===now?`<em>${stepNote(step)}</em>`:''}</span></button>`).join('')
+  else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${stepTitle(p.it,n)}${i===now?`<em>${stepNote(step)}</em>`:''}</span></button>`).join('')
  })
- $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+item.steps[step][0])
+ $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+stepTitle(item,step))
  sync()
 }
 function paint(animate){
@@ -1435,7 +1447,7 @@ function openModal(type,id,phase=item.p){
  <h3>日野主流　日本野團</h3>
  ${link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll（りりど）原巨集')}${link('https://fuucdayo.com/battle/3831/','ふうc 圖解')}
  <p>依招募的「りりど／検知アストTDH／デルタハムカツ／シグマ22.5」整理。未另指定的部分沿用原巨集。不同隊伍以當次招募為準。</p>
- <p>電視預設 TDH，可在攻略按鈕下方切換 HTDH。HTDH 將 H1 移到最前，兩組重新計算順位，站位和照射規則相同。Δ 採ハムカツ。Σ 採 りょんめ 排圖形，擊退塔改用 22.5° 法。</p>
+ <p>電視預設 TDH，可在攻略按鈕下方切換 HTDH 或十字式。HTDH 將 H1 移到最前，兩組重新計算順位，站位和照射規則相同。十字式不排順位，照各自的十字位置換位。Δ 採ハムカツ。Σ 採 りょんめ 排圖形，擊退塔改用 22.5° 法。</p>
  ${link('https://youtu.be/u8WJpR5TIak','Δ・ハムカツ原片')}${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta6.jpg','Δ・內綠順時針移動')}${link('https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/','Σ・Itsumi Whiz 22.5° 法')}${link('https://jp.finalfantasyxiv.com/lodestone/character/28462615/blog/5223173/','Σ・Aikawa Kazuki 站位圖')}
  <h3>莫古力攻略組　中國大陸</h3>
  ${link('https://www.bilibili.com/opus/800287973844189204','修正版一圖流')}${link('https://docs.qq.com/doc/DSlBpR0JqSElVelhH','站位巨集')}${link('https://www.bilibili.com/video/'+(item.p<5?'BV1Fk4y1n7MD':'BV1vz4y1B7xP')+'/?p='+part+'&t='+sec,'相關影片段落')}
@@ -1463,7 +1475,7 @@ function openModal(type,id,phase=item.p){
  <h3>Hello, World・斷線</h3><p>前三輪先遠後近，第四輪先近後遠。圖中以莫古力的實戰節奏示範。斷線時看兩人距離，起步時間以易傷和破滅之印消失為準。</p>
  ${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=552','莫古力・斷線順序')}${link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=727','第四輪・先合近線')}${link('https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=339','戰士視角・兩層狀態')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=338','日服實戰・第一輪')}
  <h3>判定站位對照</h3>
- ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-7-1.jpg','アスト式電視・TDH')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/monitors_02b.jpg','Tuufless・電視照東')}
+ ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p3-7-1.jpg','アスト式電視・TDH')}${link('https://jp.finalfantasyxiv.com/lodestone/character/26260906/blog/5187779/','電視・十字式')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/monitors_02b.jpg','Tuufless・電視照東')}
  ${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta8.jpg','日服圖解・一傳後等易傷')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=997','莫古力・一傳後等易傷')}
  ${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=715','莫古力・三傳')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=843','莫古力・四傳')}
  ${link('https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_08.jpg','Tuufless・線炸')}${link('https://ffxiv.tuufless.com/images/ultimates/top/05c/run_dynamis_omega_09.jpg','Tuufless・四傳')}
@@ -1489,7 +1501,7 @@ function openModal(type,id,phase=item.p){
  <h3>場地與圖示</h3><p>P3、P4 使用 Tuufless 相同場地的三張攻略圖，對齊未被隊員擋住的地板。</p>${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_01.jpg','Tuufless・轉場 1')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_03.jpg','Tuufless・轉場 3')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_0a.jpg','Tuufless・Hello, World')}<p>場標取自遊戲圖示 061241～061248，隊員使用 062571～062574 方框。站位仍以隊內代號為準。</p>${link('https://v2.xivapi.com/api/asset?path=ui/icon/061000/061241_hr1.tex&format=png','場標 A')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/062000/062571_hr1.tex&format=png','職能圖示')}<p>點戰術圖右上角「地標」可查空場圖、座標與實戰截圖。場底參照莫古力一圖流。紅綠線與藍線按實戰和攻略圖重繪。遮擋區以其他紋路拼接，角色移動與技能範圍為教學示例。狀態表按 XIVAPI 的狀態編號顯示圖示。實戰截圖與參照圖出自 Tuufless。</p><p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 莫古力攻略組、Nanjolno灰。</p>`
  }else{
  title='圖例與操作說明'
- body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH 和 HTDH。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
+ body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
  <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、飛彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}

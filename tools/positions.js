@@ -29,7 +29,7 @@
    }
   }
   // P3. Everyone already stands in the monitor queue when Hello World ends.
-  for(jpMonitorOrder of ['htdh','tdh']){
+  for(jpMonitorOrder of ['cross','htdh','tdh']){
    const queue=fightScripts.tv.at(161.4,k,0).P
    for(const t of [159.8,160.16])fightScripts.hw.at(t,k,0).P.forEach((p,i)=>assert(spanOf(p,queue[i])<.01))
   }
@@ -520,6 +520,49 @@
  assert.equal(formations,1792)
  tvLeft=savedLeft;tvOwners=savedOwners;jpMonitorOrder='tdh'
  console.log('OK Astoh TDH and HTDH: 56 owner sets, both boss directions and 8 personal orientations ('+formations+' formations)')
+}
+// The cross. One trade at most in each half of the party leaves two monitors on
+// the east-west arms and one on the others, whoever holds them.
+{
+ const savedOwners=tvOwners,savedLeft=tvLeft
+ let formations=0
+ jpMonitorOrder='cross'
+ const pairs=[[0,1],[2,3],[4,5],[6,7]].map(String)
+ for(let mask=0;mask<256;mask++){
+  tvOwners=all.filter(i=>mask&(1<<i))
+  if(tvOwners.length!==3)continue
+  const before=fightScripts.tv.at(162.8,0).P
+  // Tanks and healers wait north and east, damage dealers west and south.
+  for(const i of all){const [x,y]=before[i];assert(i<4?x>1||y<-1:x<-1||y>1)}
+  for(const v of [0,1])for(tvLeft of [0,mask,tvDefault]){
+   const {P,badges}=fightScripts.tv.at(170.8,0,v),{swaps,flat}=crossPlan(v)
+   assert(badges.every(b=>!b),'the cross has no numbers')
+   assert(swaps.length<3&&swaps.every(pair=>pairs.includes(String(pair))))
+   assert(new Set(swaps.map(([a])=>a>3)).size===swaps.length)
+   assert.equal(tvOwners.filter(flat).length,2)
+   assert.deepEqual(teamChange({mechanic:'tv',now:162.8,k:0,v,groups:[]}).ids.slice().sort(),swaps.flat().sort())
+   for(const i of all)for(const j of all)if(i<j)assert(spanOf(P[i],P[j])>8*unit,[tvOwners,v,roles[i],roles[j]].join(' '))
+   for(const i of [0,1,4,5])assert(spanOf(P[i],O)<=15.4*unit)
+   const plan=tvPlan('tv',0,v),hits=[]
+   assert.deepEqual(plan.map(r=>r.owner).sort(),[-1,...tvOwners].sort())
+   for(const {origin,owner,aim,face,targets} of plan){
+    const [x,y]=origin||P[owner],[dx,dy]=pt(aim,1)
+    if(owner>=0)assert.equal(turnTV(face+(tvLeft&(1<<owner)?-90:90)),aim)
+    const actual=all.filter(i=>i!==owner&&(P[i][0]-x)*dx+(P[i][1]-y)*dy>1e-6)
+    assert.deepEqual(actual,targets.slice().sort())
+    hits.push(...actual)
+   }
+   assert.deepEqual(hits.sort(),all)
+   formations++
+  }
+ }
+ assert.equal(formations,336)
+ // The two examples in the source.
+ const aims=(owners,v)=>{tvOwners=owners;const {swaps,aim}=crossPlan(v);return [swaps,owners.map(i=>tvCardinal(aim[i])).join('')]}
+ assert.deepEqual(aims([0,2,6],1),[[[0,1]],'南東北'])
+ assert.deepEqual(aims([4,5,7],0),[[[6,7]],'南西北'])
+ tvLeft=savedLeft;tvOwners=savedOwners;jpMonitorOrder='tdh'
+ console.log('OK monitor cross: 56 owner sets, both boss directions, two published examples ('+formations+' formations)')
 }
 // The 22.5-degree assignment is by previous waymark. Do not copy the
 // Moogle roles, which were assigned to different markers in the line-up.
