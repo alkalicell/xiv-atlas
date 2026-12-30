@@ -1349,9 +1349,11 @@ function loopPosition(s){
  const {towers,lines}=loopSlots([[0,270],[0,90],[0,180],[90,180]][s],[15,-15,15,-15][s])
  put(loopPairs[s],towers)
  put(carrier(s),lines.map(p=>pt(angleOf(p),19*unit)))
- // Stand outside the blast AND clear of the live segments until the previous hit.
- put(carrier(s+1),[[30,240],[120,330],[30,210],[60,210]][s].map(a=>pt(a,9*unit)))
- put(loopPairs[(s+1)%4],[[334,282],[43,91],[160,194],[105,155]][s].map(a=>pt(a,7.3*unit)))
+ // Stand well outside both blasts, not just past their edge, clear of the
+ // towers and of the live segments until the previous hit.
+ const spots=list=>list.map(([a,r])=>pt(a,r*unit))
+ put(carrier(s+1),spots([[[5,8],[256,10.3]],[[104,10.3],[355,8]],[[5,8],[163.5,4.6]],[[80,8],[185,8]]][s]))
+ put(loopPairs[(s+1)%4],spots([[[334,7.3],[282,7.3]],[[43,7.3],[91,7.3]],[[165,8.5],[196,7.9]],[[105,7.3],[155,7.3]]][s]))
  return {P,towers}
 }
 // The 33px player icon first touches the live segment at its edge.

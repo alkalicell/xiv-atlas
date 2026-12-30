@@ -116,7 +116,8 @@
    const P=at('loop',t,k),pair=[[0,4],[6,3],[2,5],[1,7]][j]
    for(const i of pair){
     assert(spanOf(P[i],O)>18*unit)
-    assert.deepEqual(nearby(P,i,15),[])
+    // Three yalms to spare, so nobody waits at the edge of the circle.
+    assert.deepEqual(nearby(P,i,18),[])
    }
   }
   for(const v of fanAxes.keys())for(rotation of [1,-1]){
