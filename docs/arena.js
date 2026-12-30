@@ -746,11 +746,14 @@ function playerMarks(pic,i,rank,extra=[]){
 // Each pair shares one world position. Overlap the two tiles around that point:
 // spreading them out to show both names would put someone in the next lane.
 const arrowPairs=k=>k===1?[[0,6],[1,7],[2,4],[3,5]]:[[0,6],[3,7],[2,4],[1,5]]
-function arrowTiles(ids,positions,mini){
+// The two of a pair stand side by side, each on the side they will leave by, so
+// that nobody changes sides on the way or when the pair splits up.
+function arrowTiles(pic,ids,positions,mini){
  const [a,b]=ids
  const p=positions[a],q=positions[b]
- const gap=Math.max(0,20-spanOf(p,q))/2
- const sign=p[0]===q[0]?Math.sign(p[0]||1):Math.sign(p[0]-q[0])
+ const gap=Math.max(0,20-spanOf(p,q))/2*(mini?1:ramp(pic.now,152.7,153.05))
+ const after=fightScripts.agun.at(169.4,pic.k,pic.v).P
+ const sign=after[a][0]-after[b][0]-.6*(after[a][1]-after[b][1])<0?-1:1
  return ids.map((i,n)=>{
   const [x,y]=positions[i],side=(n?-1:1)*gap
   return '<g data-player="'+i+'" opacity="'+(mini||follow<0||follow===i?1:.62)+'">'+player(i,[x+sign*side,y-side*.6])+'</g>'
@@ -854,27 +857,15 @@ function pullIcons(pic,P){
  const gap=Math.max(0,35-spanOf(tank,rear))
  return P.map(([x,y],i)=>i===openingTarget?[x,y-gap]:P[i])
 }
-// Apply spacing to tokens only. Boss facing, intercepts and distances use pic.P.
-// Keep the same arrangement between consecutive hits, including Ω's run.
-// Pairwise clearance for moving tokens that are *almost* stacked.
-// Never mutate the underlying world coordinates or spread AoE centres.
-function clearTokens(points){
- const out=points.map(p=>p.slice())
- for(let n=0;n<5;n++)for(let i=0;i<7;i++)for(let j=i+1;j<8;j++){
-  const a=out[i],b=out[j],d=spanOf(a,b)
-  if(d>=24)continue
-  const dx=d<.01?1:(b[0]-a[0])/d,dy=d<.01?0:(b[1]-a[1])/d
-  const gap=(24-d)*.5
-  a[0]-=dx*gap;a[1]-=dy*gap;b[0]+=dx*gap;b[1]+=dy*gap
- }
- return out
-}
+// How much of a straight walk is still ahead, 1 at its start and 0 at its end.
+// Any offset between the drawn tile and the real spot runs in or out over the
+// player's own walk, so that nobody slides, stops short or turns back.
+const walkLeft=(p,from,to)=>spanOf(from,to)<1?0:Math.min(1,spanOf(p,to)/spanOf(from,to))
 // The party leaves early enough for the longest walk to reach the monitor
 // queue before Hello World ends at 160.16. MT takes the swing at 156.45 first.
 const monitorQueue=155.9
 function autoIcons(pic,P){
- const {mechanic:id,now}=pic,times=normalSwings[id]
- if(!times)return P
+ const {mechanic:id,now}=pic
  if(id==='pull')return pullIcons(pic,P)
  // The seven wait for Critical Error under one tile. The swings are MT's alone.
  if(id==='hw'&&now>=137)return P
@@ -889,34 +880,26 @@ function autoIcons(pic,P){
   return P.map((p,i)=>i===tank?offset(p,...aside):p)
  }
  if(id==='ray'&&now>=27.5){
+  // The tank stops above the middle, where the seven are about to stand.
   const tank=solarRound(id).second
-  return P.map(([x,y],i)=>i===tank?[x,y-Math.max(0,35-spanOf(P[i],P[2]))]:P[i])
+  return P.map(([x,y],i)=>i===tank?[x,Math.min(y,-35)]:P[i])
  }
- // P6 swings hit the two tanks, never the six stacked behind them.
- if(rayIds.includes(id)||p6Swings.includes(id))return P
- // P2's M and F only swing at their tanks, who stand apart from the stacks.
- if(id==='fire'||id==='limit')return P
+ if(id==='loop'&&now<21.7||id==='delta'&&now<45){
+  // The tank starts from beside the seven, as the last swings left him.
+  const loop=id==='loop',tank=loop?openingTarget:solarRound('ray').second,at=t=>fightScripts[id].at(t,pic.k,pic.v).P[tank]
+  const left=walkLeft(P[tank],at(loop?20.6:40.6),at(loop?21.7:45))
+  return P.map((p,i)=>i===tank?offset(p,0,-35*left):p)
+ }
  if(id==='oworld'){
   if(now>=239)return P
   // Everyone fans out of the one stack along their own line. The tank starts
   // from beside the seven, where the weapons left him, and that offset runs
   // out over his own walk.
   const tank=solarRound('sworld').second,from=omegaPosition(233.14),to=fightScripts.oworld.at(239,pic.k,pic.v).P[tank]
-  const aside=omegaTank(233.14),left=Math.min(1,spanOf(P[tank],to)/spanOf(from,to))
+  const aside=omegaTank(233.14),left=walkLeft(P[tank],from,to)
   return P.map((p,i)=>i===tank?offset(p,...aside.map(n=>n*left)):p)
  }
- if(!times.some(at=>now>=at-2.3&&now<at+2.8))return P
- const copy=P.slice()
- for(const [ids] of pic.groups||[]){
-  if(!ids.every(i=>spanOf(P[i],P[ids[0]])<1e-5))continue
-  const width=ids.length===4?2:Math.min(3,ids.length),height=Math.ceil(ids.length/width)
-  ids.forEach((i,n)=>{
-   const col=n%width,row=Math.floor(n/width),w=Math.min(width,ids.length-row*width)
-   const [x,y]=P[i],spacing=27
-   copy[i]=[x+(col-(w-1)/2)*spacing,y+(row-(height-1)/2)*24]
-  })
- }
- return id==='hw'||id==='sworld'?clearTokens(copy):copy
+ return P
 }
 function hitFeedback(pic,positions,mini){
  const id=pic.mechanic,shots=hitTargets(pic)
@@ -1077,19 +1060,16 @@ function tankIcons(pic,positions){
    return offset(p,...pt(swing?-90*ramp(now,75,75.85):0,28*above*ramp(now,...into)*(1-ramp(now,...out))))
   })
  }
- let spread=0
- if(cannon){
-  const end=id==='exa'?142.35:178.15
-  spread=ramp(now,end-1.25,end)
-  const leave=id==='exa'?145.1:179.1
-  spread*=1-ramp(now,leave,leave+.65)
- }else if(id!=='panto'&&pic.groups?.some(([ids])=>ids.length===2&&ids.includes(0)&&ids.includes(1))&&
-          spanOf(positions[0],positions[1])<.01)spread=1
- if(!spread)return positions
- return positions.map(([x,y],i)=>{
-  if(i>1)return positions[i]
-  const d=(i?18:-18)*spread
-  return cannon&&k===2?[x,y+d]:[x+d,y]
+ // They share the wild charge. Walk in straight to either side of that spot.
+ const [start,meet,leave]=id==='exa'?[138,142.35,145.1]:[172.4,178.15,179.1]
+ if(!cannon||now<start)return positions
+ const at=t=>fightScripts[id].at(t,k,pic.v).P,from=at(start),to=at(meet),still=1-ramp(now,leave,leave+.65)
+ return positions.map((p,i)=>{
+  if(i>1)return p
+  // A tank who is there already makes room while the other one walks in.
+  const own=spanOf(from[i],to[i])>40?i:1-i
+  const d=(i?18:-18)*still*(now<meet?1-walkLeft(positions[own],from[own],to[own]):1)
+  return k===2?offset(p,0,d):offset(p,d,0)
  })
 }
 function drawPartyMembers(pic,positions,merge,mini=false){
@@ -1105,8 +1085,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  if(pic.mechanic==='olast'&&pic.now>=exitClock.cut+.39)return ''
  // One shared badge is accurate only while everyone under it has the same effects.
  let bunch=pic.groups||[]
- if(id==='pull'||id==='omega'||id==='oworld'&&pic.now<233.2||id==='ray'&&pic.now>=27.5){
-  const owner=id==='pull'?openingTarget:solarRound(id==='ray'?id:'sworld').second
+ if(id==='pull'||id==='omega'||id==='oworld'&&pic.now<233.2||id==='loop'&&pic.now<20.701||id==='delta'&&pic.now<40.65||id==='ray'&&pic.now>=27.5){
+  const owner=id==='pull'||id==='loop'?openingTarget:solarRound(id==='ray'||id==='delta'?'ray':'sworld').second
   bunch=[[all.filter(i=>i!==owner),'7人',cyan]]
  }
  if(early&&(id!=='sigma'||pic.now>sigmaOpen))bunch=[]
@@ -1120,23 +1100,33 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  if(id==='panto'&&!mini){
   // The next owner waits in the stack. Lay them over its badge, a little
   // inward, and let that offset run out along their own walk to the middle.
+  // The missile lands while the stack is walking, so ease them out of it.
   for(const team of pantoTeams)for(const n of [1,2,3]){
    const i=team[n],[off,done]=pantoLeave(i)
    if(!missileLeft(pic,i)||pic.now>=done||pantoRun(i)==='late')continue
-   const [x,y]=positions[i],r=Math.hypot(x,y),near=Math.max(0,1-18*(1-ramp(pic.now,off,done))/r)
+   const [x,y]=positions[i],r=Math.hypot(x,y),given=pantoMissile(i)-8
+   const near=Math.max(0,1-18*ramp(pic.now,given,given+.6)*(1-ramp(pic.now,off,done))/r)
    positions=positions.map((p,j)=>j===i?[x*near,y*near]:p)
    bunch=bunch.map(([ids,label,c])=>{const rest=ids.filter(j=>j!==i);return rest.length<ids.length?[rest,rest.length+'人',c]:[ids,label,c]}).filter(([ids])=>ids.length>1)
   }
  }
  // Sigma opens out of its one tile so the signs can be read, then closes
  // again on the way to the queue.
- if(id==='sigma'&&pic.now<126.6){
-  const f=ramp(pic.now,sigmaOpen,sigmaOpen+.9)*(1-ramp(pic.now,125.02,126.6))
-  positions=positions.map(([x,y],i)=>[x+((i%4)-1.5)*62*f,y+(i<4?-27:27)*f])
+ if(id==='sigma'&&pic.now<131){
+  const f=ramp(pic.now,sigmaOpen,sigmaOpen+.9),queue=fightScripts.sigma.at(131,pic.k,pic.v).P
+  positions=positions.map((p,i)=>{
+   const left=f*walkLeft(p,O,queue[i])
+   return offset(p,((i%4)-1.5)*62*left,(i<4?-27:27)*left)
+  })
  }
+ // Two players who only cross paths keep their own tiles.
+ const crossing=([a,b,...more])=>!more.length&&!!fightScripts[id]&&[-.35,.35].every(d=>{
+  const near=fightScripts[id].at(pic.now+d,pic.k,pic.v).P
+  return spanOf(near[a],near[b])>1
+ })
  const compact=merge?bunch.filter(([ids])=>{
   const first=ids[0]
-  return ids.every(i=>spanOf(positions[first],positions[i])<1e-6&&(!deltaMarks||
+  return !crossing(ids)&&ids.every(i=>spanOf(positions[first],positions[i])<1e-6&&(!deltaMarks||
    deltaMarks[i].length===deltaMarks[first].length&&deltaMarks[i].every((b,j)=>b.src===deltaMarks[first][j].src&&b.left===deltaMarks[first][j].left)))
  }):[]
  if(merge&&pic.mechanic==='agun'&&pic.now>=152.7&&pic.now<169.9){
@@ -1160,7 +1150,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
    const p=positions[ids[0]]
    result+=psAggregate(ids,p,label,c)
   }else if(pic.mechanic==='agun'&&ids.length===2){
-   result+=arrowTiles(ids,positions,mini)
+   result+=arrowTiles(pic,ids,positions,mini)
   }else{
    result+=psAggregate(ids,positions[ids[0]],label,c)
    // A badge can only speak for people who hold the same number of stacks.

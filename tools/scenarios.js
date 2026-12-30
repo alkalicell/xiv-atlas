@@ -511,8 +511,8 @@ for(const [n,at] of [[-1,78.85],[0,80.85],[8,96.85]])assert(Math.abs(pantoLock(n
 assert.equal(pantoBurst,2.98)
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-1},i)),[true,true,true,true])
 assert.deepEqual([4,5,2,7].map(i=>sprintOn({mechanic:'panto',now:pantoMissile(i)-3},i)),[true,true,false,false])
-// The owner lies over the stack at one small offset and moves as they really do,
-// never bouncing towards or away from it.
+// The owner eases out of the stack when the missile lands, then lies over it at
+// one small offset and moves as they really do, never towards or away from it.
 for(const team of pantoTeams)for(const n of [1,2,3]){
  const spot=now=>{
   const pic=fightScripts.panto.at(now,0,0),drawn=drawPartyMembers(pic,pic.P,true)
@@ -521,9 +521,10 @@ for(const team of pantoTeams)for(const n of [1,2,3]){
   return {drawn:[+m[1],+m[2]],real:pic.P[team[n]]}
  }
  const off=pantoLock(3*n-2)+.09
- for(let now=73.32+6*n;now<off;now+=.05){const s=spot(now);assert(Math.abs(spanOf(s.drawn,s.real)-(pantoRun(team[n])==='late'?0:18))<.01,'offset '+now)}
- let last=spot(73.32+6*n)
- for(let now=73.37+6*n;now<81.3+6*n;now+=.05){
+ for(let now=73.32+6*n,gap=0;now<73.9+6*n;now+=.05){const s=spot(now),d=spanOf(s.drawn,s.real);assert(d>=gap-1e-6&&d<gap+2.5,'ease '+now);gap=d}
+ for(let now=73.92+6*n;now<off;now+=.05){const s=spot(now);assert(Math.abs(spanOf(s.drawn,s.real)-(pantoRun(team[n])==='late'?0:18))<.01,'offset '+now)}
+ let last=spot(73.92+6*n)
+ for(let now=73.97+6*n;now<81.3+6*n;now+=.05){
   const s=spot(now),slip=[0,1].map(a=>s.drawn[a]-last.drawn[a]-s.real[a]+last.real[a])
   assert(Math.hypot(...slip)<1,'bounce '+now)
   last=s
@@ -539,6 +540,35 @@ for(const id of ['memory','magic'])for(const k of [0,1,2])for(let now=timing[id]
 for(const [id,from,hit,end] of [['arrow',96,99.3,110.3],['dive',210,212.4,223.3]])for(const k of [0,1,2])for(const v of [0,1]){
  const at=t=>{const pic=fightScripts[id].at(t,k,v);return tankIcons(pic,autoIcons(pic,pic.P))},still=at(from)
  for(let t=from;t<end;t+=.1)for(const i of t<hit+.5?[0,1]:[0])assert(spanOf(at(t)[i],still[i])<.01,id+' '+roles[i]+' '+t.toFixed(1))
+}
+// Tiles may stand beside the real spot, but they never jump there. Whoever has
+// no tile of their own is under a shared badge, which stays on the real spot.
+{
+ const drawn=(id,t,k,n)=>{
+  const at=timeMap(id,t,true),s=Math.min(Math.floor(at),n-1),pic=scenePose(id,s,k,0,at-s)
+  const art=drawPartyMembers(pic,pic.P,true)
+  if(!art)return null
+  const own=pic.P.map(()=>[0,0]),rest=new Set(all)
+  for(const m of art.matchAll(/data-player="(\d)"[^>]*><g transform="translate\(([^)]*)\)/g)){
+   const p=m[2].split(/[ ,]+/).map(Number);rest.delete(+m[1]);own[m[1]]=[p[0]-pic.P[m[1]][0],p[1]-pic.P[m[1]][1]]
+  }
+  return {own,rest}
+ }
+ for(const it of data)for(const k of [0,1,2]){
+  let last=null
+  for(let t=timing[it.id][0][1];t<timing[it.id].at(-1)[1];t+=.05){
+   const now=drawn(it.id,t,k,it.steps.length)
+   if(now&&last)for(const i of all)if(!(now.rest.has(i)&&last.rest.has(i)))
+    assert(spanOf(now.own[i],last.own[i])<8.5,'jump '+it.id+' '+roles[i]+' '+t.toFixed(2)+' '+spanOf(now.own[i],last.own[i]).toFixed(1))
+   last=now
+  }
+ }
+ // The tank keeps his place beside the seven where one mechanic runs into the next.
+ for(const [from,to] of [['pull','loop'],['ray','delta'],['omega','oworld']])for(const k of [0,1,2]){
+  const a=fightScripts[from].at(timing[from].at(-1)[1]-1e-4,k),b=fightScripts[to].at(timing[to][0][1],k)
+  const p=autoIcons(a,a.P),q=autoIcons(b,b.P)
+  for(const i of all)assert(spanOf(p[i],q[i])<.1,from+' to '+to+' '+roles[i])
+ }
 }
 // The third World opens with one straight walk each, never back or sideways.
 for(const k of [0,1,2])for(const code of [omegaKit.base,'2030100','3002010']){
