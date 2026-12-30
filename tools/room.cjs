@@ -20,7 +20,7 @@ async function collect(guide){
  for(let v=0;v<6;v++){
   if(v&&!data.some(it=>it.variants?.[v]!==undefined))break
   for(const it of data)if(v<(it.variants?.length||0))setVariant(it.id,v)
-  marathon=true;item=data[0];variant=branch(item);t=0;rebuild()
+  marathon=true;enter(allParts[0]);t=0;rebuild()
   for(const seg of wholeTimeline.segments){
    if(v&&!(v<(seg.it.variants?.length||0)))continue
    for(let s=seg.at-seg.prep;s<seg.end;s+=.25){

@@ -46,7 +46,7 @@ h1{font-size:1.48rem;font-weight:750;letter-spacing:.09em}
 #field{height:100%;width:100%;overflow:visible;max-height:620px}
 svg:has([data-eye]){overflow:visible}
 /* Enlarged, the labels of Delta need to stay clear of the eye above the map. */
-#stage[data-group="delta"]{--eye:30px}
+#stage[data-group="delta"],#stage[data-group="dworld"]{--eye:30px}
 .stageTitle{position:absolute;top:20px;left:23px;pointer-events:none;max-width:30%;z-index:2;text-shadow:0 2px 5px #060e1f}
 .stageTitle h2{font-size:1.42rem;letter-spacing:.045em}
 #transport #fullscreen{position:relative;flex:none;background:#132034cc;border:1px solid #314055;color:#c2d4e7;width:36px;height:36px;border-radius:8px}
@@ -339,11 +339,9 @@ th,td{padding:12px}#transport{gap:16px}
 .psCols span.me{outline:1px solid var(--cyan);border-radius:6px}
 .psCols span b{font-family:Arial,sans-serif;font-size:1.23em;line-height:1}
 .psCols strong{color:var(--cyan)}.psCols div+div strong{color:#ffd065}
-.gotoP2{color:var(--cyan);width:100%;margin-top:8px;padding:10px 3px 1px;border-top:1px solid var(--seam);font-size:.9rem}
 @media(max-width:540px){
  #p2panel:not(:empty){margin-top:9px;padding:10px 11px;font-size:.9rem}
  .caseBtns button{font-size:clamp(.7rem,3.3vw,.9rem);min-height:42px}
- .gotoP2{min-height:42px}
 }
 
 .briefList{display:grid;gap:4px}
@@ -971,7 +969,6 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 .diffFold[open]>summary{background:#122033}
 .diffFold[open]>summary small{display:none}
 .diffFold[open]>summary::after{grid-column:-2}
-.diffPart{padding:12px var(--pad);border-top:1px solid var(--seam);color:#ffd98a;font-size:1rem;font-weight:650}
 .diffTable{border-top:1px solid var(--seam)}
 .diffRow{display:grid;grid-template-columns:minmax(6em,14%) repeat(3,minmax(0,1fr));font-size:.93rem;line-height:1.55;color:#d6e2f2}
 .diffRow+.diffRow{border-top:1px solid #22334a}
@@ -1173,13 +1170,6 @@ main.wrap{overflow-anchor:none}
  display:block;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
  min-width:0;min-height:0;border:0;border-radius:4px;background:none;color:#a3b9ce;padding:0;
  font-size:.86rem;font-weight:500;line-height:30px
-}
-#transport #chapters button{container-type:inline-size}
-#transport #chapters button span,#transport #chapters button b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;font:inherit;color:inherit}
-#transport #chapters button b{display:none}
-@container(max-width:77px){
- #transport #chapters button span:has(+b){display:none}
- #transport #chapters button b{display:block}
 }
 #transport #chapters button+button{box-shadow:inset 1px 0 #30465a}
 #transport #chapters button[aria-current=true],#transport #chapters button:hover{background:#153246;color:#7feafa}

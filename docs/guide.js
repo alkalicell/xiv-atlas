@@ -139,16 +139,16 @@ const spread4=['散開順序','西列由北往南 MT、D3、H1、D1。東列 ST�
 add(4,'blue','波動砲分攤','藍屏 · 波動砲',
 '王復活到滿血。三輪先八方散開、再南側兩組四人分攤。每輪看兩個金色倒錐，同邊出兩標就交換兩個人。',
 [['左右列各四人','以王的東西兩側為起點，往南排，空出 C 左右給分攤。近戰可先施放 LB3。'],
-['看兩個分攤，等直線判定','兩標同側時，較南的點名者和對面的近戰互換，分居兩側就不換。本例點到 MT 和 H1，同在西列，由 H1 和 D2 互換。先等個人直線判定。'],
-['兩人互換，到南方分攤','H1 走到東側那組，D2 走到西側那組，其他人留在原組。'],
-['返回原位','分攤的傷害較重，要預先補血減傷。返回原本左右列，接下來兩輪還有擴散環。']],
+['第 1 輪　看兩個分攤，等直線判定','兩標同側時，較南的點名者和對面的近戰互換，分居兩側就不換。本例點到 MT 和 H1，同在西列，由 H1 和 D2 互換。先等個人直線判定。'],
+['第 1 輪　兩人互換，到南方分攤','H1 走到東側那組，D2 走到西側那組，其他人留在原組。'],
+['返回左右列，等擴散環','分攤的傷害較重，要預先補血減傷。']],
 [spread4,['同側雙標','較南的點名者換側，無標側 D1 或 D2 補位'],['集合','以南側 C 為中心，左、右各四人']])
 add(4,'rings','速射式波動砲與藍屏','速射式波動砲 · 藍屏',
 '第二輪與第三輪的擴散環和分攤先後不同。保持上一招的換位規則，藍屏讀完前把王打到 20% 以下。',
-[['第二輪，等中圈炸','本例點 D1、D4，兩邊各一標，維持原組。中心第一圈爆炸後，等第二圈炸完，留在原位吃個人直線。'],
-['第二輪，切入再往南','個人直線過後切進第二圈的空地，往 C 靠攏。第三圈炸完，走回剛空出的第三圈，分在 C 兩側。舊直線重打後接四四分攤。'],
-['第三輪，重新看兩個分攤','本例點 D4、D2。個人直線判定後，較南的 D2 與西列的 D1 換組。'],
-['第三輪，先在外分攤','先留在 C 兩側吃分攤。看前方第二圈爆炸，走進它剛空出的地方躲第三圈。'],
+[['第 2 輪　等中圈炸','本例點 D1、D4，兩邊各一標，維持原組。中心第一圈爆炸後，等第二圈炸完，留在原位吃個人直線。'],
+['第 2 輪　切入再往南','個人直線過後切進第二圈的空地，往 C 靠攏。第三圈炸完，走回剛空出的第三圈，分在 C 兩側。舊直線重打後接四四分攤。'],
+['第 3 輪　重新看兩個分攤','本例點 D4、D2。個人直線判定後，較南的 D2 與西列的 D1 換組。'],
+['第 3 輪　先在外分攤','先留在 C 兩側吃分攤。看前方第二圈爆炸，走進它剛空出的地方躲第三圈。'],
 ['藍屏','讀條完成時需低於 20%。補滿全隊並留好下一階段開場雙重死刑的減傷。']],
 [spread4,['第二輪','等第二圈與個人直線依序炸完才進，第三圈後回外分攤'],['第三輪','直線後分攤，等環炸再進去'],['過關','藍屏結算前血量低於 20%']])
 
@@ -163,13 +163,13 @@ add(5,'delta','Δ 火箭飛拳','代碼：＊能＊（德爾塔）',
 [['看連線，兩兩排開',['ハムカツ式以眼為北，內外先到先選。藍線往蟲側，內長外短。紅綠線往光頭側，兩對平行拉開。','紅綠線在蟲側兩個斜點附近排成兩列，兩對都保持拉開。藍線在光頭側，外組靠近正點上下站短，內組在兩個斜點內側拉長。','藍線到蟲側，外組拉長、內組縮短。綠線去光頭側，都要拉開。'].map(x=>x+'站好後北側面南、南側面北，讓背後的拳頭落在正南北外側，不擋視野。')],
 ['兩拳同色才對換',['和旁邊的人比背後拳頭的顏色，同色由內組兩人上下交換。近線別中途碰斷。','同色由外組上下對換。紅綠線在斜點兩兩疊拳。藍外組向場內平移一小步，維持短線，等內組來疊。','左右鄰居同色，內組沿連線上下交換，外組不動。']],
 ['斷第一條藍線，異色重疊',['兩組藍線對齊後，內組長線先斷。長線組往外組的短線位置疊拳，短線組原地等。','內組長藍線生效即斷。上下兩人往中間靠，與等在原位的外組短線玩家各疊一拳。等黃圈出現再離開。','外組長藍線生效即斷。外組上下兩人向內靠攏，與等在原位的短線組疊拳。']],
-['離開拳圈，準備引手','看場邊六隻手各自的順逆方向。等上一條線的魔法受傷加重消失、拳圈出現，再離開拉斷短藍線。藍內引盾，其餘六人各引一支手臂。同時確認王電視照向及哪名藍線帶小電視。']],
+['離開拳圈，準備引手','看場邊六隻手各自的順逆方向。等上一條線的魔法受傷加重消失、拳圈出現，再離開拉斷短藍線，同時確認王電視照向及哪名藍線帶小電視。']],
 [['蟲側 / 光頭側','遠線 / 近線','近線 / 遠線','遠線 / 近線'],['同色拳換位','內組換','外組換','內組換'],['藍線','內先斷，外引手時斷','內先斷，外引手時斷','外立刻斷，內拳圈後斷']])
 add(5,'dworld','Δ 電視與一傳','探測式波動砲 · 迴旋式波動砲',
 '近世界從持有者跳給最近的人，再從該人跳給下一位最近的人。遠世界同理找最遠。兩條鏈各命中三個不同的人，另兩人不吃。綠色箭頭是近傳，金色箭頭是遠傳。',
 [['六人引手，兩人引盾','藍線內組靠近持盾的 M。藍外與四名近線各就近引一支手臂，先看旋轉箭頭，從不會被下一發掃到的一側離開。'],
-['電視照兩側，三名藍線分攤','王電視照兩名紅綠線。帶小電視的藍線往反方向照另兩名紅綠線。中盾者在走廊內往光頭側單獨站，遠離另外三名分攤的藍線。中盾者也可能帶小電視。'],
-['避開蟲砲的 210° 扇形',['躲開手臂後，紅綠線先貼外圈吃電視。本例蟲在西、北側危險，內綠順時針繞，北側去東南場邊，南側去蟲腳下。外綠先斷。安全側原地等，危險側等魔法受傷加重和破滅之印：貳都消失再靠過去。這兩人斷線後留在一起，不接世界。無世界的藍線在 C 兩側前後錯開接近傳。本例 H1 在 C 偏 3 號側接第一跳，H2 在 C 偏 2 號側貼邊接第二跳。遠世界往西南，近世界靠中央偏南。','外綠先斷。安全側站在靠蟲的斜標不動。危險側等魔法受傷加重和破滅之印：貳都消失，朝搭檔跑，靠近就會斷線，再直走到場邊。兩人接近傳。無世界的藍線疊在蟲對面數字標外。','內綠先斷。安全側原地等。危險側確認魔法受傷加重和破滅之印：貳都消失，線約剩 15 秒時靠近搭檔斷線。危險側留斜標，原安全側再往場邊，兩人接近傳。無世界的藍線在另一側場邊重合。']],
+['電視照兩側，三名藍線分攤',['躲開手臂後，紅綠線先貼外圈吃電視。','',''].map(x=>x+'王電視照兩名紅綠線。帶小電視的藍線往反方向照另兩名紅綠線。中盾者在走廊內往光頭側單獨站，遠離另外三名分攤的藍線。中盾者也可能帶小電視。')],
+['避開蟲砲的 210° 扇形',['本例蟲在西、北側危險，內綠順時針繞，北側去東南場邊，南側去蟲腳下。外綠先斷。安全側原地等，危險側等魔法受傷加重和破滅之印：貳都消失再靠過去。這兩人斷線後留在一起，不接世界。無世界的藍線在 C 兩側前後錯開接近傳。本例 H1 在 C 偏 3 號側接第一跳，H2 在 C 偏 2 號側貼邊接第二跳。遠世界往西南，近世界靠中央偏南。','外綠先斷。安全側站在靠蟲的斜標不動。危險側等魔法受傷加重和破滅之印：貳都消失，朝搭檔跑，靠近就會斷線，再直走到場邊。兩人接近傳。無世界的藍線疊在蟲對面數字標外。','內綠先斷。安全側原地等。危險側確認魔法受傷加重和破滅之印：貳都消失，線約剩 15 秒時靠近搭檔斷線。危險側留斜標，原安全側再往場邊，兩人接近傳。無世界的藍線在另一側場邊重合。']],
 ['遠近各跳兩次，最後斷綠線',['最後一對接完遠世界，到王圈外左右兩側等。','最後一對接完遠世界，在王圈左右略偏南等，其餘六人回圈內。','最後一對接完遠世界，保持間隔，線剩約 2 秒再合斷。圖中等候位置是示例。'].map(t=>t+'確認全隊魔法受傷加重消失才靠攏。潛能量應為六人一層、兩人零層。')]],
 [['引盾 / 引手','藍內兩人引盾，其餘六人各引一手'],['電視','王電視與一名藍線的小電視各照兩名紅綠線。中盾者單獨站，另外三名藍線分攤。'],['先合紅綠線','外組','外組','內組'],['合斷時機','第一對由安全側留在原位，危險側等魔法受傷加重和破滅之印都消失再靠近。第二對接完遠世界，確認易傷消失再靠近。'],['接近世界','無世界的藍線兩人，先斷的紅綠線不拿層','先斷的紅綠線兩人，無世界的藍線不拿層','先斷的紅綠線兩人，無世界的藍線不拿層'],['接遠世界','留到最後的一對紅綠線。傳完兩跳、全隊易傷消失後再合斷。'],['蟲砲','從蟲的位置向兩側各展開 105°，範圍超過半場。本例大眼側全被覆蓋，八人都要站在斜邊的南側。']])
 add(5,'sigma','Σ 圖形散開','代碼：＊能＊（西格瑪）',
@@ -177,12 +177,12 @@ add(5,'sigma','Σ 圖形散開','代碼：＊能＊（西格瑪）',
 [['以兩隻手臂為南，先排圖形',['','記住自己在上排或下排。','']],
 ['鋼鐵點名，比兩組雙標的順位',['上對左北右南，下對左西右東。單標對去斜角，無標者引手。','六人出標後分開看雙標和單標。兩組雙標互相比左右，左組上北下南，右組上西下東。','上對左北右南，下對左西右東。單標對去斜角，無標者引手。']],
 ['按順位散開，單標對走斜角',['第一對無標去東北，有標去西南，第二對無標西北，有標東南。','橫排看單標兩組，左組無標去西北、右組無標去東北，搭檔去對角。','第一對無標西北、搭檔東南，第二對無標東北、搭檔西南。']],
-['確認距離並記地標','記住六名頭頂出現紅色倒錐的隊員。剩下兩人去 M 側的兩個斜角引手臂。中線靠地標圈，遠線靠場邊。避開別人的射線，記下腳下的實際地標，下一招用來找塔。']],
+['確認距離並記地標','記住六名頭頂出現紅色倒錐的隊員。剩下兩人去 M 側的兩個斜角引手臂。中線靠地標圈，遠線靠場邊。避開別人的射線，記下腳下的實際地標，等一下用來找塔。']],
 [['排隊','在北側 M 面前排兩列，由上往下 ○ × △ □','到北側排兩橫排，由左往右 ○ × △ □','在兩臂之間排兩列，由上往下 ○ × △ □'],['雙標對','第一對分北、南，第二對分西、東。直排看左右，橫排看上下。'],['單標對無標者','先東北、後西北','先西北、後東北','先西北、後東北'],['單標對有標者','去搭檔對角，等砲標結算後記腳下地標']],['中線','遠線'])
 add(5,'stower','Σ 擊退塔','循環程式 · 能量放出',
 '中線六塔在地標之間，遠線五塔正對地標。塔尖朝前段 M 或正對面。單人塔進一人，雙人塔進兩人。先認出自己要去的塔，回中對準它，被 F 擊退後仍要滿足搭檔距離。',
-[['記住八方位置','記住上一步散開的場標。圖中真北朝上，A 在北。'],
-['依塔型認領',[halfTurnTower,halfTurnTower,'以塔尖為北，按上一招實際站的地標對照落點。']],
+[['等出塔','腳下的地標就是找塔的基準。圖中真北朝上，A 在北。'],
+['依塔型認領',[halfTurnTower,halfTurnTower,'以塔尖為北，按散開時實際站的地標對照落點。']],
 ['回中對準，吃擊退','回到中央附近，朝目標塔走出一段，預留 13 單位擊退距離。別開防擊退。看擊退方向是否指向塔內。'],
 ['調整線長，確認人數','中線落在塔心。遠線到塔外緣，在同塔內分開微調，讓搭檔線維持安全狀態。']],
 [['判讀',halfTurnTower,halfTurnTower,'星尖為北，按散開時的地標對照塔位。'],['中線六塔',...towerLists(false)],['遠線五塔',...towerLists(true)],['落點','以塔尖為北，從最上排左側起順時針讀。＋ 表示兩人同塔。中線站塔心，遠線靠外緣。']],['中線六塔','遠線五塔'])
@@ -454,18 +454,20 @@ const altDetail='Niconico 採南西引弓、ハムカツ改 Δ，與 Lily Doll �
 const gmtDetail='Tuufless 的五段 Twitch 採 GMT 固定團版，一綠一藍配對。Elemental 野團用 Awk，分工依野團原文。'
 const isDelta=id=>id==='delta'||id==='dworld'
 const gmtClips=[["長藍未換", "https://clips.twitch.tv/BlueShortWatermelonPraiseIt-7lLWiJgZ-bqR0S5w"], ["長藍換位", "https://clips.twitch.tv/FancyAggressiveWatermelonBIRB-lv-YD4rG2p5uZoFV"], ["短藍未換", "https://clips.twitch.tv/TiredEnthusiasticElkUncleNox-uGMSen2jj0xstbQ7"], ["綠線換位", "https://clips.twitch.tv/MoralPreciousClipzChocolateRain-TV_FvUvOzvYa-FyP"], ["綠線未換", "https://clips.twitch.tv/CarefulEnjoyableSangCoolStoryBro-7ojtmrxt_5nvLizj"]]
-// One playhead per encounter section. IDs are stable anchors for bookmarks
-// and poster frames, even when several chapters now form one continuous run.
+// One tab, one playhead and one guide per section. Most sections are a single
+// walkthrough. The ones below join several, or take only some of the steps:
+// [walkthrough, first step, step after the last]. The IDs of the walkthroughs
+// are stable anchors for bookmarks and poster frames.
 const joined=[
- ['循環程式',['pull','loop'],['開場普攻','踩塔與接線']],
- ['防禦程式與協作程式PT',['fire','party','knock'],['防禦程式','協作程式PT','擊退分攤']],
- ['波動砲分攤與藍屏',['blue','rings'],['首輪分攤','擴散環與藍屏']],
- ['Δ 火箭飛拳與一傳',['delta','dworld'],['火箭飛拳','電視與一傳']],
- ['Σ 圖形、擊退塔與二傳',['sigma','stower','sworld'],['圖形散開','擊退塔','旋轉砲與二傳']],
- ['Ω 連擊與三、四傳',['omega','oworld','olast'],['M／F 連擊','電視與三傳','四傳與盲信']]
+ {parts:[['pull'],['loop']]},
+ {parts:[['party'],['knock']],intro:'○ × △ □ 各有兩人。先記自己的圖形、搭檔和左右組，再躲武器。大眼決定散開的北方，和地圖真北可能不同。眼砲後兩人會出現金色倒錐與朝內的分攤箭頭，先按剛才的散開位置決定換不換組，再以排成一列的三個 M 中間那個為北，讓 F 擊退到落點。兩組各四人、各一個分攤，圖形搭檔從頭到尾不變。'},
+ {parts:[['blue'],['rings']],intro:'王復活到滿血。三輪都先在左右列各吃個人直線，再到南側分兩組四人分攤。每輪看兩個金色倒錐，同邊出兩標就交換兩個人。第二輪與第三輪多了擴散環，環和分攤的先後不同。藍屏讀完前把王打到 20% 以下。'},
+ {parts:[['delta'],['dworld',0,2]],intro:'這招沒有職位順位，先看自己接的是哪種線。以眼睛為北辨認蟲與光頭。藍色遠線拉開就會斷，紅綠近線靠近才斷。拳頭會在每個人背後生成，之後留在原地，最後才飛向玩家。黃、藍異色拳必須兩兩疊放，同色時只換指定那一對。拳頭爆炸後接著引手臂與盾擊，再由王電視和小電視各照兩名紅綠線，另外三名藍線分攤。'},
+ {parts:[['dworld',2]]},
+ {parts:[['sigma'],['stower']],intro:'開場先看潛能量和近、遠世界，按二傳分工上頭標。兩隻手臂出現時，把它們所在的一側當南，對面就是北。M 隨後在北邊出現。先記住圖形和搭檔、排好順位。圖形消失後，六人頭頂會出現紅色倒錐，同圖形的兩人互看誰有標。散開結算後出塔，中線六塔在地標之間，遠線五塔正對地標，塔尖朝 M 或正對面。單人塔進一人，雙人塔進兩人，被 F 擊退進塔後仍要滿足搭檔距離。'}
 ]
 // Ordered Action sheet names. Mechanic walkthroughs keep their descriptive subheadings.
-const actionTitles={"pull": "循環程式", "panto": "全能之主", "kyrios": "擴散波動砲P · 波動砲P", "fire": "防禦程式 · 協作程式PT", "limit": "協作程式LB", "arms": "速射式波動砲 · 狙擊式波動砲", "hw": "Hello, World", "tv": "探測式波動砲", "blue": "波動砲 · 速射式波動砲 · 藍屏", "ray": "太陽射線", "delta": "代碼：＊能＊（德爾塔）", "sigma": "代碼：＊能＊（西格瑪）", "omega": "代碼：＊能＊（歐米茄）", "memory": "宇宙記憶", "arrow": "宇宙天箭 · 宇宙龍炎", "exa": "波動砲：限制解除 · 波動砲", "agun": "宇宙天箭 · 波動砲", "dive": "波動砲：限制解除 · 宇宙龍炎", "meteor": "宇宙流星", "magic": "魔數"}
+const actionTitles={"pull": "循環程式", "panto": "全能之主", "kyrios": "擴散波動砲P · 波動砲P", "fire": "防禦程式", "party": "協作程式PT", "limit": "協作程式LB", "arms": "速射式波動砲 · 狙擊式波動砲", "hw": "Hello, World", "tv": "探測式波動砲", "blue": "波動砲 · 速射式波動砲 · 藍屏", "ray": "太陽射線", "delta": "代碼：＊能＊（德爾塔）", "dworld": "一傳", "sigma": "代碼：＊能＊（西格瑪）", "sworld": "旋轉砲與二傳", "omega": "代碼：＊能＊（歐米茄）", "oworld": "電視與三傳", "olast": "四傳與盲信", "memory": "宇宙記憶", "arrow": "宇宙天箭 · 宇宙龍炎", "exa": "波動砲：限制解除 · 波動砲", "agun": "宇宙天箭 · 波動砲", "dive": "波動砲：限制解除 · 宇宙龍炎", "meteor": "宇宙流星", "magic": "魔數"}
 // One tab can join several mechanics. This is the one each step belongs to.
 // Steps without an entry use the title of their walkthrough.
 const stepNames={
@@ -501,11 +503,24 @@ const prepTime=Object.fromEntries(data.map((it,n)=>{
  return [it.id,Math.round((start-finish)*1000)/1000]
 }))
 for(const it of data){
- if(sectionOf.has(it.id))continue
- const [,ids,labels]=joined.find(([,parts])=>parts[0]===it.id)||[it.title,[it.id],[it.title]]
- const block={title:actionTitles[it.id],p:it.p,id:it.id,parts:ids.map(id=>data.find(it=>it.id===id)),labels}
- for(const id of ids)sectionOf.set(id,block)
- blocksOfFight.push(block)
+ const uses=joined.filter(({parts})=>parts.some(([id])=>id===it.id))
+ for(const {parts,intro} of uses.length?uses:[{parts:[[it.id]]}]){
+  if(parts[0][0]!==it.id)continue
+  const block={title:actionTitles[it.id],p:it.p,id:it.id}
+  block.parts=parts.map(([id,from=0,to])=>{
+   const walk=data.find(a=>a.id===id)
+   return {it:walk,from,to:to??walk.steps.length,block}
+  })
+  block.intro=intro??block.parts.at(-1).it.intro
+  for(const [id] of parts)if(!sectionOf.has(id))sectionOf.set(id,block)
+  blocksOfFight.push(block)
+ }
+}
+const allParts=blocksOfFight.flatMap(block=>block.parts)
+// The part that holds a step, which may be fractional.
+const partAt=(id,step=0)=>{
+ const parts=allParts.filter(part=>part.it.id===id)
+ return parts.find(({to})=>step<to)||parts.at(-1)
 }
 // Cast windows use the encounter clock. Only visible cast bars are listed.
 // Extra cast time is visible on Latent Defect and Cosmo Dive. The last
@@ -544,15 +559,17 @@ function leadTime(it){
  return cast?Math.min(prepTime[it.id],Math.round((at-cast[0])*1000)/1000):0
 }
 
-function timeline(items){
- let end=0,count=0
- const segments=items.map((it,n)=>{
-  const start=end,offset=count,prep=n?prepTime[it.id]||0:leadTime(it),at=start+prep
-  end=at+localTime(it.id,it.steps.length)
-  count+=it.steps.length
-  return {it,start,at,end,offset,prep,n}
+// Base is how far into its walkthrough a part begins. It follows on directly
+// from the step before, so there is no walk or cast to lead into it.
+function timeline(parts){
+ let end=0
+ const segments=parts.map((part,n)=>{
+  const {it,from,to}=part
+  const start=end,base=localTime(it.id,from),prep=from?0:n?prepTime[it.id]||0:leadTime(it),at=start+prep
+  end=at+localTime(it.id,to)-base
+  return {it,part,start,at,end,base,prep,n}
  })
- return {segments,end,count}
+ return {segments,end}
 }
-const wholeTimeline=timeline(data)
+const wholeTimeline=timeline(allParts)
 for(const block of blocksOfFight)block.track=timeline(block.parts)

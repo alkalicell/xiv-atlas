@@ -28,12 +28,16 @@ const guideIndex=v=>/^[012]$/.test(v)?Number(v):null
 let preferredGuide=null
 try{preferredGuide=guideIndex(localStorage.getItem(guideKey))}catch{}
 const initialGuide=guideIndex(init.get('g'))??preferredGuide??0
-let item=data.find(a=>a.id===init.get('m'))||data[0],mode=Number(init.get('mode'))===1?1:0,method=initialGuide
+// The section on screen is known from the part being played. A walkthrough can
+// be shared by two sections, so its ID alone does not tell.
+const linked=init.get('m'),linkStep=Math.max(1,+init.get('step')||1)-1
+let part=(init.has('step')?null:blocksOfFight.find(b=>b.id===linked)?.parts[0])||partAt(linked,linkStep)||allParts[0]
+let item=part.it,mode=Number(init.get('mode'))===1?1:0,method=initialGuide
 const validVariant=(it,v)=>/^[0-9]$/.test(v)&&it.variants?.[+v]!=null
 let variant=validVariant(item,init.get('v'))?+init.get('v'):0,step=0,t=0,playing=false,speed=1.5,repeat=false,last=0,raf,full=false
 const gameTime=()=>localTime(item.id,t/frame)
 const timestamp=sec=>{const ds=Math.round(sec*10);return stamp(ds/10)+'.'+(ds%10)}
-const frame=6, dur=()=>item.steps.length*frame, pick=o=>Array.isArray(o)?o[method]:o,modal=$('#modal')
+const frame=6, pick=o=>Array.isArray(o)?o[method]:o,modal=$('#modal')
 let follow=roles.indexOf(init.get('role'))
 jpMonitorOrder=init.get('priority')==='htdh'?'htdh':'tdh'
 tvMirror=init.get('tv')==='mirror'
@@ -49,7 +53,7 @@ if(init.has('shoulders')&&/^[0-9]{1,3}$/.test(init.get('shoulders')))tvLeft=Numb
 if(init.has('screen')&&/^[0-3]$/.test(init.get('screen'))&&+init.get('screen')<tvPlan(item.id,method,variant).length)tvFocus=+init.get('screen')
 stackCase=init.get('stack')==='2'?2:0
 weapon=[1,2,3].includes(+init.get('weapon'))?+init.get('weapon'):0
-t=Math.min(item.steps.length-1,Math.max(0,(+init.get('step')||1)-1))*frame
+t=Math.max(part.from,Math.min(part.to-1,linkStep))*frame
 sigmaCross=init.get('legs')==='cross'?1:0
 sigmaOrigin=init.get('origin')==='far'?1:0
 const readMark=key=>[...sigmaMarks].indexOf(init.get(key))
@@ -127,8 +131,9 @@ function rayPanel(id){
 }
 function playRound(n){
  setPlaying(false);preserveBranch()
- item=data.find(a=>a.id===rayIds[n]);variant=branch(item);tvFocus=-1
- t=frame*timeMap(item.id,solarHits[item.id][0]-5,true)
+ const pose=timeMap(rayIds[n],solarHits[rayIds[n]][0]-5,true)
+ enter(partAt(rayIds[n],pose))
+ t=frame*pose
  rebuild();setPlaying(true);revealField()
 }
 function sync(){
@@ -379,11 +384,11 @@ function markPanel(){
  return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${first?"看號碼":id==="arms"&&k!==1?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}${extra&&!mode?'<p class="markExtra">'+extra+'</p>':''}</section>`
 }
 // Follow the selected navigation tab. Its controls stay mounted as the
-// playhead crosses substeps, including the joined PT, Sigma and Omega runs.
+// playhead crosses substeps, including the joined PT and Sigma runs.
 function arrangeCases(){
  const panel=$('#casePanel'),slot=$('#caseRows'),block=section()
  const key=[block.id,method,rotation,weapon,stackCase,omegaCode,sigmaCross,sigmaM,sigmaTip,bowCase,
-  ...block.parts.filter(it=>it.variants).map(branch)].join('/')
+  ...block.parts.map(p=>p.it).filter(it=>it.variants).map(branch)].join('/')
  if(slot.dataset.settings===key)return
  const row=(name,html)=>'<div class="caseRow"><div class="caseLead">'+name+'</div>'+html+'</div>'
  const options=(name,attr,labels,current,values=labels.map((_,i)=>i),extra='')=>row(name,
@@ -400,7 +405,7 @@ function arrangeCases(){
  case 'panto':
   html=variantRow('panto','第一對火扇')+options('旋轉方向','spin',['順時針','逆時針'],rotation,[1,-1])
   break
- case 'fire':
+ case 'party':
   html=variantRow('party','線距')+row('武器組合',weaponViews())+
    options('分攤標記','stack',['同側雙標','左右各一標'],stackCase,[0,2])
   break
@@ -411,11 +416,15 @@ function arrangeCases(){
   html=variantRow('tv','王電視')
   break
  case 'sigma':
-  html=variantRow('stower','線距與塔')+turnRow('前段 M','male',sigmaM)+turnRow('塔尖','tip',sigmaTip)+variantRow('sworld','旋轉方向')+
+  html=variantRow('stower','線距與塔')+turnRow('前段 M','male',sigmaM)+turnRow('塔尖','tip',sigmaTip)
+  break
+ case 'sworld':
+  html=variantRow('sworld','旋轉方向')+
    options('F 招式','legs',['刀腳','普通腿・十字'],sigmaCross)
   break
  case 'omega':
-  html='<div class="omegaSettings">'+omegaKit.controls(omegaCode)+'</div>'
+ case 'oworld':
+  html='<div class="omegaSettings">'+omegaKit.controls(omegaCode,block.id)+'</div>'
   break
  case 'arrow':
  case 'agun':
@@ -475,6 +484,7 @@ function configureCase(b){
 }
 // The opening auto-attacks have no guide of their own. Until the first round
 // starts, the guide column already shows that round.
+const guideParts=()=>section().parts.filter(p=>p.it.id!=='pull')
 function explain(draw){
  if(item.id!=='pull')return draw()
  const shown=[item,step,variant]
@@ -614,12 +624,11 @@ function renderExample(){
  const knock=active==='knock',far=psDistance()
  const plan=partyPlan(method,far),{rows,post}=plan
  const cols=(teams)=>teams.map((ids,j)=>`<div><strong>${j?'右':'左'}</strong>${ids.map(i=>`<span class="${i===follow?'me':''}">${roles[i]}<b style="color:${symbolColor[psSymbols[psDeal[i]]]}">${psSymbols[psDeal[i]]}</b></span>`).join('')}</div>`).join('')
- let summary='',list='',next=''
+ let summary='',list=''
  if(knock){
   summary=`<b>分攤示例</b>　${psNames(plan.targets)}。${swapHint(plan)}。`
   if(step>0&&step<4)summary=`<b>以中間的 M 為北</b>　左組往西，右組往${far?'東':'南'}。${swapHint(plan)}。`
   if(step<4)list=`<div class="psCols"><small>${!step?'眼砲時的站位　由上往下讀':'換組後的分攤名單'}</small>${cols(!step?rows:post)}</div>`
-  if(step===0)next='<button class="gotoP2" data-psjump="party">← 重看眼砲散開</button>'
  }else if(active==='party'){
   if(step<2&&method===1)summary='<b>橫排示例</b>　ST 和 D2 同為 □。ST 順位較高去左組，D2 去右組。'
   if(step<2&&method!==1)summary='<b>兩列示例</b>　左列 H1、MT 同為 ○，右列 ST、D2 同為 □。MT 去右組，D2 去左組。'
@@ -629,7 +638,6 @@ function renderExample(){
   if(step>=3){
    summary=`<b>大眼作北</b>　${far?'遠線，頭尾靠直線外緣，中兩排貼場邊。搭檔相距至少 35。':method===1?'近線（中線），保持 20～26。':'中線，保持 20～26。'}`
    list=`<div class="psCols"><small>靠眼 → 遠離眼</small>${cols(rows)}</div>`
-   next='<button class="gotoP2" data-psjump="knock">沿用配對，查看擊退分攤 →</button>'
   }
  }else if(step<=2){
   const {angles}=limitPlan(method,variant)
@@ -638,18 +646,32 @@ function renderExample(){
  if(active==='limit'){
   if(step===3||step===4)summary='<b>盾連擊S</b>　面向盾，'+(method===2?'本例':'')+'MT 左、ST 右。'+roles[shieldTank]+' 中盾，沿目標圈外側繞行。'+roles[1-shieldTank]+' 直接走到人群靠盾 M 側，和六人分攤能量投射。'
  }
- el.innerHTML=(summary?'<p>'+summary+'</p>':'')+list+next
+ el.innerHTML=(summary?'<p>'+summary+'</p>':'')+list
 }
 
+const briefRows=({it,from,to})=>brief[it.id].filter(([steps])=>!steps||steps.some(n=>n>=from&&n<to))
 // Priority and positions only. A row that belongs to a step jumps to it.
 function briefPanel(){
- const rows=brief[item.id].map(([steps,label,value])=>{
-  const tag=steps?'button':'div'
-  return '<'+tag+(steps?' data-step="'+steps[0]+'" data-steps="'+steps.join(' ')+'"':'')+'><b>'+label+'</b><span>'+briefText(value,method,variant).replaceAll('→','&gt;')+'</span></'+tag+'>'
+ const listed=[]
+ let first=0
+ for(const p of guideParts()){
+  for(const [steps,label,value] of briefRows(p)){
+   const text=briefText(value,method,branch(p.it)).replaceAll('→','&gt;')
+   const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
+   // A rule that holds in both halves of a section is listed once.
+   const same=listed.find(row=>row.label===label&&row.text===text)
+   if(same)same.at=at&&same.at?.concat(at)
+   else listed.push({label,text,at})
+  }
+  first+=p.to-p.from
+ }
+ const rows=listed.map(({label,text,at})=>{
+  const tag=at?'button':'div'
+  return '<'+tag+(at?' data-step="'+at[0]+'" data-steps="'+at.join(' ')+'"':'')+'><b>'+label+'</b><span>'+text+'</span></'+tag+'>'
  }).join('')
- return signGuideHTML(item.id,method)+(rows?'<div class="briefList">'+rows+'</div>':'')
+ return signGuideHTML(guideParts()[0].it.id,method)+(rows?'<div class="briefList">'+rows+'</div>':'')
 }
-function markBrief(){
+function markBrief(step){
  for(const row of $$('#copy [data-steps]')){
   if(row.dataset.steps.split(' ').includes(String(step)))row.setAttribute('aria-current','step')
   else row.removeAttribute('aria-current')
@@ -693,8 +715,13 @@ function revealField(){
 function changeMethod(k,force=false){
  if(method===k||!force&&activeGroup().includes(k))return
  setPlaying(false)
- method=k;tvFocus=-1;t=rayAtStep(item.id,step)?frame*timeMap(item.id,solarHits[item.id][0]-5,true):-leadTime(item)
- runHeader();refresh()
+ method=k;tvFocus=-1
+ if(rayAtStep(item.id,step))t=frame*timeMap(item.id,solarHits[item.id][0]-5,true)
+ else{
+  if(item.id!=='pull'&&part!==guideParts()[0]){preserveBranch();enter(guideParts()[0])}
+  t=startOf(part)
+ }
+ rebuild()
  setPlaying(true)
 }
 function sigmaChoices(){
@@ -722,7 +749,7 @@ function refresh(){
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
  $('#copy').className=mode?'brief':''
  $('#strategyCard').classList.toggle('concise',!!mode)
- explain(()=>{$('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${signGuideHTML(item.id,method,true)}<h3>${icon('target')}機制說明</h3><p>${item.intro}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`})
+ explain(()=>{$('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${signGuideHTML(guideParts()[0].it.id,method,true)}<h3>${icon('target')}機制說明</h3><p>${section().intro}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${item.id==='panto'?sprintNotes():''}`})
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true
@@ -737,21 +764,22 @@ const openFolds=new Set()
 // A mechanic with pictures needs no words, except for a rule that no single
 // picture can show, such as a timing or what changes with the pattern.
 const wordsBeside={dworld:['先斷紅綠線','最後斷線'],stower:['找塔'],sworld:['世界位置']}
-function wordedDifferences(it){
+function wordedDifferences(part){
+ const {it}=part
  const plain=text=>text.replace(/（.*?）/g,'')
  const differ=values=>new Set(values.map(plain)).size>1
- let rows=brief[it.id]
+ let rows=briefRows(part)
   .map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]).filter(([,values])=>differ(values))
- if(!rows.length)rows=it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
+ if(!rows.length&&part.to-part.from===it.steps.length)rows=it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
  return positionShots(it.id).length?rows.filter(([label])=>wordsBeside[it.id]?.includes(label)):rows
 }
 // The positions that P6 repeats get a fold of their own above its mechanics.
 const sharedFold={id:'shared',title:'八方散開與擋槍'}
-const ownShots=id=>p6Users.includes(id)?positionShots(id).filter(([label])=>label==='宇宙天箭・配對'):positionShots(id)
-function differenceParts(block){
- if(block===sharedFold)return [{it:{id:'exa'},name:'',rows:[],shots:p6Shared()}]
- return block.parts.map((it,n)=>({it,name:block.parts.length>1?block.labels[n]:'',rows:wordedDifferences(it),shots:ownShots(it.id)}))
-  .filter(({rows,shots})=>rows.length||shots.length)
+const ownShots=({it:{id},from,to})=>positionShots(id).filter(([label,at])=>(!p6Users.includes(id)||label==='宇宙天箭・配對')&&partAt(id,timeMap(id,at,true)).from===from)
+// One table for the whole section, then its pictures.
+function differences(block){
+ if(block===sharedFold)return {rows:[],shots:p6Shared().map(shot=>['exa',shot])}
+ return {rows:block.parts.flatMap(wordedDifferences),shots:block.parts.flatMap(p=>ownShots(p).map(shot=>[p.it.id,shot]))}
 }
 function shotPanels(id,[label,time,v,captions,part=id]){
  const groups=groupSame(captions)
@@ -767,19 +795,19 @@ function shotPanels(id,[label,time,v,captions,part=id]){
 }
 function differenceBody(block){
  const head='<div class="diffRow diffHead"><b></b>'+guides.map(name=>'<strong>'+name+'</strong>').join('')+'</div>'
- return differenceParts(block).map(({it,name,rows,shots})=>(name?'<h3 class="diffPart">'+name+'</h3>':'')+
-  (rows.length?'<div class="diffTable">'+head+rows.map(([label,values])=>'<div class="diffRow"><b>'+label+'</b>'+
+ const {rows,shots}=differences(block)
+ return (rows.length?'<div class="diffTable">'+head+rows.map(([label,values])=>'<div class="diffRow"><b>'+label+'</b>'+
    values.map((value,k)=>'<span data-guide="'+guides[k]+'">'+value+'</span>').join('')+'</div>').join('')+'</div>':'')+
-  shots.map(shot=>shotPanels(it.id,shot)).join('')).join('')
+  shots.map(([id,shot])=>shotPanels(id,shot)).join('')
 }
 function sideviews(){
  const here=section(),blocks=blocksOfFight.filter(b=>b.p===here.p)
  if(foldsFor!==here.id){foldsFor=here.id;openFolds.clear();openFolds.add(here.id);if(p6Users.includes(here.id))openFolds.add(sharedFold.id)}
  const list=[...(here.p===6?[sharedFold]:[]),...blocks].map(block=>{
   const title='<b>'+(block===sharedFold?'共通':pad(blocks.indexOf(block)+1))+'</b><span class="diffTitle">'+block.title+'</span>'
-  const parts=differenceParts(block)
-  if(!parts.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>'+(p6Users.includes(block.id)?'站位見上方的共通圖':'三者攻略一樣')+'</small></div>'
-  const names=parts.flatMap(({name,rows,shots})=>[...rows.map(([label])=>label),...shots.map(([label])=>label)])
+  const {rows,shots}=differences(block)
+  if(!rows.length&&!shots.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>'+(p6Users.includes(block.id)?'站位見上方的共通圖':'三者攻略一樣')+'</small></div>'
+  const names=[...rows.map(([label])=>label),...shots.map(([,[label]])=>label)]
   const open=openFolds.has(block.id)
   return '<details class="diffFold'+(block===here?' current':'')+'" data-fold="'+block.id+'"'+(open?' open':'')+'><summary>'+title+
    '<small>'+[...new Set(names)].join('、')+'</small></summary><div class="diffBody">'+(open?differenceBody(block):'')+'</div></details>'
@@ -802,11 +830,11 @@ $('#compare').addEventListener('toggle',e=>{
 function inspectFormation(x){
  setPlaying(false)
  preserveBranch()
- const next=data.find(it=>it.id===x.frameId)
- if(sectionOf.get(next.id)!==section())entryTrack=null
- item=next;method=+x.side;variant=+x.pattern;tvFocus=-1
+ const pose=timeMap(x.frameId,+x.second,true),next=partAt(x.frameId,pose)
+ if(next.block!==section())entryTrack=null
+ enter(next);method=+x.side;variant=+x.pattern
  preserveBranch()
- t=frame*timeMap(item.id,+x.second,true)
+ t=frame*pose
  rebuild();sync()
  $('#workspace').scrollIntoView({block:'start',behavior:'smooth'})
 }
@@ -898,46 +926,43 @@ function moments(id,step,variant){
 let landmarks=[],timelineKey='',currentCue,hoverFrame=0
 function writeTimeline(){
  const {segments,end}=playTrack()
- const key=[method,marathon,segments[0].it.id,end,rayChoice(),omegaCode,
+ const key=[method,marathon,section().id,end,rayChoice(),omegaCode,
   ...segments.filter(s=>s.it.variants).map(s=>branch(s.it))].join('/')
  if(timelineKey!==key){
   timelineKey=key
   const marks=[],chapters=[],ticks=[]
   const atPercent=time=>100*time/end+'%'
   const tick=(at,cls)=>ticks.push('<i class="'+cls+'" style="left:'+atPercent(at)+'"></i>')
-  for(const {it,n,start,at} of segments){
-   const phaseStart=!n||it.p!==segments[n-1].it.p
-   if(!marathon||phaseStart){
-    const group=sectionOf.get(it.id)
-    const caption=marathon?'P'+it.p:group.labels[group.parts.indexOf(it)]
-    chapters.push({at:start,caption,id:it.id})
-    if(n)tick(start,'chapterTick')
-   }else tick(start,'stepTick')
-   if(at>start+.01)marks.push({time:start,label:'準備就位',it,main:true})
-   it.steps.forEach(([label],s)=>{
-    const time=at+localTime(it.id,s)
-    marks.push({time,label,it,main:true})
-    if(!marathon&&s)tick(time,'stepTick')
-    for(const [part,desc] of moments(it.id,s,branch(it))){
-     const sec=at+localTime(it.id,s+part)
-     marks.push({time:sec,label:desc,it})
+  // Only the whole fight has names above the bar, one for each phase.
+  for(const {it,n,start,at,base,part:{from,to,block}} of segments){
+   if(marathon){
+    const phaseStart=!n||it.p!==segments[n-1].it.p
+    if(phaseStart)chapters.push({at:start,caption:'P'+it.p,p:it.p})
+    if(n&&phaseStart)tick(start,'chapterTick')
+    else if(n&&block!==segments[n-1].part.block)tick(start,'stepTick')
+   }
+   if(at>start+.01)marks.push({time:start,label:'準備就位',block,main:true})
+   for(let s=from;s<to;s++){
+    const time=at+localTime(it.id,s)-base
+    marks.push({time,label:it.steps[s][0],block,main:true})
+    if(!marathon&&(n||s>from))tick(time,'stepTick')
+    for(const [f,desc] of moments(it.id,s,branch(it))){
+     const sec=at+localTime(it.id,s+f)-base
+     marks.push({time:sec,label:desc,block})
      if(!marathon)tick(sec,'cueTick')
     }
-   })
+   }
   }
   landmarks=marks.sort((a,b)=>a.time-b.time)
   currentCue=null
   $('#ticks').innerHTML=ticks.join('')
-  $('#chapters').innerHTML=chapters.length===1?'':chapters.map(({at,id,caption},i)=>{
+  $('#chapters').innerHTML=chapters.map(({at,p,caption},i)=>{
    const span=(chapters[i+1]?.at??end)-at
-   const short=({omega:'連擊',oworld:'三傳',stower:'塔',knock:'擊退',sigma:'散開',party:'PT',fire:'防禦',delta:'飛拳',dworld:'一傳',blue:'分攤',rings:'藍屏',pull:'普攻',loop:'接線'})[id]
-   const compact=short&&!marathon?'<b aria-hidden="true">'+short+'</b>':''
-   return '<button data-chapter="'+id+'" data-seek="'+at+'" style="flex:'+span+' 1 0" title="'+timestamp(at)+' '+caption+'" aria-label="'+caption+' '+timestamp(at)+'"><span>'+caption+'</span>'+compact+'</button>'
+   return '<button data-chapter="'+p+'" data-seek="'+at+'" style="flex:'+span+' 1 0" title="'+timestamp(at)+' '+caption+'" aria-label="'+caption+' '+timestamp(at)+'"><span>'+caption+'</span></button>'
   }).join('')
   closeCueList()
  }
- const active=marathon?data.find(it=>it.p===item.p):item
- for(const button of $('#chapters').children)button.setAttribute('aria-current',button.dataset.chapter===active.id?'true':'false')
+ for(const button of $('#chapters').children)button.setAttribute('aria-current',String(+button.dataset.chapter===item.p))
 }
 function cueAt(seconds){
  let lo=0,hi=landmarks.length
@@ -981,9 +1006,9 @@ function openCues(focus='[aria-current]'){
  setPlaying(false)
  let prev
  menu.innerHTML=cuePickers()+landmarks.map(mark=>{
-  const {it,time,label,main}=mark
-  const head=prev===it?'':'<h4>P'+it.p+'　'+it.title+'</h4>'
-  prev=it
+  const {block,time,label,main}=mark
+  const head=prev===block?'':'<h4>P'+block.p+'　'+block.title+'</h4>'
+  prev=block
   return head+'<button data-seek="'+time+'" class="'+(main?'mainCue':'')+'"'+(mark===currentCue?' aria-current="time"':'')+'><time>'+timestamp(time)+'</time>'+label+'</button>'
  }).join('')
  menu.hidden=false
@@ -999,12 +1024,12 @@ function openCues(focus='[aria-current]'){
 $('#cueList').addEventListener('click',e=>{
  const {toPhase,toMech}=e.target.closest('button')?.dataset||{}
  if(toPhase){
-  choose(data.find(a=>a.p===+toPhase))
+  choose(blocksOfFight.find(b=>b.p===+toPhase))
   openCues('[data-to-phase="'+toPhase+'"]')
   sync()
  }else if(toMech){
   closeCueList()
-  choose(data.find(a=>a.id===toMech))
+  choose(blocksOfFight.find(b=>b.id===toMech))
   $('#cueButton').focus({preventScroll:true})
  }
 })
@@ -1107,6 +1132,8 @@ function stageCaption(){
  // A line that is too long breaks between the two parts first.
  line.innerHTML=[todo,tail].filter(Boolean).map(part=>'<span>'+part+'</span>').join('　')
 }
+// The steps of a section count on through all of its parts.
+const guideSteps=()=>guideParts().flatMap(p=>seq(p.to-p.from).map(n=>[p,p.from+n]))
 function writeSteps(){
  stageHeading()
  if(rayIds.includes(item.id))renderMethods()
@@ -1118,16 +1145,16 @@ function writeSteps(){
   marked.hidden=rayAtStep(item.id,step)||item.id==='olast'&&step===3
  }
  explain(()=>{
-  const lead=section().parts[0],untold=lead.id==='pull'?lead.steps.length:0,first=subSegment().offset-untold
-  $('#currentStep').innerHTML=`<b>${step+1+first} / ${section().track.count-untold}</b><div><strong>${item.steps[step][0]}</strong><p>${stepNote(step)}</p></div>`
-  if(mode)markBrief()
-  else $('#steps').innerHTML=item.steps.map(([a,b],i)=>`<button class="step" data-step="${i}" ${step===i?'aria-current="step"':''}><b>${first+i+1}</b><span>${a}${i===step?`<em>${stepNote(i)}</em>`:''}</span></button>`).join('')
+  const all=guideSteps(),now=Math.max(0,all.findIndex(([p,n])=>p===part&&n===step))
+  $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${item.steps[step][0]}</strong><p>${stepNote(step)}</p></div>`
+  if(mode)markBrief(now)
+  else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${p.it.steps[n][0]}${i===now?`<em>${stepNote(step)}</em>`:''}</span></button>`).join('')
  })
- $('#field').setAttribute('aria-label',item.title+'　'+methodName(activeGroup())+'　'+item.steps[step][0])
+ $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+item.steps[step][0])
  sync()
 }
 function paint(animate){
- const idx=Math.max(0,Math.min(Math.floor(t/frame+1e-9),item.steps.length-1))
+ const idx=Math.max(part.from,Math.min(Math.floor(t/frame+1e-9),part.to-1))
  const bridging=t<0
  const change=bridging!==$('#board').classList.contains('bridging')
  if(change)$('#board').classList.toggle('bridging',bridging)
@@ -1148,7 +1175,6 @@ function paint(animate){
  draw(item.id,step,method,variant,f,animate)
  endCard()
 }
-function advance(id,at,dt,rate){return at+dt*rate}
 document.addEventListener('visibilitychange',()=>{last=performance.now()})
 let scrubbing=false
 let marathon=init.get('play')==='all'
@@ -1157,10 +1183,10 @@ let autoNext=init.get('play')==='next',entryTrack=null
 // only its entrance transition, just as in the full-fight timeline.
 function withEntrance(group){
  const track=group.track
- const delay=prepTime[group.id]||0,extra=delay-track.segments[0].prep
+ const delay=group.parts[0].from?0:prepTime[group.id]||0,extra=delay-track.segments[0].prep
  if(!extra)return null
  const segments=track.segments.map((s,n)=>({...s,start:n?s.start+extra:0,at:s.at+extra,end:s.end+extra,prep:n?s.prep:delay}))
- return {group,segments,count:track.count,end:track.end+extra}
+ return {group,segments,end:track.end+extra}
 }
 if(init.get('from')==='mid')lbFrom=0
 const branches=new Map([['knock',lbFrom],['party',1-lbFrom],['sigma',sigmaOrigin],['stower',sigmaOrigin]])
@@ -1171,7 +1197,11 @@ if(/^[0-5]$/.test(init.get('fan')))setVariant('panto',+init.get('fan'))
 if(!validVariant(item,init.get('v'))&&item.variants)variant=branches.get(item.id)??variant
 function preserveBranch(){setVariant(item.id,variant)}
 const branch=it=>branches.get(it.id)??(it.id==='knock'?1:['sigma','stower'].includes(it.id)?sigmaOrigin:0)
-const section=()=>sectionOf.get(item.id)
+const section=()=>part.block
+// Callers keep the pattern of the walkthrough they leave, and set the time.
+function enter(next){part=next;item=next.it;variant=branch(item);tvFocus=-1}
+// Where a part begins, with the cast that leads into it.
+const startOf=({it,from})=>from?from*frame:-leadTime(it)
 const playTrack=()=>marathon?wholeTimeline:entryTrack?.group===section()?entryTrack:section().track
 const precedingItem=()=>data[data.indexOf(item)-1]
 const followingGroup=()=>blocksOfFight[blocksOfFight.indexOf(section())+1]
@@ -1205,9 +1235,9 @@ function enterNext(){
  if(!next)return false
  preserveBranch()
  method=preferredGuide??method
- item=next.parts[0];variant=branch(item);tvFocus=-1
+ enter(next.parts[0])
  entryTrack=withEntrance(next)
- t=-segment().prep
+ t=part.from*frame-segment().prep
  if(!followingGroup())autoNext=false
  rebuild()
  return true
@@ -1229,23 +1259,19 @@ function stopOnward(){
  continuationState()
  sync()
 }
-const segment=()=>playTrack().segments.find(seg=>seg.it===item)
-const subSegment=()=>section().track.segments.find(seg=>seg.it===item)
-const playSeconds=()=>segment().at+(t<0?t:gameTime())
+const segment=()=>playTrack().segments.find(seg=>seg.part===part)
+const playSeconds=()=>{const {at,base}=segment();return at+(t<0?t:gameTime()-base)}
 const lengthSec=()=>playTrack().end
-const canPrev=()=>step>0||segment().n>0
-const canNext=()=>step+1<item.steps.length||segment().n+1<playTrack().segments.length
+const canPrev=()=>step>part.from||segment().n>0
+const canNext=()=>step+1<part.to||segment().n+1<playTrack().segments.length
 function positionAt(sec,animate=false){
  const track=playTrack()
  sec=Math.max(0,Math.min(track.end,sec))
  const seg=track.segments.find(a=>a.end>sec+1e-8)||track.segments.at(-1)
- const prev=item
- if(seg.it!==item){
-  preserveBranch()
-  item=seg.it;variant=branch(item);tvFocus=-1
- }
- t=sec<seg.at-1e-7?Math.max(-seg.prep,sec-seg.at):frame*localPose(item.id,Math.max(0,sec-seg.at))
- if(prev!==item)rebuild()
+ const moved=seg.part!==part
+ if(moved){preserveBranch();enter(seg.part)}
+ t=sec<seg.at-1e-7?Math.max(-seg.prep,sec-seg.at):frame*localPose(item.id,Math.max(0,sec-seg.at)+seg.base)
+ if(moved)rebuild()
  else paint(animate)
 }
 function runHeader(){
@@ -1276,7 +1302,7 @@ function beginRun(){
  setPlaying(false);preserveBranch();marathon=true
  autoNext=false;entryTrack=null;repeat=false;$('#repeat').setAttribute('aria-pressed','false')
  method=preferredGuide??method
- item=data[0];variant=branch(item);tvFocus=-1;t=0
+ enter(allParts[0]);t=0
  rebuild();setPlaying(true)
 }
 function endRun(){
@@ -1329,7 +1355,7 @@ function tick(now){
  if(!playing)return
  if(now-last<14){raf=requestAnimationFrame(tick);return}
  const dt=document.hidden?0:Math.max(0,(now-last)/1000)
- const sec=segment().at+(t<0?t+dt*speed:advance(item.id,gameTime(),dt,speed))
+ const sec=playSeconds()+dt*speed
  last=now
  if(sec>=lengthSec()){
   const overshoot=sec-lengthSec()
@@ -1349,21 +1375,25 @@ function setPlaying(b){
 }
 function seekStep(n){
  setPlaying(false)
- const seg=segment(),track=playTrack()
- if(n<0&&seg.n){
-  const a=track.segments[seg.n-1]
-  positionAt(a.at+localTime(a.it.id,a.it.steps.length-1))
- }else if(n>=item.steps.length&&seg.n+1<track.segments.length){
-  const a=track.segments[seg.n+1]
-  positionAt(a.at+localTime(a.it.id,Math.min(n-item.steps.length,a.it.steps.length-1)))
- }
- else {t=frame*Math.max(0,Math.min(n,item.steps.length-1));paint(false)}
+ const {n:at}=segment(),{segments}=playTrack()
+ const before=segments[at-1]?.part,after=segments[at+1]?.part
+ if(n<part.from&&before)showStep(before,before.to-1)
+ else if(n>=part.to&&after)showStep(after,after.from)
+ else showStep(part,Math.max(part.from,Math.min(n,part.to-1)))
+}
+function showStep(next,n){
+ setPlaying(false)
+ const moved=next!==part
+ if(moved){preserveBranch();enter(next)}
+ t=frame*n
+ if(moved)rebuild()
+ else paint(false)
  sync()
 }
-function choose(next){
+function choose(block){
  setPlaying(false);preserveBranch()
- if(sectionOf.get(next.id)!==section())method=preferredGuide??method
- entryTrack=null;item=next;variant=branch(next);tvFocus=-1;t=-leadTime(next)
+ if(block!==section())method=preferredGuide??method
+ entryTrack=null;enter(block.parts[0]);t=startOf(part)
  rebuild();setPlaying(true)
 }
 
@@ -1459,7 +1489,7 @@ function openModal(type,id,phase=item.p){
  }else{
  title='圖例與操作說明'
  body=`<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH 和 HTDH。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
- <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，連播時則標出各機制與階段。拖曳時間軸或點選段落會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、飛彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
+ <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、飛彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
  <h3>戰術圖例</h3><p>Ω 為王的中心。A 北、B 東、C 南、D 西，數字 1～4 從東北順時針起算。地標使用 Tuufless 座標，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。實戰請依出現位置整體旋轉站位，地標留在原位。</p>
@@ -1489,7 +1519,7 @@ function action(a){
   if(item.id!=='olast'||timeMap('olast',t/frame)<exitClock.cut)break
   if(marathon){positionAt(segment().end);if(!playing)setPlaying(true)}
   else if(autoNext){continueToNext();setPlaying(true)}
-  else {preserveBranch();item=data.find(it=>it.id==='memory');entryTrack=null;t=0;variant=branch(item);tvFocus=-1;rebuild();setPlaying(true)}
+  else {preserveBranch();enter(partAt('memory'));entryTrack=null;t=0;rebuild();setPlaying(true)}
   sync();break
  }
  case 'partySetup':openRoster();break
@@ -1525,10 +1555,10 @@ document.addEventListener('click',e=>{
   if(menu)$('#cueButton').focus({preventScroll:true})
   return
  }
- if(x.p)choose(data.find(a=>a.p===+x.p))
- if(x.m){choose(data.find(a=>a.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
+ if(x.p)choose(blocksOfFight.find(b=>b.p===+x.p))
+ if(x.m){choose(blocksOfFight.find(b=>b.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
  if(x.holdSigns!=null){
-  if(item.id==='pull')seekStep(item.steps.length)
+  if(item.id==='pull')seekStep(part.to)
   const pose={loop:.67,panto:.06,arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
   setPlaying(false);t=pose*frame;paint(false);sync()
   if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
@@ -1546,12 +1576,8 @@ document.addEventListener('click',e=>{
   if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
   return
  }
- if(x.step!=null)seekStep(+x.step+(item.id==='pull'?item.steps.length:0))
- if(x.neighbor){choose(data.find(a=>a.id===x.neighbor));$('#workspace').scrollIntoView({block:'start'})}
- if(x.psjump){
-  const seg=playTrack().segments.find(s=>s.it.id===x.psjump)
-  if(seg)jumpOnTrack(seg.at+(x.psjump==='party'?localTime('party',seg.it.steps.length-1):0))
- }
+ if(x.step!=null)showStep(...guideSteps()[+x.step])
+ if(x.neighbor){choose(blocksOfFight.find(b=>b.id===x.neighbor));$('#workspace').scrollIntoView({block:'start'})}
  if(x.effect)openModal('status',Number(x.effect))
  if(x.library)openModal('status',null,Number(x.library))
  if(x.act)action(x.act)
@@ -1652,7 +1678,7 @@ $('#team').addEventListener('click',e=>{
  if(token&&Date.now()>swipedUntil)selectRole(+(token.dataset.player??token.dataset.ranked??token.dataset.markFor)===follow?-1:+(token.dataset.player??token.dataset.ranked??token.dataset.markFor))
 })
 preserveBranch()
-if(!marathon&&Number(init.get('pre'))>0&&item===section().parts[0])entryTrack=withEntrance(section())
+if(!marathon&&Number(init.get('pre'))>0&&part===section().parts[0])entryTrack=withEntrance(section())
 const damageKey='omega-damage-v1'
 const pool=$('#pool')
 function damageControls(){
@@ -1662,8 +1688,7 @@ function damageControls(){
  $('#damagePanel').hidden=!enabled
  if(!enabled)return
  $('#hpSummary').textContent='非坦 '+damageNumber(hp)+' · 坦 '+damageNumber(tankHP)+' · 盾 '+damageNumber(shield)
- const ids=section().parts.map(it=>it.id)
- const records=damageBook.filter(e=>e.ids.some(id=>ids.includes(id)))
+ const records=[...new Set(section().parts.flatMap(damageOf))]
  $('#damageTable').innerHTML='<div><b>攻擊</b><b>每人約承傷</b><b>最低需要減傷</b><b>扣盾後</b></div>'+records.map(e=>{
   const {total,remaining}=damageFloor(e)
   const note=[e.tank?'坦克':'',e.note].filter(Boolean).join(' · ')
@@ -1699,7 +1724,7 @@ $('#poolReset').onclick=()=>{readDamageSettings(damageDefaults);updateDamage()}
 $('#damageToggle').onclick=$('#miniDamage').onclick=()=>{damageOptions.enabled=!damageOptions.enabled;updateDamage()}
 
 if(Number(init.get('pre'))>0)t=-Math.min(segment().prep,Number(init.get('pre')))
-else if(!init.has('step')&&!init.has('at'))t=-leadTime(item)
+else if(!init.has('step')&&!init.has('at'))t=startOf(part)
 $('#runMethod').onchange=e=>preferGuide(Number(e.target.value))
 // A 180° flip keeps the other end of the axis fixed. Changing axes
 // rotates the whole setup, preserving whether the apex faces M.

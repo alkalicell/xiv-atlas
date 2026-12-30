@@ -1,6 +1,6 @@
 const phaseOffsets=new Map()
 for(let seg of wholeTimeline.segments){
- let offsetSec=seg.at-timing[seg.it.id][0][1]
+ let offsetSec=seg.at-seg.base-timing[seg.it.id][0][1]
  if(!phaseOffsets.has(seg.it.p))phaseOffsets.set(seg.it.p,offsetSec)
  assert(Math.abs(offsetSec-phaseOffsets.get(seg.it.p))<1e-7,seg.it.id)
 }
@@ -915,9 +915,23 @@ for(const it of data){
  for(let k=0;k<3;k++){
   const art=fightScripts[it.id].at(at,k).casts
   assert(!art.includes('data-progress="0.00000"'),it.id)
-  if(sectionOf.get(it.id).parts.at(-1)===it)assert(!art.includes('data-caster='),it.id)
  }
 }
+// A section ends with no cast on screen. The third World is the exception, as
+// the beetle has just begun the cast that the fourth one resolves.
+for(const block of blocksOfFight){
+ const {it,to}=block.parts.at(-1)
+ for(let k=0;k<3;k++){
+  const art=fightScripts[it.id].at(timeMap(it.id,to),k).casts
+  assert.equal(art.includes('data-caster='),block.id==='oworld',block.id)
+ }
+}
+// Every step belongs to exactly one section, in the order of the fight.
+assert.deepEqual(allParts.flatMap(({it,from,to})=>seq(to-from).map(n=>it.id+(from+n))),data.flatMap(it=>it.steps.map((_,n)=>it.id+n)))
+assert.deepEqual([1,2,3,4,5,6].map(p=>blocksOfFight.filter(b=>b.p===p).length),[3,3,3,1,8,7])
+assert.equal(partAt('dworld',1.99).block.id,'delta')
+assert.equal(partAt('dworld',2).block.id,'dworld')
+for(const block of blocksOfFight)assert(block.title&&block.intro,block.id)
 for(const id of ['memory','arrow','exa','agun']){
  const at=timing[id].at(-1)[1],next=data[data.findIndex(it=>it.id===id)+1]
  assert.equal(visibleCasts(id,at).length,0)

@@ -206,14 +206,17 @@ function makeOmegaKit(){
   else next[+key]=+value
   return normal(next.join(''))
  }
- function controls(code){
+ // The one-page guides show every row. A section shows the ones it plays.
+ function controls(code,id){
   function row(label,key,list){
    return '<div class="caseRow omegaRow"><div class="caseLead">'+label+'</div><div class="caseBtns" role="group" aria-label="'+label+'">'+list.map((name,n)=>
     '<button type="button" data-omega="'+key+'" data-value="'+n+'" aria-pressed="'+(+code[key]===n)+'">'+name+'</button>').join('')+'</div></div>'
   }
+  const monitor=row('王電視',5,['照東','照西'])
+  if(id==='oworld')return monitor
   return row('第一組武器',2,labels)+row('第二組武器',3,labels)+
    row('中央掃射',4,['東西 → 南北','南北 → 東西'])+
-   row('王電視',5,['照東','照西'])+
+   (id==='omega'?'':monitor)+
    '<div class="omegaActions"><button type="button" data-omega="random">隨機組合</button><button type="button" data-omega="example">莫古力實例</button><button type="button" data-omega="reset">重設</button></div>'
  }
  return {base,normal,valid,evaluate,change,controls}

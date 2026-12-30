@@ -597,6 +597,12 @@ const damageBook=[
 ].map(([ids,skill,amount,role,note,summary,key=''])=>({
  ids:ids.split(' '),skill,damage:Math.round(amount*1000),tank:role==='T',note,summary,key
 }))
+// The hits of Delta's second walkthrough that fall before its first World.
+const deltaTVHits=['盾連擊S','能量投射','探測式波動砲']
+function damageOf({it,from,to}){
+ const list=damageBook.filter(e=>e.ids.includes(it.id))
+ return it.id==='dworld'?list.filter(e=>deltaTVHits.includes(e.skill)===!from):list
+}
 const damageDefaults={enabled:false,hp:68000,tankHP:110000,shield:0}
 const damageOptions={...damageDefaults}
 const damageNumber=n=>n.toLocaleString('en-US')
