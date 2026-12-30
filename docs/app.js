@@ -653,7 +653,7 @@ function renderExample(){
   }
  }else if(step<=2){
   const {angles}=limitPlan(method,variant)
-  summary=`<b>${method===1?'A 側':'真南'}引弓</b>　MT 接${compassWord(angles[0])}，ST 接${compassWord(angles[1])}。${method===1?'MT 往 A，ST 往 C。':'兩坦順時針拉。'}<br>${bowNote(method,variant)}`
+  summary=`<b>${method===1?'A 側':'真南'}引弓</b>　MT 接${compassWord(angles[0])}，ST 接${compassWord(angles[1])}。${method===1?'不論順逆時針，MT 都拉到 A，ST 都拉到 C。':'取線後順時針轉到場邊。'}<br>${bowNote(method,variant)}`
  }
  if(active==='limit'){
   if(step===3||step===4)summary='<b>盾連擊S</b>　面向盾，'+(method===2?'本例':'')+'MT 左、ST 右。'+roles[shieldTank]+' 中盾，沿目標圈外側繞行。'+roles[1-shieldTank]+' 直接走到人群靠盾 M 側，和六人分攤能量投射。'

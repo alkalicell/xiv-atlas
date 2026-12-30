@@ -409,7 +409,7 @@ function positionShots(id){
    ['協作程式PT・遠線右列',47.53,0,plans.map(plan=>'靠眼 → 遠離眼　'+rightSymbols(plan))]
   ],
   knock:[['協作程式PT・遠線換組',50,1,swaps]],
-  limit:[['協作程式LB・射手天箭與刀光劍舞',92.1,0,['南引弓・MT 拉西・ST 拉東','北引弓・MT 拉北・ST 拉南','南引弓・MT 拉東・ST 拉西']]],
+  limit:[['協作程式LB・射手天箭與刀光劍舞',92.1,0,['南引弓・MT 接西、ST 接東\n取線後順時針拉到場邊','北引弓・MT 接北、ST 接南\n不論順時針或逆時針，都拉到正南北','南引弓・MT 接北、ST 接南\n取線後順時針拉到場邊']]],
   arms:[['機械臂・起手分組',[10.5,14.2,10.5],0,['橫排・同類比順位','標攻擊、鎖鏈、禁止・照標就位','橫排・同類比順位']]],
   hw:[
    ['Hello, World・起手八方',41.35,0,['東 H2・南 ST','東 ST・南 H2','東 H2・南 ST']]
@@ -658,8 +658,13 @@ function bladeStill({mechanic:id,now,k,v,P}){
  const {sources,party}=limitPlan(k,v),from=bowBait(k)
  const cones=sources.map((p,i)=>g(p,'<g data-blade-cone="'+roles[i]+'">'+sector(angleOf(offset(P[i],-p[0],-p[1])),90,480,red)+'</g>')).join('')
  const start=between(from,party,20/spanOf(from,party))
+ // How each tank turns his line: from where it first ran to where he holds it.
+ const turns=sources.map((p,i)=>{
+  const taken=between(from,p,.58),end=between(P[i],taken,21/spanOf(P[i],taken))
+  return '<g data-blade-turn="'+roles[i]+'">'+line(p,from,gold,1.6,.6,'5 6')+relayRibbon(seq(61).map(n=>between(taken,end,n/60)),gold,true)+'</g>'
+ }).join('')
  return {under:'<g clip-path="url(#clip)">'+cones+'</g>',
-  over:'<g data-party-walk="1">'+relayRibbon(seq(61).map(n=>between(start,party,n/60)),cyan,true)+'</g>'}
+  over:turns+'<g data-party-walk="1">'+relayRibbon(seq(61).map(n=>between(start,party,n/60)),cyan,true)+'</g>'}
 }
 // How each guide finds its tower. The one straight ahead never counts.
 const halfTurnRule='回場中，順時針轉 22.5 度\n無視面前的塔，找左右最近的塔\n一樣近時 2 人塔 > 1 人塔'
@@ -1393,8 +1398,9 @@ function bowGap(p,k,v){
  const from=bowSpot(k,v),aim=offset(bowBait(k),-from[0],-from[1]),to=offset(p,-from[0],-from[1])
  return Math.abs(aim[0]*to[1]-aim[1]*to[0])/Math.hypot(...aim)/unit
 }
-// From the sword's corner towards the next large crystal on the rim. The tank
-// stops at the second small crystal short of it. If the arrow covers that spot
+// From the sword's corner towards the next large crystal on the rim, clockwise,
+// or with Moogle always the one due north or south. The tank stops at the
+// second small crystal short of it. If the arrow covers that spot
 // he backs off towards the sword, never past the large crystal. The rest step
 // out of M's middle as little as they can to a spot that the arrow and both
 // cones miss.

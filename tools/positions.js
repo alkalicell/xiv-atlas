@@ -43,12 +43,17 @@
   // the first one back from it that the arrow misses. The arrow and the cones miss everyone
   // else. Each archer position on offer asks for a different movement.
   for(const v of [0,1])for(bowCase of [0,1,2]){
-   const {sources,stops,tanks}=limitPlan(k,v),P=at('limit',95.6,k,v)
+   const {sources,stops,tanks,angles}=limitPlan(k,v),P=at('limit',95.6,k,v)
    for(const i of all)assert(bowGap(P[i],k,v)>5.2,'bow '+[k,v,bowCase,i])
    for(const i of all)assert(i>1||spanOf(P[i],tanks[i])<1e-6)
    const moved=limitPlan(k,v).moved.length
    assert(stops.every(n=>n>1),'past the large crystal '+[k,v,bowCase])
    assert.equal(moved,[0,v||k===1?2:0,1][bowCase],'moved '+[k,v,bowCase])
+   // Lily and Tuufless always turn clockwise. Moogle ends north and south on
+   // either diagonal, which is counterclockwise on one of them.
+   const turns=[0,1].map(i=>(angleOf(tanks[i])-angles[i]+540)%360-180)
+   assert(turns.every(a=>k===1&&!v?a<0:a>0),'turn '+[k,v,turns])
+   if(k===1)assert(Math.abs(tanks[0][0])<Math.abs(tanks[0][1])&&tanks[0][1]<0&&tanks[1][1]>0)
    assert(bowCase===1?Math.abs(P[2][0])>5*unit:Math.abs(P[2][0])<3.5*unit)
    for(const p of at('limit',87,k,v))assert(Math.abs(spanOf(p,O)-5.01*unit)<.01,'bait on the ring '+k)
    for(const i of [0,1]){

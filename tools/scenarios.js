@@ -48,6 +48,7 @@ for(const k of [0,1,2])for(const v of [0,1]){
  const still=positionDiagram('limit',92.1,k,v)
  assert.equal(still.split('data-blade-cone=').length-1,2)
  assert.equal(still.split('data-party-walk=').length-1,1)
+ assert.equal(still.split('data-blade-turn=').length-1,2)
  assert(!still.includes('data-guard')&&!still.includes('data-invulnerable')&&!still.includes('無敵'))
  assert(fightScripts.limit.at(92.1,k,v).art.includes('data-invulnerable'))
 }
