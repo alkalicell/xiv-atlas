@@ -655,14 +655,12 @@ function openTrios(P){
 // the bait spot to the safe spot in the middle, clear of the arrow and cones.
 function bladeStill({mechanic:id,now,k,v,P}){
  if(id!=='limit'||now<90.6||now>=92.2)return {under:'',over:''}
- const {sources,party}=limitPlan(k,v),from=bowBait(k)
+ const {sources,party,angles}=limitPlan(k,v),from=bowBait(k)
  const cones=sources.map((p,i)=>g(p,'<g data-blade-cone="'+roles[i]+'">'+sector(angleOf(offset(P[i],-p[0],-p[1])),90,480,red)+'</g>')).join('')
  const start=between(from,party,20/spanOf(from,party))
- // How each tank turns his line: from where it first ran to where he holds it.
- const turns=sources.map((p,i)=>{
-  const taken=between(from,p,.58),end=between(P[i],taken,21/spanOf(P[i],taken))
-  return '<g data-blade-turn="'+roles[i]+'">'+line(p,from,gold,1.6,.6,'5 6')+relayRibbon(seq(61).map(n=>between(taken,end,n/60)),gold,true)+'</g>'
- }).join('')
+ // Outside each sword, which way round clockwise is. Moogle has no fixed way.
+ const turns=k===1?'':angles.map((a,i)=>'<g data-clockwise="'+roles[i]+'">'+
+  relayRibbon(seq(61).map(n=>pt(a-16+32*n/60,256)),gold,true)+txt(pt(a,288),'順時針',gold,16)+'</g>').join('')
  return {under:'<g clip-path="url(#clip)">'+cones+'</g>',
   over:turns+'<g data-party-walk="1">'+relayRibbon(seq(61).map(n=>between(start,party,n/60)),cyan,true)+'</g>'}
 }
