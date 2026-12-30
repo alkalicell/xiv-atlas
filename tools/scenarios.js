@@ -42,6 +42,15 @@ for(const it of data){
   assert(new Set(frames).size>1,title)
  }
 }
+// The sword still: both cones, the party's walk to the middle, and neither the
+// shield nor the invulnerability. The animation keeps those two.
+for(const k of [0,1,2])for(const v of [0,1]){
+ const still=positionDiagram('limit',92.1,k,v)
+ assert.equal(still.split('data-blade-cone=').length-1,2)
+ assert.equal(still.split('data-party-walk=').length-1,1)
+ assert(!still.includes('data-guard')&&!still.includes('data-invulnerable')&&!still.includes('無敵'))
+ assert(fightScripts.limit.at(92.1,k,v).art.includes('data-invulnerable'))
+}
 // Partners in Moogle's row are joined below it, no deeper than they have to be.
 {
  const lines=[...fightScripts.party.at(32.7,1,0).art.matchAll(/data-partner-line="(\d)" d="M(-?\d+) 0V(\d+)H(-?\d+)V0"/g)].map(m=>m.slice(1).map(Number))

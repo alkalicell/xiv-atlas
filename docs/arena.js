@@ -596,6 +596,16 @@ function openTrios(P){
  }
  return spread
 }
+// Tanks holding the swords: the cone each one takes, and the party's walk from
+// the bait spot to the safe spot in the middle, clear of the arrow and cones.
+function bladeStill({mechanic:id,now,k,v,P}){
+ if(id!=='limit'||now<90.6||now>=92.2)return {under:'',over:''}
+ const {sources,party}=limitPlan(k,v),from=bowBait(k)
+ const cones=sources.map((p,i)=>g(p,'<g data-blade-cone="'+roles[i]+'">'+sector(angleOf(offset(P[i],-p[0],-p[1])),90,480,red)+'</g>')).join('')
+ const start=between(from,party,20/spanOf(from,party))
+ return {under:'<g clip-path="url(#clip)">'+cones+'</g>',
+  over:'<g data-party-walk="1">'+relayRibbon(seq(61).map(n=>between(start,party,n/60)),cyan,true)+'</g>'}
+}
 // How each guide finds its tower. The one straight ahead never counts.
 const halfTurnRule='回場中，順時針轉 22.5 度\n無視面前的塔，找左右最近的塔\n一樣近時 2 人塔 > 1 人塔'
 const towerRules=[halfTurnRule,halfTurnRule,'塔尖當北，依散開時站的地標去固定的塔\n每人下方的地標就是散開時站的位置']
@@ -618,20 +628,22 @@ function stillLayers(pic,f,merged=false){
  // A relay is assigned by the stacks held before it, none in the first one.
  // What it hands out itself says nothing about where to stand.
  const passing=landed||relayStep[id]===pic.step&&f<.84
- // The shape line-up leaves out both bosses.
- const bare=landed||id==='party'&&pic.step===0
+ // The shape line-up leaves out both bosses. While the swords are held, M's
+ // shield and F's invulnerability say nothing about where to stand.
+ const bare=landed||id==='party'&&pic.step===0||id==='limit'&&pic.now<97.8
  const art=turnedArt(bare?picture(id,pic.step,k,v,f,true).art:pic.art,pic)
  const spin=id==='sworld'&&pic.now>=179.9&&pic.now<180.6?counterRun(k)+sigmaTurnLabel(v):''
  const chains=relay?relayChains(P,id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)):[]
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
+ const swords=bladeStill(pic)
  // Everyone at their monitor spot takes one 7y circle. Show that they stay apart.
  const reach=id==='tv'&&pic.now>=169.66&&pic.now<tvEnd(id)-1e-6&&!(pic.onlyScreen>=0)?'<g clip-path="url(#clip)">'+P.map((p,i)=>circle(p,7*unit,'#84ecff',.8,'#549bff',.85,'fill-opacity=".15" stroke-opacity=".4" data-reach="'+i+'"')).join('')+'</g>':''
  // The lines lower maximum HP. The beetle carries that once for both holders.
  const curse=passing&&id==='olast'&&all.some(i=>hpPenalty(pic,i))?
   g(offset(spinPoint([0,-216],omegaActive().bug),-17.75,-18.5),'<g data-curse="1">'+statusRow([statusTile(3401)])+'</g>'):''
- return (relay?relayBlasts(chains,P):'')+reach+spent+art+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},id==='panto'&&pic.now<75?openTrios(P):P,true,true)
+ return (relay?relayBlasts(chains,P):'')+reach+swords.under+spent+art+swords.over+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},id==='panto'&&pic.now<75?openTrios(P):P,true,true)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -2745,7 +2757,7 @@ function overheadCasts(id,now,k,v){
  return out
 }
 
-function arenaTargets(id,now,k,v,P,core,s){
+function arenaTargets(id,now,k,v,P,core,s,still=false){
  let rings=''
  const add=(name,p,r,a)=>{rings+=targetArc(name,p,r,a)}
  if(id==='pull'){
@@ -2790,7 +2802,7 @@ function arenaTargets(id,now,k,v,P,core,s){
   add('M',m,5.01,separated?180:0)
   const guarded=p2GuardActive(now)
   if(!guarded)add('F',f,5.01,separated?180:0)
-  const female=guarded?p2Protection(m,f,now,v):boss(f,'F',red)
+  const female=guarded?still?g(f,p2ImmuneToken):p2Protection(m,f,now,v):boss(f,'F',red)
   core=(separated?female+boss(m,'M',red):boss(O,'M/F',red))+core
  }else if(id==='arms'||id==='hw'||id==='tv'){
   if(now>=32.3)add('final',O,12.502,finalFacing(now,k,P))
@@ -3789,7 +3801,7 @@ function picture(id,s,k,v,f,still=false){
   const ids=[0,1,3].filter(i=>i!==tvBlue)
   groups.push([ids,ids.length+'人',cyan])
  }
- const target=still&&id==='party'?{core:'',rings:''}:arenaTargets(id,now,k,v,P,core,s)
+ const target=still&&id==='party'?{core:'',rings:''}:arenaTargets(id,now,k,v,P,core,s,still)
  core=target.core
  // The two Limitless helpers cast together while the real F channels.
  if(id==='limit'&&now>=113.8&&now<118.8)for(const side of [-1,1])core+=boss(memoryClone(side),side<0?'M':'F',gold)
