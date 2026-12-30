@@ -1783,7 +1783,7 @@ const firewallBoss=()=>[[-3*unit,0],[3*unit,0]]
 const solarHits={fire:[14.5],ray:[23.6,26.8],dworld:[105.2,108.5],sworld:[194.3,197.4],olast:[276.8,279.9]}
 // Indices into tankNames. A null slot means two mitigated hits on separate tanks.
 // The beetle of Run: Dynamis Delta holds this one spot until it has fired.
-const deltaBeetle=[-207,-15]
+const deltaBeetle=[-171,0]
 const rayIds=['ray','dworld','sworld','olast'],rayWhen=['Δ 前','Σ 前','Ω 前','盲信前']
 const invuln=['死鬥','神聖領域','行屍走肉','超火流星']
 const jobShort=['戰','騎','暗','槍']
@@ -3270,7 +3270,7 @@ function picture(id,s,k,v,f,relayStill=false){
  // Here the beetle is west, facing north for the cleave. The eye is inside it.
  core=boss(deltaBeetle,'蟲',gold)
  if(s===2&&now>=76.4-1e-6&&now<86.74){
-  const origin=[-20*unit,0],end=offset(origin,...pt(105,60*unit))
+  const origin=deltaBeetle,end=offset(origin,...pt(105,60*unit))
   fx+='<g data-swivel="210">'+g(origin,sector(0,210,60*unit,red))+
    line(origin,end,'#ff9395',2.6)+
    (now>=86.4-1e-6?g(origin,sector(0,210,60*unit,red)):'')+'</g>'
