@@ -341,7 +341,7 @@ function positionShots(id){
  const front=['南 C・雙坦在前','南 C・雙坦在前','東 B 王圈內・雙坦在前']
  const shots={
   panto:[['全能之主・正東西安地',74.6,1,['右高左低','左高右低','左高右低']]],
-  kyrios:[['波動砲P・從西經南到東',107.985,0,kyriosOrder.map(ids=>ids.map(i=>roles[i]).join(' '))]],
+  kyrios:[['波動砲P・從西經南到東',107.985,0,kyriosOrder.map(ids=>'左 ← '+ids.map(i=>roles[i]).join(' ')+' → 右')]],
   party:[
    ['協作程式PT・圖形分組',32.7,0,['兩列・下方換邊','橫排・高左低右','兩列・下方換邊']],
    ['協作程式PT・遠線右列',47.53,0,plans.map(plan=>'靠眼 → 遠離眼　'+rightSymbols(plan))]
