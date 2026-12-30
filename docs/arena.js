@@ -531,22 +531,18 @@ function sigmaTurnLabel(clockwise){
 }
 // The sheet folds each later relay into the cell that assigns it. There the
 // hands or the monitor stay visible under the arrows.
-// Line-ups. A still of the queue also shows where each player goes from it.
-// The pose they leave for, or null when the picture is not of a queue.
+// Line-ups. The stills of two queues also show where each player goes from
+// it. The other queues show their order alone, without the spots taken later.
+// The pose they leave for, or null when the picture has no arrows.
 function queueGoal({mechanic:id,now,k,v}){
- const at=id==='arms'&&k!==1&&now<10.52?14.2:id==='party'&&now>=32.6&&now<33.55?36:
-  id==='sigma'&&now>=130&&now<134?142.82:id==='tv'&&now>=162.7&&now<163.5?170.8:0
+ const at=id==='arms'&&k!==1&&now<10.52?14.2:id==='party'&&now>=32.6&&now<33.55?36:0
  return at?fightScripts[id].at(at,k,v).P:null
 }
-// An even, slim arrow in the role's colour leads to a small
-// plate on the spot itself. The full plates stay the queue.
+// No monitor panels cover the monitor queue.
+const queueStill=pic=>pic.mechanic==='tv'&&pic.now>=162.7&&pic.now<163.5
+// Slim arrows in the role's colour.
 const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
 const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
-// A plate that a queue tile would hide moves out beside that tile.
-function goSpot(q,tiles){
- const o=tiles.find(o=>nearBox(q,o,28))
- return o?[o[0]+(q[0]<o[0]?-30:30),q[1]]:q
-}
 // It bends only as far as it must to pass the other plates.
 function goPath(p,q,blocks,bends,lean=.5){
  const span=spanOf(p,q),side=[(q[1]-p[1])/span,(p[0]-q[0])/span]
@@ -571,26 +567,20 @@ function queueArrows(pic){
  if(!goal)return ''
  // Splitting into two groups only sends those who change sides anywhere.
  const swap=pic.mechanic==='party',row=swap&&pic.k===1
- const movers=all.filter(i=>swap?pic.P[i][0]*goal[i][0]<0:spanOf(pic.P[i],goal[i])>=30)
- // In Moogle's single row they enter the other group between two of its plates.
- const spots=goal.map((q,i)=>swap?(row?[Math.sign(q[0])*40,0]:q):goSpot(q,pic.P.filter((_,n)=>n!==i)))
- const circles=pic.mechanic==='arms'?armSpots(goal):[]
- const ribbons=movers.map(i=>{
-  const p=pic.P[i],q=spots[i],ring=circles.find(o=>o.ids.includes(i))
-  const clear=a=>ring?spanOf(a,ring.at)>ring.r+4:!nearBox(a,q,row&&p[0]<q[0]?37:swap?21:15)
-  const blocks=[...all.filter(n=>n!==i).map(n=>[pic.P[n],20]),...(swap?[]:movers.filter(n=>n!==i&&!ring?.ids.includes(n)).map(n=>[spots[n],15]))]
+ const circles=swap?[]:armSpots(goal)
+ const ribbons=all.filter(i=>!swap||pic.P[i][0]*goal[i][0]<0).map(i=>{
+  // In Moogle's single row they enter the other group between two of its plates.
+  const p=pic.P[i],q=row?[Math.sign(goal[i][0])*40,0]:goal[i],ring=circles.find(o=>o.ids.includes(i))
+  const clear=a=>ring?spanOf(a,ring.at)>ring.r+4:!nearBox(a,q,row&&p[0]<q[0]?37:21)
+  const blocks=all.filter(n=>n!==i).map(n=>[pic.P[n],20])
   const path=goPath(p,q,blocks,swap?[row?54:24]:[0,10,-10,18,-18,26,-26,34,-34],row?.82:.5)
-  const shaft=path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1)
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
-   // Plates side by side need no arrow between them.
-   (shaft.length>1&&spanOf(shaft[0],shaft.at(-1))>14?relayRibbon(shaft,goTints[i],true):'')+'</g>'
+   relayRibbon(path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1),goTints[i],true)+'</g>'
  })
- const plates=swap?[]:circles.length?circles.map(o=>g(o.at,'<g data-arm-spot="'+(o.ids.length>1?'white':'purple')+o.n+'">'+
-  circle(O,o.r,'#0a1626',5,'#0a1626')+circle(O,o.r,o.c,2.6,o.c+'40')+txt(O,o.n,'#ffffff',o.r*1.15)+'</g>')):movers.map(i=>g(spots[i],'<g data-go-plate="'+roles[i]+'">'+
-  '<rect x="-13.5" y="-13.5" width="27" height="27" rx="6" fill="#0a1626" stroke="#0a1626" stroke-width="4"/>'+
-  '<rect x="-13.5" y="-13.5" width="27" height="27" rx="6" fill="'+goTints[i]+'" fill-opacity=".24" stroke="'+goTints[i]+'" stroke-width="2"/>'+txt(O,roles[i],'#ffffff',13)+'</g>'))
- return ribbons.join('')+plates.join('')
+ return ribbons.join('')+circles.map(o=>g(o.at,'<g data-arm-spot="'+(o.ids.length>1?'white':'purple')+o.n+'">'+
+  circle(O,o.r,'#0a1626',5,'#0a1626')+circle(O,o.r,o.c,2.6,o.c+'40')+txt(O,o.n,'#ffffff',o.r*1.15)+'</g>')).join('')
 }
+// Stills are about positions, so they carry no cast bars.
 function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
  const landed=relayStep[id]===pic.step&&f>=.74&&f<.84
@@ -601,7 +591,7 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
- return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers(pic,P,true,true)+(queueGoal(pic)?'':turnedCasts(pic))
+ return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers(pic,P,true,true)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -613,8 +603,6 @@ function turnedArt(art,{turn,k}){
  return art.replace('<g clip-path="url(#clip)">','<g clip-path="url(#clip)" transform="rotate('+90*turn+')">')+
   (k===2?tag(spinPoint([0,-226],turn),'北',cyan):'')
 }
-// The monitor now points up, so its cast bar moves below the boss.
-const turnedCasts=({casts,turn})=>turn?casts.replace(/(data-cast="探測式波動砲"[^>]*><g transform="translate\()[^)]*/,(_,head)=>head+[0,47]):casts
 const turnedFloor=turn=>'<g transform="rotate('+90*turn+')"><use href="#ground"/></g>'+marks.map((m,i)=>way(m,i,turn)).join('')
 function positionDiagram(id,time,k,v,merged=false){
  time=shotTime(time,k)
@@ -1143,7 +1131,7 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  const ranks=ranked?orderMarks(early?'sworld':id,pic.k,pic.v):[]
  const deltaMarks=isDelta(id)?deltaEffects(pic,mini):null
  // In a still of the queue the icons say who has a monitor.
- const screens=mini&&queueGoal(pic)?{under:'',over:''}:tvLayers(pic,positions,mini)
+ const screens=mini&&queueStill(pic)?{under:'',over:''}:tvLayers(pic,positions,mini)
  let result=screens.under
  if(pic.mechanic==='olast'&&pic.now>=exitClock.cut+.39)return ''
  // One shared badge is accurate only while everyone under it has the same effects.

@@ -42,11 +42,12 @@ for(const it of data){
   assert(new Set(frames).size>1,title)
  }
 }
-// A picture of a line-up points each player at the spot they take from it.
+// The arms and the first split point each player at the spot they take from the
+// line-up. The monitor and Sigma queues show their order alone.
 for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['party',32.7,0],['tv',162.8,0],['tv',162.8,1],['sigma',130.55,0]]){
  const arrows=[...positionDiagram(id,at,k,v).matchAll(/data-spot="([^"]+)"/g)].map(m=>m[1].split(',').map(Number))
- const late={arms:18,party:36,tv:171,sigma:142.85}[id],from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(late,k,v).P
- if(id==='arms'&&k===1){assert.equal(arrows.length,0);continue}
+ const late=id==='arms'?18:36,from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(late,k,v).P
+ if(id==='tv'||id==='sigma'||id==='arms'&&k===1){assert.equal(arrows.length,0);continue}
  const movers=all.filter(i=>id==='party'?from[i][0]*to[i][0]<0:spanOf(from[i],to[i])>=31)
  if(id==='arms')for(const [a,b] of [[4,0],[7,6]])assert(spanOf(to[a],to[b])<34&&spanOf(to[a],to[b])*1.8<spanOf(to[4],to[6]),'pairs stand together')
  if(id==='arms')assert.deepEqual([...positionDiagram(id,at,k,v).matchAll(/data-arm-spot="(\w+)"/g)].map(m=>m[1]),['purple1','purple2','purple3','purple4','white1','white2'])
@@ -692,12 +693,12 @@ for(const k of [0,1,2])for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0
  assert.equal((drawn.match(/data-left=/g)||[]).length,left?2:0,'olast '+age)
  assert.equal((drawn.match(/data-low-hp=/g)||[]).length,low?2:0,'olast '+age)
 }
-// Cast bars live in their own layer, which every view draws over the players.
+// Cast bars live in their own layer. The animation draws it over the players,
+// and the stills leave it out.
 for(const it of data)for(const [from,to] of visibleCasts(it.id,timing[it.id][0][1]+.01).slice(0,1)){
  const pic=fightScripts[it.id].at(Math.max(from,timing[it.id][0][1])+.02,0)
  assert(!pic.art.includes('data-caster=')&&pic.casts.includes('data-caster='),it.id)
- const still=stillLayers(pic,.5)
- assert(still.lastIndexOf('data-caster=')>still.lastIndexOf('data-player='),it.id)
+ assert(!stillLayers(pic,.5).includes('data-caster='),it.id)
 }
 for(let n=1;n<=6;n++){
  makeField(n)

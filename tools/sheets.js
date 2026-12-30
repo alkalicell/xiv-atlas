@@ -475,7 +475,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
    for(const id of rayIds)rayRow(id,(id,frames,lines,name)=>{
     const pics=frames.map(([caption,s,v,f])=>{
      const pic=capture(id,s,v,f,0)
-     const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true)+pic.casts,'p5')
+     const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true),'p5')
      return [caption,remember(svg)]
     })
     option.r.push({lines,name:name+' ・ 共通',pics})
