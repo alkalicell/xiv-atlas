@@ -42,6 +42,15 @@ for(const it of data){
   assert(new Set(frames).size>1,title)
  }
 }
+// Partners in Moogle's row are joined below it, no deeper than they have to be.
+{
+ const lines=[...fightScripts.party.at(32.7,1,0).art.matchAll(/data-partner-line="(\d)" d="M(-?\d+) 0V(\d+)H(-?\d+)V0"/g)].map(m=>m.slice(1).map(Number))
+ assert.deepEqual(lines.map(l=>l[0]).sort(),[0,0,0,1])
+ for(const [level,x,h,end] of lines){
+  assert.equal(h,38+22*level)
+  for(const [other,a,,b] of lines)if(other===level&&a!==x)assert(b<x||end<a,'partner lines overlap')
+ }
+}
 // The arms point each player at the spot they take from the line-up. The other
 // queues show their order alone. Who changes groups in P2 only wears a 換 tag,
 // and nobody does in Moogle's row.

@@ -2992,9 +2992,16 @@ function picture(id,s,k,v,f,still=false){
   })
   if(s===0&&k===1){
    point(0,'面向 A',cyan,181)
-   for(const [n,i] of left.entries()){
-    const x=P[i][0],end=P[right[n]][0],h=[-51,61,-96,105][n]
-    fx+=line([x,0],[x,h],symbolColor[psSymbols[n]])+line([x,h],[end,h],symbolColor[psSymbols[n]])+line([end,h],[end,0],symbolColor[psSymbols[n]])
+   // Every pair hangs below the row, the shortest first. A pair drops a level
+   // only where it would share its line with another one.
+   const levels=[]
+   const pairs=left.map((i,n)=>({color:symbolColor[psSymbols[n]],span:[P[i][0],P[right[n]][0]].sort((a,b)=>a-b)})).sort((a,b)=>a.span[1]-a.span[0]-b.span[1]+b.span[0])
+   for(const {color,span:[x,end]} of pairs){
+    let level=0
+    while(levels[level]?.some(([a,b])=>a<end&&x<b))level++
+    ;(levels[level]??=[]).push([x,end])
+    const h=38+22*level
+    fx+=`<path data-partner-line="${level}" d="M${x} 0V${h}H${end}V0" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>`
    }
   }else pairLines()
   if(s===0&&k!==1)core=boss([-23,0],'M')+boss([23,0],'F')
