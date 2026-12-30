@@ -69,9 +69,11 @@ for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['
  for(const [,role,path] of still.matchAll(/data-go="(\w+)"[^>]*><path d="M([^Z]+)Z/g)){
   const pts=path.split(' L').map(p=>p.split(',').map(Number)),n=(pts.length-3)/2
   const tip=pts[n+1],base=between(pts[n],pts[n+2],.5),dir=between(base,tip,1/spanOf(base,tip)).map((c,d)=>c-base[d])
+  // The shaft is a straight line.
+  for(const q of pts.slice(0,n))assert(Math.abs((q[0]-tip[0])*dir[1]-(q[1]-tip[1])*dir[0])<2,'straight arrow '+k+' '+role)
   const aim=spots.reduce((a,b)=>spanOf(b,tip)<spanOf(a,tip)?b:a)
   const off=Math.abs((aim[0]-tip[0])*dir[1]-(aim[1]-tip[1])*dir[0])
-  assert(off<2.5,'arrow head '+k+' '+role+' misses the middle by '+off.toFixed(1))
+  assert(off<.5,'arrow head '+k+' '+role+' misses the middle by '+off.toFixed(1))
  }
 }
 // Stills are about positions: no hits, and no debuffs on the opening spread.

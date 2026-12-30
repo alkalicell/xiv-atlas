@@ -543,17 +543,7 @@ const queueGoal=({mechanic:id,now,k,v})=>id==='arms'&&k!==1&&now<10.52?fightScri
 const queueStill=pic=>pic.mechanic==='tv'&&pic.now>=162.7&&pic.now<163.5
 // Slim arrows in the role's colour.
 const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
-const headRoom=32*Math.PI/180
 const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
-// It bends only as far as it must to pass the other plates.
-function goPath(p,q,blocks,bends){
- const span=spanOf(p,q),side=[(q[1]-p[1])/span,(p[0]-q[0])/span]
- const curve=bend=>{
-  const mid=offset(between(p,q,.5),side[0]*bend*2,side[1]*bend*2)
-  return seq(81).map(n=>between(between(p,mid,n/80),between(mid,q,n/80),n/80))
- }
- return bends.map(curve).map(path=>[path.filter(a=>blocks.some(([o,m])=>nearBox(a,o,m))).length,path]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
-}
 // The Phase 3 arms number their spots instead: purple circles 1 to 4, and one
 // white circle for each pair, since the count is what decides who goes there.
 function armSpots(goal){
@@ -569,15 +559,12 @@ function queueArrows(pic){
  if(!goal)return ''
  const circles=armSpots(goal)
  const ribbons=all.map(i=>{
-  // Aim at the middle of the circle, also when two people share it.
+  // Always a straight line at the middle of the circle. Two neighbours who
+  // share one start a little apart on their tiles, so both heads fit.
   const p=pic.P[i],ring=circles.find(o=>o.ids.includes(i)),q=ring.at
-  const clear=a=>spanOf(a,ring.at)>ring.r+4
-  const blocks=all.filter(n=>n!==i).map(n=>[pic.P[n],20])
-  // Two that end on one circle bow apart just enough for both heads to fit.
-  const mate=ring.ids.find(n=>n!==i),turn=a=>Math.atan2(a[0]-q[0],a[1]-q[1])
-  const apart=mate===undefined?0:turn(p)-turn(pic.P[mate])
-  const bow=mate===undefined?0:-Math.sign(apart)*spanOf(p,q)*Math.tan(Math.max(0,headRoom-Math.abs(apart))/2)/4
-  const path=goPath(p,q,blocks,[bow,10,-10,18,-18,26,-26,34,-34])
+  const mate=ring.ids.find(n=>n!==i),step=mate===undefined?0:p[0]-pic.P[mate][0]
+  const from=Math.abs(step)<60&&step?offset(p,step<0?-12:4,0):p
+  const path=seq(121).map(n=>between(from,q,n/120)),clear=a=>spanOf(a,q)>ring.r+(mate===undefined?4:8)
   return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
    relayRibbon(path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(clear)+1),goTints[i],true)+'</g>'
  })
