@@ -104,6 +104,24 @@ assert.equal(positionShots('kyrios').length,1)
 assert.equal(positionShots('dworld').length,1)
 assert.equal(positionShots('hw').length,1)
 assert.equal(positionShots('sworld').filter(([name])=>name.includes('引手')).length,1)
+// Everyone has a tile of their own where the teams first split, clear of the cones.
+for(const k of [0,1,2])for(const v of [0,1]){
+ const still=positionDiagram('panto',74.6,k,v)
+ assert.equal(still.split('data-player=').length-1,8)
+ assert(!still.includes('3人')&&positionDiagram('panto',75.86,k,v).includes('3人'))
+ const spread=openTrios(fightScripts.panto.at(74.6,k,v).P)
+ for(const p of spread)assert(Math.abs(p[v?0:1])*Math.tan(Math.PI/3)>Math.abs(p[v?1:0]),'cone '+k+' '+v)
+ for(const i of all)for(const j of all)if(i<j)assert(spanOf(spread[i],spread[j])>36,'tiles '+k+' '+v)
+}
+// The three guides name the two hand baiters the same way.
+for(const k of [0,1,2]){
+ const marks=orderMarks('sworld',k,1)
+ for(const [way,west] of [['逆',true],['順',false]]){
+  const n=sigmaHandRules[k].match(new RegExp('攻擊 (\\d) 從北'+way+'轉向一標'))[1]
+  const at=fightScripts.sworld.at(179.94,k,1).P[marks.find(m=>m.key==='a'+n).i]
+  assert(at[1]<0&&at[0]<0===west,'hand '+k+' '+way)
+ }
+}
 // The fourth relay goes by the stacks held before it. The two with three take
 // the beetle's lines, and the beetle alone carries the lowered maximum HP.
 for(const k of [0,1,2])for(const merged of [false,true]){
@@ -187,6 +205,8 @@ for(const k of [0,1,2]){
   assert(spanOf(P[runner],path.at(-1))<50&&all.every(i=>path.every(q=>spanOf(P[i],q)>22)),'counter run '+k+' '+v)
  }
  // No one heads for a tower before the first set appears.
+ // The three guides spread at one distance, on their own bearings.
+ for(const p of hwState(k,41.35).P)assert(Math.abs(Math.hypot(...p)-Math.hypot(...hwState(0,41.35).P[0]))<1e-6)
  for(const t of [44.4,50,55.3])hwState(k,t).xy.forEach((o,i)=>assert(Math.abs(o.a-hwStartAngles(k)[i])<1e-6))
  // ST and H2 carry opposite Nisis and must not touch on the way.
  for(let t=55.4;t<65;t+=.05){const {P}=hwState(k,t);for(const a of hwPairs(0)[0])for(const b of hwPairs(0)[1])assert(spanOf(P[a],P[b])>2.5*unit,k+' '+t+' '+spanOf(P[a],P[b])/unit)}

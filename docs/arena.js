@@ -331,9 +331,9 @@ const sigmaRules=[
  ['無標　上組↖　下組↗','雙標上組　左北右南','雙標下組　左西右東']
 ]
 const sigmaHandRules=[
- '攻擊 1 固定西北\n攻擊 2 固定東北',
- '攻擊 2 順著轉向\n攻擊 3 逆著轉向',
- '攻擊 1 順著轉向\n攻擊 2 逆著轉向'
+ '攻擊 1 從北逆轉向一標\n攻擊 2 從北順轉向一標',
+ '攻擊 3 從北逆轉向一標\n攻擊 2 從北順轉向一標',
+ '攻擊 2 從北逆轉向一標\n攻擊 1 從北順轉向一標'
 ]
 // Moogle has no line-up in Phase 3, so its picture is of a later moment.
 const shotTime=(time,k)=>Array.isArray(time)?time[k]:time
@@ -582,6 +582,18 @@ function queueArrows(pic){
  return ribbons.join('')+circles.map(o=>g(o.at,'<g data-arm-spot="'+(o.ids.length>1?'white':'purple')+o.n+'">'+
   circle(O,o.r,'#0a1626',5,'#0a1626')+circle(O,o.r,o.c,2.6,o.c+'40')+txt(O,o.n,'#ffffff',o.r*1.15)+'</g>')).join('')
 }
+// The three waiting behind each first target, side by side in their order.
+// The gap between the second pair of cones is too narrow for that.
+function openTrios(P){
+ const spread=[...P]
+ for(const [,...ids] of pantoTeams){
+  const p=P[ids[0]]
+  if(ids.some(i=>spanOf(P[i],p)>1e-6))continue
+  const a=angleOf(p),r=Math.hypot(...p),turn=p[0]>1||Math.abs(p[0])<=1&&p[1]<0?1:-1
+  ids.forEach((i,j)=>spread[i]=offset(pt(a,r+4),...pt(a+90,(j-1)*38*turn)))
+ }
+ return spread
+}
 // Stills are about positions, so they carry no cast bars.
 function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
@@ -601,7 +613,7 @@ function stillLayers(pic,f,merged=false){
  // The lines lower maximum HP. The beetle carries that once for both holders.
  const curse=passing&&id==='olast'&&all.some(i=>hpPenalty(pic,i))?
   g(offset(spinPoint([0,-216],omegaActive().bug),-17.75,-18.5),'<g data-curse="1">'+statusRow([statusTile(3401)])+'</g>'):''
- return (relay?relayBlasts(chains,P):'')+spent+art+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},P,true,true)
+ return (relay?relayBlasts(chains,P):'')+spent+art+curse+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers({...pic,passing},id==='panto'&&pic.now<75?openTrios(P):P,true,true)
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -2078,7 +2090,7 @@ function hwPaths(k){
    const key=keyFor(j)
    const a=big[j],b=share[j],c=local[j],d=far[j]
    if(!n){
-    const opening=hwStartAngles(k),radius=k===1?7.25:10.8
+    const opening=hwStartAngles(k),radius=10.8
     for(const i of [a,b,c,d]){
      add(i,41.3,opening[i],radius)
      add(i,42.5,opening[i],radius)
