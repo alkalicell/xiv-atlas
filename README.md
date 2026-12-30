@@ -17,7 +17,17 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 
 ## 本機預覽
 
-在專案目錄執行 `python3 -m http.server 8000 --directory docs`，然後開啟 [本機首頁](http://localhost:8000/)。網站沒有伺服器端相依套件。
+在專案目錄執行 `npm start`，然後開啟 [本機首頁](http://localhost:8000/)。需要 Node.js 24，不用安裝套件。要換連接埠就執行 `npm start -- 8001`。
+
+### 在頁面上改文字
+
+用 `npm start` 開的頁面，頁首會多一個「文字編輯」按鈕，動畫頁和一圖流都有。這個按鈕由本機伺服器加上，不在 `docs/` 裡，所以 GitHub Pages 上不會出現。
+
+1. 按「文字編輯」，能改的字會加上虛線框。
+2. 點一下就能改。按鈕和分頁上的字，滑鼠移過去後按 ✎。可以切換機制、攻略和頁面繼續改，未保存的修改會留著。
+3. 按「保存」寫回 `docs/` 和 `tools/sheets.js`，並重建三個一圖流頁面。按「放棄」則全部還原。
+
+保存只改檔案，不會提交或推送。推送前請執行 `npm test`。招式名、職位代號、數字，以及程式用來對照的標籤不能在頁面上改。
 
 ## GitHub Pages
 
@@ -29,6 +39,7 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 
 - `docs/guide.js` 包含攻略、判定時間和說明。`docs/brief.js` 是精簡版的優先級與站位，修改攻略時兩邊都要更新。`docs/arena.js` 處理每位隊員的座標、線與場地判定。
 - `docs/effects.js` 控制減益與斷線提示，並以 `damageRows` 和 `damageBook` 產生承傷對象與減傷門檻。`docs/app.js` 處理播放和介面。`docs/names.js` 處理招式名稱。`docs/topbar.js` 控制兩個頁面的置頂欄，離開頁面頂端時縮成一列，回到頂端再展開。
+- `tools/edit.cjs` 是本機預覽伺服器，`tools/edit-client.js` 是頁面上的文字編輯器，`tools/texts.cjs` 負責找出每段文字在原始檔的位置並寫回。
 - 攻略比較表與一圖流的「比較差別」共用 `positionShots` 的定格時間與場景參數。首領讀條採用 `enemyWindows` 的階段時間。來源與素材說明見站內「攻略來源」及 [credits.txt](docs/credits.txt)。
 
 動畫依原攻略、選定影片畫面和示例腳本整理。隨機點名、非指定距離及連續走位採用其中一種可行示例。
@@ -41,6 +52,7 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 | 指令 | 用途 |
 | --- | --- |
 | `npm test` | 驗證時間軸、讀條邊界、塔位、接線、分攤、轉場、世界傳遞與傷害計算 |
+| `npm start` | 開啟本機預覽，可直接在頁面上改文字 |
 | `npm run build` | 由 `tools/sheets.js` 與動畫資料重建三個一圖流頁面 |
 | `node tools/room.cjs` | 改過戰術圖上方的提示文字後，重新量測各機制需要的高度並寫入 `docs/room.css`（需要 Playwright） |
 

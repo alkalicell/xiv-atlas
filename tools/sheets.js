@@ -431,9 +431,9 @@ function build(k){
 function sheetSigns(id,k){
  const html=signGuideHTML(id,k)
  if(k!==0||id!=='oworld'&&id!=='olast')return html
- const label='頭標順位</span>'
- if(!html.includes(label))throw Error('No sign label for '+id)
- return html.replace(label,label+'<span class="signCheck">實際野團標法不一，需先確認</span>')
+ const label=/<span class="signLabel">.*?<\/span>/
+ if(!label.test(html))throw Error('No sign label for '+id)
+ return html.replace(label,first=>first+'<span class="signCheck">實際野團標法不一，需先確認</span>')
 }
 // A second, position-only view uses the comparison frames. It deliberately
 // excludes the lesson text, common beats, status strips and timing captions.

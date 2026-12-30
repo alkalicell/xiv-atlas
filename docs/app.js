@@ -671,7 +671,7 @@ function briefPanel(){
    const text=briefText(value,method,branch(p.it)).replaceAll('→','&gt;')
    const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
    // A rule that holds in both halves of a section is listed once.
-   const same=listed.find(row=>row.label===label&&row.text===text)
+   const same=listed.find(row=>unmarked(row.label+row.text)===unmarked(label+text))
    if(same)same.at=at&&same.at?.concat(at)
    else listed.push({label,text,at})
   }
@@ -778,7 +778,7 @@ const openFolds=new Set()
 const wordsBeside={dworld:['先斷紅綠線'],stower:['找塔'],sworld:['世界位置']}
 function wordedDifferences(part){
  const {it}=part
- const plain=text=>text.replace(/（.*?）/g,'')
+ const plain=text=>unmarked(text).replace(/（.*?）/g,'')
  const differ=values=>new Set(values.map(plain)).size>1
  let rows=briefRows(part)
   .map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]).filter(([,values])=>differ(values))

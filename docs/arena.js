@@ -370,6 +370,9 @@ const tvReady=(id,now)=>now>=({tv:169.66,dworld:71.1,oworld:235.8}[id]??Infinity
 const kyriosOrder=[[6,4,2,3,5,7],[6,2,4,5,3,7],[2,4,6,7,5,3]]
 // One decision, one encounter instant. The comparison gallery and all
 // position-only sheets sample the same eight players as the animation.
+// The local text editor numbers each text with one private character. Two texts
+// are the same whatever their numbers.
+const unmarked=text=>text.replace(/[\uE000-\uF8FF]/g,'')
 function groupSame(values){
  const grouped=new Map()
  values.forEach((value,i)=>{
@@ -454,7 +457,7 @@ function positionShots(id){
 }
 // Guides with the same words share one picture. Not for the monitors: all may
 // mirror with the boss and still stand in different spots.
-const shotKeys=(id,captions)=>id==='tv'?captions.map((text,k)=>k+text):captions
+const shotKeys=(id,captions)=>captions.map((text,k)=>(id==='tv'?k:'')+unmarked(text))
 // P6 repeats one eight-way spread and one stack. Comparisons draw each once,
 // on the first mechanic that uses it, and name the others.
 const p6Users=['exa','agun','meteor']

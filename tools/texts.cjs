@@ -1,0 +1,253 @@
+// Finds every piece of Chinese text in the sources, so that the local editor can
+// tell which line of which file a word on the page comes from.
+//
+// In edit mode each piece is served with one invisible character behind it. That
+// character is its number. The page can join, cut and move the text as usual, and
+// the editor still reads where every part came from. The published files never
+// contain these characters.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto')
+const root=path.join(__dirname,'..')
+const scripts=['guide','arena','floor','effects','brief'].map(n=>'docs/'+n+'.js')
+const files=[...scripts,'docs/app.js','docs/compare.js','docs/topbar.js','docs/index.html','tools/sheets.js']
+const firstMark=0xE000,lastMark=0xF8FF
+const marks=/[\uE000-\uF8FF]/g
+// Orders such as H1 → MT have no Chinese in them but are texts too.
+const chinese=/[\u3400-\u9fff→]/
+
+// A small JavaScript tokenizer. It only has to be right about where strings,
+// templates, comments and regular expressions begin and end.
+function tokenize(src){
+ const lists=[]
+ function list(i,nested){
+  const out=[]
+  lists.push(out)
+  const push=(t,start,end,more)=>{out.push({t,v:src.slice(start,end),start,end,...more});i=end}
+  let depth=0
+  while(i<src.length){
+   const c=src[i],two=src.slice(i,i+2),last=out.at(-1)
+   if(/\s/.test(c)){i++;continue}
+   if(two==='//'){i=src.indexOf('\n',i);if(i<0)i=src.length;continue}
+   if(two==='/*'){i=src.indexOf('*/',i)+2;continue}
+   if(c==="'"||c==='"'){
+    let j=i+1
+    while(src[j]!==c)j+=src[j]==='\\'?2:1
+    push('str',i,j+1,{quote:c,parts:[[i+1,j]]});continue
+   }
+   if(c==='`'){
+    const start=i,parts=[]
+    let j=i+1,from=j
+    while(src[j]!=='`'){
+     if(src[j]==='\\')j+=2
+     else if(src[j]==='$'&&src[j+1]==='{'){
+      parts.push([from,j])
+      j=list(j+2,true);from=j
+     }else j++
+    }
+    parts.push([from,j])
+    push('str',start,j+1,{quote:c,parts});continue
+   }
+   if(c==='/'&&(!last||last.t==='p'&&!/[)\]]/.test(last.v)||last.t==='id'&&/^(return|typeof|case|in|of|delete|void)$/.test(last.v))){
+    let j=i+1,set=false
+    while(src[j]!=='/'||set){
+     if(src[j]==='\\')j++
+     else if(src[j]==='[')set=true
+     else if(src[j]===']')set=false
+     j++
+    }
+    j++
+    while(/[a-z]/.test(src[j]||''))j++
+    push('re',i,j);continue
+   }
+   const word=/^[\p{L}\p{N}_$]+/u.exec(src.slice(i,i+80))
+   if(word){
+    let j=i
+    while(j<src.length&&/[\p{L}\p{N}_$]/u.test(src[j]))j++
+    push('id',i,j);continue
+   }
+   const op=/^(===|!==|==|!=|\.\.\.)/.exec(src.slice(i,i+3))
+   if(op){push('p',i,i+op[0].length);continue}
+   if(nested){
+    if(c==='{')depth++
+    if(c==='}'&&!depth--)return i+1
+   }
+   push('p',i,i+1)
+  }
+  return i
+ }
+ list(0,false)
+ return lists
+}
+
+// The text of a stretch of source, with the place in the file of each character.
+const escapes={n:'\n',t:'\t',r:'\r',b:'\b',f:'\f',v:'\v',0:'\0','\n':''}
+function cook(src,start,end,html){
+ const out=[]
+ for(let i=start;i<end;){
+  let j=i+1,ch=src[i]
+  if(ch==='\\'&&!html){
+   const hex=/^\\(?:x([\da-f]{2})|u([\da-f]{4})|u\{([\da-f]+)\})/i.exec(src.slice(i,i+12))
+   if(hex){ch=String.fromCodePoint(parseInt(hex[1]||hex[2]||hex[3],16));j=i+hex[0].length}
+   else{ch=escapes[src[i+1]]??src[i+1];j=i+2}
+  }
+  out.push({ch,start:i,end:j})
+  i=j
+ }
+ return out
+}
+
+const entity={'&gt;':'>','&lt;':'<','&amp;':'&','&nbsp;':'\u00a0'}
+const decode=s=>s.replace(/&(gt|lt|amp|nbsp);/g,m=>entity[m])
+const unread=/^(script|style|title|option|textarea)$/i
+// The pieces of text between tags. Attributes and embedded scripts are left out.
+function pieces(src,parts,html){
+ const found=[]
+ let inside=false,hidden='',first=true
+ for(const [start,end] of parts){
+  const chars=cook(src,start,end,html),text=chars.map(c=>c.ch).join('')
+  if(first&&!html)inside=/^[^<>]*[\w-]=["']/.test(text)||/^["'][^<>]*(>|$)/.test(text)
+  first=false
+  let from=inside||hidden?-1:0,at=0
+  const flush=to=>{
+   if(from<0)return
+   let a=from,b=to
+   while(a<b&&/\s/.test(text[a]))a++
+   while(b>a&&/\s/.test(text[b-1]))b--
+   if(chinese.test(text.slice(a,b)))found.push({start:chars[a].start,end:chars[b-1].end,text:decode(text.slice(a,b)),coded:/&(gt|lt|amp|nbsp);/.test(text.slice(a,b))})
+   from=-1
+  }
+  // Offsets into the joined text match the list, except for astral escapes.
+  while(at<text.length){
+   if(inside){
+    if(text[at]==='>'){inside=false;if(!hidden)from=at+1}
+    at++;continue
+   }
+   const tag=/^<(\/?)([a-zA-Z!][\w-]*)/.exec(text.slice(at,at+30))
+   if(tag){
+    flush(at)
+    inside=true
+    if(tag[1]&&tag[2]===hidden)hidden=''
+    else if(!tag[1]&&!hidden&&unread.test(tag[2]))hidden=tag[2]
+    at+=tag[0].length;continue
+   }
+   if(text[at]==='\n'&&!hidden){flush(at);from=at+1}
+   at++
+  }
+  if(!inside&&!hidden)flush(text.length)
+ }
+ return found
+}
+
+const lookups=/^(includes|indexOf|lastIndexOf|split|replace|replaceAll|startsWith|endsWith|match|get|has|set|delete|querySelector|querySelectorAll|getElementById|closest|matches|getItem|setItem|Error|RegExp)$/
+// Tables whose words the code looks up elsewhere by their exact wording.
+const tables=['hwCycle','leadRows','wordsBeside','splitRaids','deltaTVHits']
+// Where each such table starts and ends in a list of tokens.
+function tableSpans(list){
+ return list.flatMap((token,i)=>{
+  if(!tables.includes(token.v)||list[i-1]?.v!=='const')return []
+  let j=i+2,depth=0
+  do{if(/^[[{]$/.test(list[j].v))depth++;if(/^[\]}]$/.test(list[j].v))depth--;j++}while(depth)
+  return [[i,j]]
+ })
+}
+// Skill names in effects.js, in rows such as ['fire','波動砲',…] and calls such
+// as add(143.8,'超能脈衝',…). The damage table is searched by them.
+function namesSkill(list,i){
+ if(list[i-1]?.v!==',')return false
+ if(list[i-2]?.t==='str'&&list[i-3]?.v==='[')return true
+ for(let j=i-2,depth=0;j>=0&&j>i-30;j--){
+  if(list[j].v===')')depth++
+  if(list[j].v==='('&&!depth--)return list[j-1]?.v==='add'
+  if(list[j].v===','&&!depth)return false
+ }
+ return false
+}
+// Some words also work as names inside the code, such as the skill names the
+// damage table is looked up by. Those stay as they are, and so do single
+// characters, which mostly stand for a colour, a side or a lane.
+function reserved(tokensByFile){
+ const names=new Set(),endings=new Set(),own=new Set()
+ for(const [file,lists] of Object.entries(tokensByFile))for(const list of lists){
+  const spans=tableSpans(list)
+  list.forEach((token,i)=>{
+  const before=list[i-1]?.v,after=list[i+1]?.v,equal=/^[!=]==?$/
+  const key=after===':'&&(before==='{'||before===',')
+  if(token.t==='id'){if(key&&chinese.test(token.v))names.add(token.v);return}
+  if(token.t!=='str')return
+  const text=token.v.slice(1,-1).trim()
+  const call=before==='('&&lookups.test(list[i-2]?.v)?list[i-2].v:''
+  // A list that is searched, such as ['攻1','攻2'].includes(label).
+  let end=i
+  while(/^(str|id)$/.test(list[end+1]?.t)||list[end+1]?.v===',')end++
+  const searched=list[end+1]?.v===']'&&list[end+2]?.v==='.'&&/^(includes|indexOf)$/.test(list[end+3]?.v)
+  if(key||searched||spans.some(([a,b])=>i>a&&i<b)||file==='docs/effects.js'&&namesSkill(list,i)||equal.test(before)||equal.test(after)||before==='case'||before==='...'||call){
+   own.add(token)
+   if(call==='endsWith')endings.add(text)
+   else names.add(text)
+  }
+  })
+ }
+ return {skip:(token,text)=>own.has(token)||[...text].length<2||names.has(text)||[...endings].some(end=>text.endsWith(end))}
+}
+
+const readAll=()=>Object.fromEntries(files.map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]))
+function index(sources=readAll()){
+ const tokens=Object.fromEntries(Object.entries(sources).filter(([f])=>f.endsWith('.js')).map(([f,s])=>[f,tokenize(s)]))
+ const {skip}=reserved(tokens),texts=[]
+ for(const file of files){
+  const src=sources[file],add=p=>texts.push({file,...p})
+  if(file.endsWith('.html'))pieces(src,[[0,src.length]],true).forEach(add)
+  else for(const list of tokens[file])for(const token of list)if(token.t==='str'){
+   for(const p of pieces(src,token.parts,false))if(!skip(token,p.text))add({...p,quote:token.quote})
+  }
+ }
+ if(firstMark+texts.length>lastMark)throw Error('Too many texts to number: '+texts.length)
+ const version=crypto.createHash('sha1').update(JSON.stringify(sources)).digest('hex').slice(0,16)
+ return {sources,texts,version}
+}
+
+function marked({sources,texts}){
+ const out={...sources}
+ const byFile=Map.groupBy(texts.map((t,id)=>({...t,id})),t=>t.file)
+ for(const [file,list] of byFile){
+  let src=out[file]
+  for(const t of list.sort((a,b)=>b.end-a.end))src=src.slice(0,t.end)+String.fromCharCode(firstMark+t.id)+src.slice(t.end)
+  out[file]=src
+ }
+ return out
+}
+
+// New words must never turn into code or markup.
+function clean(text){
+ return text.replace(marks,'').replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g,' ').replaceAll('<','＜').replaceAll('&','＆')
+}
+function encode(text,{quote,coded}){
+ text=clean(text)
+ if(coded||!quote)text=text.replaceAll('>','&gt;').replaceAll('\u00a0','&nbsp;')
+ if(!quote)return text
+ text=text.replaceAll('\\','\\\\').replaceAll(quote,'\\'+quote)
+ return quote==='`'?text.replaceAll('${','\\${'):text
+}
+function change({sources,texts},edits){
+ const out={...sources},seen=new Set()
+ const list=edits.map(({id,from,to})=>{
+  const t=texts[id]
+  if(!t||t.text!==from||typeof to!=='string'||seen.has(id))throw Error('找不到要改的原文：'+from)
+  seen.add(id)
+  return {...t,to}
+ }).sort((a,b)=>b.start-a.start)
+ for(const t of list)out[t.file]=out[t.file].slice(0,t.start)+encode(t.to,t)+out[t.file].slice(t.end)
+ for(const [file,src] of Object.entries(out))if(file.endsWith('.js')&&src!==sources[file]&&file!=='tools/sheets.js')new vm.Script(src,{filename:file})
+ return out
+}
+
+// Builds the three sheets from the given sources without writing them.
+function sheets(sources){
+ const pages={}
+ const stub={writeFileSync:(file,html)=>{pages[path.basename(file)]=html}}
+ const log=console.log
+ console.log=()=>{}
+ try{Function('require',scripts.map(f=>sources[f]).join('\n')+'\n'+sources['tools/sheets.js'])(()=>stub)}
+ finally{console.log=log}
+ return pages
+}
+module.exports={root,files,scripts,marks,firstMark,readAll,index,marked,change,sheets,clean}
