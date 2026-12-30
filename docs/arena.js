@@ -424,20 +424,20 @@ function relayArrow(a,b,[height,gap=23],color){
  // Stop short of the role plates, and of a status icon on the way in.
  return relayRibbon(path.slice(path.findIndex(p=>spanOf(p,a)>=24),path.findLastIndex(p=>spanOf(p,b)>=gap)+1),color)
 }
-function relayRibbon(curve,color){
- const tip=curve.at(-1),neck=Math.max(1,curve.findIndex(p=>spanOf(p,tip)<=10))
+function relayRibbon(curve,color,bold=1){
+ const tip=curve.at(-1),neck=Math.max(1,curve.findIndex(p=>spanOf(p,tip)<=(bold>1?14:10)))
  const body=curve.slice(0,neck+1),left=[],right=[]
  body.forEach((p,n)=>{
   const q=body[Math.min(n+1,neck)],o=body[Math.max(n-1,0)],l=spanOf(o,q)||1
-  const w=.6+.9*n/neck,nx=(o[1]-q[1])/l*w,ny=(q[0]-o[0])/l*w
+  const w=(.6+.9*n/neck)*bold,nx=(o[1]-q[1])/l*w,ny=(q[0]-o[0])/l*w
   left.push(offset(p,nx,ny));right.unshift(offset(p,-nx,-ny))
  })
  const base=body.at(-1),l=spanOf(base,tip),ux=(tip[0]-base[0])/l,uy=(tip[1]-base[1])/l
  // Same side first, so shaft and head are one outline with no line between them.
  const wing=n=>offset(base,-uy*n,ux*n)
- const pts=[...left,wing(4.6),tip,wing(-4.6),...right].map(p=>p.map(n=>+n.toFixed(2)))
+ const pts=[...left,wing(bold>1?8:4.6),tip,wing(bold>1?-8:-4.6),...right].map(p=>p.map(n=>+n.toFixed(2)))
  // A soft hairline is enough to lift it off the floor.
- return '<path d="M'+pts.join(' L')+'Z" stroke-linejoin="round" fill="'+color+'" stroke="#0b1a2a" stroke-width=".8" stroke-opacity=".5"/>'
+ return '<path d="M'+pts.join(' L')+'Z" stroke-linejoin="round" fill="'+color+'" stroke="#0b1a2a" '+(bold>1?'stroke-width="3.2" stroke-opacity=".85" paint-order="stroke"':'stroke-width=".8" stroke-opacity=".5"')+'/>'
 }
 const relayStep={dworld:3,sworld:2,oworld:1,olast:1}
 const relayChains=(P,[near,far]=[0,1])=>[['near',near,false,green,'#a5f7d3'],['far',far,true,gold,'#ffe5a3']].map(([key,start,far,color,tint])=>({key,color,tint,ids:worldHops(P,start,far)}))
@@ -537,39 +537,45 @@ function queueGoal({mechanic:id,now,k,v}){
   id==='sigma'&&now>=130&&now<134?142.82:id==='tv'&&now>=162.7&&now<163.5?170.8:0
  return at?fightScripts[id].at(at,k,v).P:null
 }
-// An arrow bends just enough to pass the other tiles, and it ends beside a
-// tile that covers its spot. Trading places always bends, to part the two, and
-// stops short of the tile that is leaving.
-function goArrow(p,q,others,swap){
- const box=17,under=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
- const cover=others.find(o=>under(q,o,box+3))
- if(cover&&!swap){
-  const dx=q[0]-cover[0],dy=q[1]-cover[1],far=box+4
-  q=Math.abs(dx)>Math.abs(dy)||Math.abs(dy)<8?[cover[0]+(dx<0?-far:far),q[1]]:[q[0],cover[1]+(dy<0?-far:far)]
- }
+// A bolder cut of the relays' ribbon in the role's colour leads to a small
+// plate on the spot itself. The full plates stay the queue.
+const goTints=['#78adff','#78adff','#45e6a2','#45e6a2','#ff8a80','#ff8a80','#ff8a80','#ff8a80']
+const nearBox=(a,o,m)=>Math.max(Math.abs(a[0]-o[0]),Math.abs(a[1]-o[1]))<m
+// A plate that a queue tile would hide moves out beside that tile.
+function goSpot(q,tiles){
+ const o=tiles.find(o=>nearBox(q,o,28))
+ return o?[o[0]+(q[0]<o[0]?-30:30),q[1]]:q
+}
+// It bends only as far as it must to pass the other plates.
+function goPath(p,q,blocks,bends,lean=.5){
  const span=spanOf(p,q),side=[(q[1]-p[1])/span,(p[0]-q[0])/span]
- const via=bend=>offset(between(p,q,.5),side[0]*bend*2,side[1]*bend*2)
- const curve=(mid,u)=>between(between(p,mid,u),between(mid,q,u),u)
- const hits=bend=>Array.from({length:39},(_,n)=>curve(via(bend),(n+1)/40)).filter(a=>others.some(o=>under(a,o,box+2))).length
- const bends=(swap?[24]:[0,12,-12,20,-20,28,-28,36,-36]).map(bend=>[hits(bend),bend])
- const mid=via(bends.reduce((a,b)=>b[0]<a[0]?b:a)[1])
- const turn=Math.atan2(q[0]-mid[0],mid[1]-q[1])*180/Math.PI
- if(swap)q=offset(q,...pt(turn+180,21))
- const neck=offset(q,...pt(turn+180,11))
- const d='M'+p.map(n=>n.toFixed(1))+' Q'+mid.map(n=>n.toFixed(1))+' '+neck.map(n=>n.toFixed(1))
- const head=g(q,'<path d="M0 0L8.5 14H-8.5Z" fill="#fff" stroke="#071325" stroke-width="3.6" stroke-linejoin="round" paint-order="stroke"/>',turn)
- return '<g data-go="'+q.map(n=>n.toFixed(1))+'" fill="none"><path d="'+d+'" stroke="#071325" stroke-width="8.5"/>'+head+'<path d="'+d+'" stroke="#fff" stroke-width="5"/></g>'
+ const curve=bend=>{
+  const mid=offset(between(p,q,lean),side[0]*bend*2,side[1]*bend*2)
+  return seq(81).map(n=>between(between(p,mid,n/80),between(mid,q,n/80),n/80))
+ }
+ return bends.map(curve).map(path=>[path.filter(a=>blocks.some(([o,m])=>nearBox(a,o,m))).length,path]).reduce((a,b)=>b[0]<a[0]?b:a)[1]
 }
 function queueArrows(pic){
  const goal=queueGoal(pic)
  if(!goal)return ''
- const swap=pic.mechanic==='party'
- return all.map(i=>{
-  const p=pic.P[i],q=goal[i]
-  // Splitting into two groups only sends those who change sides anywhere.
-  if(spanOf(p,q)<30||swap&&p[0]*q[0]>0)return ''
-  return goArrow(p,q,pic.P.filter((_,n)=>n!==i),swap)
- }).join('')
+ // Splitting into two groups only sends those who change sides anywhere.
+ const swap=pic.mechanic==='party',row=swap&&pic.k===1
+ const movers=all.filter(i=>swap?pic.P[i][0]*goal[i][0]<0:spanOf(pic.P[i],goal[i])>=30)
+ // In Moogle's single row they enter the other group between two of its plates.
+ const spots=goal.map((q,i)=>swap?(row?[Math.sign(q[0])*40,0]:q):goSpot(q,pic.P.filter((_,n)=>n!==i)))
+ const ribbons=movers.map(i=>{
+  const p=pic.P[i],q=spots[i]
+  const blocks=[...all.filter(n=>n!==i).map(n=>[pic.P[n],20]),...(swap?[]:movers.filter(n=>n!==i).map(n=>[spots[n],15]))]
+  const path=goPath(p,q,blocks,swap?[row?54:24]:[0,10,-10,18,-18,26,-26,34,-34],row?.82:.5)
+  const shaft=path.slice(path.findIndex(a=>!nearBox(a,p,19)),path.findLastIndex(a=>!nearBox(a,q,row&&p[0]<q[0]?37:swap?21:15))+1)
+  return '<g data-go="'+roles[i]+'" data-spot="'+q.map(n=>n.toFixed(1))+'">'+
+   // Plates side by side need no arrow between them.
+   (shaft.length>1&&spanOf(shaft[0],shaft.at(-1))>14?relayRibbon(shaft,goTints[i],2.6):'')+'</g>'
+ })
+ const plates=swap?[]:movers.map(i=>g(spots[i],'<g data-go-plate="'+roles[i]+'">'+
+  '<rect x="-13.5" y="-13.5" width="27" height="27" rx="6" fill="#0a1626" stroke="#0a1626" stroke-width="4"/>'+
+  '<rect x="-13.5" y="-13.5" width="27" height="27" rx="6" fill="'+goTints[i]+'" fill-opacity=".24" stroke="'+goTints[i]+'" stroke-width="2"/>'+txt(O,roles[i],'#ffffff',13)+'</g>'))
+ return ribbons.join('')+plates.join('')
 }
 function stillLayers(pic,f,merged=false){
  const {mechanic:id,k,v,P}=pic
@@ -581,7 +587,7 @@ function stillLayers(pic,f,merged=false){
  // Show who had held the beetle's lines, already spent by this moment.
  const spent=merged&&id==='olast'?'<g opacity=".42">'+worldOrder(id,k).slice(0,2).map(i=>
   linkedPlayers({bonds:[[omegaBlaster(k).src,i,'blast']],now:pic.now},P,f)).join('')+'</g>':''
- return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers(pic,P,true,true)+turnedCasts(pic)
+ return (relay?relayBlasts(chains,P):'')+spent+art+spin+linkedPlayers(pic,P,f)+(relay?relayMap(chains,pic,merged):'')+queueArrows(pic)+drawPartyMembers(pic,P,true,true)+(queueGoal(pic)?'':turnedCasts(pic))
 }
 // The sheets put the side facing the monitor on top for the third relay, the
 // way the beetle's side already is for the fourth. Turns are clockwise quarters.
@@ -1122,7 +1128,8 @@ function drawPartyMembers(pic,positions,merge,mini=false){
  const ranked=early||id==='arms'||id==='sworld'&&step<3||(id==='oworld'||id==='olast')&&step<2
  const ranks=ranked?orderMarks(early?'sworld':id,pic.k,pic.v):[]
  const deltaMarks=isDelta(id)?deltaEffects(pic,mini):null
- const screens=tvLayers(pic,positions,mini)
+ // In a still of the queue the icons say who has a monitor.
+ const screens=mini&&queueGoal(pic)?{under:'',over:''}:tvLayers(pic,positions,mini)
  let result=screens.under
  if(pic.mechanic==='olast'&&pic.now>=exitClock.cut+.39)return ''
  // One shared badge is accurate only while everyone under it has the same effects.
@@ -1511,7 +1518,8 @@ function armsFrame(now,k){
  // 12–18 band on both third pulses. Step in only after its resolution.
  const radius=19.48-3.0*(ramp(now,18.52,19.02)-ramp(now,20.53,21.03))
  // Moogle assigns signs in place, without forming the priority line.
- const bearings=[-18.5,-142,-98,98,-8,142,8,18.5]
+ // Each white circle and its unmarked partner stand shoulder to shoulder.
+ const bearings=[-18,-142,-98,98,-10,142,10,18]
  const finish=[-55,-163,-77,77,-43,163,43,55]
  const crowd=[[-67,-33],[-33,47],[-86,29],[82,32],[-17,-52],[22,54],[30,-39],[79,-14]]
  return bearings.map((a,i)=>{

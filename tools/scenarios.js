@@ -44,10 +44,11 @@ for(const it of data){
 }
 // A picture of a line-up points each player at the spot they take from it.
 for(const k of [0,1,2])for(const [id,at,v] of [['arms',10.5,0],['arms',9.9,0],['party',32.7,0],['tv',162.8,0],['tv',162.8,1],['sigma',130.55,0]]){
- const arrows=[...positionDiagram(id,at,k,v).matchAll(/data-go="([^"]+)"/g)].map(m=>m[1].split(',').map(Number))
+ const arrows=[...positionDiagram(id,at,k,v).matchAll(/data-spot="([^"]+)"/g)].map(m=>m[1].split(',').map(Number))
  const late={arms:18,party:36,tv:171,sigma:142.85}[id],from=fightScripts[id].at(at,k,v).P,to=fightScripts[id].at(late,k,v).P
  if(id==='arms'&&k===1){assert.equal(arrows.length,0);continue}
  const movers=all.filter(i=>id==='party'?from[i][0]*to[i][0]<0:spanOf(from[i],to[i])>=31)
+ if(id==='arms')for(const [a,b] of [[4,0],[7,6]])assert(spanOf(to[a],to[b])<34&&spanOf(to[a],to[b])*1.8<spanOf(to[4],to[6]),'pairs stand together')
  assert(movers.length>=2&&arrows.length>=movers.length,id+' arrows '+k)
  for(const i of movers)assert(arrows.some(q=>spanOf(q,to[i])<(id==='party'?48:32)),id+' arrow '+k+' '+roles[i])
 }
