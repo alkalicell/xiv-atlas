@@ -766,10 +766,11 @@ function arrowTiles(pic,ids,positions,mini){
 // frame can reuse the same paths without decoding another image.
 const ffSign=(name,p,size,opacity=1)=>g(p,'<g data-symbol="ff-'+name+'" opacity="'+opacity+'" transform="scale('+size/100+') translate(-50 -50)"><use href="#ff-'+name+'"/></g>')
 // The sign's own triangle is not centred on a square. Place its top arrow three
-// times instead, each the same small gap away from the role or party tile.
+// times instead, so that the three balance exactly on the middle of the tile,
+// up and down as well as sideways. The pulse scales them about that middle.
 const flareSign=out=>'<g data-symbol="ff-player-prox" fill="none" stroke="#061831" stroke-linejoin="round" stroke-width="3.6" paint-order="stroke fill">'+
- [[0,0,-27],[125,25.2,20.5],[-125,-25.2,20.5]].map(([turn,x,y])=>{
-  const far=1+out/Math.hypot(x,y)
+ [[0,0,-30],[118,29,15],[-118,-29,15]].map(([turn,x,y])=>{
+  const far=1+out/31
   return '<g transform="translate('+x*far+' '+y*far+') rotate('+turn+') scale(.82) translate(-51.1 -20)"><use href="#player-prox-RaidPlan_02_2"/><use href="#player-prox-RaidPlan_01_1"/></g>'
  }).join('')+'</g>'
 const conePath='M12 1c5.52 0 10 1.494 10 4.002v.5a1 1 0 0 1 -.121 .477l-8.139 15.006a2 2 0 0 1 -3.489 -.016l-8.13 -14.99a1 1 0 0 1 -.121 -.475v-.5c0 -2.509 4.48 -4.004 10 -4.004'

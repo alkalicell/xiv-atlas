@@ -408,6 +408,12 @@ for(const k of [0,1,2])for(const v of [0,1]){
  assert(spanOf(fightScripts.limit.at(113,k,v).P[2],guardStack)<1)
 }
 // Loop's carriers lose their maximum HP for nine seconds, then show low health.
+// The tile sits on the centre of gravity of its three flare arrows.
+for(const out of [0,2.5]){
+ const spots=[...flareSign(out).matchAll(/translate\((-?[\d.]+) (-?[\d.]+)\) rotate/g)].map(m=>[+m[1],+m[2]])
+ assert.equal(spots.length,3)
+ for(const axis of [0,1])assert(Math.abs(spots.reduce((sum,p)=>sum+p[axis],0))<1e-6,'flare balance')
+}
 for(const k of [0,1,2])for(const [n,at] of loopBlasts.entries())for(const [age,left,low] of [[-.1,0,0],[.05,9,0],[4.5,5,0],[8.9,1,0],[9.1,0,1],[13.9,0,1],[14.1,0,0]]){
  const now=at+age,pic=now<57.3?fightScripts.loop.at(now,k):now>=69.2?fightScripts.panto.at(now,k):{mechanic:'bridge',next:'panto',clock:now,now:0,step:0,k,v:0,P:seq(8).map(i=>pt(i*45,120)),groups:[],badges:[],colors:[],bonds:[]}
  for(const i of all){
