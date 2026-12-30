@@ -3081,7 +3081,7 @@ function picture(id,s,k,v,f,still=false){
    return walk(safe[i],eye[i],now,41.55,47.48)
   })
   if(s===0&&k===1){
-   point(0,'面向 A',cyan,181)
+   if(!still)point(0,'面向 A',cyan,181)
    // Every pair hangs below the row, the shortest first. A pair drops a level
    // only where it would share its line with another one.
    const levels=[]
