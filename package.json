@@ -1,5 +1,5 @@
 {
-  "name": "omega-protocol-atlas",
+  "name": "xiv-atlas",
   "private": true,
   "scripts": {
     "start": "node tools/edit.cjs",

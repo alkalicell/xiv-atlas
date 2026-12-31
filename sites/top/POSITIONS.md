@@ -114,7 +114,7 @@
 
 ## 重跑檢查
 
-執行 `npm test`。判定站位見 [positions.js](tools/positions.js)，時間、線的攔截、分攤、坦克職業與普攻見 [scenarios.js](tools/scenarios.js)。這些檢查可找出腳本違反指定條件的情形。原攻略的版本、實際團隊分工和遊戲內隨機點名仍需分開判讀。
+執行 `npm test`。判定站位見 [positions.js](positions.js)，時間、線的攔截、分攤、坦克職業與普攻見 [scenarios.js](scenarios.js)。這些檢查可找出腳本違反指定條件的情形。原攻略的版本、實際團隊分工和遊戲內隨機點名仍需分開判讀。
 
 ### P5 頭標與顯示時機
 

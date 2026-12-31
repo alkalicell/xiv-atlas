@@ -1,11 +1,12 @@
-// Measures the room the labels above the map need and writes docs/room.css.
+// Measures the room the labels above the map need and writes a site's room.css.
 // Run it after changing those labels or their styles. It needs Playwright and
-// Chromium, so it is not part of the build:  node tools/room.cjs
+// Chromium, so it is not part of the build:  node tools/room.cjs top
 // For each mechanic it takes the tallest moment over every guide, case and
 // language. A label at the side may reach down beside the round map.
 const fs=require('fs'),path=require('path'),http=require('http')
 const {chromium}=require('playwright')
-const root=path.join(__dirname,'../docs')
+const site=process.argv[2],root=path.join(__dirname,'../docs')
+if(!fs.existsSync(path.join(root,site||'?','index.html'))){console.error('Which site? For example: node tools/room.cjs top');process.exit(1)}
 const bands=[[345,[320,344,360]],[410,[361,375,393,412,425]],[610,[430,480,560,620]],[Infinity,[700,820,1000,1280,1600]]]
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'}
 const server=http.createServer((q,r)=>{
@@ -25,7 +26,7 @@ async function collect(guide){
    if(v&&!(v<(seg.it.variants?.length||0)))continue
    for(let s=seg.at-seg.prep;s<seg.end;s+=.25){
     positionAt(s);await null
-    const key=section().id,html=$('#title').innerHTML+'\u0001'+$('#hud').innerHTML.replace(/(class="words") style="[^"]*"/g,'$1').replaceAll('cut break','cut')+'\u0001'+$('#autoTarget').innerHTML.replace(/ (style|data-hit|data-end)="[^"]*"/g,'')+'\u0001'+($('#art [data-eye]')?1:'')
+    const key=section().id,html=$('#title').innerHTML+'\u0001'+$('#hud').innerHTML.replace(/(class="words") style="[^"]*"/g,'$1').replaceAll('cut break','cut')+'\u0001'+$('#autoTarget').innerHTML.replace(/ (style|data-hit|data-end)="[^"]*"/g,'')+'\u0001'+($('#art [data-eye]')?1:'')+'\u0001'+(typeof reachOf==='function'?(([,half,reach,round])=>(round?reach:half)*unit+(round?'':'s'))(reachOf(item.id)):'')
     ;(found[key]??=new Set()).add(html)
    }
   }
@@ -38,14 +39,15 @@ function layOut([found,damage]){
  document.querySelectorAll('[data-copy]').forEach(e=>e.remove())
  $('#board').classList.toggle('withDamage',damage)
  for(const [key,list] of Object.entries(found))for(const html of list){
-  const [a,b,c,eye]=(damage?html:html.replace(/<small>.*?<\/small>/g,'')).split('\u0001'),copy=top.cloneNode(true)
+  const [a,b,c,eye,size]=(damage?html:html.replace(/<small>.*?<\/small>/g,'')).split('\u0001'),copy=top.cloneNode(true)
   copy.querySelector('#title').innerHTML=a;copy.querySelector('#hud').innerHTML=b;copy.querySelector('#autoTarget').innerHTML=c
-  copy.dataset.copy=key;copy.dataset.eyed=eye;copy.style.cssText='position:absolute;top:0;left:0;right:0;visibility:hidden;contain:layout style'
+  copy.dataset.copy=key;copy.dataset.eyed=eye;copy.dataset.size=size;copy.style.cssText='position:absolute;top:0;left:0;right:0;visibility:hidden;contain:layout style'
   top.after(copy)
  }
 }
 // The least height that keeps every label clear of the map's rim, and of the
-// eye where it hangs above it, 232 of the 245 units up and 23 wide each way.
+// eye where it hangs above it, 232 of the 245 units up and 23 wide each way. A
+// square arena has no room beside it below its upper edge.
 function measure(){
  // A label wraps alike in every copy, so fit one of each and repeat it.
  const alike=new Map()
@@ -57,18 +59,21 @@ function measure(){
  for(const same of alike.values())for(const label of same)label.innerHTML=label.dataset.raw
  for(const [first] of alike.values())fitLabels([first])
  for(const [first,...rest] of alike.values())for(const label of rest)label.innerHTML=first.innerHTML
- const disc=$('#ground').getBoundingClientRect(),R=disc.width/2,mid=disc.left+R,rim=R+5
- const gap=disc.top-$('.stageTop').getBoundingClientRect().bottom,out={},range=document.createRange()
+ // Fights with several arenas say how large each is. They share one middle.
+ const disc=$('#ground').getBoundingClientRect(),field=$('#field').getScreenCTM(),many=typeof reachOf==='function'
+ const mid=many?field.e:disc.left+disc.width/2,down=(many?field.f:disc.top+disc.width/2)-$('.stageTop').getBoundingClientRect().bottom
+ const out={},range=document.createRange()
  for(const copy of document.querySelectorAll('[data-copy]')){
-  const from=copy.getBoundingClientRect().top
+  const from=copy.getBoundingClientRect().top,square=copy.dataset.size.endsWith('s')
+  const R=many?parseFloat(copy.dataset.size)*field.a:disc.width/2,rim=R+5
   const boxes=[...copy.querySelectorAll('#hud>*,#autoTarget>*')].map(e=>e.getBoundingClientRect())
   for(const e of copy.querySelectorAll('#title,#hud')){range.selectNodeContents(e);boxes.push(range.getBoundingClientRect())}
   const ball=23/245*R+3,up=232/245*R
   let need=0
   for(const q of boxes){
    if(!q.height)continue
-   const off=Math.max(0,q.left-mid,mid-q.right),low=q.bottom-from-gap-R
-   need=Math.max(need,low+(off<rim?Math.sqrt(rim*rim-off*off):0))
+   const off=Math.max(0,q.left-mid,mid-q.right),low=q.bottom-from-down
+   need=Math.max(need,low+(off<rim?square?rim:Math.sqrt(rim*rim-off*off):0))
    if(copy.dataset.eyed&&off<ball)need=Math.max(need,low+up+Math.sqrt(ball*ball-off*off))
   }
   out[copy.dataset.copy]=Math.max(out[copy.dataset.copy]||0,Math.ceil(need))
@@ -77,7 +82,7 @@ function measure(){
 }
 ;(async()=>{
  await new Promise(done=>server.listen(0,done))
- const url='http://localhost:'+server.address().port+'/index.html',browser=await chromium.launch()
+ const url='http://localhost:'+server.address().port+'/'+site+'/index.html',browser=await chromium.launch()
  const jobs=[]
  for(const lang of ['zh','en','ja'])for(const guide of [0,1,2])jobs.push([lang,guide])
  const most={}
@@ -111,5 +116,5 @@ function measure(){
   const body=['','z','d','dz'].map(k=>rules(n+k)).join('\n')
   css+=bands[n][0]===Infinity?body.replace(/^ /gm,'')+'\n':`@container(max-width:${bands[n][0]}px){\n${body}\n}\n`
  }
- fs.writeFileSync(path.join(root,'room.css'),css)
+ fs.writeFileSync(path.join(root,site,'room.css'),css)
 })()

@@ -4,6 +4,9 @@ module.exports={
  phases:7,phaseRow:4,
  // Names of the saved settings. Visitors keep theirs from the old address.
  store:'dragonsong',
+ // Every mechanic is a script in scenes.js. That gives the site the shared
+ // engine, sheets and checks.
+ scenes:true,
  // In this order. The build and the tests run those before the page's own.
  engine:['../shared/base','../shared/draw','guide','../shared/timeline','../shared/stage','floor','../shared/field','scenes','effects','../shared/status','brief','shots'],
  page:['site','../shared/app','skills','../shared/names'],

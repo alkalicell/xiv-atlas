@@ -6,7 +6,7 @@ module.exports={
  store:'omega',
  // In this order. The build and the tests run those before the page's own.
  engine:['../shared/base','../shared/draw','guide','../shared/timeline','arena','floor','effects','../shared/status','brief'],
- checks:['scenarios','positions'],rows:false,
+ checks:['scenarios','positions'],
  page:['site','../shared/app','skills','../shared/names'],
  // Party settings that a sheet's links carry over to the second guide.
  keep:['jobs','rays'],sheetScripts:['monitors'],

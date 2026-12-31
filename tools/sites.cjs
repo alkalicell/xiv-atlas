@@ -11,8 +11,8 @@ const published=()=>all().filter(site=>site.ready!==false)
 // 'guide' and '../shared/app' as seen from the pages of a site.
 const file=(id,name)=>path.posix.normalize('docs/'+id+'/'+name+'.js')
 const engine=site=>site.engine.map(name=>file(site.id,name))
-// Where a site has its own version of a sheet builder, it stands in its folder.
-const sheets=site=>['tools/sheet.js',...site.rows===false?[]:['tools/rows.js'],'sites/'+site.id+'/sheets.js']
+// Sites written as scenes only list their rows. Others build the sheets themselves.
+const sheets=site=>['tools/sheet.js',...site.scenes?['tools/rows.js']:[],'sites/'+site.id+'/sheets.js']
 
 const fill=(html,values)=>html.replace(/\{\{(\w+)\}\}/g,(_,key)=>{
  if(values[key]===undefined)throw Error('Nothing to put at '+key)

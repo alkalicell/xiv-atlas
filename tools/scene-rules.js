@@ -1,4 +1,5 @@
-// Checks every script against its own hits: who stands where when it lands.
+// Checks every script against its own hits: who stands where when it lands. A
+// site's checks.js says which phases have bosses that do not walk.
 const problems=[],seenHits=new Set()
 const sprint=runSpeed*1.3+.05
 const only=process.env.ONLY?process.env.ONLY.split(','):null
@@ -17,9 +18,9 @@ for(const it of data.filter(({id})=>scenes[id]&&(!only||only.includes(id)))){
    if((round?Math.hypot(...p1):Math.max(...p1.map(Math.abs)))>reach-.2)tell(t1,roles[i]+' leaves the floor')
   }))
   // A boss only ever walks towards the player he is after. He never passes them,
-  // and he does not stand still while they are out of his reach. Nidhogg and the
-  // Dragon-king never leave the middle, in every recording, so they only turn.
-  if(it.p!==4&&it.p!==6)for(const key in s.foes){
+  // and he does not stand still while they are out of his reach. Those in
+  // `turningOnly` never leave the middle, so they only turn.
+  if(!notWalking.includes(it.p))for(const key in s.foes){
    const foe=s.foes[key];let far=0,wrong=0
    if(!foe.aims)continue
    const casts=enemyWindows[it.p].filter(w=>w[3]===key)
@@ -30,18 +31,18 @@ for(const it of data.filter(({id})=>scenes[id]&&(!only||only.includes(id)))){
     const away=pace>1.5&&pace<15&&(gapOf(a,there)<foe.r||angleGap(bearing(a,b),bearing(a,there))>50)
     wrong=away?wrong+.1:0
     if(Math.abs(wrong-.3)<.05)tell(t,key+' walks away from '+roles[+who])
-    far=it.p!==3&&it.p!==7&&pace<.5&&gapOf(a,there)>chaseGap(foe)+1.5&&!casts.some(([x,y,,,z=y])=>t>=x-.3&&t<z+.3)?far+.1:0
+    far=!turningOnly.includes(it.p)&&pace<.5&&gapOf(a,there)>chaseGap(foe)+1.5&&!casts.some(([x,y,,,z=y])=>t>=x-.3&&t<z+.3)?far+.1:0
     if(Math.abs(far-1.5)<.05)tell(t,key+' stands still while '+roles[+who]+' is '+gapOf(a,there).toFixed(1)+' away')
    }
   }
   for(const h of s.hits){
    seenHits.add(h.kind)
-   // An auto-attack needs its foe on the field and, except from the eyes, in reach.
+   // An auto-attack needs its foe on the field and, in reach.
    if(h.kind==='auto'){
     const foe=s.foes[h.from],far=gapOf(foeAt(s,h.from,h.t).at,placeAt(s,h.ids[0],h.t))
     if(h.t<foe.from||h.t>=foe.to)tell(h.t,h.d[0]+' without its foe')
     else if(foe.aims&&far>1.5&&angleGap(foeAt(s,h.from,h.t).face,bearing(foeAt(s,h.from,h.t).at,placeAt(s,h.ids[0],h.t)))>30)tell(h.t,h.d[0]+' while he looks away from '+roles[h.ids[0]])
-    else if(it.p!==4&&far>(it.p===6?dragonReach:foe.r+3.6))tell(h.t,h.d[0]+' reaches '+roles[h.ids[0]]+' from '+far.toFixed(1))
+    else if(far>autoReach(it.p,foe))tell(h.t,h.d[0]+' reaches '+roles[h.ids[0]]+' from '+far.toFixed(1))
     continue
    }
    if(h.t<begin-1||h.t>end+1)tell(h.t,'hit outside the walkthrough')
