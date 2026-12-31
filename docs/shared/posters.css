@@ -214,6 +214,7 @@ article,h2,.positionShot{scroll-margin-top:calc(var(--bar-min) + 8px)}
  .links{gap:3px}
  .links .skillSwitch button{font-size:.78rem;min-width:28px;padding:6px 4px}
  .links #foldShared{font-size:.78rem;padding:5px}
+ .links b{font-size:.82rem;letter-spacing:0}
 }
 @media print{.top,.otherGuides{display:none}.positionShot{break-inside:avoid}}
 
@@ -258,12 +259,19 @@ body{padding-top:var(--bar-full)}
 .barFolded .top{height:var(--bar-min);box-shadow:0 5px 18px #0007}
 .links #foldTop{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
 #foldTop .ico{width:18px;height:18px}
-/* In the short row the phase links slide up over the button's place. */
-.top #foldTop{position:relative;z-index:1}
+/* The way back to the list of fights, the same as in the player. */
+.toHome{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 14px 0 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#eaf6ff;font-size:1rem;font-weight:650;line-height:1;text-decoration:none;white-space:nowrap}
+.toHome:hover{border-color:#4e839e;background:#1b334d;color:#fff}
+.toHome:focus-visible{outline:2px solid #86ecff;outline-offset:2px}
+.toHome .ico{width:21px;height:21px;color:#55e2fa}
+.toHome:after{content:"";position:absolute;inset:-5px -4px}
+/* In the short row the phase links slide up between these two. */
+.top :is(#foldTop,.toHome){position:relative;z-index:1}
 .barFolded #foldTop{transform:translateY(var(--lift,0px))}
 .barFolded #foldTop .ico{transform:rotate(180deg)}
-.barFolded .tabs{transform:translateY(var(--lift,0px));padding-right:46px}
-.barFolded .top :is(.links>:not(#foldTop),#comparison){opacity:0;visibility:hidden}
+.barFolded .toHome{transform:translateY(var(--lift,0px)) scale(.86);transform-origin:left center}
+.barFolded .tabs{transform:translateY(var(--lift,0px));padding-inline:90px 46px}
+.barFolded .top :is(.links>:not(#foldTop,.toHome),#comparison){opacity:0;visibility:hidden}
 .barReady,.barReady .top,.barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){
  transition-duration:var(--bar-time);transition-timing-function:var(--bar-ease)
 }
@@ -272,9 +280,17 @@ body{padding-top:var(--bar-full)}
 .barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){transition-property:transform,padding,opacity,visibility}
 @media(prefers-reduced-motion:reduce){.barReady,.barReady .top,.barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){transition:none}}
 @media print{body{padding-top:0}}
+@media(max-width:860px){
+ .toHome{flex-direction:column;gap:2px;width:42px;height:38px;padding:0;font-size:.64rem}
+ .toHome .ico{width:19px;height:19px}
+ .barFolded .toHome{transform:translateY(var(--lift,0px)) scale(.92)}
+ .barFolded .tabs{padding-inline:46px}
+}
 @media(max-width:700px){
  .links{grid-template-columns:auto 1fr auto auto}
  .links #foldTop{grid-area:1/4}
+ .links b{margin-left:51px}
+ .toHome{grid-area:1/1;justify-self:start}
 }
 /* Lily's monitors: one of three versions, chosen on the picture itself. */
 body:not([data-monitors=htdh],[data-monitors=cross]) [data-monitor-way]:not([data-monitor-way=tdh]),
