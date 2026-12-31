@@ -1004,3 +1004,158 @@ scenes.release=(k,v)=>{
  s.pill(98.4,108.6,C.water?'水是真的：環形，留在 6 米內':'水是假的：圓形，離開場中',5548,C.water?'blue':'red')
  return s.say(92.5,98.2,round.real?'背對兩人':'看著兩人').say(98.2,103.8,'全員回場中疊好放水').say(103.8,109.6,'在目標圈裡找冰和雷都打不到的地方').say(109.6,118,'把王打到 20% 以下')
 }
+
+// Phase 5. Kefka never leaves the middle. Tanks, healers and dealers each have a
+// place of their own for the auto-attacks that three groups share.
+const forceSpots={...sameSpot([0,1],[-.1,-7]),...sameSpot([2,3],[-5.5,4.9]),...sameSpot(dealers,[5.3,5.1])}
+function forces(s,times){
+ for(const [n,t] of times.entries()){
+  s.hit({t,kind:'stack',on:n%2,ids:[0,1],area:['c',3],need:2,lead:2.2,color:'#ff9bd0',d:n?null:hurt('魔擊')})
+  s.hit({t,kind:'stack',on:2+n%2,ids:[2,3],area:['c',5],need:2,lead:2.2,color:'#ff9bd0',d:n?null:hurt('魔擊')})
+  s.hit({t,kind:'stack',on:4+n,ids:dealers,area:['c',5],need:4,lead:2.2,color:'#ff9bd0',d:n?null:hurt('魔擊')})
+ }
+ return s
+}
+const fourUltimas=(s,times)=>{for(const [n,t] of times.entries())s.hit({t,kind:'raid',lead:2,color:'#ff9bd0',d:n?null:hurt('連續究極','','全體四下')});return s}
+scenes.repeater=()=>{
+ const s=kefka(script(all.map(i=>forceSpots[i])))
+ fourUltimas(s,[1.3,2.1,2.9,3.6]);forces(s,[6.2,9.4,12.5])
+ return s.say(0,3.8,'開減傷').say(3.8,12.6,'三個職能分開站，各自分攤')
+}
+
+// Four lines, a second apart. Each covers one side of the middle and, on the far
+// side, the rim. They go round with the clock or against it.
+const floodCases=[
+ {sides:[[45,-1],[135,1],[45,1],[135,-1]],walk:[[0,3.3],[-2.6,0],[-.5,-3.6]]},
+ {sides:[[45,-1],[135,-1],[45,1],[135,1]],walk:[[3.6,.3],[.3,-3],[-3.5,-.4]]}
+]
+scenes.flood=(k,v)=>{
+ const C=floodCases[v],s=kefka(script([])),[a,b,c]=C.walk
+ s.move(12.8,15.2,allTo([0,2.8])).move(15.8,17.4,allTo(a))
+ for(const [n,side] of C.sides.entries()){
+  const t=19+n
+  zapAt(s,t,side,{lead:4.6,color:n<2?waterInk:'#3b7299',d:n?null:hurt('洪水','','四條依序打')})
+  s.hit({t:t+.02,kind:'stack',on:[2,5,3,7][n],area:['c',6],need:8,lead:.8,d:n?null:hurt('混沌洪水','','每條各點一人，八人分攤')})
+ }
+ const inner=([axis,side])=>pol(axis===45?(side>0?135:315):(side>0?45:225),7.4)
+ s.art(14.4,22,now=>C.sides.map((side,n)=>now>=14.4+n&&now<19+n?g(px(inner(side)),circle(O,11,'#dff3ff',1.6,'#0b2a45',.95)+txt(O,n+1,'#eaf7ff',14)):'').join(''),'over')
+ s.move(19.1,19.95,allTo(b)).move(20.1,20.95,allTo(c))
+ return s.say(12.6,15.6,'場中集合，看哪一側先出現').say(15.6,19,'站到第 1、2 條都打不到的角落').say(19,20,'踏進剛打完的第 1 條').say(20,22.4,'再踏進第 2 條')
+}
+
+// Eight places around him. In the second round the three who were not hit stay
+// close, and the three who were hit go away.
+const orchestraSeats={
+ jp:[[-3.8,-9],[3.7,-9.1],[-8.2,3.3],[8.6,3.4],[-3.7,9],[3.8,9.1],[-9.4,-4],[10.4,-4.2]],
+ mmw:[[0,-9.2],[6.5,-6.6],[-7.6,0],[0,7.7],[-5.5,5.5],[5.4,5.4],[-5.5,-5.6],[7.7,0]]
+}
+const orchestraBaits={2:[-5.4,3.1],3:[5.4,3.1],6:[-5.4,-3.6],7:[5.4,-3.6]}
+function orchestra(s,k,go,t,holy,carrier){
+ const mmw=isMmw(k),seats=orchestraSeats[mmw?'mmw':'jp'],other=1-carrier,rest=[2,3,4,5,6,7]
+ const away=i=>{const far=Math.hypot(...seats[i]);return seats[i].map(x=>x/far*12.6)}
+ s.move(go,t-3.6,seats)
+ s.hit({t,kind:'spread',on:[0,1],area:['c',5],lead:4.2,color:flame,d:hurt('火光','T','一仇和二仇各一圈')})
+ s.hit({t,kind:'spread',on:holy,area:['c',5],lead:.6,color:'#e9ecff',d:hurt('神聖','','坦克以外隨機點三人')})
+ s.mark(t+.1,t+4,holy,2941)
+ s.move(t+.3,t+2.5,{...sameSpot([0,1],[0,-9.3]),...Object.fromEntries(rest.map(i=>[i,holy.includes(i)?away(i):mmw?seats[i]:orchestraBaits[i]]))})
+ s.hit({t:t+3.2,kind:'stack',on:carrier,ids:[0,1],area:['c',5],need:2,lead:2.6,color:flame,d:hurt('混沌核爆','T','點一仇，兩坦分攤')})
+ s.hit({t:t+3.2,kind:'spread',on:rest.filter(i=>!holy.includes(i)),area:['c',5],lead:2.6,color:'#e9ecff',d:hurt('神聖','','點離王最近的三人')})
+ s.move(t+3.4,t+6.4,{[carrier]:[0,-18.9],[other]:[0,-9.1],...sameSpot(rest,[0,12.5])})
+ s.hit({t:t+6.7,kind:'bust',on:carrier,ids:[carrier],ok:[0,1],area:['c',25],lead:3.2,color:flame,d:hurt('核爆擴散','T','半徑 25')})
+ s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',5],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃要開無敵')})
+ s.pill(t+.6,t+6.6,roles[carrier]+'（一仇）：核爆，帶去 A 場邊',0,'red').pill(t+.6,t+6.6,roles[other]+'（二仇）：神聖，挑釁後開無敵',0,'sky')
+ return s.say(t-6,t,'八方站好').say(t,t+3.3,'沒被點到的三人貼著目標圈，被點到的離開').say(t+3.3,t+6.8,'其他人去 C')
+}
+scenes.orchestra=k=>{
+ const s=kefka(script([]))
+ orchestra(s,k,22.4,31.9,[3,4,5],1)
+ s.move(38.9,42.2,forceSpots);forces(s,[43.2,46.3])
+ return s.say(38.7,47,'回到三個職能的位置')
+}
+
+// Nine towers, three of each element next to each other, and four light up in each
+// round. Whoever stands in one gets its element, on top of what they had. Only the
+// newest one is shown, since that one decides where to go next.
+const starCases=[
+ {had:{火:[2,5],雷:[4,7],冰:[0,6]},towers:{雷:[[-9.8,1.7],[-8.7,-5],[-3.4,-9.4]],冰:[[3.4,-9.4],[8.7,-5],[9.8,1.7]],火:[[6.4,7.7],[0,10],[-6.4,7.7]]},
+  rounds:[[['雷',0,[2,5]],['雷',1,[1,3]],['冰',1,[4,7]],['火',1,[0,6]]],[['雷',2,[0,6]],['火',2,[1,3]],['火',0,[4,7]],['冰',2,[2,5]]],[['雷',1,[4,7]],['冰',0,[0,6]],['冰',1,[1,3]],['火',1,[2,5]]]],quake:[1,0]},
+ {had:{冰:[5,6],雷:[2,3],火:[1,7]},towers:{雷:[[9.8,1.7],[8.7,-5],[3.4,-9.4]],火:[[-3.4,-9.4],[-8.7,-5],[-9.8,1.7]],冰:[[-6.4,7.7],[0,10],[6.4,7.7]]},
+  rounds:[[['火',0,[0,4]],['雷',0,[1,7]],['冰',0,[2,3]],['火',2,[5,6]]],[['雷',1,[0,4]],['冰',2,[1,7]],['火',1,[2,3]],['雷',2,[5,6]]],[['冰',0,[0,4]],['火',0,[1,7]],['雷',0,[2,3]],['冰',1,[5,6]]]],quake:[0,0]}
+]
+const starInk={火:'#ff7a45',冰:'#8fd8ff',雷:'#c7a3ff'},starStatus={火:2902,冰:2903,雷:2998}
+scenes.celestriad=(k,v)=>{
+ const C=starCases[v],s=kefka(script([])),spotIn=(p,far)=>p.map(x=>x/Math.hypot(...p)*far)
+ s.art(52.7,73.8,()=>Object.entries(C.towers).flatMap(([name,list])=>list.map(p=>circle(px(p),3*unit,starInk[name],1.6,starInk[name],.34)+txt(px(p),name,'#fff',12))).join(''))
+ for(const [name,ids] of Object.entries(C.had))s.mark(52.7,62.4,ids,starStatus[name])
+ for(const [n,round] of C.rounds.entries()){
+  const t=[61.8,67.8,73.8][n],quake=C.quake[n===2?1:0],far=n===1?9.95:quake?11.5:8.4,spots={}
+  for(const [name,slot,ids] of round){
+   const p=C.towers[name][slot]
+   for(const i of ids)spots[i]=spotIn(p,far)
+   s.hit({t,kind:'tower',at:p,area:['c',3],need:2,lead:6.1,color:starInk[name],d:hurt('三星的塔')})
+   if(n<2)s.mark(t+.6,t+6.6,ids,starStatus[name])
+  }
+  s.move(n?t-5.7:55.9,n?t-1.6:60.6,spots)
+  if(n!==1)s.hit({t:n?74:61.9,from:O,area:quake?['c',10]:['d',10,40],lead:n?5:5.1,color:quake?'#d9a441':windInk,d:hurt(quake?'地槌':'龍捲風','',quake?'王腳下 10':'10 米外')})
+ }
+ const word=n=>C.quake[n]?'地槌：站塔的外緣':'龍捲風：站塔的內緣'
+ return s.pill(56.8,62,word(0),0,'yellow').pill(69,74.1,word(1),0,'yellow').say(47,52.7,'坦克讓王留在場中').say(52.7,61.9,'看自己的減益找塔').say(61.9,67.9,'第 2 輪').say(67.9,74.1,'第 3 輪')
+}
+
+// Six waves of two rows. Every circle goes on by five and five each half second.
+const wavesOf=[
+ [[96.6,[[-5,-30],[-20,-15]],1],[99.1,[[30,-5],[15,-20]],-1],[101.7,[[-30,-5],[-15,-20]],1],[104.2,[[25,-10],[10,-25]],-1],[106.6,[[-10,-25],[-25,-10]],1],[109.2,[[20,-15],[5,-30]],-1]],
+ [[96.7,[[-15,-20],[-30,-5]],1],[99.3,[[30,-5],[15,-20]],-1],[101.8,[[-5,-30],[-20,-15]],1],[104.3,[[25,-10],[10,-25]],-1],[106.8,[[-10,-25],[-25,-10]],1],[109.3,[[20,-15],[5,-30]],-1]]
+]
+const waveWalk=[
+ [[93.2,95.8,[7,.1]],[100,102.4,[0,7.2]],[102.9,104.6,[-4.3,4]],[106.3,107.6,[-.3,0]],[108.8,110.4,[-5,-5]]],
+ [[93.2,95.8,[0,7.4]],[99.9,102.2,[6.5,.5]],[103,104.6,[3,-3.3]],[106.2,107.2,[1.5,-2.5]],[108.9,110.4,[-5,-4]]]
+]
+// Nobody has a fixed place here. These are the places of one run.
+const entropySpots=[[-5.7,-11.7],[.2,2.7],[8.4,-12.8],[9.8,2],[-9.5,-7.6],[-5.7,5.6],[-17.3,-2.3],[16.5,-5.4]]
+// The arrows show at the rim where a row comes in.
+const rowArrow=(p,east)=>g(px(p),'<g transform="rotate('+(east?135:225)+')" fill="none" stroke="#ffb27a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 8L0 -1L9 8"/><path d="M-9 -1L0 -10L9 -1"/></g>')
+const comesIn=([x,y],way)=>{for(let u=0;u<8;u+=.02){const p=[x+5*way*u,y+5*u];if(Math.hypot(...p)<21.6)return p}}
+scenes.apoc=(k,v)=>{
+ const s=kefka(script([]))
+ s.move(74.6,79,forceSpots);fourUltimas(s,[83.2,84,84.8,85.5]);forces(s,[88.1,91.3])
+ for(const [n,[t,from,way]] of wavesOf[v].entries()){
+  const lead=n?1.4:3.9
+  s.art(t-lead,t+1.6,()=>from.map(p=>rowArrow(comesIn(p,way),way>0)).join(''),'over')
+  for(let u=0;u<7;u++)s.hit({t:t+.5*u,at:from.map(([x,y])=>[x+5*way*u,y+5*u]),area:['c',6],lead:u?.5:lead,color:'#ff8d3c',quiet:u>0,d:n||u?null:deadly('混沌末世')})
+ }
+ for(const [go,by,p] of waveWalk[v])s.move(go,by,allTo(p))
+ s.move(111.4,114.5,entropySpots)
+ s.hit({t:114.7,kind:'spread',on:all,area:['c',5],lead:5,color:'#d59bff',d:hurt('混沌渦旋','','每人一圈，不能重疊')})
+ return s.say(75,91.5,'三個職能各自分攤').say(91.5,97,'找第 1、2 波都空出來的地方').say(97,111.3,'一波經過，就順著下一波的方向平移').say(111.3,115.5,'八人散開')
+}
+scenes.orchestra2=k=>{
+ const s=kefka(script([]))
+ orchestra(s,k,115.3,123.9,[2,4,5],0)
+ s.move(130.9,134.2,forceSpots);forces(s,[135.2,138.3,141.4])
+ return s.say(130.8,142,'回到三個職能的位置')
+}
+
+// Two purple circles leave a hole, a yellow one only hurts. One run of each
+// country: the Japanese guide starts at marker 2, MMW at marker 4.
+const endRuns={
+ jp:{start:[6.9,-6.7],rounds:[{yellow:[7,-6.8],purple:[[0,0],[13.5,-13.5]],to:[7.4,7.3]},{yellow:[6.8,6.8],purple:[[-13.5,-13.5],[-13.5,13.5]],to:[-6.6,6.9],via:[1.2,9.4]},{yellow:[-7,6.8],purple:[[13.5,13.5],[0,13.5]],to:[-7.1,-6.8],via:[-9.4,1.2]},{yellow:[-6.8,-6.8],purple:[[0,-13.5],[13.5,0]],to:[6.6,-7],via:[-1.8,-9.2]}]},
+ mmw:{start:[-7.2,6.9],rounds:[{yellow:[-7,6.8],purple:[[-13.5,13.5],[0,0]],to:[-7.7,-7.2]},{yellow:[-6.8,-6.8],purple:[[-13.5,-13.5],[13.5,13.5]],to:[7,-7.6],via:[-1.2,-9.6]},{yellow:[7,-6.8],purple:[[0,-13.5],[13.5,-13.5]],to:[7.3,6.6],via:[9.6,-1.6]},{yellow:[6.8,6.8],purple:[[-13.5,0],[0,13.5]],to:[-6.8,7],via:[1.4,9]}]}
+}
+const endAtP5=[157.7,165.9,174.1,182.2],endFrom=[152.8,160.9,169.1,177.2]
+scenes.end=k=>{
+ const C=endRuns[isMmw(k)?'mmw':'jp'],s=kefka(script([]))
+ s.move(142,146.5,allTo(C.start))
+ for(const [n,{yellow,purple,to,via}] of C.rounds.entries()){
+  const go=endFrom[n]+.5,t=endAtP5[n]
+  s.hit({t:endFrom[n]-.1,kind:'raid',lead:n?1:10,color:'#ff9bd0',d:n?null:hurt('遺棄末世','','第一下最痛，之後每次出圈都再打一下')})
+  s.hit({t,at:purple,area:['c',8],lead:4.9,stay:189-t,stain:'#14041f',color:'#c05bff',d:n?null:deadly('遺棄末地')})
+  s.hit({t,at:yellow,area:['c',8],lead:4.9,color:'#ffc24a'})
+  s.hit({t:t+.02,kind:'stack',on:[2,5,3,7][n],area:['c',6],need:8,lead:4.9,d:n?null:hurt('遺棄末獄','','點一人，八人分攤')})
+  s.art(t,189,()=>purple.map(p=>circle(px(p),8*unit,'#c77bff',1.6,'#0c0218',.86)).join(''))
+  if(via)s.move(go,go+1.6,allTo(via)).move(go+1.6,go+3.4,allTo(to))
+  else s.move(go,go+2.8,allTo(to))
+ }
+ const from=isMmw(k)?'4':'2'
+ return s.say(142,152.8,'全員到 '+from+' 標疊好').say(152.8,160.8,'圈出現後，順時針到下一個數字標').say(160.8,169,'第 2 次').say(169,177.1,'看左右哪個正點沒有紫圈').say(177.1,182.4,'最後一次').say(182.4,188,'狂暴前打倒')
+}

@@ -51,7 +51,13 @@ const shotList={
  water2:[
   ['第二輪水雷',89.8,0,['散開時坦補往西、輸出往東','散開時坦補往東、輸出往西']]],
  release:[
-  ['詛咒之嚎 2',97.9,0,['坦補在北，輸出在南','全員在 C']]]
+  ['詛咒之嚎 2',97.9,0,['坦補在北，輸出在南','全員在 C']]],
+ orchestra:[
+  ['八方散開',31.7,0,['兩人一側，王的東南西北不站人','CCHH，正點和斜點各一人']],
+  ['第二輪',34.9,0,['沒被點的人往前貼住目標圈','沒被點的人留在原地']]],
+ end:[
+  ['起點',152.5,0,['2 標','4 標']],
+  ['最後一次',182,0,['回到 2 標','回到 4 標']]]
 }
 // One text for the Japanese guide, one for MMW in the chosen method, then one for
 // each other method. The place in the list is the edition they are drawn in.
