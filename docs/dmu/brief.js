@@ -8,10 +8,15 @@ const rowSteps={
  image2:[[1,4],[2,4],[5]],
  hyper2:[[1]],
  image3:[[1],[1],[2],[3]],
- last1:[[0,1],[1]]
+ last1:[[0,1],[1]],
+ embrace:[[0]],
+ forsaken1:[[0],[0],[1,4],[2]],
+ forsaken2:[[1,3],[0,2]],
+ forsaken3:[[0],[1]],
+ trine:[[2],[2]]
 }
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:texts[0]])]))
 const briefText=(value,k)=>typeof value==='string'?value:wayText(value.texts,value.id,k)
 // The full guide opens with these rows: who goes first and everyone's own
 // place. The steps below them do not list them again.
-const leadRows={image1:['左右','波動砲'],image2:['重力彈','岩石彈'],image3:['同向','異向','混亂・睡眠'],last1:['分散','分攤']}
+const leadRows={image1:['左右','波動砲'],image2:['重力彈','岩石彈'],image3:['同向','異向','混亂・睡眠'],last1:['分散','分攤'],forsaken1:['分組','左右'],forsaken3:['第 8 輪'],trine:['坦克','其他人']}

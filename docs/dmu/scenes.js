@@ -334,3 +334,199 @@ scenes.last1=(k,v)=>{
  s.say(180.4,184.2,band?'看雷，全員進靠近王的安全區':v?'坦補和輸出分兩邊':'先站自己的位置').say(184.2,186.4,v?'面對神像':'被雷打到的挪開，再背對神像').say(186.4,187.3,v?'四人分攤':'八人分散').say(187.3,197.5,'把王打到 15% 以下')
  return s
 }
+
+// Phase 2. Two bosses' worth of towers: eight rounds, each a step of 45° further
+// round the floor. Places are written as if the middle between the two towers
+// were north. Seen towards the boss the left tower is then the eastern one.
+const soakAt=[48.5,58.4,69.4,79.4,90.5,100.5,111.4,121.4],spellAt=[49.1,59.1,70,80.1,91.2,101.1,112,122]
+const endAt=[57.8,78.7,100,120.7],kickAt=[69.1,90.4,111.2,132.1]
+const towerPair=[[5.66,-5.66],[-5.66,-5.66]]
+// Both patterns are those of a recorded kill. `past` says which of the four ends
+// are the past. The lists give the marks of a group each time it steps in.
+const rounds=[
+ {first:135,step:45,past:[1,0,1,1],A:['攤圈扇攤','圈扇圈扇','攤扇攤圈','扇扇圈圈'],B:['圈圈扇扇','扇攤圈攤','扇扇圈圈','扇攤圈攤']},
+ {first:90,step:-45,past:[0,1,1,0],A:['圈攤攤扇','扇扇圈圈','圈扇攤攤','扇圈扇圈'],B:['圈圈扇扇','攤攤圈扇','圈扇扇圈','攤圈扇攤']}
+]
+const roundName=['第 1 輪','第 2 輪','第 3 輪','第 4 輪','第 5 輪','第 6 輪','第 7 輪','第 8 輪']
+for(const [key,file] of [['扇','cone'],['圈','circle'],['攤','stack']])headSigns[key]=()=>sprite('assets/umad-forsaken-'+file+'.png',-13,-13,26,26)
+// Where a mark stands in odd and in even rounds, from left to right. The four
+// outside the towers have places of their own.
+const towerPlans={
+ jp:{
+  odd:{攤:[[5.4,-4.8],[-4.6,-3.3]],扇:[[5.6,-8.7]],圈:[[-5.7,-9]],out:[[1.3,-4],[5.8,-10.8],[-1.2,-4.4],[-1.5,-3.4]]},
+  even:{扇:[[5.7,-2.3],[-5.7,-2.3]],圈:[[5,-8.9],[-5,-8.9]],out:[[3.8,5],[10.5,-5.6],[-3.9,5],[-10.5,-5.6]]}
+ },
+ blend:{
+  odd:{攤:[[6.5,-4.9],[-8.2,-3.8]],扇:[[5.7,-9]],圈:[[-2.4,-6.7]],out:[[8.6,-2.2],[5.6,-11.2],[-9.3,-1.9],[-10,-3.2]]},
+  even:{扇:[[9.1,-6.1],[8.3,-8.2]],圈:[[-3.6,-8.1],[-8.7,-3.6]],out:[[1.9,3.7],[2.6,-2.4],[-4.3,3.9],[-3,-2.2]]}
+ },
+ // The four outside are the first and second circle, then both fans.
+ numbers:{
+  odd:{攤:[[3.4,-8],[-3.6,-3.3]],圈:[[7.9,-3.4]],扇:[[-7.8,-3.3]],out:[[5.2,-10.8],[-9.8,-1.4],[3.2,-11.3],[-1.9,-1.2]]},
+  even:{扇:[[3.4,-3.3],[-3.4,-3.3]],圈:[[7.8,-8.4],[-7.8,-8.4]],out:[[9.5,-2.1],[-9.5,-2.1],[3.4,3.8],[-3.4,3.8]]}
+ },
+ // Outside: in odd rounds two circles and two fans, in even ones both stacks,
+ // the fan and the circle.
+ signs:{
+  odd:{攤:[[4.7,-6],[-4,-4.3]],扇:[[5.3,-8.9]],圈:[[-6.9,-9.2]],out:[[-1.6,-4.6],[-2.2,-3.2],[1.9,-4],[5.3,-11.8]]},
+  even:{扇:[[4.4,-2.1],[-4.7,-2.4]],圈:[[5.4,-7.9],[-5.3,-7.8]],out:[[9.8,-2],[-9.9,-2.2],[4.8,4.8],[-5.6,5.6]]}
+ }
+}
+const forsakenPlan=(k,v)=>{
+ const way=isMmw(k)?['blend','numbers','signs'][wayOf('forsaken1',k)]:'jp',R=rounds[v],plan=towerPlans[way]
+ // Whoever has to step in first, in the order of the lists above.
+ const A=way==='numbers'?[[0,3,6,7],[3,2,5,7]][v]:way==='signs'?[[0,1,6,7],[1,2,5,7]][v]:[0,2,5,7]
+ const B=way==='numbers'?[[1,2,4,5],[0,1,4,6]][v]:way==='signs'?[[2,3,4,5],[3,0,4,6]][v]:[1,3,4,6]
+ const turnsOf={A:way==='signs'?[0,3,4,7]:[0,1,2,7],B:way==='signs'?[1,2,5,6]:[3,4,5,6]}
+ const marks=[],lane=new Map()                 // what each group carries at its nth turn
+ const order=way==='jp'?[2,3,0,1,4,5,6,7]:way==='signs'?[2,3,0,1,4,5,6,7]:[0,1,2,3,4,5,6,7]
+ // Two with the same mark: the one further left goes left again. In the first
+ // turn, and always in the Japanese guide, the order of the roles decides.
+ const leftFirst=(ids,first)=>[...ids].sort((a,b)=>first||way==='jp'||!lane.has(a)||!lane.has(b)?order.indexOf(a)-order.indexOf(b):lane.get(b)-lane.get(a))
+ const list=[]
+ for(let n=0;n<8;n++){
+  const group=turnsOf.A.includes(n)?'A':'B',turnNo=turnsOf[group].indexOf(n),ids=group==='A'?A:B,others=group==='A'?B:A
+  const has=Object.fromEntries(ids.map((i,m)=>[i,R[group][turnNo][m]]))
+  const odd=n%2===0,spots=plan[odd?'odd':'even'],to={},byMark={}
+  for(const mark of ['扇','圈','攤']){
+   let same=leftFirst(ids.filter(i=>has[i]===mark),!turnNo)
+   // The first stacks have not met yet: each goes with the partner from the pairs.
+   if(way==='blend'&&!n&&mark==='攤')same=same.sort((a,b)=>{const left=i=>has[ids.find(j=>j!==i&&pairMates.some(p=>p.includes(i)&&p.includes(j)))]==='扇'?0:1;return left(a)-left(b)})
+   byMark[mark]=same
+   same.forEach((i,m)=>to[i]=spots[mark][m])
+  }
+  // The four outside.
+  const turnBefore=turnsOf[group==='A'?'B':'A'].filter(x=>x<n).length,otherGroup=group==='A'?'B':'A'
+  const held=Object.fromEntries(others.map((i,m)=>[i,R[otherGroup][Math.min(3,turnBefore)][m]]))
+  const spent=turnBefore?Object.fromEntries(others.map((i,m)=>[i,R[otherGroup][turnBefore-1][m]])):held
+  let outs
+  if(way==='jp'||way==='blend')outs=[others.find(i=>i<2),others.find(i=>i===2||i===3),others.find(i=>i===4||i===5),others.find(i=>i>5)]
+  else{
+   const use=way==='numbers'?turnBefore===4?spent:held:odd?turnBefore===4?spent:held:spent,by=mark=>leftFirst(others.filter(i=>use[i]===mark),!turnBefore)
+   outs=way==='numbers'?turnBefore===4?[...by('圈'),...by('扇'),...by('攤')]:[...by('圈'),...by('扇')]:odd?[...by('圈'),...by('扇')]:[...by('攤'),...by('扇'),...by('圈')]
+  }
+  outs.forEach((i,m)=>to[i]=spots.out[m])
+  list.push({n,odd,axis:R.first+R.step*n,ids,has,to,byMark,held,outs})
+  const from=ids.map(i=>[i,to[i]]).sort((a,b)=>bearing(O,b[1])%360-bearing(O,a[1])%360)
+  const left=p=>(bearing(O,p)+540)%360
+  from.sort((a,b)=>left(b[1])-left(a[1]))
+  // In one tower of the mixed method the outer player counts as the left one.
+  if(way==='blend'&&odd){const [x,y]=from.map(([i])=>i);if(has[x]==='攤'&&has[y]==='扇')from.splice(0,2,from[1],from[0])}
+  from.forEach(([i],m)=>lane.set(i,4-m))
+ }
+ return {way,R,A,B,list,turnsOf}
+}
+const pairMates=[[0,2],[1,3],[4,6],[5,7]]
+const signNames={扇:'sign-b',圈:'sign-a',攤:'sign-s'}
+const inFrame=(p,axis)=>turn(p,axis)
+// The rounds from `a` to `b`, counted from zero.
+function forsaken(s,k,v,a,b,begin){
+ const leave=n=>Math.max(begin+.05,spellAt[n-1]+.15)
+ const plan=forsakenPlan(k,v),{way,R,list,turnsOf}=plan
+ // Everyone's mark, from the moment it appears until its tower.
+ for(const group of ['A','B'])turnsOf[group].forEach((n,turnNo)=>{
+  const from=turnNo?spellAt[turnsOf[group][turnNo-1]]+.25:35.4,to=spellAt[n]
+  const ids=group==='A'?plan.A:plan.B
+  ids.forEach((i,m)=>s.mark(from,to,i,R[group][turnNo][m]))
+  // Marks that the team puts on: circle attack, fan bind, stack ignore.
+  const waits=n-(turnNo?turnsOf[group][turnNo-1]:-1)>2||way==='signs'
+  if(waits&&(way==='numbers'||way==='signs'||way==='jp'&&turnNo===3)){
+   const lead=list[n].byMark
+   for(const mark of ['扇','圈','攤'])lead[mark].forEach((i,m)=>s.mark(from+1.6,to,i,signNames[mark]+(m+1+(way==='signs'&&lead[mark].length===1&&mark!=='攤'?2:0))))
+  }
+ })
+ for(let n=a;n<=b;n++){
+  const {odd,axis,ids,has,to,byMark}=list[n],at=i=>inFrame(to[i],axis),goal=Object.fromEntries(all.map(i=>[i,at(i)]))
+  if(odd&&n){
+   // The end before this round decides where the kick goes.
+   const past=R.past[n/2-1],kick=kickAt[n/2-1],wait=inFrame([0,past?-7.6:7],axis)
+   s.move(leave(n),kick-5.6,allTo(wait))
+   s.fly('王',kick-6,kick-5.3,undefined,axis+(past?0:180))
+   s.move(kick-4.7,kick-.4,goal)
+   s.hit({t:kick,from:'王',b:axis+180,area:['cone',180,40],lead:4.7,color:past?'#c58bff':'#ffb35c',d:deadly('消滅之腳')})
+   s.pill(endAt[n/2-1]-6,kick,past?'過去：打背面，站兩塔之間':'未來：打正面，站塔的對面',0,past?'sky':'yellow')
+  }else s.move(n?leave(n):38.4,(n?endAt[(n-1)/2]:soakAt[n])-.6,goal)
+  s.hit({t:soakAt[n],kind:'tower',at:towerPair.map(p=>inFrame(p,axis)),area:['c',4],lead:n?6.5:8,need:2,d:hurt('光之波動','','兩人踩')})
+  const spots=all.map(at),near=i=>all.filter(j=>j!==i).sort((x,y)=>gapOf(spots[i],spots[x])-gapOf(spots[i],spots[y]))[0]
+  for(const i of byMark.攤)s.hit({t:spellAt[n],kind:'stack',on:i,area:['c',5],lead:2.6,need:3,color:gold,d:hurt('詠唱危機・驅動','','三人分攤')})
+  for(const i of byMark.圈)s.hit({t:spellAt[n],kind:'spread',on:i,area:['c',5],lead:2.6,color:flame,d:hurt('詠唱危機・散碎')})
+  for(const i of byMark.扇)s.hit({t:spellAt[n],kind:'bust',from:spots[i],toward:near(i),ids:[near(i)],ok:[near(i),i],area:['cone',90,40],lead:2.6,color:'#7fd0ff',d:hurt('詠唱危機・波動','','打最近的人')})
+  if(!odd){
+   const four=[...all].sort((x,y)=>Math.hypot(...spots[x])-Math.hypot(...spots[y])).slice(0,4),e=(n-1)/2
+   s.hit({t:endAt[e]+.3,kind:'spread',on:four,area:['c',5],lead:4,color:'#ff8fc8',d:hurt(R.past[e]?'過去終結':'未來終結','','最近的四人')})
+   for(const i of four)s.link(endAt[e]-1.2,endAt[e]+.3,'王',i,'line')
+  }
+ }
+ return plan
+}
+scenes.embrace=()=>{
+ const s=script([[-6.7,3.3],[-2.6,3.3],[-6.7,6.2],[-2.6,6.2],[2.6,3.3],[6.7,3.2],[2.6,6.2],[6.7,6.2]])
+ kefka(s)
+ s.move(12,16.5,{0:[-.5,-6.1],1:[.4,-6.1],2:[-3.2,6.6],3:[-.6,7.4],4:[1.6,5.4],5:[4.6,4.6],6:[2.2,7.8],7:[5.6,7.4]})
+ s.hit({t:20.1,kind:'stack',on:0,ids:[0,1],area:['c',5],lead:4.8,need:2,color:'#ff9bd0',d:hurt('終末雙腕','T','兩坦分攤')})
+ s.pill(15.1,20.1,'兩坦分攤死刑',0,'sky')
+ s.say(8,15.1,'兩坦到王的北側疊好').say(15.1,20.2,'其他人離坦克 5 米以上').say(20.2,24,'準備看記號')
+ return s
+}
+const lineUpSpots={
+ jp:[[-6.7,3.3],[-2.6,3.3],[-6.7,6.2],[-2.6,6.2],[2.6,3.3],[6.7,3.2],[2.6,6.2],[6.7,6.2]],
+ rows:[[-7.6,-5],[-4.7,-5],[-1.8,-5],[1.1,-5],[-7.6,-1.6],[-4.7,-1.6],[-1.8,-1.6],[1.1,-1.6]].map(([x,y])=>[x+3.2,y+9.4]),
+ files:[[-5.2,11.4],[-5.2,14.6],[-5.2,4.6],[-5.2,8],[4.4,4.6],[4.4,8],[4.4,11.4],[4.4,14.6]]
+}
+scenes.forsaken1=(k,v)=>{
+ const way=isMmw(k)?['jp','rows','files'][wayOf('forsaken1',k)]:'jp',s=script(lineUpSpots[way])
+ kefka(s)
+ s.hit({t:35.3,kind:'raid',lead:5,d:hurt('遺棄末世')})
+ const {R}=forsaken(s,k,v,0,2,24)
+ s.say(24,35.3,'站好隊形，等頭上的記號').say(35.3,41,'看記號，分成先踩和後踩兩組').say(41,49.2,'第 1 輪：左右塔各三人分攤').say(49.2,59.2,'第 2 輪：離王最近的四人吃衝撞').say(59.2,64.6,R.past[0]?'過去：先到下兩座塔之間集合':'未來：先到下兩座塔的對面集合').say(64.6,70.4,'王開始讀條就跑，第 3 輪')
+ return s
+}
+scenes.forsaken2=(k,v)=>{
+ const s=script([]),signs=isMmw(k)&&wayOf('forsaken2',k)===2
+ kefka(s)
+ const {R}=forsaken(s,k,v,3,6,70.4)
+ s.say(70.4,80.2,signs?'第 4 輪：第一組回來踩':'第 4 輪：換另一組踩').say(80.2,85.8,R.past[1]?'過去：下兩座塔之間集合':'未來：下兩座塔的對面集合').say(85.8,91.3,'王開始讀條就跑，第 5 輪').say(91.3,101.2,signs?'第 6 輪：再換一組':'第 6 輪：同一組繼續踩').say(101.2,106.6,R.past[2]?'過去：下兩座塔之間集合':'未來：下兩座塔的對面集合').say(106.6,112.3,'王開始讀條就跑，第 7 輪')
+ return s
+}
+scenes.forsaken3=(k,v)=>{
+ const s=script([])
+ kefka(s)
+ const {R}=forsaken(s,k,v,7,7,112.3),past=R.past[3]
+ s.move(122.2,126.6,allTo([0,-7.6])).fly('王',126.2,126.8,undefined,0)
+ if(!past)s.move(127.4,131.6,allTo([0,7]))
+ s.hit({t:132.1,from:'王',b:past?180:0,area:['cone',180,40],lead:4.7,color:past?'#c58bff':'#ffb35c',d:deadly('消滅之腳')})
+ s.move(132.2,136,allTo([0,2.6]))
+ s.hit({t:141.1,kind:'raid',lead:5,d:hurt('制裁之光')})
+ s.pill(114.7,132.1,past?'過去：打背面，留在 A':'未來：打正面，跑到 C',0,past?'sky':'yellow')
+ s.say(112.3,122.1,'第 8 輪：先踩的那組回來').say(122.1,127.2,'全員到 A 集合').say(127.2,132.2,past?'過去：留在 A 不動':'未來：王讀條後跑到 C').say(132.2,143,'全體攻擊，層數沒清完會死')
+ return s
+}
+// Seven triangles. Each corner is hit by a circle of 6. The corners are those of
+// the kill recordings.
+const trineSpots={北:[[0,-10],[0,-20],[8.7,-15]],東北:[[8.7,-5],[17.3,0],[17.3,-10]],東南:[[8.7,5],[8.7,15],[17.3,10]],南:[[0,10],[0,20],[-8.7,15]],西南:[[-8.7,5],[-17.3,0],[-17.3,10]],西北:[[-8.7,-5],[-8.7,-15],[-17.3,-10]],中左:[[-5.8,0],[2.9,5],[2.9,-5]],中右:[[5.8,0],[-2.9,5],[-2.9,-5]]}
+const trineCases=[
+ {waves:[['北','西北','西南'],['東北'],['東南','南','中右']],tank:{near:[2.9,-8.6],far:[3.4,-19]},rest:[[-13.4,4.6],[-13.4,4.6]],where:['西南','西南']},
+ {waves:[['東北','南','西北'],['北'],['東南','西南','中左']],tank:{near:[-5.2,-6.6],far:[-13.4,-13.6]},rest:[[-2,13.5],[12.2,-5.6]],where:['南','東北']}
+]
+scenes.trine=(k,v)=>{
+ const C=trineCases[v],mmw=isMmw(k),s=script([]),rest=C.rest[mmw?1:0],side=v?-1:1
+ kefka(s)
+ // Each batch of triangles appears about a second after the one before.
+ C.waves.forEach((names,n)=>s.art(153.2+n*1.6,165.2+n*2,()=>names.map(name=>{
+  const c=trineSpots[name],o=[(c[0][0]+c[1][0]+c[2][0])/3,(c[0][1]+c[1][1]+c[2][1])/3]
+  return '<path d="M'+c.map(p=>px(p).map(x=>x.toFixed(1)).join(' ')).join('L')+'Z" fill="#ffd84d" fill-opacity=".2" stroke="#ffe48a" stroke-width="1.8"/>'+circle(px(o),10,'#0a1220',1.6,'#ffe48a')+txt(px(o),String(n+1),'#ffe48a',13)
+ }).join('')))
+ C.waves.forEach((names,n)=>s.hit({t:165.2+2*n,at:names.flatMap(name=>trineSpots[name]),area:['c',6],lead:n?1.8:2.6,color:'#ffc23d',d:n?null:deadly('異三角')}))
+ s.art(154.4,159.4,now=>{const p=px([-side*5.4,-1.2]),c='#ffffff';return circle(p,12+1.4*Math.sin(now*6),'#fff',1.4,c,.75)},'over')
+ s.hit({t:159.4,from:O,b:side>0?270:90,area:['cone',180,40],lead:4,color:'#c58bff',d:deadly('破壞之翼')})
+ s.move(154.6,157.6,allTo([side*2.6,1]))
+ s.move(159.5,162,allTo([0,1.6]))
+ s.move(165.3,168.9,all.map(i=>i===0?C.tank.near:i===1?C.tank.far:rest))
+ s.hit({t:169.5,kind:'bust',on:0,ids:[0],ok:[0],area:['c',7],lead:3.4,color:'#ff8fc8',d:hurt('破壞之翼','T','最近的人')})
+ s.hit({t:169.5,kind:'bust',on:1,ids:[1],ok:[1],area:['c',7],lead:3.4,color:'#ff8fc8',d:hurt('破壞之翼','T','最遠的人')})
+ s.move(169.8,175.8,{0:[-.5,-6.1],1:[.4,-6.1],2:[-3.2,6.6],3:[-.6,7.4],4:[1.6,5.4],5:[4.6,4.6],6:[2.2,7.8],7:[5.6,7.4]})
+ s.hit({t:176.7,kind:'stack',on:0,ids:[0,1],area:['c',5],lead:4.8,need:2,color:'#ff9bd0',d:hurt('終末雙腕','T','兩坦分攤')})
+ s.pill(154.4,159.5,side>0?'左翼發光，去右半場':'右翼發光，去左半場',0,'').pill(159.5,169.6,'最近和最遠的人吃死刑',0,'sky').pill(171.7,176.7,'兩坦分攤死刑',0,'sky')
+ s.say(143,153.2,'集合在王腳下').say(153.2,159.5,'記住第 1 批三個，躲發光的半場').say(159.5,165.3,'回場中，等第 1 批炸完').say(165.3,169.6,'坦克去'+(v?'西北':'北')+'，其他人去'+C.where[mmw?1:0]).say(169.6,176.8,'兩坦回王的北側疊好').say(176.8,180,'把王打到 0%')
+ return s
+}

@@ -5,8 +5,14 @@ const ways={
  image1:['固定左右','盜火燼式'],
  image2:['1A 四人分攤','斜角放','Yan 式'],
  image3:['回轉壽司','1A','斜點放置'],
- last1:['固定式','盜火固定','坦補上、輸出下']
+ last1:['固定式','盜火固定','坦補上、輸出下'],
+ forsaken1:['融合改 2222','盜火','灰九'],
+ forsaken2:['融合改 2222','盜火','灰九'],
+ forsaken3:['融合改 2222','盜火','灰九']
 }
+// These are one mechanic in several parts, so they share the method and the pattern.
+const together=[['forsaken1','forsaken2','forsaken3']]
+const partsOf=id=>together.find(list=>list.includes(id))||[id]
 // What the viewer chose, by mechanic.
 const chosen={}
 const chosenWay=id=>chosen[id]||0
