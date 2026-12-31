@@ -2,39 +2,47 @@
 // editor to the pages on the way out. The editor is therefore not part of the
 // published site: GitHub Pages only has the files in docs/.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
-const texts=require('./texts.cjs')
+const texts=require('./texts.cjs'),sites=require('./sites.cjs')
+const names=sites.published().map(site=>site.id)
 const port=+process.argv[2]||8000,docs=path.join(texts.root,'docs')
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.txt':'text/plain'}
 
-// One numbered copy per state of the sources. Its sheets are built on demand.
-let latest
-function current(){
- const found=texts.index()
- if(latest?.version!==found.version)latest={...found,numbered:texts.marked(found)}
- return latest
+// One numbered copy per site and state of the sources. Its pages are built on demand.
+const latest={}
+function current(id){
+ const found=texts.of(id).index()
+ if(latest[id]?.version!==found.version)latest[id]={...found,numbered:texts.marked(found)}
+ return latest[id]
 }
-const sheetNames=['lily.html','moogle.html','tuufless.html']
-function editable(name){
- const state=current()
- if(sheetNames.includes(name))return (state.pages??=texts.sheets(state.numbered))[name]
- return state.numbered['docs/'+name]
+// 'top/lily.html' belongs to the site 'top'. The home page belongs to none.
+const siteOf=name=>names.find(id=>name.startsWith(id+'/'))
+function editable(id,name){
+ const state=current(id),pages=()=>state.pages??=texts.of(id).pages(state.numbered)
+ return name.endsWith('.html')?pages()[path.posix.basename(name)]:state.numbered['docs/'+name]
 }
 function page(name,edit){
- let html=edit&&editable(name)||fs.readFileSync(path.join(docs,name),'utf8')
+ const id=siteOf(name)
+ let html=edit&&id&&editable(id,name)||fs.readFileSync(path.join(docs,name),'utf8')
+ if(!id)return html
  // Skill names switch language by rewriting the page, which would lose track of
- // the texts, so the editor always shows the Chinese ones.
- if(edit)html=html.replace(/<script src="names\.js"><\/script>/,'').replace(/<script src="([\w-]+\.js)">/g,'<script src="$1?edit">')
+ // the texts, so the editor always shows the Chinese ones. The shared scripts
+ // are numbered per site.
+ if(edit)html=html.replace(/<script src="[./\w-]*\/names\.js"><\/script>/,'').replace(/<script src="([./\w-]+\.js)">/g,'<script src="$1?edit='+id+'">')
  const at=html.lastIndexOf('</body>')
- return html.slice(0,at)+'<script src="/__text/client.js"></script>'+html.slice(at)
+ return html.slice(0,at)+'<script src="/__text/client.js" data-site="'+id+'"></script>'+html.slice(at)
 }
 
-function save({version,edits}){
- const state=current()
+function save({site:id,version,edits}){
+ if(!names.includes(id))return [400,{error:'找不到這個網站。'}]
+ const state=current(id)
  if(version!==state.version)return [409,{error:'專案檔案在編輯期間有變動，已重新對應，請再按一次保存。'}]
  if(!Array.isArray(edits)||!edits.length)return [400,{error:'沒有要保存的修改。'}]
- const next=texts.change(state,edits),pages=texts.sheets(next)
- const writes=Object.entries(next).filter(([f,src])=>src!==state.sources[f])
- for(const [name,html] of Object.entries(pages))writes.push(['docs/'+name,html])
+ const next=texts.change(state,edits),writes=Object.entries(next).filter(([f,src])=>src!==state.sources[f])
+ // Words of the shared files stand in the pages of every site.
+ for(const other of writes.some(([f])=>!f.includes('/'+id+'/'))?names:[id]){
+  const site=texts.of(other),sources=Object.fromEntries(site.files.map(f=>[f,next[f]??sites.read(f)]))
+  for(const [name,html] of Object.entries(site.pages(sources)))writes.push(['docs/'+other+'/'+name,html])
+ }
  const before=writes.map(([f])=>[f,fs.readFileSync(path.join(texts.root,f),'utf8')])
  try{for(const [f,src] of writes)fs.writeFileSync(path.join(texts.root,f),src)}
  catch(error){
@@ -53,7 +61,7 @@ const server=http.createServer((req,res)=>{
  const host=req.headers.host||''
  if(!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host))return send(403,'text/plain','Local use only')
  let url,name
- try{url=new URL(req.url,'http://'+host);name=decodeURIComponent(url.pathname).slice(1)||'index.html'}
+ try{url=new URL(req.url,'http://'+host);name=decodeURIComponent(url.pathname).slice(1);if(!name||name.endsWith('/'))name+='index.html'}
  catch{return send(400,'text/plain','Bad address')}
  try{
   if(name==='__text/save'){
@@ -70,7 +78,9 @@ const server=http.createServer((req,res)=>{
   if(req.method!=='GET'&&req.method!=='HEAD')return send(405,'text/plain','')
   if(name==='__text/client.js')return send(200,types['.js'],fs.readFileSync(path.join(__dirname,'edit-client.js')))
   if(name==='__text/texts.json'){
-   const {version,sources,texts:list}=current(),starts={}
+   const id=url.searchParams.get('site')
+   if(!names.includes(id))return json(404,{error:'找不到這個網站。'})
+   const {version,sources,texts:list}=current(id),starts={}
    for(const [f,src] of Object.entries(sources)){starts[f]=[0];for(let i=src.indexOf('\n');i>=0;i=src.indexOf('\n',i+1))starts[f].push(i+1)}
    let file,line
    return json(200,{version,texts:list.map(t=>{
@@ -81,10 +91,12 @@ const server=http.createServer((req,res)=>{
    })})
   }
   const file=path.join(docs,name),edit=url.searchParams.has('edit')
+  // A folder without its slash would send the page looking in the wrong place.
+  if(names.includes(name)){res.writeHead(301,{location:'/'+name+'/'+url.search});return res.end()}
   if(!file.startsWith(docs+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return send(404,'text/plain','Not found')
   const type=types[path.extname(file)]||'application/octet-stream'
-  if(name.endsWith('.html')&&!name.includes('/'))return send(200,type,page(name,edit))
-  send(200,type,edit&&name.endsWith('.js')&&editable(name)||fs.readFileSync(file))
+  if(name.endsWith('.html'))return send(200,type,page(name,edit))
+  send(200,type,edit&&name.endsWith('.js')&&editable(url.searchParams.get('edit'),name)||fs.readFileSync(file))
  }catch(error){console.error(error);send(500,'text/plain',error.message)}
 })
 server.on('error',error=>{

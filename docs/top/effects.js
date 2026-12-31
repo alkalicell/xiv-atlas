@@ -51,15 +51,15 @@ const effectInfo={
  3532:['6秒','魔數','兩次全體傷害後各出現一次。六秒內由 H1 LB3、H2 LB3 各消除一次。等狀態實際出現才施放。']
 }
 const variantsOf={3424:[3424,3495,3496,3497],3507:[3507,3508,3509,3510]}
+// Shown with their count, and first in a player's row.
+const stackStatus=[3444],leadingStatus=[3444,3446]
+const libraryIntro=phase=>'<p>列出本階段的主要玩家狀態。按編號查閱資料列，編號依序為十進位及十六進位。狀態名依國服資料表轉為繁體，另附攻略常用簡稱。</p>'+(phase===3?'<p>四種免疫雖能阻止再感染，在遊戲資料中分類為減益。</p>':'')
+const libraryEmpty='<h3>分攤標記與擴散波</h3><p>P4 的分攤用頭頂點名判斷，地板攻擊看擴散順序。這兩種提示沒有對應的個人分組狀態。</p>'
 const numbers=[3004,3005,3006,3451],filters=[3499,3500],world=[3442,3443,3444],monitors=[3452,3453],shine=[3446,3448]
 const hwCycle=[['大圈','遠線','分攤','近線'],['分攤','近線','大圈','遠線'],['近線','大圈','遠線','分攤'],['遠線','分攤','近線','大圈']]
 const hwGroups=[[3437,3436,3438,3439,3434,3527],[3525,3524,3503,3441],[3526,3429,3528,3435,3530],[3529,2941,2530,3516,3432,3433],[3529,3530,3431,3430]]
 const phaseStates=[numbers.concat([3456,3401,3424,3507]),[...filters,3427,3428],[3425,3426,...hwGroups.flat(),...monitors],[],[2534,2941,3440,3504,3529,3530,2530,3516,...monitors,3427,3428,3456,3004,3005,3401,...world],[3444,...shine,3532]]
 const statusSrc=(id,count=1)=>'reference/'+(statusNames[id][4]+([3444,2530,3516].includes(id)?count-1:0))+'.png'
-function statusIcon(id,count=1){
- const title=effectInfo[id][1]+(id===3444||count>1?' '+count+' 層':'')
- return `<img class="effectIcon" src="${fileAt(statusSrc(id,count))}" width="24" height="32" alt="${title}" title="${title} · #${id}">`
-}
 const allStacks=()=>[1,2,3].map(n=>statusIcon(3444,n)).join('')
 function liveReference(){
  const stills=[['local','紅綠線',1075],['remote','藍線',1300]]
@@ -70,14 +70,6 @@ function statusEntry(id){
  const [,,cn,cat,ico]=statusNames[id], [code,title,description]=effectInfo[id]
  const ids=variantsOf[id]||[id]
  return `<article class="statusEntry"><header>${id===3444?allStacks():statusIcon(id,id===2530?2:1)}<strong>${title}</strong><span class="${cat===1?'buff':''}">${cat===1?'增益':'減益'}</span></header>${title!==cn?'<small>狀態名　'+cn+'</small>':''}<p>${description}</p><div class="statuslinks">${ids.map(n=>link('https://v2.xivapi.com/api/sheet/Status/'+n+'?fields=Name,Description,Icon,StatusCategory','#'+n+' · '+n.toString(16).toUpperCase())).join('')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(ico/1000)+'000/'+ico+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`
-}
-function statusTabs(phase){
- return '<div class="statusIndex" role="group" aria-label="各階段玩家狀態表">'+[1,2,3,4,5,6].map(i=>'<button data-library="'+i+'" aria-pressed="'+(i===phase)+'">P'+i+'</button>').join('')+'</div>'
-}
-function statusLibrary(id,phase){
- const group=phaseStates[phase-1]
- const list=id?[id,...group.filter(n=>n!==id)]:group
- return `${statusTabs(phase)}<p>列出本階段的主要玩家狀態。按編號查閱資料列，編號依序為十進位及十六進位。狀態名依國服資料表轉為繁體，另附攻略常用簡稱。</p>${phase===3?'<p>四種免疫雖能阻止再感染，在遊戲資料中分類為減益。</p>':''}${list.length?list.map(statusEntry).join(''):'<h3>分攤標記與擴散波</h3><p>P4 的分攤用頭頂點名判斷，地板攻擊看擴散順序。這兩種提示沒有對應的個人分組狀態。</p>'}`
 }
 function floorDetails(){
  const phase=item.p
@@ -135,7 +127,6 @@ function tetherPrompt(id,k,now){
  }
  return null
 }
-let previousHUD=''
 // What the moment adds to the caption at the bottom right: its own words in
 // place of the step's, and a count or a reading after them.
 let stageNote={say:'',tail:''}
@@ -603,17 +594,15 @@ function damageOf({it,from,to}){
  const list=damageBook.filter(e=>e.ids.includes(it.id))
  return it.id==='dworld'?list.filter(e=>deltaTVHits.includes(e.skill)===!from):list
 }
-const damageDefaults={enabled:false,hp:68000,tankHP:110000,shield:0}
-const damageOptions={...damageDefaults}
-const damageNumber=n=>n.toLocaleString('en-US')
-// Require at least one HP. Combine the effective reduction of all cooldowns
-// first, then subtract the usable flat barrier once per damage window.
-function damageFloor(event,options=damageOptions){
- const hp=event.tank?options.tankHP:options.hp
- const need=Math.max(0,event.damage-hp+1)
- const percent=points=>Math.ceil(1000*Math.max(0,points)/event.damage)/10
- return {total:percent(need),remaining:percent(need-options.shield)}
+// The words beside an amount. The meteors come down with a shared beam, so near
+// it one line tells both.
+function amountNote(row,rows){
+ const {skill,profile,sequence}=row
+ if(skill==='歐米茄隕石流星'&&rows.some(row=>row.skill==='能量投射'))return '近距離每顆約 '+damageNumber(profile.damage)+' · 三顆接分攤'
+ const unit=skill==='更新'?' 兩端合計':skill==='擴散波動砲P'?'／道':skill==='歐米茄隕石流星'?'／顆':''
+ return amountText(row,unit,sequence&&(skill==='擴散波動砲P'?'雙扇':sequence.key==='meteors'?'連段':'含兩次更新')+' '+damageNumber(sequence.damage))
 }
+const damageDefaults={enabled:false,hp:68000,tankHP:110000,shield:0}
 function damageProfile(id,skill,at){
  // A few events span two contiguous animation chapters.
  if(id==='delta'&&at===40)id='ray'
@@ -629,9 +618,6 @@ function damageProfile(id,skill,at){
  }else if(skill==='嚴重錯誤：同步'&&at>127)key='six'
  return damageBook.find(e=>e.skill===skill&&e.key===key&&e.ids.includes(id))
 }
-// Presentation uses the same clock as the encounter. The default query
-// still returns resolved hits only, not forecasts or lingering labels.
-const cueLead=1,cueLifetime=2.4,cueAuto=1.95,cueFade=.9,cueFlash=.46
 function damageRows(pic,preview=false){
  const id=pic.mechanic,rows=[]
  function add(at,skill,to,duration=1.5){
@@ -683,58 +669,4 @@ function damageCues(pic,previous){
   }else lines.push(e)
  }
  return lines
-}
-function cueState(now,at,end){
- const age=now-at,left=end-now
- if(age<-1e-6)return {state:'pending',flash:0,alpha:1}
- if(age<cueFlash)return {state:'impact',flash:Math.min(1,1-age/cueFlash),alpha:1}
- if(left<cueFade)return {state:'fading',flash:0,alpha:Math.max(0,left/cueFade)}
- return {state:'',flash:0,alpha:1}
-}
-function damageMarkup(rows){
- const clock=e=>e.end?' data-hit="'+e.at+'" data-end="'+e.end+'"':''
- return rows.map(row=>{
-  const {skill,target,profile,sequence,chain}=row
-  const to=target.replace(/([1-4])麻/g,(_,n)=>statusIcon(numbers[n-1]))
-  let amount=''
-  if(damageOptions.enabled&&profile){
-   const {total,remaining}=damageFloor(sequence||profile)
-   const shield=damageOptions.shield?' · 扣盾後需 '+remaining+'%':''
-   const single=damageNumber(profile.damage)
-   if(skill==='歐米茄隕石流星'&&rows.some(row=>row.skill==='能量投射'))amount='<small>近距離每顆約 '+single+' · 三顆接分攤</small>'
-   else{
-    const unit=skill==='更新'?' 兩端合計':skill==='擴散波動砲P'?'／道':skill==='歐米茄隕石流星'?'／顆':''
-    const label=sequence?(skill==='擴散波動砲P'?'雙扇':sequence.key==='meteors'?'連段':'含兩次更新')+' '+damageNumber(sequence.damage):''
-    amount='<small>約 '+single+unit+(label?' · '+label:'')+' · 最低需要減傷 '+total+'%'+shield+'</small>'
-   }
-  }
-  const compact=chain?.length>1
-  const recipients=compact?chain.map(e=>'<strong data-victim'+clock(e)+'>'+e.target+'</strong>').join(' › '):'<strong data-victim>'+to+'</strong>'
-  return '<div class="incoming'+(compact?' chain':'')+'"'+(compact?'':clock(row))+'><span><b>'+skill+'</b> → '+recipients+'</span>'+amount+'</div>'
- }).join('')
-}
-function showDamage(pic){
- let previous
- if(typeof segment==='function'&&(segment().n||entryTrack)){
-  const prev=precedingItem()
-  if(prev)previous={id:prev.id,p:prev.p,v:branch(prev)}
- }
- const box=$('#autoTarget'),html=damageMarkup(damageCues(pic,previous))
- if(box.hitMarkup!==html){
-  box.hitMarkup=html
-  box.innerHTML=html
-  box.cueNodes=box.querySelectorAll?.('[data-hit]')
- }
- // No timers: pause, rewind and speed changes all seek the same single
- // pulse. Keep the nodes and localized names intact during the fade.
- for(const el of box.cueNodes||[]){
-  const {state,flash,alpha}=cueState(pic.now,+el.dataset.hit,+el.dataset.end)
-  if(el.cueState!==state){
-   if(el.cueState)el.classList.remove(el.cueState)
-   if(state)el.classList.add(state)
-   el.cueState=state
-  }
-  el.style.setProperty('--alpha',alpha.toFixed(3))
-  el.style.setProperty('--flash',flash.toFixed(3))
- }
 }

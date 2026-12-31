@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" style="--phases:6;--phase-row:3">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e19">
-<title>歐米茄絕境驗證戰 ｜ 攻略圖鑑</title>
-<meta name="description" content="FF14 歐米茄絕境驗證戰的繁體中文互動攻略。透過可播放、逐步切換的八人跑位圖，比較 日野主流、莫古力、Tuufless 的 P1 至 P6 解法。">
+<title>絕 歐米茄驗證戰 ｜ 攻略圖鑑</title>
+<meta name="description" content="FF14 絕 歐米茄驗證戰的繁體中文互動攻略。透過可播放、逐步切換的八人跑位圖，比較 日野主流、莫古力、Tuufless 的 P1 至 P6 解法。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="../shared/style.css"><link rel="stylesheet" href="room.css">
 </head>
 <body>
 <header><div class="wrap head">
-<div class="brand"><div><h1>歐米茄絕境驗證戰</h1><div>最終幻想 XIV　/　絕境戰</div></div></div>
+<div class="brand"><div><h1>絕 歐米茄驗證戰</h1><div><a class="home" href="../">最終幻想 XIV　/　絕境戰</a></div></div></div>
 <div class="tools">
 <button data-act="posters" id="posters" data-icon="layers">一圖流</button>
 <div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div>
@@ -25,7 +25,7 @@
 </div>
 <button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
 </div></header>
-<script src="topbar.js"></script>
+<script src="../shared/topbar.js"></script>
 <div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
 <div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
 <div id="guideMenu" class="quickMenu" popover role="group" aria-label="選擇攻略"><button type="button" data-pick-guide="0">日野主流</button><button type="button" data-pick-guide="1">莫古力</button><button type="button" data-pick-guide="2">Tuufless</button></div>
@@ -116,11 +116,10 @@
 </div>
 <section id="compare" class="card"></section>
 <nav id="browse" aria-label="前後機制"></nav>
-<footer><div class="footerNav"><button data-act="all" data-icon="list">切換機制</button><button data-act="back">回到戰術圖 ↑</button></div><span>FINAL FANTASY XIV　/　非官方攻略圖解</span><div class="guideLinks"><button id="waymarks" data-act="floor" data-icon="target" title="場地與座標" aria-label="場地與座標"><span>地標</span></button>
+<footer><div class="footerNav"><button data-act="all" data-icon="list">切換機制</button><button data-act="back">回到戰術圖 ↑</button></div><span><a class="home" href="../">FINAL FANTASY XIV</a>　/　非官方攻略圖解</span><div class="guideLinks"><button id="waymarks" data-act="floor" data-icon="target" title="場地與座標" aria-label="場地與座標"><span>地標</span></button>
 <button data-act="help" data-icon="help" aria-label="圖例說明"><span>圖例說明</span></button>
 <button data-act="sources" data-icon="book" aria-label="攻略來源"><span>攻略來源</span></button></div></footer>
 </main>
 <dialog id="modal"><div class="dialogtop"><h2 id="modaltitle"></h2><button data-act="close" data-icon="close" aria-label="關閉"></button></div><div id="modalbody"></div></dialog>
-<script src="guide.js"></script><script src="arena.js"></script><script src="floor.js"></script><script src="effects.js"></script><script src="brief.js"></script><script src="app.js"></script>
-<script src="names.js"></script></body>
+<script src="../shared/base.js"></script><script src="../shared/draw.js"></script><script src="guide.js"></script><script src="../shared/timeline.js"></script><script src="arena.js"></script><script src="floor.js"></script><script src="effects.js"></script><script src="../shared/status.js"></script><script src="brief.js"></script><script src="site.js"></script><script src="../shared/app.js"></script><script src="skills.js"></script><script src="../shared/names.js"></script></body>
 </html>

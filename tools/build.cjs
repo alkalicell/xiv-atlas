@@ -1,12 +1,20 @@
-// Run the same positional engine in Node and in the browser.
-const fs = require('node:fs')
-const path = require('node:path')
-process.chdir(path.join(__dirname,'..'))
-const game = ['guide','arena','floor','effects','brief'].map(name => fs.readFileSync('docs/'+name+'.js','utf8')).join('\n')
-const read = file => fs.readFileSync(path.join(__dirname,file),'utf8')
-if(process.argv.includes('--test')){
-  const test = `const assert=require('node:assert/strict'), svgStub={},document={querySelector:q=>(svgStub[q]??={})}, follow=-1\n`
-  Function('require',test+game+'\n'+read('scenarios.js')+'\n'+read('positions.js'))(require)
-} else {
-  Function('require',game+'\n'+read('sheets.js'))(require)
+// Builds the pages, or runs the same engine through a site's checks.
+//   node tools/build.cjs [site…]           writes index.html and the three sheets
+//   node tools/build.cjs --test [site…]    walks through every mechanic
+const fs=require('node:fs'),path=require('node:path')
+const sites=require('./sites.cjs'),texts=require('./texts.cjs')
+process.chdir(sites.root)
+const args=process.argv.slice(2),testing=args.includes('--test'),names=args.filter(a=>!a.startsWith('-'))
+const chosen=sites.published().filter(site=>!names.length||names.includes(site.id))
+if(!chosen.length)throw Error('No such site: '+names)
+for(const site of chosen){
+ console.log(site.short+(testing?' checks':' pages'))
+ if(testing){
+  const stub=`const assert=require('node:assert/strict'),svgStub={},document={querySelector:q=>(svgStub[q]??={})},siteFolder='docs/${site.id}/';let follow=-1\n`
+  const checks=site.checks||['rules','checks']
+  Function('require','process',stub+[...sites.engine(site),...checks.map(name=>'sites/'+site.id+'/'+name+'.js')].map(sites.read).join('\n'))(require,process)
+ }else for(const [name,html] of Object.entries(texts.of(site.id).pages()))fs.writeFileSync(path.join('docs',site.id,name),html)
+}
+if(!testing){
+ fs.writeFileSync('docs/index.html',sites.homePage(sites.read('tools/home.html'),sites.home(),sites.all()))
 }

@@ -20,14 +20,10 @@ const statuses={
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
 const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
 
-const statusIcon=id=>`<img class="effectIcon" src="${fileAt(statusSrc(id))}" width="24" height="32" alt="${statuses[id][0]}" title="${statuses[id][0]} · #${id}">`
 const phaseStates=[[2661,2662,2733],[562],[3004,3005,3006,2755,2756,2757],[2775,2776,2777,3131,3133,2661,2662],[2833,2976,769],[2896,2897,2758,2759,2898,2899,960,2658],[]]
 function statusEntry(id){
  const [name,icon,text]=statuses[id]
  return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`
-}
-function statusTabs(phase){
- return '<div class="statusIndex" role="group" aria-label="各階段玩家狀態表">'+phases.map((_,i)=>'<button data-library="'+(i+1)+'" aria-pressed="'+(i+1===phase)+'">P'+(i+1)+'</button>').join('')+'</div>'
 }
 function statusLibrary(id,phase){
  const group=phaseStates[phase-1],list=id?[id,...group.filter(n=>n!==id)]:group
@@ -62,8 +58,6 @@ function namesOf(s){
 // Everything that should be dodged is marked with 99 or more in the scripts.
 const isDodge=(h,[,amount])=>h.kind==='aoe'||amount>=99&&h.kind!=='bust'&&h.kind!=='raid'&&h.kind!=='tower'&&h.kind!=='near'
 const damageDefaults={enabled:false,hp:58000,tankHP:93000,shield:0}
-const damageOptions={...damageDefaults}
-const damageNumber=n=>n.toLocaleString('en-US')
 function damageProfile([skill,amount,role,note]){
  return {skill,damage:Math.round(amount*1000),tank:role==='T',note:note||''}
 }
@@ -75,15 +69,6 @@ function damageOf({it}){
   return !seen.has(key)&&seen.add(key)
  })
 }
-// Require at least one HP. Combine the effective reduction of all cooldowns
-// first, then subtract the usable flat barrier once per damage window.
-function damageFloor(event,options=damageOptions){
- const hp=event.tank?options.tankHP:options.hp
- const need=Math.max(0,event.damage-hp+1)
- const percent=points=>Math.ceil(1000*Math.max(0,points)/event.damage)/10
- return {total:percent(need),remaining:percent(need-options.shield)}
-}
-const cueLead=1,cueLifetime=2.4,cueFade=.9,cueFlash=.46
 // Whom the hits of one skill at one time take, as one phrase.
 function hitTarget(s,hits){
  const kinds=hits.map(({h,d})=>isDodge(h,d)?'躲開':h.kind==='gaze'?'背對':'')
@@ -113,13 +98,6 @@ function damageRows(id,k,v,now){
   rows.push({at,end:at+cueLifetime,skill,target,who,profile:taken?damageProfile(taken.d):null})
  }
  return rows
-}
-function cueState(now,at,end){
- const age=now-at,left=end-now
- if(age<-1e-6)return {state:'pending',flash:0,alpha:1}
- if(age<cueFlash)return {state:'impact',flash:Math.min(1,1-age/cueFlash),alpha:1}
- if(left<cueFade)return {state:'fading',flash:0,alpha:Math.max(0,left/cueFade)}
- return {state:'',flash:0,alpha:1}
 }
 function damageMarkup(rows){
  return rows.map(({at,end,skill,target,profile})=>{

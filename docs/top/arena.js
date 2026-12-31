@@ -1,44 +1,5 @@
-const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)]
-const roles=['MT','ST','H1','H2','D1','D2','D3','D4'], high=[2,0,1,4,5,6,7,3]
-const blue='#568eff',green='#2cd998',red='#ff626f',gold='#ffd065',purple='#c47afa',cyan='#5ce8ff'
-const cols=[blue,blue,green,green,red,red,red,red],O=[0,0],seq=n=>Array.from({length:n},(_,i)=>i)
-const pt=(deg,r=150)=>[r*Math.sin(deg*Math.PI/180),-r*Math.cos(deg*Math.PI/180)]
-const offset=(p,x,y)=>[p[0]+x,p[1]+y]
-const between=(a,b,u)=>[a[0]*(1-u)+b[0]*u,a[1]*(1-u)+b[1]*u]
-const g=(p,s,angle=0)=>`<g transform="translate(${p}) rotate(${angle})">${s}</g>`
-const circle=([x,y],r,c,w=1,f='none',op=1,ext='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}" opacity="${op}" ${ext}/>`
-const line=(a,b,c,w=2,op=1,dash='')=>`<path d="M${a} L${b}" stroke="${c}" stroke-width="${w}" stroke-opacity="${op}" stroke-dasharray="${dash||'none'}" fill="none" stroke-linecap="round"/>`
-// Texts can have line breaks. Pictures, names and the time bar show them in one line.
-const oneLine=text=>text.replaceAll('<br>',' ')
-const txt=(p,s,c='#fff',n=15)=>`<text x="${p[0]}" y="${p[1]+n*.345}" font-size="${n}" font-family="Arial, Noto Sans CJK TC, sans-serif" font-weight="700" fill="${c}" text-anchor="middle">${oneLine(String(s))}</text>`
-const rect=(x,y,w,h,c,op=.18,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="${c}" stroke-width="1.2" fill="${c}" fill-opacity="${op}" rx="${r}"/>`
-const tag=(p,s,c=cyan)=>g(p,`<rect x="${-s.length*7.2-8}" y="-13" width="${s.length*14.4+16}" height="26" rx="5" stroke="${c}" stroke-opacity=".7" fill="#0b1728"/>`+txt(O,s,c,14))
-const mechanicArrow=(a,b,c)=>line(a,b,c,2.6,.92)+g(b,`<path d="M-6 3 0 -8 6 3 0 0Z" fill="${c}"/>`,Math.atan2(b[0]-a[0],a[1]-b[1])*180/Math.PI)
-const halo=(p,r,c,op=.17)=>circle(p,r,c,1.6,c+'30',.95)+circle(p,r-3,c,1.8,'none',op)
-const sector=(a,w,r=205,c=red)=>`<path d="M0 0 L${pt(a-w/2,r)} A${r} ${r} 0 ${w>180?1:0} 1 ${pt(a+w/2,r)}Z" fill="${c}" fill-opacity=".19" stroke="${c}" stroke-opacity=".74"/>`
-const tower=(p,c=gold,r=38)=>g(p,circle(O,r,c,6,c+'31',.5,'filter="url(#glow)"')+circle(O,r,c,2,c+'27')+circle(O,r-4,c,1.3,'none',.86)+circle(O,r-9,c,1.8,'none',.88,'stroke-dasharray="4 6"')+seq(4).map(i=>g(O,`<path d="M-6 -${r+5} L0 -${r-2} L6 -${r+5} Z" fill="${c}"/>`,i*90)).join(''))
-const tether=(p,q,c=purple)=>line(p,q,c,9,.27)+line(p,q,c,3.4)+line(p,q,'#ffffff',1.3,.9,'5 7')
-const boss=(p=O,label='Ω',c='#ff7283')=>g(p,'<g data-enemy="true">'+circle(O,22,'#0a1421',2,'#371726')+circle(O,20,c,1.8,'url(#enemy)')+circle(O,17.5,'#ffb4bf',.75,'none',.42)+txt(O,label,'#ffeced',label.length===1?20:label.length>3?10:13.5)+'</g>')
-const symbolColor={'○':'#ff514d','×':'#32e6ff','△':'#8aff4e','□':'#d95bff'}
-// Labels are in screen coordinates, even when the arena or player turns.
-// Signs stay centred above the role. Status icons attach to its upper-right
-// corner, in the same local coordinates for live play and still diagrams.
-const headMark=(art,lift=28,scale=1)=>'<g data-head="true" transform="translate(0 -'+lift+') scale('+scale+')">'+art+'</g>'
-const statusTile=(n,count=1)=>({src:statusSrc(n,count),label:effectInfo[n][1]+(n===3444||count>1?' '+count+' 層':''),id:n,count})
-// One rule for every status: the row starts on the upper-right corner and runs
-// right at one size. Dynamis stacks come first, then the number in line.
-const statusWidth=17
-const statusRank=({id,empty})=>empty||id===3444||id===3446?0:numbers.includes(id)?1:2
-function statusRow(icons,halfWidth=16.5){
- if(!icons.length)return ''
- icons=[...icons].sort((a,b)=>statusRank(a)-statusRank(b))
- return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
-  if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
-  const width=statusWidth,height=width*4/3,dx=j*width
-  return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
-   (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
- }).join('')+'</g>'
-}
+// Order in which TOP counts the party for its line-ups.
+const high=[2,0,1,4,5,6,7,3]
 function hwExtra(pic){
  const mode=hwWindow(hwEvents(hwRound(pic.now),pic.k),pic.now)
  if(!mode)return []
@@ -55,14 +16,6 @@ function hwRot(pic,i){
 function sharedRot(pic,ids){
  const [first,...rest]=ids.map(i=>hwRot(pic,i)[0]?.id)
  return first&&rest.every(id=>id===first)?hwRot(pic,ids[0]):[]
-}
-function badge(s,c='#e3efff'){
- if(s.way)return '<title>'+s.label+'</title>'+sprite(s.src,-13,-13,26,26)
- if(symbolColor[s]){
-  const glyph={'○':'M 0 -8 A8 8 0 1 1 -.01 -8Z','×':'M-7 -7 7 7M-7 7 7 -7','△':'M-9 -7 0 8 9 -7Z','□':'M-7.6 -7.6H7.6V7.6H-7.6Z'}[s]
-  return '<g fill="none"><path d="'+glyph+'" stroke="#050910" stroke-width="5.8"/><path d="'+glyph+'" stroke="'+symbolColor[s]+'" stroke-width="3"/></g>'
- }
- return circle(O,s.length>1?12:10,'#0b1322',1.8,c)+txt(O,s,'#07101c',s.length>1?10.5:13.5)
 }
 // One pair of countercurves. The phase is tied to the encounter clock,
 // including pause, frame advance, seeking, and stills in the field guide.
@@ -143,20 +96,9 @@ function teamChange(pic,still=false){
  if(!plan||now>=plan.to||now<plan.from-1e-6)return {ids:[],left:[]}
  return {ids:plan.swap.filter(i=>!pic.groups.some(([ids])=>ids.includes(i))),left:plan.left}
 }
-const partyIcon=i=>'assets/frame-'+(i>3?4:i)+'.png'
-const memberIcon=i=>partyIcon(i<2?1:i<4?2:3)
-function roleBadge(src,text,color='#e8bf67',size=33){
- text=oneLine(text)
- const twoHan=/^[\u3400-\u9fff]{2}$/.test(text)
- const font=size*(twoHan?.35:text.length>2?.345:.456)
- const top=font*.352
- return sprite(src,-size/2,-size/2,size,size)+`<text text-anchor="middle" x="0" y="${top}" font-size="${font}" font-family="Arial, sans-serif" font-weight="bold" stroke="#39271e" stroke-width="${size*.066}" stroke-linejoin="round" paint-order="stroke fill" fill="${color}">${text}</text>`
-}
-const player=(idx,pos)=>g(pos,'<title>'+roles[idx]+'</title>'+(follow===idx?circle(O,21,'white',2.2,'none'):'')+roleBadge(memberIcon(idx),roles[idx]))
 const arc=(n,a,step,r)=>seq(n).map(i=>pt(a+step*i,r))
 const clockOrders=[[0,7,3,5,1,4,2,6],[0,7,1,5,3,4,2,6],[6,7,3,5,1,4,2,0]]
 const twoCols=(x=92,dy=68)=>[-x,x].flatMap(a=>seq(4).map(i=>[a,(i-1.5)*dy]))
-const all=seq(8)
 const weaponTypes=['M 盾・F 刀腳','M 盾・F 杖','M 劍・F 杖','M 劍・F 刀腳']
 const weaponAdvice=['進入 M 的盾圈，站在 F 正前方的窄道。','進入 M 的盾圈，避開 F 的十字。M 左右兩側各有一塊安全區。','離開 M 的劍圈並避開交叉直線，在側面大空區集合。','離開 M 的劍圈，沿著兩分身之間的窄通道往 F 靠。']
 const tankNames=['戰士','騎士','暗黑騎士','絕槍戰士']
@@ -727,9 +669,6 @@ function positionDiagram(id,time,k,v,merged=false){
  const f=timeMap(id,time,true)-pic.step
  return stillLayers(pic,f,merged)
 }
-// The white arrow beyond a tile that shows which way the player faces. Tiles
-// are square, so it moves out a little to pass their corners.
-const frontMark=(p,turn,foot,tip,notch=foot+3)=>g(offset(p,...pt(turn,6*Math.abs(Math.sin(turn*Math.PI/90)))),`<path d="M-9 -${foot} L0 -${tip} L9 -${foot} L0 -${notch} Z" fill="#fff" stroke="#071325" stroke-width="2.1" stroke-linejoin="round"/>`,turn)
 // Teaching overlays. Planes are centred on the actor, never on the illustrated panels.
 function tvLayers(pic,P,mini){
  const {mechanic:id,now,k,v}=pic
@@ -928,11 +867,6 @@ function arrowTiles(pic,ids,positions,mini){
  }).join('')
 }
 
-// The icons are separate from debuffs and from party-applied signs.
-// Ages are on the encounter clock, including when scrubbing in reverse.
-// SVG sources are kept at their native viewBox. All instances in a
-// frame can reuse the same paths without decoding another image.
-const ffSign=(name,p,size,opacity=1)=>g(p,'<g data-symbol="ff-'+name+'" opacity="'+opacity+'" transform="scale('+size/100+') translate(-50 -50)"><use href="#ff-'+name+'"/></g>')
 // The sign's own triangle is not centred on a square. Place its top arrow three
 // times instead, so that the three balance exactly on the middle of the tile,
 // up and down as well as sideways. The pulse scales them about that middle.
@@ -941,8 +875,6 @@ const flareSign=out=>'<g data-symbol="ff-player-prox" fill="none" stroke="#06183
   const far=1+out/31
   return '<g transform="translate('+x*far+' '+y*far+') rotate('+turn+') scale(.82) translate(-51.1 -20)"><use href="#player-prox-RaidPlan_02_2"/><use href="#player-prox-RaidPlan_01_1"/></g>'
  }).join('')+'</g>'
-const conePath='M12 1c5.52 0 10 1.494 10 4.002v.5a1 1 0 0 1 -.121 .477l-8.139 15.006a2 2 0 0 1 -3.489 -.016l-8.13 -14.99a1 1 0 0 1 -.121 -.475v-.5c0 -2.509 4.48 -4.004 10 -4.004'
-const cueImage=(key,x,y,w,h=w)=>'<g transform="translate('+x+' '+y+') scale('+w/24+' '+h/24+') translate(-12 -12)"><path d="'+conePath+'" stroke-width="1.08" stroke="'+(key==='stack'?'#fff3b0':'#ffc6a1')+'" fill="url(#'+(key==='stack'?'cueGold':'cueRed')+')"/></g>'
 function pushCue(now,at,land){
  if(now<at-2.06||now>land+.03)return ''
  const wave=(now-at+2.06)%1
@@ -1082,15 +1014,6 @@ function hitFeedback(pic,positions,mini){
 }
 // The one effect for a player taking a hit, u running from 0 to 1.
 const hitTime=.63
-function hitBurst(p,u,who){
- const alpha=1-ramp(u,.46,1)
- if(!alpha)return {flash:'',sparks:''}
- return {
-  flash:g(p,'<g data-hit-flash="'+who+'" opacity="'+alpha+'">'+rect(-16,-16,32,32,'#ffcb8a',.32*(1-u),6)+
-   '<rect x="-15.5" y="-15.5" width="31" height="31" rx="6" fill="none" stroke="#ffda85" stroke-width="2.5"/></g>'),
-  sparks:g(p,'<g data-hit-sparks="'+who+'" opacity="'+alpha+'">'+seq(8).map(i=>line(pt(i*45,20+u*6),pt(i*45,28+u*10),'#fff1ca',2.6)).join('')+'</g>')
- }
-}
 // Raid-wide damage lands on all eight at once. Players sharing one token share
 // the effect, and the sparks go over every token. Still pictures leave out the
 // split hits below, whose own areas already show who is hit.
@@ -1152,59 +1075,6 @@ function headCues(pic,pos,groups,mini){
  }
  return out
 }
-// Keep image elements attached across motion. Parse the new scene in
-// an inert template, then update only changed attributes on matching nodes.
-const liveLayers=new WeakMap(),frameText=new WeakMap()
-function patchScene(parent,next){
- let old=parent.firstChild
- for(let node=next.firstChild;node;node=node.nextSibling){
-  if(!old){
-   parent.appendChild(document.importNode(node,true))
-   continue
-  }
-  if(old.nodeName!==node.nodeName&&old.nextSibling?.nodeName===node.nodeName){
-   const extra=old
-   old=old.nextSibling
-   extra.remove()
-  }
-  if(old.nodeName!==node.nodeName){
-   parent.insertBefore(document.importNode(node,true),old)
-   continue
-  }
-  if(node.nodeType===3){
-   // The language switch owns the displayed form of each action name.
-   if(frameText.get(old)!==node.data){
-    if(old.data!==node.data)old.data=node.data
-    frameText.set(old,node.data)
-   }
-  }else{
-   for(let i=old.attributes.length-1;i>=0;i--){
-    const name=old.attributes[i].name
-    if(!node.hasAttribute(name))old.removeAttribute(name)
-   }
-   for(let i=0;i<node.attributes.length;i++){
-    const {name,value}=node.attributes[i]
-    if(old.getAttribute(name)!==value)old.setAttribute(name,value)
-   }
-   if(old.firstChild||node.firstChild)patchScene(old,node)
-  }
-  old=old.nextSibling
- }
- while(old){const extra=old;old=old.nextSibling;extra.remove()}
-}
-function renderLayer(layer,markup){
- if(!layer.ownerDocument){layer.innerHTML=markup;return}
- let cache=liveLayers.get(layer)
- if(!cache){
-  cache={template:document.createElement('template')}
-  liveLayers.set(layer,cache)
- }
- if(cache.markup===markup)return
- cache.template.innerHTML='<svg>'+markup+'</svg>'
- patchScene(layer,cache.template.content.firstChild)
- cache.markup=markup
-}
-
 // A shared tank position anchors two complete job icons. Keep the actual
 // aiming point, hit tests and distances at the center of the pair.
 function tankIcons(pic,positions){
@@ -1492,9 +1362,6 @@ function loopSlots(towers,offset){
   lines:directions.filter(a=>!towers.includes(a)).map(a=>pt(a,18*unit))
  }
 }
-const ramp=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a)))
-const angleOf=p=>Math.atan2(p[0],-p[1])*180/Math.PI
-const turnTo=(a,b,t)=>a+((b-a+540)%360-180)*t
 const loopPairs=[[2,5],[1,7],[0,4],[6,3]]
 const carrier=s=>loopPairs[(s+2)%4]
 // The Blaster cuts its carrier to 1% maximum HP for nine seconds. When that
@@ -1579,7 +1446,6 @@ function loopTransfer(s,f){
  return snap
 }
 
-
 function baseTransfer(s,f){
  const original=s?carrier(s-1):loopPairs[1],receivers=carrier(s)
  const start=loopPosition(s-1).P,{P:finish,towers}=loopPosition(s)
@@ -1604,12 +1470,6 @@ function baseTransfer(s,f){
  return {P,towers,grips,owners:(!s&&f<.17||s===3&&f>=.925)?[]:f<.22?original:receivers,receivers}
 }
 
-// One beat is one bait interval. Each committed snapshot keeps its original
-// coordinates, including while the next set is being baited.
-// Coordinates stay in the arena's 20-yalm reference frame. Every ground run
-// consumes actual distance. A short run can finish before the mechanic resolves.
-const runSpeed=6
-const spanOf=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 function travel(path,seconds,window=Infinity){
  let length=0
  for(let n=1;n<path.length;n++)length+=spanOf(path[n-1],path[n])
@@ -2439,21 +2299,6 @@ function exaExit(i,k,clock){
  return home
 }
 
-// BNpcBase 15708/15712/15713/15717/15720/15725 all have positionals.
-// Radii in yalms = ModelChara.Radius * Scale. Zero degrees is map north.
-// The two luminous bands stop 45° either side of the rear. Leave the
-// interior transparent so tethers, floor patterns and bait circles stay visible.
-function targetArc(key,pos,radius,bearing){
- const r=radius*unit,face=(bearing%360+360)%360
- const arc=d=>'M'+pt(-135,d)+' A'+d+' '+d+' 0 1 1 '+pt(135,d)
- const outer=arc(r),inner=arc(r-(radius<6?5.5:8.5))
- const marker='M-7 0 L0 -9 L7 0 L0 -3 Z'
- const shape=(path,c,w,opacity)=>'<path d="'+path+'" stroke="'+c+'" stroke-width="'+w+'" stroke-opacity="'+opacity+'"/>'
- return '<g data-target-ring="'+key+'" data-radius="'+radius+'" data-facing="'+face+'" transform="translate('+pos+') rotate('+face+')" pointer-events="none" fill="none" stroke-linejoin="round">'+
-  shape(outer,'#66081f',5.7,.49)+shape(outer,'#f92544',4,.96)+shape(outer,'#ffe6de',1.45,.97)+
-  shape(inner,'#ab0b2e',2.9,.58)+shape(inner,'#ff7383',1.4,.96)+
-  '<path transform="translate(0 -'+r+')" d="'+marker+'" fill="#fff0df" stroke="#ff2944" stroke-width="1.55"/></g>'
-}
 function approach(now){
  const dest=loopPosition(-1).P
  const P=dest.map(p=>walk([0,194],p,now,.31))
@@ -2469,7 +2314,6 @@ function openerView(now){
  const {P,centre,face}=approach(now)
  return {P,centre,face,view:'',groups:[]}
 }
-
 
 const hwLocked=new Map()
 function finalFacing(now,k,P){
@@ -2544,7 +2388,6 @@ function makeOmegaKit(){
 }
 const omegaKit=makeOmegaKit()
 let omegaCode=omegaKit.base
-
 
 const omegaActive=()=>omegaKit.evaluate(omegaCode)
 const omegaTime={pair1:215.9,pair2:219.9,light:219.8,weapon1:228.8,hit1:228.9,weapon2:232.7,hit2:233}
@@ -2668,7 +2511,6 @@ function omegaScene(now){
  return {core,front,fx,P:all.map(()=>point)}
 }
 
-
 function phase5Target(now,k,P){
  // Only 3D68 can be attacked. Its model changes to F after Sigma.
  // M/F helpers, weapons, Final Omega and the beetle do not have attackable rings.
@@ -2756,13 +2598,6 @@ function p2Fall(m,f,now,v){
  }
  return art+(tone<1?'<g opacity="'+(1-ramp(age,.55,.95))+'">'+p2ImmuneTag(f,v)+'</g>'+g(f,p2ImmuneToken):'')+
   (tone>0?'<g data-warming="F" opacity="'+tone+'">'+boss(f,'F',red)+'</g>':'')
-}
-// Enemy nameplate. The cast fill advances with game time, independent
-// of playback speed, frame rate, step changes, and targetability.
-function castDefs(){
- const gradient=(id,colors)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>'
- return gradient('cast-track',['#140c08','#2a1b13','#37261b','#553e29'])+
-  gradient('cast-fill',['#ba843b','#ffe99c','#fffbe2','#fff3b9','#d29d51'])
 }
 const memoryClone=side=>[side*5*unit,-15*unit]
 // A shared boundary belongs to the closing frame until the new cast has

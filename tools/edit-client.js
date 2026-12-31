@@ -4,8 +4,9 @@
 // source text it is. This script turns each into a <text-bit> that can be edited
 // and keeps the changes until they are saved or dropped.
 (async()=>{
+ const site=document.currentScript.dataset.site
  const here=new URL(location.href),editing=here.searchParams.has('edit')
- const store='omega-text-edits',place='omega-text-place'
+ const store=site+'-text-edits',place=site+'-text-place'
  const read=(box,key)=>{try{return JSON.parse(box.getItem(key))}catch{return null}}
  const write=(box,key,value)=>{try{value?box.setItem(key,JSON.stringify(value)):box.removeItem(key)}catch{}}
  const make=(tag,props={},...children)=>{const el=Object.assign(document.createElement(tag),props);el.append(...children);return el}
@@ -62,7 +63,7 @@ tspan[data-text-changed]{fill:#ffd477}
  pause()
  document.body.style.paddingBottom='110px'
 
- const {version,texts}=await (await fetch('/__text/texts.json',{cache:'no-store'})).json()
+ const {version,texts}=await (await fetch('/__text/texts.json?site='+site,{cache:'no-store'})).json()
  // id → new text, whole. Changes made before the files last changed are matched
  // again by their old wording, nearest line first.
  const changes=new Map()
@@ -386,7 +387,7 @@ tspan[data-text-changed]{fill:#ffd477}
   hint.textContent='保存中…'
   let answer,ok
   try{
-   const r=await fetch('/__text/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({version,edits:[...changes].map(([id,to])=>({id,from:texts[id][2],to}))})})
+   const r=await fetch('/__text/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({site,version,edits:[...changes].map(([id,to])=>({id,from:texts[id][2],to}))})})
    ok=r.ok;answer=await r.json()
    if(r.status===409){go(true);write(sessionStorage,place,{y:scrollY,note:answer.error});return}
   }catch{answer={error:'連不到本機伺服器，修改還留在這裡。確認 npm start 還開著，再按一次保存。'}}

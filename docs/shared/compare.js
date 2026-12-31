@@ -10,7 +10,8 @@
  const phases=[...document.querySelectorAll('h2[id^="p"]')]
  const url=new URL(location.href)
  const target=$(url.hash.slice(1))
- const preference='omega-comparison-'+keys[primary]
+ const {store,keep:kept}=document.body.dataset
+ const preference=store+'-comparison-'+keys[primary]
  const phaseOf=el=>phases.filter(h=>h.compareDocumentPosition(el)&4).at(-1)
  const currentPhase=()=>phases.filter(h=>h.getBoundingClientRect().top<topBar.min+26).at(-1)
  const read=key=>{try{return localStorage.getItem(key)}catch{return null}}
@@ -19,42 +20,8 @@
  const requested=keys.indexOf(url.searchParams.get('compare'))
  let peer=[requested,keys.indexOf(read(preference)),0,1].find(valid)
  let active=false
- // Which of Lily's three monitor versions the pictures show.
- const ways=['tdh','htdh','cross']
- let way=ways.find(v=>v===url.searchParams.get('priority'))||'tdh'
- const priority=(args,on=way!=='tdh')=>on?args.set('priority',way):args.delete('priority')
- function showWay(){
-  document.body.dataset.monitors=way
-  for(const menu of document.querySelectorAll('[data-monitor-menu]'))menu.value=way
-  // Pictures of one version already link to it. The others follow the menu.
-  for(const a of document.querySelectorAll('.wayFrame a')){
-   const args=new URLSearchParams(a.hash.slice(1))
-   priority(args)
-   a.hash=args.toString()
-  }
-  for(const a of document.querySelectorAll('.switcher a,.otherGuides a')){
-   const link=new URL(a.href)
-   priority(link.searchParams)
-   a.href=link.href
-  }
-  const address=new URL(location.href)
-  priority(address.searchParams)
-  try{history.replaceState(null,'',address)}catch{}
- }
- document.addEventListener('change',e=>{
-  if(!e.target.matches('[data-monitor-menu]'))return
-  // Keep the picture in place when the articles around it have other heights.
-  const holder=e.target.closest('article')
-  const top=e.target.getBoundingClientRect().top
-  way=e.target.value
-  showWay()
-  if(!holder)return
-  const n=[...document.querySelectorAll('article[data-monitor-way="'+holder.dataset.monitorWay+'"]')].indexOf(holder)
-  const menu=document.querySelectorAll('article[data-monitor-way="'+way+'"]')[n]?.querySelector('select')
-  if(!menu)return
-  scrollBy({top:menu.getBoundingClientRect().top-top,behavior:'instant'})
-  menu.focus({preventScroll:true})
- })
+ // A site can add choices of its own to the links once they are in place.
+ const placed=()=>document.dispatchEvent(new Event('comparisonplaced'))
  for(const [i,page] of pages.entries()){
   $('primaryGuide').add(new Option(page.textContent,i,false,i===primary))
   if(valid(i))other.add(new Option(page.textContent,i,false,i===peer))
@@ -86,22 +53,22 @@
    const left=new URLSearchParams(section.querySelector('a').hash.slice(1))
    const link=frame.matches('a')?frame:frame.querySelector('a')
    const args=new URLSearchParams(link.hash.slice(1))
-   for(const key of ['jobs','rays'])if(left.has(key))args.set(key,left.get(key))
+   for(const key of kept?.split(' ')||[])if(left.has(key))args.set(key,left.get(key))
    link.hash=args.toString()
    section.append(frame)
    counts[phases.indexOf(phaseOf(section))]++
   }
   empty.forEach((item,i)=>{item.hidden=!active||counts[i]>0})
   $('pairCount').textContent=counts.reduce((a,b)=>a+b,0)+' 處差異'
-  showWay()
+  placed()
   const address=new URL(location.href)
   if(active)address.searchParams.set('compare',keys[peer])
   else address.searchParams.delete('compare')
   const focus=id&&[...document.querySelectorAll(active?'[id^="pos-'+id+'-"]:not([hidden])':'article[id^="'+id+'-"]')].find(el=>el.offsetHeight)
   if(keep){
    save(preference,keys[peer])
-   save('omega-hide-common',active?'1':'0')
-   if(address.hash&&!/^#p[1-6]$/.test(address.hash))address.hash=focus?.id||phase?.id||''
+   save(store+'-hide-common',active?'1':'0')
+   if(address.hash&&!/^#p\d$/.test(address.hash))address.hash=focus?.id||phase?.id||''
   }
   try{history.replaceState(null,'',address)}catch{}
   topBar.measure()
@@ -119,10 +86,10 @@
  other.onchange=()=>{peer=+other.value;render(true,true)}
  toggle.onclick=()=>render(!active,true)
  const deep=target?.matches('.positionShot')
- render(valid(requested)||deep||(!target?.matches('article')&&read('omega-hide-common')==='1'),false)
+ render(valid(requested)||deep||(!target?.matches('article')&&read(store+'-hide-common')==='1'),false)
  if(deep||target?.matches('article'))requestAnimationFrame(()=>{
   const anchor=target.hidden?phaseOf(target):target
   anchor.scrollIntoView({block:'start'})
  })
- addEventListener('pageshow',()=>{$('primaryGuide').value=String(primary);other.value=String(peer);showWay()})
+ addEventListener('pageshow',()=>{$('primaryGuide').value=String(primary);other.value=String(peer);placed()})
 })()

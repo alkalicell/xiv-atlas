@@ -6,9 +6,7 @@
 // the editor still reads where every part came from. The published files never
 // contain these characters.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto')
-const root=path.join(__dirname,'..')
-const scripts=['guide','arena','floor','effects','brief'].map(n=>'docs/'+n+'.js')
-const files=[...scripts,'docs/app.js','docs/compare.js','docs/topbar.js','docs/index.html','tools/sheets.js']
+const sites=require('./sites.cjs'),{root}=sites
 const firstMark=0xE000,lastMark=0xF8FF
 const marks=/[\uE000-\uF8FF]/g
 // Orders such as H1 → MT have no Chinese in them but are texts too.
@@ -153,7 +151,7 @@ function pieces(src,parts,html){
 
 const lookups=/^(includes|indexOf|lastIndexOf|split|replace|replaceAll|startsWith|endsWith|match|get|has|set|delete|querySelector|querySelectorAll|getElementById|closest|matches|getItem|setItem|Error|RegExp)$/
 // Tables whose words the code looks up elsewhere by their exact wording.
-const tables=['hwCycle','leadRows','wordsBeside','splitRaids','deltaTVHits']
+const tables=['hwCycle','leadRows','rowSteps','enemyWindows','wordsBeside','splitRaids','deltaTVHits']
 // Where each such table starts and ends in a list of tokens.
 function tableSpans(list){
  return list.flatMap((token,i)=>{
@@ -175,6 +173,15 @@ function namesSkill(list,i){
  }
  return false
 }
+// In scenes.js only the captions and labels are texts, that is what stands in a
+// call of say or pill. The rest names a foe, a skill or a sign.
+function spoken(list,i){
+ for(let j=i-1,depth=0;j>=0;j--){
+  if(list[j].v===')')depth++
+  if(list[j].v==='('&&!depth--)return /^(say|pill)$/.test(list[j-1]?.v)
+ }
+ return false
+}
 // Some words also work as names inside the code, such as the skill names the
 // damage table is looked up by. Those stay as they are, and so do single
 // characters, which mostly stand for a colour, a side or a lane.
@@ -193,7 +200,7 @@ function reserved(tokensByFile){
   let end=i
   while(/^(str|id)$/.test(list[end+1]?.t)||list[end+1]?.v===',')end++
   const searched=list[end+1]?.v===']'&&list[end+2]?.v==='.'&&/^(includes|indexOf)$/.test(list[end+3]?.v)
-  if(key||searched||spans.some(([a,b])=>i>a&&i<b)||file==='docs/effects.js'&&namesSkill(list,i)||equal.test(before)||equal.test(after)||before==='case'||before==='...'||call){
+  if(key||searched||spans.some(([a,b])=>i>a&&i<b)||/\/effects\.js$/.test(file)&&namesSkill(list,i)||/\/scenes\.js$/.test(file)&&!spoken(list,i)||equal.test(before)||equal.test(after)||before==='case'||before==='...'||call){
    own.add(token)
    if(call==='endsWith')endings.add(text)
    else names.add(text)
@@ -203,9 +210,10 @@ function reserved(tokensByFile){
  return {skip:(token,text,lines)=>own.has(token)||!lines&&([...text].length<2||names.has(text)||[...endings].some(end=>text.endsWith(end)))}
 }
 
-const readAll=()=>Object.fromEntries(files.map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]))
-function index(sources=readAll()){
- const tokens=Object.fromEntries(Object.entries(sources).filter(([f])=>f.endsWith('.js')).map(([f,s])=>[f,tokenize(s)]))
+// How to read a file: with tags, as a script, or not at all.
+const isScript=f=>/\.c?js$/.test(f)
+function indexOf(files,sources){
+ const tokens=Object.fromEntries(Object.entries(sources).filter(([f])=>isScript(f)).map(([f,s])=>[f,tokenize(s)]))
  const {skip}=reserved(tokens),texts=[]
  for(const file of files){
   const src=sources[file],add=p=>texts.push({file,...p})
@@ -274,18 +282,27 @@ function change({sources,texts},edits){
  for(const i of near)if(joined(i))list.push({file:texts[i].file,start:texts[i].start-4*texts[i].breaks,end:texts[i].start,cut:true})
  list.sort((a,b)=>b.start-a.start)
  for(const t of list)out[t.file]=out[t.file].slice(0,t.start)+(t.cut?'':encode(t.to,t))+out[t.file].slice(t.end)
- for(const [file,src] of Object.entries(out))if(file.endsWith('.js')&&src!==sources[file]&&file!=='tools/sheets.js')new vm.Script(src,{filename:file})
+ for(const [file,src] of Object.entries(out))if(isScript(file)&&src!==sources[file]&&!file.endsWith('/sheets.js'))new vm.Script(src,{filename:file})
  return out
 }
 
-// Builds the three sheets from the given sources without writing them.
-function sheets(sources){
- const pages={}
- const stub={writeFileSync:(file,html)=>{pages[path.basename(file)]=html}}
- const log=console.log
- console.log=()=>{}
- try{Function('require',scripts.map(f=>sources[f]).join('\n')+'\n'+sources['tools/sheets.js'])(()=>stub)}
- finally{console.log=log}
- return pages
+// One site: the files its words come from, and the pages made of them.
+const cache=new Map()
+function of(id){
+ if(cache.has(id))return cache.get(id)
+ const site=sites.load(id),engine=sites.engine(site),builders=sites.sheets(site),own='sites/'+id+'/site.cjs'
+ const more=[...site.page,...(site.sheetScripts||[]),'../shared/compare','../shared/topbar'].filter(n=>!/(skills|names)$/.test(n)).map(n=>sites.file(id,n))
+ const files=[...new Set([...engine,...more,'tools/page.html',own,...builders])]
+ const readAll=()=>Object.fromEntries(files.map(f=>[f,sites.read(f)]))
+ // The page and the three sheets, from the given sources and without writing them.
+ const pages=(sources=readAll())=>{
+  const site=sites.load(id,sources[own]),out={}
+  const make=Function('site','save',[...engine,...builders].map(f=>sources[f]).join('\n')+'\nreturn {guides}')
+  const {guides}=make(site,(name,html)=>{out[name]=html})
+  return {'index.html':sites.indexPage(site,sources['tools/page.html'],guides),...out}
+ }
+ const found={id,site,files,engine,readAll,index:(sources=readAll())=>indexOf(files,sources),pages}
+ cache.set(id,found)
+ return found
 }
-module.exports={root,files,scripts,marks,firstMark,readAll,index,marked,change,sheets,clean}
+module.exports={root,marks,firstMark,of,marked,change,clean}

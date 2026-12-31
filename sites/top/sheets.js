@@ -22,16 +22,10 @@ function posterEffects(id,frames){
   dive:shine,meteor:shine,magic:[[3532,'魔數'],...shine]
  })[id]||[]
 }
-const fs=require('node:fs')
 // The sheets only show where to stand. Without swings no picture draws an auto-attack.
 for(const id in normalSwings)normalSwings[id]=[]
 // They also keep to the basic route, without the two Sprint variants.
 pantoRuns=false
-const dist='docs/'
-const stub={},document={querySelector:q=>(stub[q]??={})}
-let follow=-1
-const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#','url(#'+p).replaceAll('href="#','href="#'+p)
 function posterLB(late){
  return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場 TLB3 順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
 }
@@ -44,7 +38,7 @@ const wayQuery=way=>way&&way!=='tdh'?'&priority='+way:''
 function build(k){
  let way=''
  jobPair=[1,3];chosenRounds=''
- const lily=k===0,title=guides[k],accent=k===1?'#ffba90':lily?'#67e8f3':'#b4b3ff',key=['lily','moogle','tuufless'][k]
+ const lily=k===0,title=guides[k],key=sheetFiles[k]
  const blocks=[]
  let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]
@@ -424,8 +418,7 @@ function build(k){
  row('magic',[at6('magic','第一組・TLB3',264.8),at6('magic','第二組・TLB3',281.17)],[
   '','各組由坦克先開 TLB3 擋傷害，看到魔數倒數後才開 H1 LB3，第二組換 H2 LB3。最後一次由近戰收尾。'
  ],'魔數　兩組 LB3 順序')
- console.log(key)
- web({key,title,k,defs,blocks,accent,rayRow,capture})
+ web({k,defs,blocks,rayRow,capture})
 }
 // Japanese pick-up groups mark the third and fourth relays in more than one way.
 function sheetSigns(id,k){
@@ -492,7 +485,7 @@ function positionsEdition(k){
  }
  return groups
 }
-function web({key,title,k,defs,blocks,accent,rayRow,capture}){
+function web({k,defs,blocks,rayRow,capture}){
  const combos=[0,1,2,3].flatMap(j=>[0,1,2,3].filter(l=>l!==j).map(l=>[j,l]))
  const choicesByJobs=Object.fromEntries(combos.map(pair=>[pair.join(''),rayChoices(pair)]))
  const templates=[],plans={}
@@ -526,7 +519,7 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
 
 
  const src=k===1?'https://www.bilibili.com/opus/800287973844189204':k===0?'https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/':'https://ffxiv.tuufless.com/elemental/top/'
- const posterLinks=`<nav class="switcher" aria-label="切換攻略"><a href="lily.html" ${k===0?'aria-current="page"':''}>日野主流</a><a href="moogle.html" ${k===1?'aria-current="page"':''}>莫古力</a><a href="tuufless.html" ${k===2?'aria-current="page"':''}>Tuufless</a></nav>`
+
  // One reusable image for each legal quadrant, weapon and cannon axis.
  // The two rounds are selected independently on the page.
  const times={},omegaTemplates={},omegaFrame=blocks.find(b=>b.id==='omega')
@@ -570,27 +563,15 @@ function web({key,title,k,defs,blocks,accent,rayRow,capture}){
 
 
  const quick=positionsEdition(k)
- const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns,way},i)=>{
-  const cross=name.endsWith(' ・ 共通')?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+['lily','moogle','tuufless'].map((key,n)=>n===k?'':'<a href="'+key+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
-  const header=blocks[i-1]?.p===p?'':`<h2 id="p${p}"><span>P${p}</span> ${phases[p-1]}</h2>${quick[p]}`
-  return header+(id==="omega"?omegaSettings:"")+(ix===rows[0].ix?tankControls:"")+`<article id="${id}-${ix}${way&&way!=='tdh'?'-'+way:''}"${wayTag(way)}${name.endsWith(" ・ 共通")?' class="common"':""}><div class="sheetHeading"><h3><span>${String(ix).padStart(2,'0')}</span>${name}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p>${hasSigns?sheetSigns(id,k):''}<div class="frames">${frames.map(({svg,url,cap})=>`<a href="${url.replaceAll('&','&amp;')}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}${way?wayMenu:''}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(([n,label,stacks])=>`<span title="${statusNames[n][0]}　#${n}">${statusIcon(n,stacks)}${label}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+escape(x)+'</li>').join('')}</ul></article>`
- }).join('')
- const html=`<!doctype html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><title>${title} 一圖流｜歐米茄絕境驗證戰</title>
-<link rel="stylesheet" href="posters.css"><link rel="icon" href="data:,"></head>
-<body style="--ac:${accent}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs}</defs></svg>
-<div class="top"><div class="wrap"><div class="links"><b>${title}　／　一圖流</b><a id="back" href="./#m=pull&amp;g=${k}">← 動畫攻略</a><div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div><button type="button" id="foldShared" aria-pressed="false" aria-controls="comparison">比較差別</button><button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div><nav class="tabs" aria-label="階段">${phases.map((x,i)=>`<a href="#p${i+1}">P${i+1}<span> ${x}</span></a>`).join('')}</nav>
-<div id="comparison" hidden>
- <label>主攻略<select id="primaryGuide" aria-label="主攻略"></select></label>
- <button type="button" id="swapGuides" aria-label="互換主攻略與對照攻略" title="互換主攻略與對照攻略">⇄</button>
- <label>對照攻略<select id="secondGuide" aria-label="對照攻略"></select></label>
- <span id="pairCount" role="status"></span>
-</div></div></div>
-<script src="topbar.js"></script>
-<main class="wrap"><header><small>最終幻想 XIV　/　絕境戰</small><h1>歐米茄絕境驗證戰</h1>${posterLinks}<p>基本順位　H1 → MT → ST → D1 → D2 → D3 → D4 → H2</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button><a href="${src}" target="_blank" rel="noreferrer">${k===0?'りりど巨集':'攻略原文'} ↗</a>${k===0?' <a href="https://youtu.be/u8WJpR5TIak" target="_blank" rel="noreferrer">Δ ハムカツ ↗</a> <a href="https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/" target="_blank" rel="noreferrer">Σ 22.5° ↗</a>':''}</header>${flow}<p class="credit">P3、P4 地板取自 Tuufless。外緣與其他場地取自莫古力攻略組一圖流。雙股連線依實戰以向量繪製。箭頭、擊退及核爆使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自 XIVAPI，隊員標記取自 FFXIV Online Wiki。FINAL FANTASY XIV © SQUARE ENIX。</p><footer>${title}　/　非官方繁中圖解　<a href="#top">回頁首 ↑</a></footer></main>
-<script>
-function updateTanks(data){
+ const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns,way},i)=>
+  (blocks[i-1]?.p===p?'':sheetPhase(p,quick[p]))+(id==='omega'?omegaSettings:'')+(ix===rows[0].ix?tankControls:'')+
+  sheetArticle({id,ix,name,common:name.endsWith(' ・ 共通'),frames,k,anchor:way&&way!=='tdh'?'-'+way:'',attributes:wayTag(way),
+   before:hasSigns?sheetSigns(id,k):'',extra:way?wayMenu:'',effects:effects.map(([n,label,count])=>({id:n,name:statusNames[n][0],label,count})),lines:lines.map(escape)})
+ ).join('')
+ sheetPage({k,defs,order:'基本順位　H1 → MT → ST → D1 → D2 → D3 → D4 → H2',flow,
+  sources:`<a href="${src}" target="_blank" rel="noreferrer">${k===0?'りりど巨集':'攻略原文'} ↗</a>${k===0?' <a href="https://youtu.be/u8WJpR5TIak" target="_blank" rel="noreferrer">Δ ハムカツ ↗</a> <a href="https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/" target="_blank" rel="noreferrer">Σ 22.5° ↗</a>':''}`,
+  credit:`P3、P4 地板取自 Tuufless。外緣與其他場地取自莫古力攻略組一圖流。雙股連線依實戰以向量繪製。箭頭、擊退及核爆使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自 XIVAPI，隊員標記取自 FFXIV Online Wiki。FINAL FANTASY XIV © SQUARE ENIX。`,
+  script:`function updateTanks(data){
  const {choicesByJobs,plans,templates,rows}=data
  const pref='omega-party-v2',params=new URLSearchParams(location.search)
  let saved={}
@@ -726,17 +707,7 @@ function setupOmega(kit,{times,imgs,ix,world}){
 
 setupOmega(makeOmegaKit(),${omegaData})
 
-const zoom=document.getElementById('zoom')
-zoom.onclick=()=>{const big=document.body.classList.toggle('big');zoom.setAttribute('aria-pressed',big);zoom.textContent=big?'恢復雙欄':'放大站位圖'}
-const heads=[...document.querySelectorAll('h2')],links=[...document.querySelectorAll('.tabs a')]
-function track(){
- let current=0
- heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<topBar.min+26)current=i})
- links.forEach((a,i)=>a.classList.toggle('here',i===current))
-}
-addEventListener('scroll',track,{passive:true});track()
-</script><script src="compare.js"></script><script src="names.js"></script></body></html>`
- fs.writeFileSync(dist+key+'.html',html)
+`})
 }
 
 build(0)

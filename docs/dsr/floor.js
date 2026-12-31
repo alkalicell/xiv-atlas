@@ -1,4 +1,3 @@
-const unit=205/20
 // Each guide publishes two presets: one for the Vault, one from Thordan on.
 // Lily Doll follows the set used in Japanese pick-up groups.
 const markNames=['A','1','B','2','C','3','D','4']
@@ -14,13 +13,6 @@ const markSets={
   [[100,87],[109.192,90.807],[113,100],[109.192,109.192],[100,113],[90.807,109.192],[87,100],[90.807,90.807]]
  ]
 }
-const wayColors=['#ff6b75','#ffdf48','#5fc6ff','#c27bff']
-const fileAt=path=>typeof bundledFiles!=='undefined'&&bundledFiles[path]||path
-const sprite=(path,x,y,w,h)=>`<image href="${fileAt(path)}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`
-const waySrc=name=>'assets/mark-'+name+'.png'
-// Base sizes in yalms, measured on the rectified in-game screenshot
-// (reference/waymarks.jpg): squares are 2.25 wide, circles have a 1.28 radius.
-const wayHalf={circle:1.28,square:1.125}
 function way(name,[x,z]){
  const i=markNames.indexOf(name),letter=i%2===0,tone=wayColors[i>>1],size=letter?26:20
  const half=(letter?wayHalf.circle:wayHalf.square)*unit
