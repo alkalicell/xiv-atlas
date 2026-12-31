@@ -3,6 +3,7 @@
 // Chromium, so it is not part of the build:  node tools/room.cjs top
 // For each mechanic it takes the tallest moment over every guide, case and
 // language. A label at the side may reach down beside the round map.
+// A site without damage numbers has no switch, so only its plain labels count.
 const fs=require('fs'),path=require('path'),http=require('http')
 const {chromium}=require('playwright')
 const site=process.argv[2],root=path.join(__dirname,'../docs')
@@ -85,7 +86,7 @@ function measure(){
  const url='http://localhost:'+server.address().port+'/'+site+'/index.html',browser=await chromium.launch()
  const jobs=[],first=await browser.newPage()
  await first.goto(url)
- const count=await first.evaluate(()=>guides.length)
+ const [count,hasDamage]=await first.evaluate(()=>[guides.length,!!damageDefaults])
  await first.close()
  for(const lang of ['zh','en','ja'])for(let guide=0;guide<count;guide++)jobs.push([lang,guide])
  const most={}
@@ -93,9 +94,9 @@ function measure(){
   for(let job;job=jobs.shift();){
    const [lang,guide]=job,page=await browser.newPage({viewport:{width:393,height:1300}})
    await page.goto(url)
-   await page.evaluate(lang=>{document.querySelector(`button[data-skills="${lang}"]`).click();damageOptions.enabled=true;damageControls()},lang)
+   await page.evaluate(lang=>{document.querySelector(`button[data-skills="${lang}"]`).click();if(damageDefaults){damageOptions.enabled=true;damageControls()}},lang)
    const found=await page.evaluate(collect,guide)
-   for(const damage of [true,false]){
+   for(const damage of hasDamage?[true,false]:[false]){
    await page.evaluate(layOut,[found,damage])
    for(const width of bands.flatMap(b=>b[1])){
     await page.setViewportSize({width,height:1300})
@@ -116,7 +117,7 @@ function measure(){
  }
  let css='/* Room for the labels above the map, by mechanic and board width.\n   Chinese is shorter than English and Japanese and has its own.\n   Written by tools/room.cjs. Do not edit by hand. */\n'
  for(let n=bands.length-1;n>=0;n--){
-  const body=['','z','d','dz'].map(k=>rules(n+k)).join('\n')
+  const body=(hasDamage?['','z','d','dz']:['','z']).map(k=>rules(n+k)).join('\n')
   css+=bands[n][0]===Infinity?body.replace(/^ /gm,'')+'\n':`@container(max-width:${bands[n][0]}px){\n${body}\n}\n`
  }
  fs.writeFileSync(path.join(root,site,'room.css'),css)
