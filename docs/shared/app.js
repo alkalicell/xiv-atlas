@@ -341,12 +341,14 @@ function differences(block){
  return {rows:block.parts.flatMap(wordedDifferences),shots:block.parts.flatMap(p=>own(p).map(shot=>[p.it.id,shot]))}
 }
 function shotPanels(id,[label,time,v,captions,part=id]){
- const groups=groupSame(shotKeys(id,captions))
+ // A site can add pictures of other methods after those of its guides. A missing
+ // text has no picture of its own.
+ const groups=groupSame(shotKeys(id,captions)).filter(({ids})=>captions[ids[0]]!==undefined)
  // Identical instructions share a panel. Where the sample pull assigned
  // different people, show the active guide's example.
  const panels=groups.map(({ids})=>{
   const value=captions[ids[0]]
-  const k=ids.includes(method)?method:ids[0],name=methodName(ids)
+  const k=ids.includes(method)?method:ids[0],name=site.shotName?.(id,ids)||methodName(ids)
   return '<button class="formation" data-side="'+k+'" data-frame-id="'+part+'" data-second="'+shotTime(time,k)+'" data-pattern="'+v+'" aria-label="查看 '+name+'　'+label+'">'+
    '<div class="formationInfo"><strong>'+name+'</strong><span>'+value+'</span></div>'+
    '<svg viewBox="-245 -245 490 490" role="img" aria-label="'+oneLine(value)+'"><use href="#floor"/>'+positionDiagram(part,time,k,v)+'</svg></button>'
@@ -392,7 +394,7 @@ function inspectFormation(x){
  preserveBranch()
  const pose=timeMap(x.frameId,+x.second,true),next=partAt(x.frameId,pose)
  if(next.block!==section())entryTrack=null
- enter(next);method=+x.side;variant=+x.pattern
+ enter(next);method=site.openGuide?.(+x.side,x.frameId)??+x.side;variant=+x.pattern
  preserveBranch()
  t=frame*pose
  rebuild();sync()

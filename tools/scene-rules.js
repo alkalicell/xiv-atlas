@@ -4,9 +4,11 @@ const problems=[],seenHits=new Set()
 const sprint=runSpeed*1.3+.05
 const only=process.env.ONLY?process.env.ONLY.split(','):null
 const names=ids=>ids.map(i=>roles[i]).join('/')||'—'
+// A site whose guides have several methods lists all of them for a mechanic.
+const everyWay=id=>typeof editionsOf==='function'?editionsOf(id):[...guides.keys()]
 for(const it of data.filter(({id})=>scenes[id]&&(!only||only.includes(id)))){
  const {id}=it,[,reach,round]=[0,reachOf(id)[2],reachOf(id)[3]]
- for(const k of guides.keys())for(let v=0;v<(it.variants?.length||1);v++){
+ for(const k of everyWay(id))for(let v=0;v<(it.variants?.length||1);v++){
   const s=sceneOf(id,k,v),tell=(t,text)=>problems.push(id+' k'+k+' v'+v+' '+t.toFixed(1)+'s '+text)
   const begin=timing[id][0][1],end=timing[id].at(-1)[1]
   s.segments.forEach((list,i)=>list.forEach(({t0,p0,t1,p1,push},n)=>{

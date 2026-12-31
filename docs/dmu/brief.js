@@ -1,0 +1,17 @@
+// The concise guide lists priorities and positions only. The rows are the ones
+// under each mechanic in guide.js. This says which steps each row belongs to:
+// clicking the row goes to the first of them. null always applies.
+const rowSteps={
+ ruin:[[0],[1]],
+ image1:[[0,1],[2],[3]],
+ hyper:[[1]],
+ image2:[[1,4],[2,4],[5]],
+ hyper2:[[1]],
+ image3:[[1],[1],[2],[3]],
+ last1:[[0,1],[1]]
+}
+const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:texts[0]])]))
+const briefText=(value,k)=>typeof value==='string'?value:wayText(value.texts,value.id,k)
+// The full guide opens with these rows: who goes first and everyone's own
+// place. The steps below them do not list them again.
+const leadRows={image1:['左右','波動砲'],image2:['重力彈','岩石彈'],image3:['同向','異向','混亂・睡眠'],last1:['分散','分攤']}

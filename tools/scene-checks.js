@@ -1,35 +1,36 @@
 const fs=require('node:fs')
 // The words, the pictures and the sheets have to fit the scripts.
 const fail=text=>problems.push(text)
-const guidePairs=guides.flatMap((_,b)=>[...Array(b).keys()].map(a=>[a,b]))
+const pairsIn=texts=>texts.flatMap((x,b)=>x===undefined?[]:[...Array(b).keys()].filter(a=>texts[a]!==undefined).map(a=>[a,b]))
+const nameOf=k=>guides[k]||'method '+k
 for(const it of data){
  const {id}=it,[begin,end]=[timing[id][0][1],timing[id].at(-1)[1]]
  if(rowSteps[id]?.length!==it.rows.length)fail(id+': rowSteps does not match the rows')
  for(const at of rowSteps[id]||[])for(const n of at||[])if(!it.steps[n])fail(id+': row points at step '+n)
  for(const label of leadRows[id]||[])if(!it.rows.some(row=>row[0]===label))fail(id+': no row '+label)
  for(const [,...texts] of it.rows)if(![1,guides.length].includes(texts.length))fail(id+': a row needs one text, or one for each guide')
- for(const [title,note] of it.steps)for(const text of [title,note].flat())if(typeof text!=='string'||!text)fail(id+': empty step')
+ for(const [title,note] of it.steps)for(const text of [title,note].flat(2))if(typeof text!=='string'||!text)fail(id+': empty step')
  for(const [label,time,v,texts] of positionShots(id)){
   if(time<begin||time>end)fail(id+': picture outside the mechanic, '+label)
-  if(texts.length!==guides.length||v&&!it.variants?.[v])fail(id+': bad picture '+label)
+  if(texts.length<guides.length||v&&!it.variants?.[v])fail(id+': bad picture '+label)
   // Guides are grouped by their words, so other words need another picture.
-  for(const [a,b] of guidePairs)if(texts[a]!==texts[b]&&positionDiagram(id,time,a,v)===positionDiagram(id,time,b,v))fail(id+': '+label+' looks the same for '+guides[a]+' and '+guides[b])
+  for(const [a,b] of pairsIn(texts))if(texts[a]!==texts[b]&&positionDiagram(id,time,a,v)===positionDiagram(id,time,b,v))fail(id+': '+label+' looks the same for '+nameOf(a)+' and '+nameOf(b))
  }
- for(const [,time,v,texts] of positionShots(id))for(const [a,b] of guidePairs)if(texts[a]===texts[b]){
+ for(const [,time,v,texts] of positionShots(id))for(const [a,b] of pairsIn(texts))if(texts[a]===texts[b]){
   const far=teamAt(sceneOf(id,a,v),time).map((p,i)=>[gapOf(p,placeAt(sceneOf(id,b,v),i,time)),i]).filter(([d])=>d>4)
-  if(far.length)fail(id+': same words at '+time+' for '+guides[a]+' and '+guides[b]+', but '+far.map(([d,i])=>roles[i]+' '+d.toFixed(1)).join(' '))
+  if(far.length)fail(id+': same words at '+time+' for '+nameOf(a)+' and '+nameOf(b)+', but '+far.map(([d,i])=>roles[i]+' '+d.toFixed(1)).join(' '))
  }
- for(const k of guides.keys())for(const v of (it.variants||[0]).keys()){
+ for(const k of everyWay(id))for(const v of (it.variants||[0]).keys()){
   const s=sceneOf(id,k,v)
   for(const [,,,status] of s.pills)if(status&&!statuses[status])fail(id+': unknown status '+status)
   for(const m of s.marks)if(typeof m.icon==='number'&&!statuses[m.icon])fail(id+': unknown status '+m.icon)
   // Comets that follow someone may only reach the ones they follow.
-  for(const h of s.hits)if(h.free&&h.on!==undefined)for(const i of struck(s,h))if(!list(h.on).includes(i))fail(id+' '+guides[k]+': '+roles[i]+' stands in a hit meant for others at '+h.t.toFixed(1))
+  for(const h of s.hits)if(h.free&&h.on!==undefined)for(const i of struck(s,h))if(!list(h.on).includes(i))fail(id+' '+nameOf(k)+': '+roles[i]+' stands in a hit meant for others at '+h.t.toFixed(1))
   if(!damageDefaults&&s.hits.some(h=>h.d?.[1]&&!isDodge(h,h.d)))fail(id+': has damage numbers, but damageDefaults is null')
   for(const {t,d,kind} of s.hits)if(d&&kind!=='auto'&&(t<begin-1e-6||t>end+1e-6))fail(id+': hit outside the mechanic, '+d[0])
   for(let t=begin;t<=end;t+=.1){
    const [,,reach,round]=reachOf(id)
-   teamAt(s,t).forEach((p,i)=>{if((round?Math.hypot(...p):Math.max(...p.map(Math.abs)))>reach+.01&&!isDown(s,i,t))fail(id+' '+guides[k]+': '+roles[i]+' is outside at '+t.toFixed(1))})
+   teamAt(s,t).forEach((p,i)=>{if((round?Math.hypot(...p):Math.max(...p.map(Math.abs)))>reach+.01&&!isDown(s,i,t))fail(id+' '+nameOf(k)+': '+roles[i]+' is outside at '+t.toFixed(1))})
   }
  }
 }
@@ -42,11 +43,11 @@ for(const it of data){
   const a=mechanicBefore(b.id)
   if(!a)continue
   const end=timing[a.id].at(-1)[1]
-  for(const k of guides.keys())for(const w of branches(b)){
+  for(const k of new Set([...everyWay(a.id),...everyWay(b.id)]))for(const w of branches(b)){
    let usual
    for(const v of branches(a)){
     pick[a.id]=v
-    const last=sceneOf(a.id,k,v),s=sceneOf(b.id,k,w),name=a.id+' to '+b.id+' '+guides[k]+' '+v+w+': '
+    const last=sceneOf(a.id,k,v),s=sceneOf(b.id,k,w),name=a.id+' to '+b.id+' '+nameOf(k)+' '+v+w+': '
     drawnTeam(last,end-.001).forEach((p,i)=>{if(spanOf(p,drawnAt(s,i,end))>2)fail(name+roles[i]+' jumps')})
     s.segments.forEach((list,i)=>list.forEach(({t0,p0,t1,p1,push})=>{if(!push&&gapOf(p0,p1)>.4&&gapOf(p0,p1)/(t1-t0)>runSpeed*1.3+.05)fail(name+roles[i]+' runs too fast at '+t0)}))
     const got=s.hits.filter(h=>h.area&&!h.free&&h.kind!=='near').map(h=>h.t+' '+(h.d?.[0]||h.kind)+' '+struck(s,h)).join('|')

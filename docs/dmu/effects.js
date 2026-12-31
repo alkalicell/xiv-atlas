@@ -1,0 +1,27 @@
+// Status ID → [name, icon, what it means].
+const statuses={
+ 5078:['連環環陷阱',214406,'倒數結束時炸半徑 6，要剛好四人分攤，另外三人會被推開 14 米。陷阱接著傳給被打到的其中一人。第 1 次 5 秒，第 2 次 68 秒，第 3 次 49 秒。'],
+ 2941:['魔法受傷加重',215057,'被波動砲、岩石彈、火或陷阱打到就會中。帶著它不能踩塔，也不能連吃第二下。']
+}
+const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
+const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
+
+const phaseStates=[[5078,2941],[],[],[],[]]
+function statusEntry(id){
+ const [name,icon,text]=statuses[id]
+ return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`
+}
+const numbers=[],stackStatus=[],leadingStatus=[]
+const libraryIntro=()=>'<p>列出本階段會影響走位的玩家狀態。按編號查閱資料列，編號依序為十進位及十六進位。</p>'
+const libraryEmpty=''
+function floorDetails(){
+ const points=markSets.all[method]
+ return `<div class="mapLayout"><svg viewBox="-245 -245 490 490" aria-label="地標位置與空場圖"><use href="#floor"/></svg><div class="coords"><div>標點</div><div>X</div><div>Z</div>${points.map(([x,z],i)=>`<b style="color:${wayColors[i>>1]}"><img src="${fileAt(waySrc(markNames[i]))}" width="24" height="24" alt="">${markNames[i]}</b><div>${x}</div><div>${z}</div>`).join('')}</div></div>
+ <p>場心 X 100、Z 100，北方 Z 較小。五個階段都是半徑 20 米的圓形場地。A 北、B 東、C 南、D 西，1 西北、2 東北、3 東南、4 西南。</p>
+ <p>日野的八個場標都離場中 13 米，排成圓形。MMW 的字母離場中 12 米，數字在同一個正方形的四角。數字取自中國 8 場、日本 7 場通關紀錄。</p>
+ <p>地板取自 wtfdig 的攻略圖，去除圖上的站位後作為底圖，花紋還沒和實機比對。紅色大環是目標圈，缺口為背面，三角為正面。</p>
+ ${link(guideUrl[0],'日野主流・圖解 ↗')}${link(guideUrl[1],'MMW・攻略文件 ↗')}`
+}
+
+// Nobody has published the damage of this fight in a form we can cite.
+const damageDefaults=null
