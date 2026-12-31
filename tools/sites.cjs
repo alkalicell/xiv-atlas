@@ -25,8 +25,8 @@ function indexPage(site,template,guides){
 }
 function homePage(template,home,sites){
  const card=site=>{
-  const open=site.ready!==false,inner='<b>'+site.name+'</b><small lang="en">'+site.english+'</small><span>'+(open?'P1–P'+site.phases:'準備中')+'</span>'
-  return open?'<a class="site" href="'+site.id+'/" style="--art:url(\''+site.id+'/'+(site.art||'assets/p1.jpg')+'\')">'+inner+'</a>':'<div class="site soon">'+inner+'</div>'
+  const open=site.ready!==false,text='<div><b>'+site.name+'</b><span>'+(open?'P1–P'+site.phases:'準備中')+'</span><small lang="en">'+site.english+'</small></div>'
+  return open?'<a class="site" href="'+site.id+'/"><i style="--art:url(\'../'+site.id+'/assets/'+site.art+'\')"></i>'+text+'</a>':'<div class="site soon"><i>'+site.short+'</i>'+text+'</div>'
  }
  return fill(template,{...home,groups:home.groups.map(({title,sites:ids})=>'<section><h2>'+title+'</h2><div class="sites">\n'+ids.map(id=>card(sites.find(s=>s.id===id))).join('\n')+'\n</div></section>').join('\n')})
 }

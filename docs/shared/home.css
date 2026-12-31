@@ -1,0 +1,19 @@
+/* The list of fights. Everything else comes from style.css. */
+main.wrap{max-width:1180px;padding:clamp(20px,3.4vw,44px) 0 40px}
+body.atlas .head{max-width:1180px}
+.lead{color:var(--soft);font-size:1.02rem}
+main section{margin-top:clamp(24px,3vw,38px)}
+main h2{font-size:1.12rem;letter-spacing:.06em;margin-bottom:14px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.site{display:grid;border:1px solid #2c394d;border-radius:12px;overflow:hidden;background:#101929;color:var(--ink);text-decoration:none;transition:border-color .2s}
+.site i{display:block;aspect-ratio:16/9;background:var(--art) center/118% no-repeat,#0b1322;border-bottom:1px solid #2c394d}
+.site div{padding:15px 18px 17px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px}
+.site b{font-size:1.2rem;letter-spacing:.04em}
+.site small{grid-column:1/-1;color:#9db4ce;font-size:.84rem}
+.site span{color:var(--cyan);font:650 .9rem/1.3 ui-monospace,monospace;white-space:nowrap}
+a.site:hover{border-color:#508394;color:var(--ink)}
+.soon{border-style:dashed;color:var(--soft)}
+.soon span{color:var(--soft);font-family:inherit}
+body.atlas footer{max-width:1180px;margin-top:0}
+.soon i{display:grid;place-items:center;font-style:normal;font-weight:700;font-size:2.2rem;letter-spacing:.12em;color:#2b3b54}
+body.atlas .head{display:flex;height:auto;min-height:74px}

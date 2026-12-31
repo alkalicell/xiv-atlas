@@ -1,6 +1,6 @@
 // What the shared pages need to know about this site.
 module.exports={
- name:'絕 歐米茄驗證戰',english:'The Omega Protocol (Ultimate)',short:'TOP',series:'絕境戰',
+ name:'絕 歐米茄驗證戰',english:'The Omega Protocol (Ultimate)',short:'TOP',series:'絕境戰',art:'p2.jpg',
  phases:6,phaseRow:3,
  // Names of the saved settings. Visitors keep theirs from the old address.
  store:'omega',

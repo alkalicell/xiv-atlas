@@ -1,6 +1,6 @@
 // What the shared pages need to know about this site.
 module.exports={
- name:'絕 龍詩戰爭',english:"Dragonsong's Reprise (Ultimate)",short:'DSR',series:'絕境戰',
+ name:'絕 龍詩戰爭',english:"Dragonsong's Reprise (Ultimate)",short:'DSR',series:'絕境戰',art:'p7.jpg',
  phases:7,phaseRow:4,
  // Names of the saved settings. Visitors keep theirs from the old address.
  store:'dragonsong',
