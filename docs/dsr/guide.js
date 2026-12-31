@@ -2,7 +2,9 @@
 // first four letters of a line are the MT group.
 const phases=['蒼天騎士','騎神托爾丹','尼德霍格','邪龍之眼','儀典托爾丹','尼德霍格與赫拉斯瓦爾格','龍威騎神托爾丹']
 const phaseShort=['蒼天騎士','騎神托爾丹','尼德霍格','邪龍之眼','儀典托爾丹','雙龍','龍威騎神']
-const guides=['日野主流','莫古力','Tuufless']
+// The names of the guides and of their one-page files. The site shows as many as
+// stand here.
+const guides=['日野主流','莫古力','Tuufless'],guideFiles=['lily','moogle','tuufless']
 const paths=['01_the_holy_see','02_thordan','03_nidhogg','04_eyes','05_alternate_thordan','06_double_dragons','07_dragonking_thordan']
 const doc=phase=>'https://ffxiv.tuufless.com/elemental/dsr/'+paths[phase-1]+'/'
 const groups=['分組','MT 組　MT、H1、D1、D3　｜　ST 組　ST、H2、D2、D4']

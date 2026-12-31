@@ -294,7 +294,7 @@ function of(id){
  const more=[...site.page,...(site.sheetScripts||[]),'../shared/compare','../shared/topbar'].filter(n=>!/(skills|names)$/.test(n)).map(n=>sites.file(id,n))
  const files=[...new Set([...engine,...more,'tools/page.html',own,...builders])]
  const readAll=()=>Object.fromEntries(files.map(f=>[f,sites.read(f)]))
- // The page and the three sheets, from the given sources and without writing them.
+ // The page and the one-page guides, from the given sources and without writing them.
  const pages=(sources=readAll())=>{
   const site=sites.load(id,sources[own]),out={}
   const make=Function('site','save',[...engine,...builders].map(f=>sources[f]).join('\n')+'\nreturn {guides}')

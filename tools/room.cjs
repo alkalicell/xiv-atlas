@@ -83,8 +83,11 @@ function measure(){
 ;(async()=>{
  await new Promise(done=>server.listen(0,done))
  const url='http://localhost:'+server.address().port+'/'+site+'/index.html',browser=await chromium.launch()
- const jobs=[]
- for(const lang of ['zh','en','ja'])for(const guide of [0,1,2])jobs.push([lang,guide])
+ const jobs=[],first=await browser.newPage()
+ await first.goto(url)
+ const count=await first.evaluate(()=>guides.length)
+ await first.close()
+ for(const lang of ['zh','en','ja'])for(let guide=0;guide<count;guide++)jobs.push([lang,guide])
  const most={}
  const work=async()=>{
   for(let job;job=jobs.shift();){

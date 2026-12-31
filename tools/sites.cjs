@@ -20,7 +20,9 @@ const fill=(html,values)=>html.replace(/\{\{(\w+)\}\}/g,(_,key)=>{
 })
 const script=name=>'<script src="'+name+'.js"></script>'
 function indexPage(site,template,guides){
- return fill(template,{...site,phaseRow:site.phaseRow||4,guides:guides.join('、'),tools:site.tools||'',
+ return fill(template,{...site,phaseRow:site.phaseRow||4,guides:guides.join('、'),guideCount:guides.length,tools:site.tools||'',
+  guideButtons:guides.map((name,k)=>'<button type="button" data-pick-guide="'+k+'">'+name+'</button>').join(''),
+  guideOptions:guides.map((name,k)=>'<option value="'+k+'">'+name+'</option>').join(''),
   scripts:[...site.engine,...site.page].map(script).join('')})
 }
 // `sources` holds changed files that are not saved yet.

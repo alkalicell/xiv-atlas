@@ -498,13 +498,15 @@ function namesOf(s){
 }
 // Everything that should be dodged is marked with 99 or more in the scripts.
 const isDodge=(h,[,amount])=>h.kind==='aoe'||amount>=99&&h.kind!=='bust'&&h.kind!=='raid'&&h.kind!=='tower'&&h.kind!=='near'
+// A hit whose strength is not known, written as 0, has no number to show.
 function damageProfile([skill,amount,role,note]){
- return {skill,damage:Math.round(amount*1000),tank:role==='T',note:note||''}
+ return amount?{skill,damage:Math.round(amount*1000),tank:role==='T',note:note||''}:null
 }
 // One row per hit that somebody has to take, for the table under the player.
 function damageOf({it}){
  const seen=new Set()
  return namesOf(sceneOf(it.id,method,branch(it))).filter(({h,d})=>!isDodge(h,d)).map(({d})=>damageProfile(d)).filter(e=>{
+  if(!e)return false
   const key=e.skill+e.damage+e.tank
   return !seen.has(key)&&seen.add(key)
  })

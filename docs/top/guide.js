@@ -28,7 +28,9 @@ const towerLists=far=>[0,1,2].map(k=>sigmaTowers(k,far).map(([,str])=>[...str].j
 const phases=['歐米茄','歐米茄 M / F','最終歐米茄','藍屏','潛能量','阿爾法歐米茄']
 // The names on the tabs, where a long one does not fit.
 const phaseShort=phases
-const guides=['日野主流','莫古力','Tuufless']
+// The names of the guides and of their one-page files. The site shows as many as
+// stand here.
+const guides=['日野主流','莫古力','Tuufless'],guideFiles=['lily','moogle','tuufless']
 const priority='H1 → MT → ST → D1 → D2 → D3 → D4 → H2'
 const paths=['01_omega','02_omega_mf','03_omega_reconfigured','04_blue_screen','05_run_dynamis_delta','06_alpha_omega']
 const doc=(phase,id)=>'https://ffxiv.tuufless.com/elemental/top/'+(phase==5&&id.startsWith('s')?'05_run_dynamis_sigma':phase==5&&id.startsWith('o')?'05_run_dynamis_omega':paths[phase-1])+'/'

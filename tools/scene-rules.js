@@ -6,7 +6,7 @@ const only=process.env.ONLY?process.env.ONLY.split(','):null
 const names=ids=>ids.map(i=>roles[i]).join('/')||'—'
 for(const it of data.filter(({id})=>scenes[id]&&(!only||only.includes(id)))){
  const {id}=it,[,reach,round]=[0,reachOf(id)[2],reachOf(id)[3]]
- for(const k of [0,1,2])for(let v=0;v<(it.variants?.length||1);v++){
+ for(const k of guides.keys())for(let v=0;v<(it.variants?.length||1);v++){
   const s=sceneOf(id,k,v),tell=(t,text)=>problems.push(id+' k'+k+' v'+v+' '+t.toFixed(1)+'s '+text)
   const begin=timing[id][0][1],end=timing[id].at(-1)[1]
   s.segments.forEach((list,i)=>list.forEach(({t0,p0,t1,p1,push},n)=>{

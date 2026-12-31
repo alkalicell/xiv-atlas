@@ -963,7 +963,7 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 .diffFold[open]>summary small{display:none}
 .diffFold[open]>summary::after{grid-column:-2}
 .diffTable{border-top:1px solid var(--seam)}
-.diffRow{display:grid;grid-template-columns:minmax(6em,14%) repeat(3,minmax(0,1fr));font-size:.93rem;line-height:1.55;color:#d6e2f2}
+.diffRow{display:grid;grid-template-columns:minmax(6em,14%) repeat(var(--guides),minmax(0,1fr));font-size:.93rem;line-height:1.55;color:#d6e2f2}
 .diffRow+.diffRow{border-top:1px solid #22334a}
 .diffRow>*{padding:9px 12px;overflow-wrap:anywhere}
 .diffRow>*+*{border-left:1px solid #22334a}
@@ -1408,7 +1408,7 @@ body>header h1{transform-origin:left center}
 }
 /* Zoomed, the settings row is out of sight, so the playback bar carries short
    versions of its controls. Tall screens still show the row itself. */
-#board #transport .zoomOnly{display:none}
+#board #transport .zoomOnly,#board.big #transport .zoomOnly[hidden]{display:none}
 @media not ((min-height:800px) and (max-aspect-ratio:3/4)){
  #board.big #transport{grid-template-columns:auto minmax(0,1fr) 38px 38px 52px 38px auto auto auto 38px}
  #board.big #transport .zoomOnly{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 7px;border-radius:7px;color:#b7c8db;white-space:nowrap}

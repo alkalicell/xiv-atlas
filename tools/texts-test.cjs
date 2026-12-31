@@ -53,7 +53,7 @@ assert.throws(()=>texts.change(found,[{id:-1,from:'x',to:'x'}]))
 // depend on the length of a text and may differ.
 const sized=s=>bare(s).replace(/ (x|y|width|font-size|stroke-width|textLength)=(\\?")[^"]*"/g,' $1')
 const plain=pages(found.sources),edit=pages(numbered)
-assert.equal(Object.keys(plain).length,4)
+assert.equal(Object.keys(plain).length,1+plain['index.html'].match(/data-pick-guide/g).length)
 for(const [name,html] of Object.entries(plain)){
  assert(rounded(html)===rounded(fs.readFileSync(path.join(texts.root,'docs',id,name),'utf8')),id+'/'+name+' is out of date, run npm run build')
  const a=sized(html),b=sized(edit[name])

@@ -1,5 +1,5 @@
 // Builds the pages, or runs the same engine through a site's checks.
-//   node tools/build.cjs [site…]           writes index.html and the three sheets
+//   node tools/build.cjs [site…]           writes index.html and the one-page guides
 //   node tools/build.cjs --test [site…]    walks through every mechanic
 const fs=require('node:fs'),path=require('node:path')
 const sites=require('./sites.cjs'),texts=require('./texts.cjs')

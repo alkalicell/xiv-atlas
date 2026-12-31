@@ -41,7 +41,7 @@ function sourcesBody(){
 }
 const site={
  store:'dragonsong',
- sheets:[['lily','ゼロ式基準　／　腦死冰火線'],['moogle','中國大陸　／　繁中整理'],['tuufless','Elemental　／　繁中整理']],
+ sheets:['ゼロ式基準　／　腦死冰火線','中國大陸　／　繁中整理','Elemental　／　繁中整理'],
  caseNames,wordsBeside,moments,
  sources:sourcesBody,
  help:()=>playerHelp({

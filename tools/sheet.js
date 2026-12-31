@@ -2,14 +2,14 @@
 // comparison of two guides, and one article per position.
 const stub={},document={querySelector:q=>(stub[q]??={})}
 const follow=-1
-const sheetFiles=['lily','moogle','tuufless'],sheetAccents=['#67e8f3','#ffba90','#b4b3ff']
+const sheetAccents=['#67e8f3','#ffba90','#b4b3ff','#9be8a8']
 const pad=n=>String(n).padStart(2,'0')
 const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#','url(#'+p).replaceAll('href="#','href="#'+p)
 // `attributes` and `extra` are for what only one fight has, such as a menu on
 // the pictures. `lines` are the notes as they go on the page.
 function sheetArticle({id,ix,name,common,frames,effects=[],lines,k,anchor='',attributes='',before='',extra=''}){
- const cross=common?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+sheetFiles.map((file,n)=>n===k?'':'<a href="'+file+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
+ const cross=common?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+guideFiles.map((file,n)=>n===k?'':'<a href="'+file+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
  return `<article id="${id}-${ix}${anchor}"${attributes}${common?' class="common"':''}><div class="sheetHeading"><h3><span>${pad(ix)}</span>${name}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p>${before}<div class="frames">${frames.map(({svg,url,cap})=>`<a href="${url.replaceAll('&','&amp;')}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}${extra}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(({id,name,label,count})=>`<span title="${name}　#${id}">${statusIcon(id,count)}${label}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+x+'</li>').join('')}</ul></article>`
 }
 const sheetPhase=(p,quick)=>`<h2 id="p${p}"><span>P${p}</span> ${phases[p-1]}</h2>${quick}`
@@ -30,7 +30,7 @@ function sheetPage({k,defs,order,sources,flow,credit,script=''}){
  <span id="pairCount" role="status"></span>
 </div></div></div>
 <script src="../shared/topbar.js"></script>
-<main class="wrap"><header><small>最終幻想 XIV　/　${site.series}</small><h1>${site.name}</h1><nav class="switcher" aria-label="切換攻略">${sheetFiles.map((file,n)=>'<a href="'+file+'.html" '+(n===k?'aria-current="page"':'')+'>'+guides[n]+'</a>').join('')}</nav><p>${order}</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button>${sources}</header>${flow}<p class="credit">${credit}</p><footer>${title}　/　非官方繁中圖解　<a href="#top">回頁首 ↑</a></footer></main>
+<main class="wrap"><header><small>最終幻想 XIV　/　${site.series}</small><h1>${site.name}</h1><nav class="switcher" aria-label="切換攻略">${guideFiles.map((file,n)=>'<a href="'+file+'.html" '+(n===k?'aria-current="page"':'')+'>'+guides[n]+'</a>').join('')}</nav><p>${order}</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button>${sources}</header>${flow}<p class="credit">${credit}</p><footer>${title}　/　非官方繁中圖解　<a href="#top">回頁首 ↑</a></footer></main>
 <script>
 ${script}const zoom=document.getElementById('zoom')
 zoom.onclick=()=>{const big=document.body.classList.toggle('big');zoom.setAttribute('aria-pressed',big);zoom.textContent=big?'恢復雙欄':'放大站位圖'}
@@ -42,5 +42,5 @@ function track(){
 }
 addEventListener('scroll',track,{passive:true});track()
 </script>${[...(site.sheetScripts||[]),'../shared/compare','skills','../shared/names'].map(name=>'<script src="'+name+'.js"></script>').join('')}</body></html>`
- save(sheetFiles[k]+'.html',html)
+ save(guideFiles[k]+'.html',html)
 }

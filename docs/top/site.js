@@ -801,7 +801,7 @@ const topHelp=()=>playerHelp({
 })
 const site={
  store:'omega',
- sheets:[['lily','アスト式電視　／　Σ 22.5°'],['moogle','中國大陸　／　繁中整理'],['tuufless','Elemental　／　繁中整理']],
+ sheets:['アスト式電視　／　Σ 22.5°','中國大陸　／　繁中整理','Elemental　／　繁中整理'],
  sheetQuery:()=>partyQuery().slice(1)+(omegaCode===omegaKit.base?'':'&omega='+omegaCode),
  // links and settings
  readLink,query:linkQuery,

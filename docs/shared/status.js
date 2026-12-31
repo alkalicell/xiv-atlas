@@ -1,5 +1,6 @@
 // The statuses' library and the line of hits above the map. What each status
 // means and how hard a skill hits stands in the site's effects.js.
+// `damageDefaults` is null while a site has no numbers. It then has no switch.
 const damageOptions={...damageDefaults}
 const damageNumber=n=>n.toLocaleString('en-US')
 // Require at least one HP. Combine the effective reduction of all cooldowns

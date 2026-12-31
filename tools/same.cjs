@@ -45,7 +45,8 @@ const walk=async({guide,every})=>{
  const servers=await Promise.all([serve(path.join(old,'docs')),serve(path.join(sites.root,'docs'))]),browser=await chromium.launch()
  let odd=0
  for(const {id,short} of sites.published())if(!names.length||names.includes(id)){
-  await Promise.all([0,1,2].map(async guide=>{
+  const count=(fs.readFileSync(path.join(sites.root,'docs',id,'index.html'),'utf8').match(/data-pick-guide/g)||[]).length
+  await Promise.all([...Array(count).keys()].map(async guide=>{
    const [a,b]=await Promise.all(servers.map(async server=>{
     const page=await browser.newPage({viewport:{width:1300,height:950}})
     page.on('pageerror',error=>{odd++;console.log(short+'　'+error.message)})

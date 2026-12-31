@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant-TW" style="--phases:{{phases}};--phase-row:{{phaseRow}}">
+<html lang="zh-Hant-TW" style="--phases:{{phases}};--phase-row:{{phaseRow}};--guides:{{guideCount}}">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -27,7 +27,7 @@
 <script src="../shared/topbar.js"></script>
 <div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
 <div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
-<div id="guideMenu" class="quickMenu" popover role="group" aria-label="選擇攻略"><button type="button" data-pick-guide="0">日野主流</button><button type="button" data-pick-guide="1">莫古力</button><button type="button" data-pick-guide="2">Tuufless</button></div>
+<div id="guideMenu" class="quickMenu" popover role="group" aria-label="選擇攻略">{{guideButtons}}</div>
 <div id="runMenu" class="quickMenu" popover role="group" aria-label="自動連播"><button type="button" data-run="next">以當下進度往下播放</button><button type="button" data-run="all">P1-P{{phases}}完整播放</button><button type="button" data-run="off">關閉自動連播</button></div>
 <main class="wrap">
 <div class="topRows"><div>
@@ -38,7 +38,7 @@
 <section id="board" class="card" aria-label="跑位動畫">
 <div id="runBar">
   <button type="button" id="autoNext" popovertarget="runMenu" data-icon="queue"><span>自動連播<small></small></span></button>
-  <label id="guideDefault"><span>預設攻略</span><select id="runMethod" aria-label="預設攻略"><option value="0">日野主流</option><option value="1">莫古力</option><option value="2">Tuufless</option></select></label>
+  <label id="guideDefault"><span>預設攻略</span><select id="runMethod" aria-label="預設攻略">{{guideOptions}}</select></label>
   <button type="button" id="damageToggle" aria-pressed="false" aria-controls="damagePanel autoTarget"><i aria-hidden="true"></i>顯示傷害量</button>
 </div>
 <div id="stage">

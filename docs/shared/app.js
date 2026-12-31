@@ -23,7 +23,9 @@ const icon=n=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentC
 const pad=n=>String(n).padStart(2,'0'),stamp=n=>pad(Math.floor(n/60))+':'+pad(Math.floor(n%60))
 const init=new URLSearchParams(location.hash.slice(1))
 const guideKey=site.store+'-default-guide'
-const guideIndex=v=>/^[012]$/.test(v)?Number(v):null
+// Sites differ in how many guides they show.
+const countWord=['','一','兩','三','四','五'][guides.length]
+const guideIndex=v=>/^\d$/.test(v)&&guides[v]?Number(v):null
 let preferredGuide=null
 try{preferredGuide=guideIndex(localStorage.getItem(guideKey))}catch{}
 const initialGuide=guideIndex(init.get('g'))??preferredGuide??0
@@ -256,15 +258,15 @@ function markBrief(step){
 function methodGroups(){
  const own=site.methodGroups?.()
  if(own)return own
- const said=guides.map((_,k)=>JSON.stringify(section().parts.map(({it})=>it.rows.map(r=>r[k+1]??r[1]))))
+ const said=guides.map((_,k)=>unmarked(JSON.stringify(section().parts.map(({it})=>it.rows.map(r=>r[k+1]??r[1])))))
  return groupSame(said).map(g=>g.ids)
 }
-const methodName=ids=>ids.length===guides.length?'三套共通':ids.map(i=>guides[i]).join(' · ')
+const methodName=ids=>ids.length===guides.length?countWord+'套共通':ids.map(i=>guides[i]).join(' · ')
 const activeGroup=()=>methodGroups().find(ids=>ids.includes(method))
 function renderMethods(){
  const groups=methodGroups()
  const el=$('#methods')
- el.innerHTML=groups.length===1?'<span class="sharedMethod">三套共通</span>':groups.map(ids=>{
+ el.innerHTML=groups.length===1?'<span class="sharedMethod">'+methodName(groups[0])+'</span>':groups.map(ids=>{
   const selected=ids.includes(method),i=selected?method:ids[0]
   return '<button data-g="'+i+'" aria-pressed="'+selected+'">'+methodName(ids)+'</button>'
  }).join('')
@@ -364,7 +366,7 @@ function sideviews(){
  const list=[...sharedFolds(here.p),...blocks].map(block=>{
   const title='<b>'+(block.shots?'共通':pad(blocks.indexOf(block)+1))+'</b><span class="diffTitle">'+block.title+'</span>'
   const {rows,shots}=differences(block)
-  if(!rows.length&&!shots.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>'+(repeats(block)?'站位見上方的共通圖':'三者攻略一樣')+'</small></div>'
+  if(!rows.length&&!shots.length)return '<div class="diffFold sameNotice'+(block===here?' current':'')+'">'+title+'<small>'+(repeats(block)?'站位見上方的共通圖':countWord+'者攻略一樣')+'</small></div>'
   const names=[...rows.map(([label])=>label),...shots.map(([,[label]])=>label)]
   const open=openFolds.has(block.id)
   return '<details class="diffFold'+(block===here?' current':'')+'" data-fold="'+block.id+'"'+(open?' open':'')+'><summary>'+title+
@@ -750,7 +752,7 @@ function runHeader(){
  const pick=$('#miniGuide')
  pick.title='攻略・'+guides[method]
  pick.setAttribute('aria-label','選擇攻略，目前'+guides[method])
- pick.firstElementChild.innerHTML='<b class="fullName">'+guides[method]+'</b><b class="initial">'+['日','莫','T'][method]+'</b>'
+ pick.firstElementChild.innerHTML='<b class="fullName">'+guides[method]+'</b><b class="initial">'+guides[method][0]+'</b>'
  for(const row of $$('#guideMenu button')){
   const on=+row.dataset.pickGuide===method
   row.classList.toggle('active',on)
@@ -841,8 +843,8 @@ function selectRole(i){
 const link=(url,s)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${s}</a>`
 // The help is alike for every fight. A site adds what its own pictures show.
 function playerHelp({ways='',jumps,examples,signs,marks,legend,areas,extra='',terms='',more}){
- return `<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。${ways}點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
- <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P${phases.length}完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到${jumps}。${examples}是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
+ return `<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。${ways}點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在${countWord}套攻略中追蹤同一人。再次點選可取消。</p>
+ <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P${phases.length}完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播${damageDefaults?'與傷害量':''}的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到${jumps}。${examples}是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${signs.map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>${marks}</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
  <h3>戰術圖例</h3><p>${legend}</p>
@@ -863,7 +865,7 @@ function openModal(type,id,phase=item.p){
  title='一圖流攻略'
  const query=site.sheetQuery?.()
  body=`<p>依 P1～P${phases.length} 排列。點選小圖可以回到對應的動畫。</p><div class="posterList">
-${site.sheets.map(([file,note],i)=>` <a class="posterLink" href="${file}.html${query?'?'+query:''}"><b>${guides[i]}</b><small>${note}</small><i>→</i></a>`).join('\n')}
+${site.sheets.map((note,i)=>` <a class="posterLink" href="${guideFiles[i]}.html${query?'?'+query:''}"><b>${guides[i]}</b><small>${note}</small><i>→</i></a>`).join('\n')}
  </div>`
  }else if(type==='sources'){
  title='攻略來源'
@@ -1014,7 +1016,10 @@ const damageKey=site.store+'-damage-v1'
 const pool=$('#pool')
 function damageControls(){
  const {enabled,hp,tankHP,shield}=damageOptions
- for(const button of [$('#damageToggle'),$('#miniDamage')])button.setAttribute('aria-pressed',String(enabled))
+ for(const button of [$('#damageToggle'),$('#miniDamage')]){
+  button.hidden=!damageDefaults
+  button.setAttribute('aria-pressed',String(enabled))
+ }
  $('#board').classList.toggle('withDamage',enabled)
  $('#damagePanel').hidden=!enabled
  if(!enabled)return
@@ -1040,8 +1045,8 @@ function updateDamage(){
 }
 let savedDamage
 try{savedDamage=JSON.parse(localStorage.getItem(damageKey))}catch{}
-damageOptions.enabled=savedDamage?.enabled===true
-readDamageSettings(savedDamage)
+damageOptions.enabled=!!damageDefaults&&savedDamage?.enabled===true
+if(damageDefaults)readDamageSettings(savedDamage)
 pool.oninput=e=>{
  const field=e.target
  if(field.validity.valid){

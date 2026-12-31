@@ -38,7 +38,7 @@ const wayQuery=way=>way&&way!=='tdh'?'&priority='+way:''
 function build(k){
  let way=''
  jobPair=[1,3];chosenRounds=''
- const lily=k===0,title=guides[k],key=sheetFiles[k]
+ const lily=k===0,title=guides[k],key=guideFiles[k]
  const blocks=[]
  let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]

@@ -33,7 +33,7 @@ function buildRows(k){
  sheetRows.forEach(([id,steps,heading,...frames],n)=>{
   const it=data.find(a=>a.id===id),name=floorAt(id),first=!started.has(id)
   started.add(id)
-  const said=guides.map((_,g)=>sheetLines(id,steps,g,first).join('|')+frames.map(([,at,v=0])=>placesAt(id,g,v,at)).join('|'))
+  const said=guides.map((_,g)=>unmarked(sheetLines(id,steps,g,first).join('|'))+frames.map(([,at,v=0])=>placesAt(id,g,v,at)).join('|'))
   blocks.push({p:it.p,id,ix:n+1,name:it.title+(heading?'　'+heading:''),common:new Set(said).size===1,lines:sheetLines(id,steps,k,first),effects:(first?sheetStatus[id]||[]:[]).map(n=>({id:n,name:effectInfo[n][1],label:effectInfo[n][1]})),
    frames:frames.map(([cap,at,v=0])=>({cap,url:link(k,id,at,v),svg:prefix('<use href="#floor"/>'+positionDiagram(id,at,k,v),name)}))})
  })

@@ -1,4 +1,4 @@
-// The rows of the three one-page guides. tools/rows.js draws them.
+// The rows of the one-page guides. tools/rows.js draws them.
 // [mechanic, steps it covers, heading, [caption, second, pattern]...]. The
 // second is one of the phase's clock, just before the hit it shows.
 const sheetRows=[
@@ -65,4 +65,4 @@ const sheetText=k=>({
  sources:'<a href="'+sheetSources[k]+'" target="_blank" rel="noreferrer">'+(k===0?'Lily Doll 巨集':'攻略原文')+' ↗</a>',
  credit:'P1 與拯救奧爾什方的地板取自莫古力影片，其他場地取自 Tuufless 攻略圖。分攤、擊退及距離衰減使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自遊戲資料。FINAL FANTASY XIV © SQUARE ENIX。'
 })
-for(const k of [0,1,2])buildRows(k)
+guides.forEach((_,k)=>buildRows(k))

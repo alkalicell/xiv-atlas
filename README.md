@@ -18,7 +18,7 @@
 | `sites/home.cjs` | 首頁名稱、分類與各站順序 | 首頁 |
 | `tools/` | 建置、測試、本機預覽、文字編輯 | 每一站 |
 
-`docs/` 裡的 `index.html`、`lily.html`、`moogle.html`、`tuufless.html` 都由 `npm run build` 產生，不要直接改。頁面的外框改 `tools/page.html`。
+`docs/` 裡的 `index.html` 和各攻略的一圖流頁面（例如 `lily.html`）都由 `npm run build` 產生，不要直接改。頁面的外框改 `tools/page.html`。
 
 共用檔案（`docs/shared/`）：
 
@@ -64,10 +64,10 @@
 | --- | --- |
 | `sites/<站>/site.cjs` | 名稱、階段數、設定儲存名稱、減傷資料來源 |
 | `sites/home.cjs` | 把站名加進分類 |
-| `docs/<站>/guide.js` | 三套攻略的步驟、差異表、判定時間與讀條 |
+| `docs/<站>/guide.js` | 攻略名稱與一圖流檔名（`guides`、`guideFiles`）、各攻略的步驟、差異表、判定時間與讀條 |
 | `docs/<站>/scenes.js` | 每個機制的走位、判定、連線與點名 |
 | `docs/<站>/floor.js` | 場地大小、底圖、場標 |
-| `docs/<站>/effects.js` | 狀態表、提示、承傷 |
+| `docs/<站>/effects.js` | 狀態表、提示、預設血量（`damageDefaults`） |
 | `docs/<站>/brief.js`、`shots.js` | 精簡版對應的步驟、比較用的定格時間 |
 | `docs/<站>/skills.js` | 招式名稱中、英、日對照 |
 | `docs/<站>/site.js` | 只有該站有的說明與操作 |
@@ -75,6 +75,10 @@
 | `docs/<站>/room.css` | 由 `node tools/room.cjs <站>` 產生 |
 | `sites/<站>/sheets.js`、`checks.js` | 一圖流的列、首領特性 |
 | `sites/<站>/POSITIONS.md`、`README.md` | 站位依據、該站說明 |
+
+攻略有幾套由 `guides` 決定，分頁、對照表、一圖流和檢查都照這個數量。每列文字寫一份（共通）或每套各一份，順序和 `guides` 相同。場標在 `floor.js` 的 `markSets` 每套一組。
+
+還沒有傷害數字的站，`damageDefaults` 寫 `null`，`scenes.js` 的傷害填 0，「顯示傷害量」就不會出現。補上數字後再寫預設血量。
 
 `site.cjs` 寫 `ready:false` 時，首頁只顯示「準備中」，不建置也不測試。
 

@@ -3,7 +3,7 @@
 (()=>{
  const $=id=>document.getElementById(id)
  const pages=[...document.querySelectorAll('.switcher a')]
- const keys=['lily','moogle','tuufless']
+ const keys=pages.map(a=>a.getAttribute('href').replace('.html',''))
  const primary=pages.findIndex(a=>a.hasAttribute('aria-current'))
  const panel=$('comparison'),toggle=$('foldShared'),other=$('secondGuide')
  const sections=[...document.querySelectorAll('.positionShot')]
