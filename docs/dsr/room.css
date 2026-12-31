@@ -1,12 +1,12 @@
 /* Room for the labels above the map, by mechanic and board width.
    Chinese is shorter than English and Japanese and has its own.
    Written by tools/room.cjs. Do not edit by hand. */
-#board #stage[data-group="round3"]{--room:67px}
-#board #stage[data-group="round2"]{--room:67px}
-#board #stage[data-group="giga"]{--room:67px}
-#board #stage[data-group="akh7"]{--room:67px}
-#board #stage[data-group="exa7"]{--room:67px}
-#board #stage[data-group="alt"]{--room:39px}
+#board #stage[data-group="round3"]{--room:66px}
+#board #stage[data-group="round2"]{--room:66px}
+#board #stage[data-group="giga"]{--room:66px}
+#board #stage[data-group="akh7"]{--room:66px}
+#board #stage[data-group="exa7"]{--room:66px}
+#board #stage[data-group="alt"]{--room:38px}
 #board #stage[data-group="cauterize"]{--room:112px}
 #board #stage[data-group="breath2"]{--room:147px}
 #board #stage[data-group="wings2"]{--room:137px}
@@ -14,7 +14,7 @@
 #board #stage[data-group="wings1"]{--room:115px}
 #board #stage[data-group="akhafah"]{--room:187px}
 #board #stage[data-group="breath1"]{--room:181px}
-#board #stage[data-group="meteors"]{--room:30px}
+#board #stage[data-group="meteors"]{--room:29px}
 #board #stage[data-group="death"]{--room:100px}
 #board #stage[data-group="heel5"]{--room:111px}
 #board #stage[data-group="wrath"]{--room:117px}
@@ -24,11 +24,11 @@
 #board #stage[data-group="soul"]{--room:66px}
 #board #stage[data-group="fourtower"]{--room:77px}
 #board #stage[data-group="dive"]{--room:109px}
-#board #stage[data-group="finale"]{--room:23px}
-#board #stage[data-group="comet"]{--room:69px}
+#board #stage[data-group="finale"]{--room:22px}
+#board #stage[data-group="comet"]{--room:68px}
 #board #stage[data-group="staff"]{--room:91px}
 #board #stage[data-group="heel"]{--room:33px}
-#board #stage[data-group="lance"]{--room:133px}
+#board #stage[data-group="lance"]{--room:132px}
 #board #stage[data-group="mercy"]{--room:39px}
 #board #stage[data-group="wings"]{--room:125px}
 #board #stage[data-group="finish"]{--room:147px}
@@ -37,11 +37,11 @@
 #board #stage[data-group="slash"]{--room:145px}
 #board #stage[data-group="open"]{--room:153px}
 #board #stage[data-group="all"]{--room:187px}
-html[data-skills=zh] #board #stage[data-group="round3"]{--room:42px}
-html[data-skills=zh] #board #stage[data-group="round2"]{--room:42px}
-html[data-skills=zh] #board #stage[data-group="giga"]{--room:22px}
-html[data-skills=zh] #board #stage[data-group="akh7"]{--room:22px}
-html[data-skills=zh] #board #stage[data-group="exa7"]{--room:42px}
+html[data-skills=zh] #board #stage[data-group="round3"]{--room:41px}
+html[data-skills=zh] #board #stage[data-group="round2"]{--room:41px}
+html[data-skills=zh] #board #stage[data-group="giga"]{--room:23px}
+html[data-skills=zh] #board #stage[data-group="akh7"]{--room:23px}
+html[data-skills=zh] #board #stage[data-group="exa7"]{--room:41px}
 html[data-skills=zh] #board #stage[data-group="alt"]{--room:0px}
 html[data-skills=zh] #board #stage[data-group="cauterize"]{--room:112px}
 html[data-skills=zh] #board #stage[data-group="breath2"]{--room:147px}
@@ -52,8 +52,8 @@ html[data-skills=zh] #board #stage[data-group="akhafah"]{--room:129px}
 html[data-skills=zh] #board #stage[data-group="breath1"]{--room:147px}
 html[data-skills=zh] #board #stage[data-group="meteors"]{--room:9px}
 html[data-skills=zh] #board #stage[data-group="death"]{--room:58px}
-html[data-skills=zh] #board #stage[data-group="heel5"]{--room:83px}
-html[data-skills=zh] #board #stage[data-group="wrath"]{--room:92px}
+html[data-skills=zh] #board #stage[data-group="heel5"]{--room:82px}
+html[data-skills=zh] #board #stage[data-group="wrath"]{--room:91px}
 html[data-skills=zh] #board #stage[data-group="rescue"]{--room:125px}
 html[data-skills=zh] #board #stage[data-group="mirage"]{--room:83px}
 html[data-skills=zh] #board #stage[data-group="eyes"]{--room:83px}
@@ -63,9 +63,9 @@ html[data-skills=zh] #board #stage[data-group="dive"]{--room:109px}
 html[data-skills=zh] #board #stage[data-group="finale"]{--room:0px}
 html[data-skills=zh] #board #stage[data-group="comet"]{--room:53px}
 html[data-skills=zh] #board #stage[data-group="staff"]{--room:91px}
-html[data-skills=zh] #board #stage[data-group="heel"]{--room:28px}
+html[data-skills=zh] #board #stage[data-group="heel"]{--room:26px}
 html[data-skills=zh] #board #stage[data-group="lance"]{--room:103px}
-html[data-skills=zh] #board #stage[data-group="mercy"]{--room:15px}
+html[data-skills=zh] #board #stage[data-group="mercy"]{--room:16px}
 html[data-skills=zh] #board #stage[data-group="wings"]{--room:125px}
 html[data-skills=zh] #board #stage[data-group="finish"]{--room:147px}
 html[data-skills=zh] #board #stage[data-group="symbols"]{--room:147px}
@@ -87,9 +87,9 @@ html[data-skills=zh] #board #stage[data-group="all"]{--room:185px}
 #board.withDamage #stage[data-group="akhafah"]{--room:243px}
 #board.withDamage #stage[data-group="breath1"]{--room:236px}
 #board.withDamage #stage[data-group="meteors"]{--room:66px}
-#board.withDamage #stage[data-group="death"]{--room:130px}
+#board.withDamage #stage[data-group="death"]{--room:112px}
 #board.withDamage #stage[data-group="heel5"]{--room:112px}
-#board.withDamage #stage[data-group="wrath"]{--room:136px}
+#board.withDamage #stage[data-group="wrath"]{--room:118px}
 #board.withDamage #stage[data-group="rescue"]{--room:125px}
 #board.withDamage #stage[data-group="mirage"]{--room:85px}
 #board.withDamage #stage[data-group="eyes"]{--room:103px}
@@ -116,7 +116,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="akh7"]{--room:66px}
 html[data-skills=zh] #board.withDamage #stage[data-group="exa7"]{--room:72px}
 html[data-skills=zh] #board.withDamage #stage[data-group="alt"]{--room:40px}
 html[data-skills=zh] #board.withDamage #stage[data-group="cauterize"]{--room:121px}
-html[data-skills=zh] #board.withDamage #stage[data-group="breath2"]{--room:179px}
+html[data-skills=zh] #board.withDamage #stage[data-group="breath2"]{--room:167px}
 html[data-skills=zh] #board.withDamage #stage[data-group="wings2"]{--room:116px}
 html[data-skills=zh] #board.withDamage #stage[data-group="wroth"]{--room:173px}
 html[data-skills=zh] #board.withDamage #stage[data-group="wings1"]{--room:117px}
@@ -143,7 +143,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="finish"]{--room:149px}
 html[data-skills=zh] #board.withDamage #stage[data-group="symbols"]{--room:149px}
 html[data-skills=zh] #board.withDamage #stage[data-group="dash"]{--room:187px}
 html[data-skills=zh] #board.withDamage #stage[data-group="slash"]{--room:165px}
-html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:167px}
+html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:166px}
 html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
 @container(max-width:610px){
  #board #stage[data-group="round3"]{--room:69px}
@@ -173,8 +173,8 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board #stage[data-group="comet"]{--room:69px}
  #board #stage[data-group="staff"]{--room:87px}
  #board #stage[data-group="heel"]{--room:54px}
- #board #stage[data-group="lance"]{--room:145px}
- #board #stage[data-group="mercy"]{--room:55px}
+ #board #stage[data-group="lance"]{--room:143px}
+ #board #stage[data-group="mercy"]{--room:54px}
  #board #stage[data-group="wings"]{--room:120px}
  #board #stage[data-group="finish"]{--room:135px}
  #board #stage[data-group="symbols"]{--room:135px}
@@ -182,23 +182,23 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board #stage[data-group="slash"]{--room:148px}
  #board #stage[data-group="open"]{--room:145px}
  #board #stage[data-group="all"]{--room:188px}
- html[data-skills=zh] #board #stage[data-group="round3"]{--room:63px}
- html[data-skills=zh] #board #stage[data-group="round2"]{--room:63px}
- html[data-skills=zh] #board #stage[data-group="giga"]{--room:53px}
- html[data-skills=zh] #board #stage[data-group="akh7"]{--room:53px}
- html[data-skills=zh] #board #stage[data-group="exa7"]{--room:63px}
+ html[data-skills=zh] #board #stage[data-group="round3"]{--room:62px}
+ html[data-skills=zh] #board #stage[data-group="round2"]{--room:62px}
+ html[data-skills=zh] #board #stage[data-group="giga"]{--room:54px}
+ html[data-skills=zh] #board #stage[data-group="akh7"]{--room:54px}
+ html[data-skills=zh] #board #stage[data-group="exa7"]{--room:62px}
  html[data-skills=zh] #board #stage[data-group="alt"]{--room:11px}
  html[data-skills=zh] #board #stage[data-group="cauterize"]{--room:113px}
  html[data-skills=zh] #board #stage[data-group="breath2"]{--room:138px}
  html[data-skills=zh] #board #stage[data-group="wings2"]{--room:108px}
  html[data-skills=zh] #board #stage[data-group="wroth"]{--room:143px}
  html[data-skills=zh] #board #stage[data-group="wings1"]{--room:108px}
- html[data-skills=zh] #board #stage[data-group="akhafah"]{--room:153px}
- html[data-skills=zh] #board #stage[data-group="breath1"]{--room:171px}
- html[data-skills=zh] #board #stage[data-group="meteors"]{--room:43px}
+ html[data-skills=zh] #board #stage[data-group="akhafah"]{--room:120px}
+ html[data-skills=zh] #board #stage[data-group="breath1"]{--room:138px}
+ html[data-skills=zh] #board #stage[data-group="meteors"]{--room:44px}
  html[data-skills=zh] #board #stage[data-group="death"]{--room:86px}
  html[data-skills=zh] #board #stage[data-group="heel5"]{--room:98px}
- html[data-skills=zh] #board #stage[data-group="wrath"]{--room:106px}
+ html[data-skills=zh] #board #stage[data-group="wrath"]{--room:105px}
  html[data-skills=zh] #board #stage[data-group="rescue"]{--room:120px}
  html[data-skills=zh] #board #stage[data-group="mirage"]{--room:78px}
  html[data-skills=zh] #board #stage[data-group="eyes"]{--room:78px}
@@ -208,15 +208,15 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board #stage[data-group="finale"]{--room:11px}
  html[data-skills=zh] #board #stage[data-group="comet"]{--room:67px}
  html[data-skills=zh] #board #stage[data-group="staff"]{--room:87px}
- html[data-skills=zh] #board #stage[data-group="heel"]{--room:43px}
+ html[data-skills=zh] #board #stage[data-group="heel"]{--room:44px}
  html[data-skills=zh] #board #stage[data-group="lance"]{--room:112px}
- html[data-skills=zh] #board #stage[data-group="mercy"]{--room:45px}
+ html[data-skills=zh] #board #stage[data-group="mercy"]{--room:44px}
  html[data-skills=zh] #board #stage[data-group="wings"]{--room:120px}
  html[data-skills=zh] #board #stage[data-group="finish"]{--room:135px}
  html[data-skills=zh] #board #stage[data-group="symbols"]{--room:135px}
  html[data-skills=zh] #board #stage[data-group="dash"]{--room:171px}
  html[data-skills=zh] #board #stage[data-group="slash"]{--room:144px}
- html[data-skills=zh] #board #stage[data-group="open"]{--room:145px}
+ html[data-skills=zh] #board #stage[data-group="open"]{--room:141px}
  html[data-skills=zh] #board #stage[data-group="all"]{--room:171px}
  #board.withDamage #stage[data-group="round3"]{--room:96px}
  #board.withDamage #stage[data-group="round2"]{--room:86px}
@@ -234,7 +234,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board.withDamage #stage[data-group="meteors"]{--room:96px}
  #board.withDamage #stage[data-group="death"]{--room:121px}
  #board.withDamage #stage[data-group="heel5"]{--room:121px}
- #board.withDamage #stage[data-group="wrath"]{--room:141px}
+ #board.withDamage #stage[data-group="wrath"]{--room:140px}
  #board.withDamage #stage[data-group="rescue"]{--room:121px}
  #board.withDamage #stage[data-group="mirage"]{--room:78px}
  #board.withDamage #stage[data-group="eyes"]{--room:122px}
@@ -244,30 +244,30 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board.withDamage #stage[data-group="finale"]{--room:40px}
  #board.withDamage #stage[data-group="comet"]{--room:86px}
  #board.withDamage #stage[data-group="staff"]{--room:120px}
- #board.withDamage #stage[data-group="heel"]{--room:75px}
+ #board.withDamage #stage[data-group="heel"]{--room:72px}
  #board.withDamage #stage[data-group="lance"]{--room:195px}
  #board.withDamage #stage[data-group="mercy"]{--room:63px}
  #board.withDamage #stage[data-group="wings"]{--room:121px}
  #board.withDamage #stage[data-group="finish"]{--room:135px}
- #board.withDamage #stage[data-group="symbols"]{--room:139px}
+ #board.withDamage #stage[data-group="symbols"]{--room:135px}
  #board.withDamage #stage[data-group="dash"]{--room:171px}
  #board.withDamage #stage[data-group="slash"]{--room:181px}
- #board.withDamage #stage[data-group="open"]{--room:178px}
+ #board.withDamage #stage[data-group="open"]{--room:162px}
  #board.withDamage #stage[data-group="all"]{--room:238px}
  html[data-skills=zh] #board.withDamage #stage[data-group="round3"]{--room:96px}
- html[data-skills=zh] #board.withDamage #stage[data-group="round2"]{--room:86px}
- html[data-skills=zh] #board.withDamage #stage[data-group="giga"]{--room:56px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="round2"]{--room:69px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="giga"]{--room:54px}
  html[data-skills=zh] #board.withDamage #stage[data-group="akh7"]{--room:63px}
- html[data-skills=zh] #board.withDamage #stage[data-group="exa7"]{--room:86px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="exa7"]{--room:69px}
  html[data-skills=zh] #board.withDamage #stage[data-group="alt"]{--room:50px}
- html[data-skills=zh] #board.withDamage #stage[data-group="cauterize"]{--room:145px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="cauterize"]{--room:113px}
  html[data-skills=zh] #board.withDamage #stage[data-group="breath2"]{--room:188px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings2"]{--room:125px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wroth"]{--room:192px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings1"]{--room:125px}
- html[data-skills=zh] #board.withDamage #stage[data-group="akhafah"]{--room:203px}
- html[data-skills=zh] #board.withDamage #stage[data-group="breath1"]{--room:221px}
- html[data-skills=zh] #board.withDamage #stage[data-group="meteors"]{--room:96px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="akhafah"]{--room:170px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="breath1"]{--room:188px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="meteors"]{--room:80px}
  html[data-skills=zh] #board.withDamage #stage[data-group="death"]{--room:121px}
  html[data-skills=zh] #board.withDamage #stage[data-group="heel5"]{--room:105px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wrath"]{--room:127px}
@@ -281,15 +281,15 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board.withDamage #stage[data-group="comet"]{--room:86px}
  html[data-skills=zh] #board.withDamage #stage[data-group="staff"]{--room:120px}
  html[data-skills=zh] #board.withDamage #stage[data-group="heel"]{--room:63px}
- html[data-skills=zh] #board.withDamage #stage[data-group="lance"]{--room:179px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="lance"]{--room:162px}
  html[data-skills=zh] #board.withDamage #stage[data-group="mercy"]{--room:63px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings"]{--room:121px}
  html[data-skills=zh] #board.withDamage #stage[data-group="finish"]{--room:135px}
  html[data-skills=zh] #board.withDamage #stage[data-group="symbols"]{--room:135px}
  html[data-skills=zh] #board.withDamage #stage[data-group="dash"]{--room:171px}
  html[data-skills=zh] #board.withDamage #stage[data-group="slash"]{--room:177px}
- html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:162px}
- html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:221px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:154px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:192px}
 }
 @container(max-width:410px){
  #board #stage[data-group="round3"]{--room:118px}
@@ -302,7 +302,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board #stage[data-group="breath2"]{--room:192px}
  #board #stage[data-group="wings2"]{--room:127px}
  #board #stage[data-group="wroth"]{--room:163px}
- #board #stage[data-group="wings1"]{--room:128px}
+ #board #stage[data-group="wings1"]{--room:127px}
  #board #stage[data-group="akhafah"]{--room:189px}
  #board #stage[data-group="breath1"]{--room:192px}
  #board #stage[data-group="meteors"]{--room:68px}
@@ -316,7 +316,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board #stage[data-group="fourtower"]{--room:76px}
  #board #stage[data-group="dive"]{--room:133px}
  #board #stage[data-group="finale"]{--room:45px}
- #board #stage[data-group="comet"]{--room:91px}
+ #board #stage[data-group="comet"]{--room:75px}
  #board #stage[data-group="staff"]{--room:126px}
  #board #stage[data-group="heel"]{--room:83px}
  #board #stage[data-group="lance"]{--room:184px}
@@ -333,9 +333,9 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board #stage[data-group="giga"]{--room:71px}
  html[data-skills=zh] #board #stage[data-group="akh7"]{--room:71px}
  html[data-skills=zh] #board #stage[data-group="exa7"]{--room:74px}
- html[data-skills=zh] #board #stage[data-group="alt"]{--room:33px}
+ html[data-skills=zh] #board #stage[data-group="alt"]{--room:34px}
  html[data-skills=zh] #board #stage[data-group="cauterize"]{--room:140px}
- html[data-skills=zh] #board #stage[data-group="breath2"]{--room:192px}
+ html[data-skills=zh] #board #stage[data-group="breath2"]{--room:158px}
  html[data-skills=zh] #board #stage[data-group="wings2"]{--room:112px}
  html[data-skills=zh] #board #stage[data-group="wroth"]{--room:163px}
  html[data-skills=zh] #board #stage[data-group="wings1"]{--room:112px}
@@ -351,20 +351,20 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board #stage[data-group="soul"]{--room:97px}
  html[data-skills=zh] #board #stage[data-group="fourtower"]{--room:76px}
  html[data-skills=zh] #board #stage[data-group="dive"]{--room:116px}
- html[data-skills=zh] #board #stage[data-group="finale"]{--room:33px}
+ html[data-skills=zh] #board #stage[data-group="finale"]{--room:34px}
  html[data-skills=zh] #board #stage[data-group="comet"]{--room:75px}
  html[data-skills=zh] #board #stage[data-group="staff"]{--room:92px}
  html[data-skills=zh] #board #stage[data-group="heel"]{--room:63px}
- html[data-skills=zh] #board #stage[data-group="lance"]{--room:147px}
- html[data-skills=zh] #board #stage[data-group="mercy"]{--room:64px}
+ html[data-skills=zh] #board #stage[data-group="lance"]{--room:146px}
+ html[data-skills=zh] #board #stage[data-group="mercy"]{--room:63px}
  html[data-skills=zh] #board #stage[data-group="wings"]{--room:113px}
  html[data-skills=zh] #board #stage[data-group="finish"]{--room:127px}
  html[data-skills=zh] #board #stage[data-group="symbols"]{--room:127px}
  html[data-skills=zh] #board #stage[data-group="dash"]{--room:162px}
  html[data-skills=zh] #board #stage[data-group="slash"]{--room:142px}
- html[data-skills=zh] #board #stage[data-group="open"]{--room:149px}
+ html[data-skills=zh] #board #stage[data-group="open"]{--room:148px}
  html[data-skills=zh] #board #stage[data-group="all"]{--room:192px}
- #board.withDamage #stage[data-group="round3"]{--room:184px}
+ #board.withDamage #stage[data-group="round3"]{--room:151px}
  #board.withDamage #stage[data-group="round2"]{--room:91px}
  #board.withDamage #stage[data-group="giga"]{--room:91px}
  #board.withDamage #stage[data-group="akh7"]{--room:91px}
@@ -374,7 +374,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board.withDamage #stage[data-group="breath2"]{--room:241px}
  #board.withDamage #stage[data-group="wings2"]{--room:171px}
  #board.withDamage #stage[data-group="wroth"]{--room:229px}
- #board.withDamage #stage[data-group="wings1"]{--room:178px}
+ #board.withDamage #stage[data-group="wings1"]{--room:161px}
  #board.withDamage #stage[data-group="akhafah"]{--room:256px}
  #board.withDamage #stage[data-group="breath1"]{--room:241px}
  #board.withDamage #stage[data-group="meteors"]{--room:102px}
@@ -388,7 +388,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board.withDamage #stage[data-group="fourtower"]{--room:76px}
  #board.withDamage #stage[data-group="dive"]{--room:166px}
  #board.withDamage #stage[data-group="finale"]{--room:61px}
- #board.withDamage #stage[data-group="comet"]{--room:108px}
+ #board.withDamage #stage[data-group="comet"]{--room:91px}
  #board.withDamage #stage[data-group="staff"]{--room:159px}
  #board.withDamage #stage[data-group="heel"]{--room:117px}
  #board.withDamage #stage[data-group="lance"]{--room:234px}
@@ -400,23 +400,23 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board.withDamage #stage[data-group="slash"]{--room:223px}
  #board.withDamage #stage[data-group="open"]{--room:192px}
  #board.withDamage #stage[data-group="all"]{--room:256px}
- html[data-skills=zh] #board.withDamage #stage[data-group="round3"]{--room:135px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="round3"]{--room:102px}
  html[data-skills=zh] #board.withDamage #stage[data-group="round2"]{--room:91px}
- html[data-skills=zh] #board.withDamage #stage[data-group="giga"]{--room:87px}
- html[data-skills=zh] #board.withDamage #stage[data-group="akh7"]{--room:87px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="giga"]{--room:88px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="akh7"]{--room:88px}
  html[data-skills=zh] #board.withDamage #stage[data-group="exa7"]{--room:91px}
  html[data-skills=zh] #board.withDamage #stage[data-group="alt"]{--room:61px}
  html[data-skills=zh] #board.withDamage #stage[data-group="cauterize"]{--room:149px}
- html[data-skills=zh] #board.withDamage #stage[data-group="breath2"]{--room:241px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="breath2"]{--room:208px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings2"]{--room:155px}
- html[data-skills=zh] #board.withDamage #stage[data-group="wroth"]{--room:229px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="wroth"]{--room:213px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings1"]{--room:161px}
  html[data-skills=zh] #board.withDamage #stage[data-group="akhafah"]{--room:240px}
  html[data-skills=zh] #board.withDamage #stage[data-group="breath1"]{--room:241px}
  html[data-skills=zh] #board.withDamage #stage[data-group="meteors"]{--room:102px}
  html[data-skills=zh] #board.withDamage #stage[data-group="death"]{--room:127px}
  html[data-skills=zh] #board.withDamage #stage[data-group="heel5"]{--room:127px}
- html[data-skills=zh] #board.withDamage #stage[data-group="wrath"]{--room:143px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="wrath"]{--room:144px}
  html[data-skills=zh] #board.withDamage #stage[data-group="rescue"]{--room:120px}
  html[data-skills=zh] #board.withDamage #stage[data-group="mirage"]{--room:99px}
  html[data-skills=zh] #board.withDamage #stage[data-group="eyes"]{--room:132px}
@@ -431,7 +431,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board.withDamage #stage[data-group="mercy"]{--room:69px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings"]{--room:120px}
  html[data-skills=zh] #board.withDamage #stage[data-group="finish"]{--room:127px}
- html[data-skills=zh] #board.withDamage #stage[data-group="symbols"]{--room:137px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="symbols"]{--room:136px}
  html[data-skills=zh] #board.withDamage #stage[data-group="dash"]{--room:162px}
  html[data-skills=zh] #board.withDamage #stage[data-group="slash"]{--room:176px}
  html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:165px}
@@ -455,7 +455,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board #stage[data-group="death"]{--room:164px}
  #board #stage[data-group="heel5"]{--room:130px}
  #board #stage[data-group="wrath"]{--room:170px}
- #board #stage[data-group="rescue"]{--room:118px}
+ #board #stage[data-group="rescue"]{--room:117px}
  #board #stage[data-group="mirage"]{--room:85px}
  #board #stage[data-group="eyes"]{--room:112px}
  #board #stage[data-group="soul"]{--room:100px}
@@ -476,8 +476,8 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  #board #stage[data-group="all"]{--room:260px}
  html[data-skills=zh] #board #stage[data-group="round3"]{--room:122px}
  html[data-skills=zh] #board #stage[data-group="round2"]{--room:79px}
- html[data-skills=zh] #board #stage[data-group="giga"]{--room:78px}
- html[data-skills=zh] #board #stage[data-group="akh7"]{--room:78px}
+ html[data-skills=zh] #board #stage[data-group="giga"]{--room:79px}
+ html[data-skills=zh] #board #stage[data-group="akh7"]{--room:79px}
  html[data-skills=zh] #board #stage[data-group="exa7"]{--room:79px}
  html[data-skills=zh] #board #stage[data-group="alt"]{--room:46px}
  html[data-skills=zh] #board #stage[data-group="cauterize"]{--room:143px}
@@ -485,8 +485,8 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board #stage[data-group="wings2"]{--room:141px}
  html[data-skills=zh] #board #stage[data-group="wroth"]{--room:182px}
  html[data-skills=zh] #board #stage[data-group="wings1"]{--room:131px}
- html[data-skills=zh] #board #stage[data-group="akhafah"]{--room:225px}
- html[data-skills=zh] #board #stage[data-group="breath1"]{--room:227px}
+ html[data-skills=zh] #board #stage[data-group="akhafah"]{--room:192px}
+ html[data-skills=zh] #board #stage[data-group="breath1"]{--room:194px}
  html[data-skills=zh] #board #stage[data-group="meteors"]{--room:72px}
  html[data-skills=zh] #board #stage[data-group="death"]{--room:126px}
  html[data-skills=zh] #board #stage[data-group="heel5"]{--room:114px}
@@ -496,7 +496,7 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board #stage[data-group="eyes"]{--room:101px}
  html[data-skills=zh] #board #stage[data-group="soul"]{--room:100px}
  html[data-skills=zh] #board #stage[data-group="fourtower"]{--room:79px}
- html[data-skills=zh] #board #stage[data-group="dive"]{--room:152px}
+ html[data-skills=zh] #board #stage[data-group="dive"]{--room:136px}
  html[data-skills=zh] #board #stage[data-group="finale"]{--room:46px}
  html[data-skills=zh] #board #stage[data-group="comet"]{--room:95px}
  html[data-skills=zh] #board #stage[data-group="staff"]{--room:130px}
@@ -509,39 +509,39 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board #stage[data-group="dash"]{--room:161px}
  html[data-skills=zh] #board #stage[data-group="slash"]{--room:141px}
  html[data-skills=zh] #board #stage[data-group="open"]{--room:148px}
- html[data-skills=zh] #board #stage[data-group="all"]{--room:227px}
+ html[data-skills=zh] #board #stage[data-group="all"]{--room:194px}
  #board.withDamage #stage[data-group="round3"]{--room:188px}
  #board.withDamage #stage[data-group="round2"]{--room:145px}
  #board.withDamage #stage[data-group="giga"]{--room:144px}
  #board.withDamage #stage[data-group="akh7"]{--room:161px}
- #board.withDamage #stage[data-group="exa7"]{--room:144px}
+ #board.withDamage #stage[data-group="exa7"]{--room:128px}
  #board.withDamage #stage[data-group="alt"]{--room:114px}
  #board.withDamage #stage[data-group="cauterize"]{--room:218px}
  #board.withDamage #stage[data-group="breath2"]{--room:327px}
- #board.withDamage #stage[data-group="wings2"]{--room:259px}
- #board.withDamage #stage[data-group="wroth"]{--room:332px}
+ #board.withDamage #stage[data-group="wings2"]{--room:242px}
+ #board.withDamage #stage[data-group="wroth"]{--room:315px}
  #board.withDamage #stage[data-group="wings1"]{--room:246px}
  #board.withDamage #stage[data-group="akhafah"]{--room:375px}
  #board.withDamage #stage[data-group="breath1"]{--room:360px}
  #board.withDamage #stage[data-group="meteors"]{--room:139px}
  #board.withDamage #stage[data-group="death"]{--room:180px}
- #board.withDamage #stage[data-group="heel5"]{--room:173px}
- #board.withDamage #stage[data-group="wrath"]{--room:233px}
+ #board.withDamage #stage[data-group="heel5"]{--room:155px}
+ #board.withDamage #stage[data-group="wrath"]{--room:232px}
  #board.withDamage #stage[data-group="rescue"]{--room:150px}
  #board.withDamage #stage[data-group="mirage"]{--room:118px}
  #board.withDamage #stage[data-group="eyes"]{--room:178px}
  #board.withDamage #stage[data-group="soul"]{--room:105px}
  #board.withDamage #stage[data-group="fourtower"]{--room:120px}
- #board.withDamage #stage[data-group="dive"]{--room:234px}
+ #board.withDamage #stage[data-group="dive"]{--room:219px}
  #board.withDamage #stage[data-group="finale"]{--room:65px}
  #board.withDamage #stage[data-group="comet"]{--room:128px}
  #board.withDamage #stage[data-group="staff"]{--room:163px}
- #board.withDamage #stage[data-group="heel"]{--room:138px}
- #board.withDamage #stage[data-group="lance"]{--room:337px}
+ #board.withDamage #stage[data-group="heel"]{--room:121px}
+ #board.withDamage #stage[data-group="lance"]{--room:304px}
  #board.withDamage #stage[data-group="mercy"]{--room:89px}
  #board.withDamage #stage[data-group="wings"]{--room:166px}
  #board.withDamage #stage[data-group="finish"]{--room:156px}
- #board.withDamage #stage[data-group="symbols"]{--room:189px}
+ #board.withDamage #stage[data-group="symbols"]{--room:184px}
  #board.withDamage #stage[data-group="dash"]{--room:208px}
  #board.withDamage #stage[data-group="slash"]{--room:223px}
  #board.withDamage #stage[data-group="open"]{--room:222px}
@@ -550,15 +550,15 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board.withDamage #stage[data-group="round2"]{--room:112px}
  html[data-skills=zh] #board.withDamage #stage[data-group="giga"]{--room:112px}
  html[data-skills=zh] #board.withDamage #stage[data-group="akh7"]{--room:112px}
- html[data-skills=zh] #board.withDamage #stage[data-group="exa7"]{--room:112px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="exa7"]{--room:95px}
  html[data-skills=zh] #board.withDamage #stage[data-group="alt"]{--room:82px}
  html[data-skills=zh] #board.withDamage #stage[data-group="cauterize"]{--room:184px}
  html[data-skills=zh] #board.withDamage #stage[data-group="breath2"]{--room:294px}
- html[data-skills=zh] #board.withDamage #stage[data-group="wings2"]{--room:240px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="wings2"]{--room:224px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wroth"]{--room:298px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings1"]{--room:231px}
- html[data-skills=zh] #board.withDamage #stage[data-group="akhafah"]{--room:358px}
- html[data-skills=zh] #board.withDamage #stage[data-group="breath1"]{--room:326px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="akhafah"]{--room:325px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="breath1"]{--room:294px}
  html[data-skills=zh] #board.withDamage #stage[data-group="meteors"]{--room:139px}
  html[data-skills=zh] #board.withDamage #stage[data-group="death"]{--room:147px}
  html[data-skills=zh] #board.withDamage #stage[data-group="heel5"]{--room:139px}
@@ -568,18 +568,18 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:203px}
  html[data-skills=zh] #board.withDamage #stage[data-group="eyes"]{--room:168px}
  html[data-skills=zh] #board.withDamage #stage[data-group="soul"]{--room:100px}
  html[data-skills=zh] #board.withDamage #stage[data-group="fourtower"]{--room:95px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:219px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:202px}
  html[data-skills=zh] #board.withDamage #stage[data-group="finale"]{--room:65px}
  html[data-skills=zh] #board.withDamage #stage[data-group="comet"]{--room:128px}
  html[data-skills=zh] #board.withDamage #stage[data-group="staff"]{--room:163px}
  html[data-skills=zh] #board.withDamage #stage[data-group="heel"]{--room:106px}
- html[data-skills=zh] #board.withDamage #stage[data-group="lance"]{--room:271px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="lance"]{--room:238px}
  html[data-skills=zh] #board.withDamage #stage[data-group="mercy"]{--room:89px}
  html[data-skills=zh] #board.withDamage #stage[data-group="wings"]{--room:149px}
  html[data-skills=zh] #board.withDamage #stage[data-group="finish"]{--room:140px}
- html[data-skills=zh] #board.withDamage #stage[data-group="symbols"]{--room:173px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dash"]{--room:192px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="symbols"]{--room:169px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dash"]{--room:176px}
  html[data-skills=zh] #board.withDamage #stage[data-group="slash"]{--room:174px}
- html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:196px}
- html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:358px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="open"]{--room:191px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:325px}
 }
