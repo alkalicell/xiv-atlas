@@ -63,7 +63,7 @@ add(1,'panto','全能之主','火炎放射 · 追蹤飛彈P · 大功率波動�
 // Where the guides differ in one pattern only. shot counts in positionShots.
 const patternDifferences={
  panto:{when:'火扇開在南北時',shot:0,ways:[[[0],'右高左低'],[[1,2],'左高右低']]},
- party:{when:'遠線的右列，靠眼 → 遠離眼',shot:1,ways:[[[0,1],'□ △ × ○'],[[2],'□ × △ ○']]},
+ party:{when:'遠線時會有落差：右邊玩家由靠近眼球 → 遠離眼球',shot:1,ways:[[[0,1],'□ △ × ○'],[[2],'□ × △ ○']]},
  limit:{when:'線在東北、西南時',shot:0,ways:[[[0],'MT 接西南，ST 接東北'],[[1,2],'MT 接東北，ST 接西南']]}
 }
 add(1,'kyrios','波動砲P','擴散波動砲P · 波動砲P',
