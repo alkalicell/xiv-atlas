@@ -66,4 +66,6 @@ https://github.com/mmw-devs/mmw-review-system/pull/106
 The game's status icons 214406.png and 215907.png in reference/ were taken from the pictures
 of this guide. The guide itself is only linked.
 
-The other status icons in reference/ (215057, 215595, 215596 and 215597) are the game's.
+The other status icons in reference/ are the game's. These were fetched from XIVAPI
+(https://v2.xivapi.com/): 214255, 214256, 214401 to 214404, 214408, 214409, 214413,
+215013, 215603, 217398 and 218954.

@@ -15,13 +15,15 @@ const server=http.createServer((q,r)=>{
  if(!file.startsWith(root)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){r.writeHead(404);r.end();return}
  r.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream'});r.end(fs.readFileSync(file))
 })
-// Every different set of labels, by mechanic.
+// Every different set of labels, by mechanic. A guide may offer several methods
+// for one mechanic, and each can have labels of its own.
 async function collect(guide){
  setPlaying(false);method=guide;preferredGuide=guide
- const found={}
- for(let v=0;v<6;v++){
+ const found={},turns=Math.max(1,...data.map(it=>{item=it;return site.guideStyle?.()?.[1]==='way'?site.guideStyle()[2].length:1}))
+ for(let way=0;way<turns;way++)for(let v=0;v<6;v++){
   if(v&&!data.some(it=>it.variants?.[v]!==undefined))break
   for(const it of data)if(v<(it.variants?.length||0))setVariant(it.id,v)
+  if(turns>1)for(const it of data){item=it;const own=site.guideStyle?.();if(own&&way<own[2].length)site.configure({way})}
   marathon=true;enter(allParts[0]);t=0;rebuild()
   for(const seg of wholeTimeline.segments){
    if(v&&!(v<(seg.it.variants?.length||0)))continue

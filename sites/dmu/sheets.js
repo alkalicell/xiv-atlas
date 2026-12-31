@@ -45,7 +45,7 @@ const commonRows=[
  ['end',[0,1,2,3,4,5],'順時針走一圈',['起點',152.5],['第 1 輪',157.5],['第 2 輪',165.7],['第 3 輪',173.9],['第 4 輪',182]]
 ]
 // Status icons under a sheet's pictures.
-const sheetStatus={image1:[5078,2941],crystals:[1600,1601,1603,1602,5454],quake:[1604,3004,3005,3006],cross:[5545,5544,5546,5543],naught:[5464,454,5541,5542],water2:[5547,5548],celestriad:[2902,2903,2998]}
+const sheetStatus={image1:[5078,2941],image3:[5079,1283,4894],forsaken1:[5083],crystals:[4192,4194,1600,1601,1603,1602,5454],quake:[1604,3004,3005,3006],holes1:[5452,5453],cross:[5545,5544,5546,5543],naught:[5464,454,5541,5542],water2:[5547,5548],orchestra:[5350,5351],celestriad:[2902,2903,2998]}
 // The original guides, and where the pictures come from.
 const sheetSources=[
  [['ふうc 圖解','https://fuucdayo.com/battle/8500/'],['ヤーン速報','https://yan-flash.com/ultimate/yosei-ranbu']],

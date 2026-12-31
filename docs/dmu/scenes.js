@@ -256,9 +256,7 @@ const arrowPlans={
 }
 const arrowTurn={上:0,右:90,下:180,左:270}
 const arrowShape=(p,way,size)=>g(p,'<g transform="rotate('+arrowTurn[way]+') scale('+size+')"><path d="M0 -11L9.5 -1.5H4V10H-4V-1.5H-9.5Z" fill="#fff4d0" stroke="#4a1d05" stroke-width="2" stroke-linejoin="round"/></g>')
-for(const way in arrowTurn){
- headSigns['傳'+way]=()=>'<rect x="-11.5" y="-11.5" width="23" height="23" rx="4" fill="#3d1e78" stroke="#e8c26a" stroke-width="1.6"/>'+arrowShape(O,way,.72)
-}
+const arrowStatus={上:5079,下:5080,右:5081,左:5082}
 // The two arrows of everyone, the shorter first. One job group has the same
 // arrow twice.
 const twice=['下','左','右','上'].map(a=>[a,a]),mixed=[['上','左'],['右','上'],['左','下'],['下','右']]
@@ -274,7 +272,7 @@ scenes.image3=(k,v)=>{
  const own=all.map(i=>same.includes(i)?twice[i%4]:mixed[i%4])
  const cells=own.map(([a,b],i)=>same.includes(i)?plan.same[a]:[a,b].map(x=>plan.pair[a+b][x]))
  s.mark(142,167.8,trapHolders[2],trap)
- own.forEach(([a,b],i)=>s.mark(151.8,159.4,i,'傳'+a).mark(151.8,162.4,i,'傳'+b))
+ own.forEach(([a,b],i)=>s.mark(151.8,159.4,i,arrowStatus[a]).mark(151.8,162.4,i,arrowStatus[b]))
  s.move(152.6,158.9,cells.map(([p])=>p)).move(159.5,162.1,cells.map(([,p])=>p))
  const arrows=cells.flatMap((list,i)=>list.map((p,n)=>({p,way:own[i][n],from:n?162.4:159.4,to:180.4})))
  const blocks=arrows.map(({p})=>[...p,2.3])
@@ -287,7 +285,7 @@ scenes.image3=(k,v)=>{
  const seats=way==='ring'?crossSeats:way==='box'&&!corner?boxSeats:all.map(i=>(corner?cornerSeats:turnedSeats)[dazed.includes(i)?'outer':'inner'][i])
  walkRound(s,169.85,173.2,{...seats},blocks)
  s.hit({t:173.4,kind:'spread',on:asleep,area:['c',5],lead:3.4,color:'#9fb4ff',d:hurt('睡魔的神氣','','睡著 6 秒')})
- s.mark(174,180,asleep,'睡').mark(174,180,dazed,'亂')
+ s.mark(174,180,asleep,4894).mark(174,180,dazed,1283)
  // Whoever is confused runs along the arrows ahead of him, a quarter of the way
  // round, and uses them up. Kill recordings show the same.
  const compass=p=>(bearing(O,p)+360)%360
@@ -308,7 +306,6 @@ scenes.image3=(k,v)=>{
  s.say(142,151.8,'集合等箭頭').say(151.8,159.4,'左邊那支先到時間，先去放').say(159.4,162.5,'換到旁邊放第二支').say(162.5,167.9,'分兩組傳陷阱，別踩傳送陣').say(167.9,173.5,'照自己的位置站開').say(173.5,180.1,'混亂的人踩著傳送陣繞場').say(180.1,180.4,'站起來')
  return s
 }
-for(const [key,name,color] of [['睡','睡眠','#9fb4ff'],['亂','混亂','#ff8d6a']])headSigns[key]=()=>'<rect x="-17" y="-9" width="34" height="18" rx="5" fill="#0a1220" stroke="'+color+'" stroke-width="1.6"/>'+txt(O,name,color,12)
 // The last true or false fire. The stripes leave the one through the north-west
 // just below the middle, so whoever stands above it moves into the middle.
 const lastPlans={
@@ -585,11 +582,14 @@ function implosion(s,[a,b],face,sidesFirst,o={}){
  cut(a,sidesFirst,4.8);cut(b,!sidesFirst,2)
  return s
 }
+// Whom each player may hit: α for Chaos, β for Exdeath.
+const bound=(s,from,to)=>s.mark(from,to,[1,3,4,5],4192).mark(from,to,[0,2,6,7],4194).pill(from,to,'只能打卡奧斯',4192,'red').pill(from,to,'只能打艾克斯迪司',4194,'yellow')
 const decisive=[[7.8,-5.4],[-8.7,-6.8],[5.2,4.4],[-12.1,4.6],[-8.6,6.4],[-5.2,5],[7.9,5],[10.5,4.4]]
 scenes.crystals=(k,v)=>{
  const way=wayName3(k),m=v?swapSides:p=>p,night=way==='night',own=way==='own',[[one],[two]]=elements(v)
  const s=twoBosses(script(decisive),[-8.7,0],[7.8,0]);drawCrystals(s,v)
  s.pill(38.5,43.5,'兩王只能各打一隻，照分組站',0,'yellow')
+ bound(s,43.6,57.8)
  s.fly('卡',48,51,[-2,-.4]).fly('艾',48,51,[3.4,.4])
  s.move(46,50,[[3.4,-5.2],[-2,-6.8],[6,4.4],[-6,5.4],[-2.4,6],[.4,5.8],[3.6,5.4],[6.6,2.6]])
  s.hit({t:62.9,kind:'raid',lead:5,d:hurt('深層痛楚')})
@@ -741,6 +741,20 @@ const lineHoles=v=>v?[[180,0,90],[0,90,270],[90,180,270],[180,270,0]]:[[0,180,27
 const holeCross=[45,135,225,315].map(a=>pol(a,8.6)).concat([[5.2,-11.7],[11.7,5.2],[-5.2,11.7],[-11.7,-5.2]])
 const holeX=[0,90,180,270].map(a=>pol(a,9.1)).concat([[-5.3,-12.5],[12.5,-5.2],[5.2,12.5],[-12.4,5.2]])
 const holesIn=(v,group)=>group===1?holeCross:group===2?holeX:(group===3?!v:v)?holeX:holeCross
+// How often each has been struck before the group begins. Once leaves 無之侵蝕,
+// twice 無之腐蝕, and the third time uses both up.
+const struckBefore=[[],[2,1],[3,3,3,2,1],[3,3,3,3,3,3,2,1]]
+function scars(s,order,group,from,to,plan){
+ order.forEach((i,slot)=>{
+  let count=struckBefore[group][slot]||0,since=from
+  const until=t=>{if(count===1||count===2)s.mark(since,t,i,count===1?5452:5453);since=t}
+  for(const [,t,list] of plan){
+   const more=list.filter(([other])=>other===slot).length
+   if(more){until(t);count+=more}
+  }
+  until(to)
+ })
+}
 const holeFloor=(s,from,to,list)=>s.art(from,to,now=>list.map(p=>circle(px(p),2*unit,'#b68cff',1.6,'#14041f',.92*Math.min(1,(now-from)/.4+.05))+circle(px(p),1.1*unit,'#7d4bd0',1.2,'none',.8)).join(''))
 // Take the line on the side that lies with the clock, so that it passes by the
 // middle and the next one.
@@ -752,6 +766,7 @@ function blackHoles(s,k,v,group,from,to,plan,o={}){
   holeFloor(s,from,plan.findLast(([,,list])=>list.some(([,h])=>h===hole))[1],[pol(hole,17)])
  }
  for(const [i,sign] of order.map((i,n)=>[i,lineSigns[n]]))s.mark(from,to,i,sign)
+ scars(s,order,group,from,to,plan)
  for(const [n,[start,t,list]] of plan.entries()){
   const now=list.map(([slot])=>order[slot]),spots={}
   for(const [slot,hole,spot] of list)spots[order[slot]]=spot||besideHole(k,hole)
@@ -769,6 +784,7 @@ scenes.quake=(k,v)=>{
  const C=quakeCases[v],s=twoBosses(script([]),[2.6,-1],[10.8,-1]),deg=giantAt(v)[0],west=[-2.4,-.4]
  s.move(154,157.2,[[15,-2],[3,-7],[11.6,5.2],[-2.6,-4.6],[-3.6,-1],[-1.6,3],[15,1.8],[8,4.4]])
  s.pill(154.7,157.7,'再綁一次，這次到其中一王倒下才解除',0,'yellow')
+ bound(s,157.8,164.9)
  s.move(158.2,163.4,{...sameSpot([1,2,3,4,5,6,7],west),0:[13.6,1.4]}).fly('卡',158.4,163,[0,0])
  for(const [n,t] of [166.9,169.9].entries())s.hit({t,kind:'bust',on:n,ids:[n],ok:[n],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','MT、ST 各吃一下')})
  s.move(167,169.4,{0:west,1:[11.6,-4]}).move(170,172,{1:west}).fly('艾',170.4,175,v?[-3.9,-3.1]:[3.2,0])
@@ -1063,7 +1079,7 @@ function orchestra(s,k,go,t,holy,carrier){
  s.move(t+3.4,t+6.4,{[carrier]:[0,-18.9],[other]:[0,-9.1],...sameSpot(rest,[0,12.5])})
  s.hit({t:t+6.7,kind:'bust',on:carrier,ids:[carrier],ok:[0,1],area:['c',25],lead:3.2,color:flame,d:hurt('核爆擴散','T','半徑 25')})
  s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',5],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃要開無敵')})
- s.pill(t+.6,t+6.6,roles[carrier]+'（一仇）：核爆，帶去 A 場邊',0,'red').pill(t+.6,t+6.6,roles[other]+'（二仇）：神聖，挑釁後開無敵',0,'sky')
+ s.pill(t+.6,t+6.6,roles[carrier]+'（一仇）：核爆，帶去 A 場邊',5350,'red').pill(t+.6,t+6.6,roles[other]+'（二仇）：神聖，挑釁後開無敵',5351,'sky').mark(t+.6,t+6.6,carrier,5350).mark(t+.6,t+6.6,other,5351)
  return s.say(t-6,t,'八方站好').say(t,t+3.3,'沒被點到的三人貼著目標圈，被點到的離開').say(t+3.3,t+6.8,'其他人去 C')
 }
 scenes.orchestra=k=>{
