@@ -1344,7 +1344,6 @@ body>header .head>#foldTop{order:3;flex:none;display:grid;place-items:center;wid
 .barFolded #foldTop{transform:translateY(var(--lift,0px)) scale(.9)}
 .barFolded #foldTop .ico{transform:rotate(180deg)}
 body>header h1{transform-origin:left center}
-.barFolded>header h1{transform:translateY(var(--lift,0px)) scale(.68)}
 .barFolded>header :is(.brand div div,.tools>*){opacity:0;visibility:hidden}
 #quickNav{position:absolute;top:0;left:50%;height:calc(var(--bar-min) - 1px);display:flex;align-items:center;gap:6px;transform:translate(-50%,12px);opacity:0;visibility:hidden}
 .barFolded #quickNav{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -1354,14 +1353,14 @@ body>header h1{transform-origin:left center}
 .barManual{padding-top:var(--bar-min)}
 .barManual .topRows{grid-template-rows:minmax(0,0fr);opacity:0;visibility:hidden}
 .barManual #workspace{margin-top:12px}
-.barReady,.barReady>header,.barReady .topRows,.barReady #workspace,.barReady>header :is(h1,.brand div div,.tools>*,#quickNav,#foldTop,#foldTop .ico){
+.barReady,.barReady>header,.barReady .topRows,.barReady #workspace,.barReady>header :is(.toHome,h1,.brand div div,.tools>*,#quickNav,#foldTop,#foldTop .ico){
  transition-duration:var(--bar-time);transition-timing-function:var(--bar-ease)
 }
 .barReady{transition-property:padding-top}
 .barReady>header{transition-property:height,box-shadow}
 .barReady .topRows{transition-property:grid-template-rows,opacity,visibility}
 .barReady #workspace{transition-property:margin-top}
-.barReady>header :is(h1,.brand div div,.tools>*,#quickNav,#foldTop,#foldTop .ico){transition-property:transform,opacity,visibility,background-color,border-color}
+.barReady>header :is(.toHome,h1,.brand div div,.tools>*,#quickNav,#foldTop,#foldTop .ico){transition-property:transform,opacity,visibility,background-color,border-color}
 #workspace{scroll-margin-top:calc(var(--bar-min) + 12px)}
 #quickNav button{gap:5px;min-height:34px;padding:3px 7px 3px 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd;white-space:nowrap}
 #quickNav button:hover{border-color:#4e839e;background:#1b334d}
@@ -1378,11 +1377,9 @@ body>header h1{transform-origin:left center}
  body>header .head{grid-template-columns:auto 1fr auto auto}
  body>header .head>#foldTop{grid-area:1/4;width:36px;height:36px}
  #quickNav span{display:none}
- .barFolded>header h1{transform:translateY(var(--lift,0px)) scale(.8)}
  .head .tools>#partySetup{grid-area:2/3/3/5}
 }
 /* On phones the menus sit beside the button, clear of the title. */
-@media(max-width:374px){.barFolded>header h1{transform:translateY(var(--lift,0px)) scale(.7)}}
 @media(max-width:480px){
  #quickNav{left:auto;right:54px;transform:translateY(12px)}
  .barFolded #quickNav{transform:none}
@@ -1453,8 +1450,35 @@ body>header h1{transform-origin:left center}
 #p2panel .lineUp small{margin-left:9px;color:#aac1d8;font-size:.82rem}
 #p2panel .lineUp p{color:#f0f7ff;font-size:1.02rem;font-weight:600;line-height:1.6}
 #p2panel .lineUp:has(+*){border-bottom:1px solid #2a4056;padding-bottom:9px;margin-bottom:10px}
-/* The way back to the list of fights looks like the words around it. */
-.toHome{color:inherit;text-decoration:none}.toHome:hover{color:#9ae8ff}
+/* The way back to the list of fights comes first in the bar and stays in the
+   short row. On narrow screens its word goes under the picture and the site's
+   state under the name, so that both fit beside the other buttons. */
+.toHome{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 14px 0 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#eaf6ff;font-size:1rem;font-weight:650;line-height:1;text-decoration:none;white-space:nowrap}
+.toHome:hover{border-color:#4e839e;background:#1b334d;color:#fff}
+.toHome:focus-visible{outline:2px solid #86ecff;outline-offset:2px}
+.toHome .ico{width:21px;height:21px;color:#55e2fa}
+.toHome:after{content:"";position:absolute;inset:-5px -4px}
 /* What a site.cjs says about how finished the site is, beside its name. */
 .siteState{display:inline-block;margin-left:.6em;padding:0 .5em;border:1px solid #735632;border-radius:5px;color:#ffd6a3;font-size:.7rem;font-weight:600;letter-spacing:.06em;line-height:1.6;vertical-align:.18em;white-space:nowrap}
-@media(max-width:354px){h1 .siteState{margin-left:.3em;padding:0 .25em;font-size:.6rem;letter-spacing:0}}
+.barFolded .toHome{transform:translateY(var(--lift,0px)) scale(.86);transform-origin:left center}
+.barFolded>header h1{transform:translate(-10px,var(--lift,0px)) scale(.68)}
+@media(max-width:1060px){
+ body>header .head .brand div div{display:none}
+ body>header .head h1{line-height:1.25}
+ h1 .siteState{display:block;width:max-content;margin:1px 0 0;padding:0 .4em;font-size:.6rem;line-height:1.45}
+}
+@media(max-width:860px){
+ .toHome{flex-direction:column;gap:2px;width:42px;height:38px;padding:0;font-size:.64rem}
+ .toHome .ico{width:19px;height:19px}
+ .barFolded .toHome{transform:translateY(var(--lift,0px)) scale(.92)}
+ .barFolded>header h1{transform:translate(-3px,var(--lift,0px)) scale(.8)}
+}
+@media(max-width:700px){
+ .toHome{grid-area:1/1;justify-self:start}
+ body>header .head>.brand{margin-left:51px}
+}
+@media(max-width:374px){.barFolded>header h1{transform:translate(-5px,var(--lift,0px)) scale(.7)}}
+@media(max-width:354px){
+ body>header .head h1{font-size:.93rem;letter-spacing:0}
+ .barFolded>header h1{transform:translate(-5px,var(--lift,0px)) scale(.7)}
+}

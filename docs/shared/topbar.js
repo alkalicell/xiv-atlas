@@ -6,8 +6,8 @@ const topBar=(()=>{
  const root=document.documentElement,body=document.body
  const bar=document.querySelector('.top')||document.querySelector('body>header')
  const inner=bar.firstElementChild,button=document.getElementById('foldTop')
- // These two stay visible in the short row. Everything else fades.
- const kept=[button,bar.querySelector('h1,.tabs')]
+ // These stay visible in the short row. Everything else fades.
+ const kept=[button,bar.querySelector('.toHome'),bar.querySelector('h1,.tabs')]
  const min=47,leave=16,arrive=4,slack=60
  let folded=false,away=false,manual=false,openedAt=null
  function measure(){
