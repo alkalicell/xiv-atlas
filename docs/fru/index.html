@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant-TW" style="--phases:5;--phase-row:5;--guides:2">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e19">
+<title>絕 光暗未來殲滅戰 ｜ 攻略圖鑑</title>
+<meta name="description" content="FF14 絕 光暗未來殲滅戰的繁體中文互動攻略。透過可播放、逐步切換的八人跑位圖，比較 日野主流、MMW 的 P1 至 P5 解法。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../shared/style.css"><link rel="stylesheet" href="room.css">
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><div><h1>絕 光暗未來殲滅戰</h1><div><a class="toHome" href="../">最終幻想 XIV　/　絕境戰</a></div></div></div>
+<div class="tools">
+<button data-act="posters" id="posters" data-icon="layers">一圖流</button>
+<div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div>
+<div class="mode" role="group" aria-label="說明模式"><button data-mode="0" data-icon="layers">完整版</button><button data-mode="1" data-icon="zap">精簡版</button></div>
+</div>
+<div id="quickNav" role="group" aria-label="切換階段與機制">
+<button type="button" id="quickPhase" popovertarget="phaseMenu"><b></b><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<button type="button" id="quickMech" popovertarget="mechMenu"><b></b><span></span><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+<button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+</div></header>
+<script src="../shared/topbar.js"></script>
+<div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
+<div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
+<div id="guideMenu" class="quickMenu" popover role="group" aria-label="選擇攻略"><button type="button" data-pick-guide="0">日野主流</button><button type="button" data-pick-guide="1">MMW</button></div>
+<div id="runMenu" class="quickMenu" popover role="group" aria-label="自動連播"><button type="button" data-run="next">以當下進度往下播放</button><button type="button" data-run="all">P1-P5完整播放</button><button type="button" data-run="off">關閉自動連播</button></div>
+<main class="wrap">
+<div class="topRows"><div>
+<nav id="phases" aria-label="戰鬥階段"></nav>
+<div class="flow"><nav id="mechs" aria-label="機制流程"></nav></div>
+</div></div>
+<div id="workspace">
+<section id="board" class="card" aria-label="跑位動畫">
+<div id="runBar">
+  <button type="button" id="autoNext" popovertarget="runMenu" data-icon="queue"><span>自動連播<small></small></span></button>
+  <label id="guideDefault"><span>預設攻略</span><select id="runMethod" aria-label="預設攻略"><option value="0">日野主流</option><option value="1">MMW</option></select></label>
+  <button type="button" id="damageToggle" aria-pressed="false" aria-controls="damagePanel autoTarget"><i aria-hidden="true"></i>顯示傷害量</button>
+</div>
+<div id="stage">
+<div class="stageTop">
+<div class="stageTitle"><h2 id="title"></h2><div id="autoTarget" aria-live="off"></div></div>
+<div id="hud" aria-label="當前判定與相關狀態"></div>
+</div>
+
+<div id="drawing"><svg id="field" role="img" aria-label="八人戰術站位" viewBox="-245 -245 490 490"><defs id="defs"></defs><g id="floor"></g><g id="art"></g><g id="team"></g></svg>
+<div id="endCard" role="group" aria-label="播放結束" hidden>
+ <button type="button" data-act="replay" data-icon="replay"><span>重播</span></button>
+ <button type="button" id="endNext" data-act="nextMech" data-icon="next"><span>下一個機制<small></small></span></button>
+</div>
+</div>
+<button data-act="play" id="play" title="播放或暫停（空白鍵）" aria-label="播放"></button>
+<p id="stageStep"></p>
+<button type="button" id="skipCut" data-act="skipCut" hidden>跳過過場　›</button>
+</div>
+<details id="casePanel" hidden><summary title="選擇會改變走位的情境">機制變化</summary>
+<div id="caseRows"></div></details>
+<div id="transport" role="group" aria-label="動畫時間軸">
+ <div class="track">
+  <nav id="chapters" aria-label="跳至段落並暫停"></nav>
+  <div class="rail">
+   <div id="ticks" aria-hidden="true"></div>
+   <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="調整動畫時間">
+   <output id="seekTip" for="time" hidden></output>
+  </div>
+ </div>
+ <div class="clock"><span id="now">00:00</span><i>/</i><span id="total"></span></div>
+ <button id="cueButton" aria-controls="cueList" aria-expanded="false" title="查看判定時間，選擇後暫停" data-icon="list"><strong></strong></button>
+ <button data-act="prev" data-icon="prev" title="上一步（←）" aria-label="上一步"></button>
+ <button data-act="next" data-icon="next" title="下一步（→）" aria-label="下一步"></button>
+ <button id="speed" popovertarget="speedMenu" title="切換播放速度，1× 為實戰節奏" aria-label="切換播放速度">1.5×</button>
+ <div id="speedMenu" popover>
+  <label for="speedRate">播放倍率 <output id="speedValue" for="speedRate">1.5×</output></label>
+  <input type="range" id="speedRate" min="0.5" max="3" step="0.25" value="1.5" aria-valuetext="1.5 倍">
+  <div id="speedMarks" role="group" aria-label="常用倍率"><button type="button" data-speed="0.5" aria-label="0.5 倍" aria-pressed="false">0.5×</button><button type="button" data-speed="1" aria-label="1 倍" aria-pressed="false">1×</button><button type="button" data-speed="1.5" aria-label="1.5 倍" aria-pressed="true">1.5×</button><button type="button" data-speed="2" aria-label="2 倍" aria-pressed="false">2×</button><button type="button" data-speed="2.5" aria-label="2.5 倍" aria-pressed="false">2.5×</button><button type="button" data-speed="3" aria-label="3 倍" aria-pressed="false">3×</button></div>
+ </div>
+ <button id="repeat" data-act="repeat" data-icon="repeat" title="循環播放" aria-label="循環播放" aria-pressed="false"></button>
+ <button type="button" id="miniGuide" class="zoomOnly" popovertarget="guideMenu"><span></span></button>
+ <button type="button" id="miniRun" class="zoomOnly" popovertarget="runMenu" data-icon="queue"><span></span></button>
+ <button type="button" id="miniDamage" class="zoomOnly" aria-pressed="false" title="顯示傷害量" aria-label="顯示傷害量" data-icon="burst"><span>傷害</span></button>
+ <button id="fullscreen" data-act="zoom" data-icon="zoom" title="放大戰術圖" aria-label="放大戰術圖"></button>
+ <nav id="cueList" aria-label="選擇判定時間並暫停" hidden></nav>
+</div>
+<details id="damagePanel" hidden>
+<summary>傷害與最低需要減傷 <span id="hpSummary"></span></summary>
+<div class="damageContent">
+ <p>以判定前滿血、剛好剩 1 點生命為下限。改成隊內最低血量，即可重算。護盾只抵一次。</p>
+ <form id="pool">
+ <label>非坦血量<input name="hp" type="number" inputmode="numeric" min="1" max="999999" required></label>
+ <label>坦克血量<input name="tankHP" type="number" inputmode="numeric" min="1" max="999999" required></label>
+ <label>可用盾值<input name="shield" type="number" inputmode="numeric" min="0" max="999999" required></label>
+ <button type="button" id="poolReset">重設</button>
+ </form>
+ <div id="damageTable"></div>
+ <p>本戰的承傷數字還沒整理，目前只列承傷對象。</p>
+ <details id="damageSources"><summary>估算方式與資料來源</summary>
+ <p>總減傷下限 ＝（承傷 − 血量 ＋ 1）÷ 承傷。扣盾後的下限再從分子扣除可用盾值。最低為 0%，向上取至 0.1%。無敵與 TLB3 均未預先扣除。若分次受擊，請按當下剩餘血量與盾值重算。</p>
+ <p>預設血量取自 <a href="https://ffxiv.tuufless.com/mana/fru/mitigation/" target="_blank" rel="noopener">Tuufless 減傷頁</a>：坦克 225,000，非坦採法系的 142,000。各招的承傷還沒有可引用的數據，所以不列估值。</p>
+ </details>
+</div>
+</details>
+</section>
+<section id="info" aria-label="機制解說">
+<div id="strategyCard" class="card">
+<div id="methods" role="group" aria-label="攻略方式"></div><div id="patternNote" hidden></div><div id="guideStyle" hidden></div>
+<div id="p2panel"></div>
+<div id="currentStep"></div><div id="copy"></div>
+</div>
+</section>
+</div>
+<section id="compare" class="card"></section>
+<nav id="browse" aria-label="前後機制"></nav>
+<footer><div class="footerNav"><button data-act="all" data-icon="list">切換機制</button><button data-act="back">回到戰術圖 ↑</button></div><span><a class="toHome" href="../">FINAL FANTASY XIV</a>　/　非官方攻略圖解</span><div class="guideLinks"><button id="waymarks" data-act="floor" data-icon="target" title="場地與座標" aria-label="場地與座標"><span>地標</span></button>
+<button data-act="help" data-icon="help" aria-label="圖例說明"><span>圖例說明</span></button>
+<button data-act="sources" data-icon="book" aria-label="攻略來源"><span>攻略來源</span></button></div></footer>
+</main>
+<dialog id="modal"><div class="dialogtop"><h2 id="modaltitle"></h2><button data-act="close" data-icon="close" aria-label="關閉"></button></div><div id="modalbody"></div></dialog>
+<script src="../shared/base.js"></script><script src="../shared/draw.js"></script><script src="guide.js"></script><script src="../shared/timeline.js"></script><script src="../shared/stage.js"></script><script src="floor.js"></script><script src="../shared/field.js"></script><script src="scenes.js"></script><script src="effects.js"></script><script src="../shared/status.js"></script><script src="brief.js"></script><script src="shots.js"></script><script src="site.js"></script><script src="../shared/app.js"></script><script src="skills.js"></script><script src="../shared/names.js"></script></body>
+</html>
