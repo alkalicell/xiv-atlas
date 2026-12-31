@@ -1,7 +1,5 @@
 // What the shared pages need to know about this site.
-// Closed until it is approved: take out ready to publish it.
 module.exports={
- ready:false,
  name:'絕 光暗未來殲滅戰',english:'Futures Rewritten (Ultimate)',short:'FRU',series:'絕境戰',art:'p2.jpg',
  phases:5,phaseRow:5,
  // Names of the saved settings.
