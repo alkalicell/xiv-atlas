@@ -139,6 +139,17 @@ function targetArc(key,pos,radius,bearing){
 }
 // Enemy nameplate. The cast fill advances with game time, independent
 // of playback speed, frame rate, step changes, and targetability.
+// A cast bar with the skill's name above it. `source` is who casts.
+function castBar(at,label,width,progress,source=''){
+ const filled=progress*width,font=Math.min(14,(width+7)/label.length)
+ const edge=filled<.5?'':'<path d="M'+filled+' -2.5v5" stroke="#fffbde" stroke-width="1.6"/>'
+ const bar='<rect x="-1" y="-3.5" width="'+(width+2)+'" height="7" rx="1.7" fill="url(#cast-track)" stroke="#160f09" stroke-width="1.5"/>'+
+  '<path d="M0 3.1h'+width+'" stroke="#b99a70" stroke-width=".85"/>'+
+  '<rect y="-2.5" width="'+filled+'" height="5" rx=".7" fill="url(#cast-fill)"/>'+edge
+ return '<g data-caster="'+source+'" data-cast="'+label+'" data-progress="'+progress.toFixed(5)+'" pointer-events="none">'+
+  g(at,'<g stroke="#1c100b" stroke-width="2.9" stroke-linejoin="round" paint-order="stroke fill">'+
+  txt([0,-11.7],label,'#fff9e8',font)+'</g>'+g([-width/2,0],bar))+'</g>'
+}
 function castDefs(){
  const gradient=(id,colors)=>'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>'
  return gradient('cast-track',['#140c08','#2a1b13','#37261b','#553e29'])+

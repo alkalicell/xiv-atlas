@@ -32,3 +32,16 @@ const data=[]
 function add(p,id,title,en,intro,steps,rows,variants){
  data.push({p,id,title,en,intro,steps,rows,variants})
 }
+// The local text editor numbers each text with one private character. Two texts
+// are the same whatever their numbers.
+const unmarked=text=>text.replace(/[\uE000-\uF8FF]/g,'')
+function groupSame(values){
+ const grouped=new Map()
+ values.forEach((value,i)=>{
+  if(!grouped.has(value))grouped.set(value,[])
+  grouped.get(value).push(i)
+ })
+ return [...grouped].map(([value,ids])=>({value,ids}))
+}
+// A frame's second can be the same for all guides or one for each.
+const shotTime=(time,k)=>Array.isArray(time)?time[k]:time

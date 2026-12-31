@@ -21,7 +21,6 @@ const fill=(html,values)=>html.replace(/\{\{(\w+)\}\}/g,(_,key)=>{
 const script=name=>'<script src="'+name+'.js"></script>'
 function indexPage(site,template,guides){
  return fill(template,{...site,phaseRow:site.phaseRow||4,guides:guides.join('、'),tools:site.tools||'',
-  styles:site.styles?'<link rel="stylesheet" href="site.css">':'',
   scripts:[...site.engine,...site.page].map(script).join('')})
 }
 function homePage(template,home,sites){

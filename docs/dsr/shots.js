@@ -32,15 +32,4 @@ const shotList={
  giga:[['第二發火光',87.8,0,['第二個點的對面','從第一個點讓一步','第二個點的對面']]]
 }
 const positionShots=id=>shotList[id]||[]
-// The local text editor numbers each text with one private character. Two texts
-// are the same whatever their numbers.
-const unmarked=text=>text.replace(/[\uE000-\uF8FF]/g,'')
-function groupSame(values){
- const grouped=new Map()
- values.forEach((value,i)=>{
-  if(!grouped.has(value))grouped.set(value,[])
-  grouped.get(value).push(i)
- })
- return [...grouped].map(([value,ids])=>({value,ids}))
-}
 const shotKeys=(id,captions)=>captions.map(unmarked)

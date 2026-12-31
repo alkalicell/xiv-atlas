@@ -60,7 +60,7 @@ function sync(){
 function initUI(){
 
  $$('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)))
- $('#phases').innerHTML=phases.map((p,i)=>`<button class="phase" aria-label="P${i+1} ${p}" data-p="${i+1}"><b>P${i+1}</b><span>${site.phaseNames?.[i]||p}</span></button>`).join('')
+ $('#phases').innerHTML=phases.map((p,i)=>`<button class="phase" aria-label="P${i+1} ${p}" data-p="${i+1}"><b>P${i+1}</b><span>${phaseShort[i]}</span></button>`).join('')
  $('#phaseMenu').innerHTML=$('#phases').innerHTML.replaceAll('class="phase"','')
  rebuild()
 }
@@ -839,6 +839,16 @@ function selectRole(i){
  writeExample();sideviews();paint(playing);sync()
 }
 const link=(url,s)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${s}</a>`
+// The help is alike for every fight. A site adds what its own pictures show.
+function playerHelp({ways='',jumps,examples,signs,marks,legend,areas,extra='',terms='',more}){
+ return `<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。${ways}點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
+ <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P${phases.length}完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到${jumps}。${examples}是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
+ <h3>機制標記</h3><div class="symbolNotes">${signs.map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>${marks}</p>
+ <h3>玩家狀態表</h3>${statusTabs(item.p)}
+ <h3>戰術圖例</h3><p>${legend}</p>
+ <p>預設以 1.5× 自動播放。點倍率後拖曳滑桿，1× 為實戰速度。時間軸採用遊戲內的秒數。</p><p>${areas}</p>
+ ${extra}<h3>隊伍用語</h3><p>散開就是各自離開，分攤則要一起承傷。踩塔是在圈裡等它結算。引導是站到指定位置讓攻擊朝你打。死刑是坦克重擊。${terms}</p><p>${more}</p>`
+}
 function openModal(type,id,phase=item.p){
  setPlaying(false)
  let body='',title=''

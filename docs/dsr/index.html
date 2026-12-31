@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" style="--phases:7;--phase-row:4">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e19">
-<title>幻想龍詩絕境戰 ｜ 攻略圖鑑</title>
-<meta name="description" content="FF14 幻想龍詩絕境戰的繁體中文互動攻略。透過可播放、逐步切換的八人跑位圖，比較 日野主流、莫古力、Tuufless 的 P1 至 P7 解法。">
+<title>絕 龍詩戰爭 ｜ 攻略圖鑑</title>
+<meta name="description" content="FF14 絕 龍詩戰爭的繁體中文互動攻略。透過可播放、逐步切換的八人跑位圖，比較 日野主流、莫古力、Tuufless 的 P1 至 P7 解法。">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="../shared/style.css"><link rel="stylesheet" href="room.css">
 </head>
 <body>
 <header><div class="wrap head">
-<div class="brand"><div><h1>幻想龍詩絕境戰</h1><div>最終幻想 XIV　/　絕境戰</div></div></div>
+<div class="brand"><div><h1>絕 龍詩戰爭</h1><div><a class="home" href="../">最終幻想 XIV　/　絕境戰</a></div></div></div>
 <div class="tools">
 <button data-act="posters" id="posters" data-icon="layers">一圖流</button>
 <div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div>
@@ -24,7 +24,7 @@
 </div>
 <button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
 </div></header>
-<script src="topbar.js"></script>
+<script src="../shared/topbar.js"></script>
 <div id="phaseMenu" class="quickMenu" popover role="group" aria-label="選擇階段"></div>
 <div id="mechMenu" class="quickMenu" popover role="group" aria-label="選擇機制"></div>
 <div id="guideMenu" class="quickMenu" popover role="group" aria-label="選擇攻略"><button type="button" data-pick-guide="0">日野主流</button><button type="button" data-pick-guide="1">莫古力</button><button type="button" data-pick-guide="2">Tuufless</button></div>
@@ -55,6 +55,7 @@
 </div>
 <button data-act="play" id="play" title="播放或暫停（空白鍵）" aria-label="播放"></button>
 <p id="stageStep"></p>
+<button type="button" id="skipCut" data-act="skipCut" hidden>跳過過場　›</button>
 </div>
 <details id="casePanel" hidden><summary title="選擇會改變走位的情境">機制變化</summary>
 <div id="caseRows"></div></details>
@@ -97,7 +98,7 @@
  <div id="damageTable"></div>
  <p>每人約承傷已按分攤人數換算。減傷技能按剩餘傷害相乘。</p>
  <details id="damageSources"><summary>估算方式與資料來源</summary>
- <p>總減傷下限 ＝（承傷 − 血量 ＋ 1）÷ 承傷。扣盾後的下限再從分子扣除可用盾值。最低為 0%，向上取至 0.1%。無敵與TLB3均未預先扣除。若分次受擊，請按當下剩餘血量與盾值重算。</p>
+ <p>總減傷下限 ＝（承傷 − 血量 ＋ 1）÷ 承傷。扣盾後的下限再從分子扣除可用盾值。最低為 0%，向上取至 0.1%。無敵與 TLB3 均未預先扣除。若分次受擊，請按當下剩餘血量與盾值重算。</p>
  <p>承傷參考值採 <a href="https://ffxiv.tuufless.com/elemental/dsr/mitigation/" target="_blank" rel="noopener">Tuufless 減傷頁</a>的未減傷區間。預設血量也取自該頁：坦克 93,000，非坦採法系的 58,000。裝備、防禦、傷害浮動與距離都會影響結果，門檻僅對列出的估值成立。</p>
  </details>
 </div>
@@ -105,7 +106,7 @@
 </section>
 <section id="info" aria-label="機制解說">
 <div id="strategyCard" class="card">
-<div id="methods" role="group" aria-label="攻略方式"></div>
+<div id="methods" role="group" aria-label="攻略方式"></div><div id="patternNote" hidden></div><div id="guideStyle" hidden></div>
 <div id="p2panel"></div>
 <div id="currentStep"></div><div id="copy"></div>
 </div>
@@ -113,11 +114,10 @@
 </div>
 <section id="compare" class="card"></section>
 <nav id="browse" aria-label="前後機制"></nav>
-<footer><div class="footerNav"><button data-act="all" data-icon="list">切換機制</button><button data-act="back">回到戰術圖 ↑</button></div><span>FINAL FANTASY XIV　/　非官方攻略圖解</span><div class="guideLinks"><button id="waymarks" data-act="floor" data-icon="target" title="場地與座標" aria-label="場地與座標"><span>地標</span></button>
+<footer><div class="footerNav"><button data-act="all" data-icon="list">切換機制</button><button data-act="back">回到戰術圖 ↑</button></div><span><a class="home" href="../">FINAL FANTASY XIV</a>　/　非官方攻略圖解</span><div class="guideLinks"><button id="waymarks" data-act="floor" data-icon="target" title="場地與座標" aria-label="場地與座標"><span>地標</span></button>
 <button data-act="help" data-icon="help" aria-label="圖例說明"><span>圖例說明</span></button>
 <button data-act="sources" data-icon="book" aria-label="攻略來源"><span>攻略來源</span></button></div></footer>
 </main>
 <dialog id="modal"><div class="dialogtop"><h2 id="modaltitle"></h2><button data-act="close" data-icon="close" aria-label="關閉"></button></div><div id="modalbody"></div></dialog>
-<script src="guide.js"></script><script src="arena.js"></script><script src="floor.js"></script><script src="scenes.js"></script><script src="effects.js"></script><script src="brief.js"></script><script src="shots.js"></script><script src="app.js"></script>
-<script src="names.js"></script></body>
+<script src="../shared/base.js"></script><script src="../shared/draw.js"></script><script src="guide.js"></script><script src="../shared/timeline.js"></script><script src="../shared/stage.js"></script><script src="floor.js"></script><script src="../shared/field.js"></script><script src="scenes.js"></script><script src="effects.js"></script><script src="../shared/status.js"></script><script src="brief.js"></script><script src="shots.js"></script><script src="site.js"></script><script src="../shared/app.js"></script><script src="skills.js"></script><script src="../shared/names.js"></script></body>
 </html>

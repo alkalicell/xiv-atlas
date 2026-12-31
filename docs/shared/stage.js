@@ -1,4 +1,5 @@
-const lineNumbers=[3004,3005,3006]
+// The engine for fights written as scripts. A site gives `scenes`, one script per
+// mechanic, and the tables they refer to.
 // Each mechanic is a script in yalms: x east, y south, zero in the middle.
 // It lists where everyone walks, what lands when, and what is on the field.
 // The picture, the damage list and the tests all read the same script.
@@ -301,15 +302,12 @@ function drawCasts(id,s,now,v){
   // A foe that left and came back has another key but the same label.
   const inRoom=foe=>foe&&now>=foe.from-.01&&now<foe.to,same=Object.values(s.foes).filter(foe=>foe.label===actor&&inRoom(foe))
   const foe=inRoom(s.foes[actor])?s.foes[actor]:same.length===1?same[0]:null,here=foe?foeAt(s,foe.key,now).at:O
-  const p=px(here),width=Math.max(84,Math.min(150,13*name.length)),filled=ramp(now,start,end)*width
+  const p=px(here),width=Math.max(84,Math.min(150,13*name.length))
   const x=Math.max(-241+width/2,Math.min(241-width/2,p[0]))
   let y=Math.max(-221,p[1]-32)
   while(seen.some(([a,b])=>Math.abs(a-x)<110&&Math.abs(b-y)<25))y+=y>200?-25:p[1]<-150?58:-25
   seen.push([x,y])
-  const bar='<rect x="-1" y="-3.5" width="'+(width+2)+'" height="7" rx="1.7" fill="url(#cast-track)" stroke="#160f09" stroke-width="1.5"/>'+
-   '<path d="M0 3.1h'+width+'" stroke="#b99a70" stroke-width=".85"/><rect y="-2.5" width="'+filled+'" height="5" rx=".7" fill="url(#cast-fill)"/>'
-  out+='<g data-caster="'+(actor||'')+'" data-cast="'+name+'" pointer-events="none">'+g([x,y],'<g stroke="#1c100b" stroke-width="2.9" stroke-linejoin="round" paint-order="stroke fill">'+
-   txt([0,-11.7],name,'#fff9e8',Math.min(14,(width+7)/name.length))+'</g>'+g([-width/2,0],bar))+'</g>'
+  out+=castBar([x,y],name,width,ramp(now,start,end),actor)
  }
  return out
 }
@@ -480,4 +478,120 @@ const stillLayers=pic=>{const {art,team}=drawPose(pic,true);return art+team}
 function positionDiagram(id,time,k,v){
  const pose=timeMap(id,time,true),n=Math.min(data.find(a=>a.id===id).steps.length-1,Math.floor(pose))
  return stillLayers(scenePose(id,n,k,v,pose-n))
+}
+
+// What a hit is called and whom it takes. Repeats of a hit are written without
+// a name of their own and keep the last one of the same shape.
+const namedHits=new WeakMap()
+function namesOf(s){
+ if(!namedHits.has(s)){
+  const last=new Map(),rows=[]
+  for(const h of s.hits){
+   const key=h.kind+JSON.stringify(h.area||'')+(h.color||'')
+   if(h.d)last.set(key,h.d)
+   const d=h.d||last.get(key)
+   if(d&&!h.quiet)rows.push({h,d})
+  }
+  namedHits.set(s,rows)
+ }
+ return namedHits.get(s)
+}
+// Everything that should be dodged is marked with 99 or more in the scripts.
+const isDodge=(h,[,amount])=>h.kind==='aoe'||amount>=99&&h.kind!=='bust'&&h.kind!=='raid'&&h.kind!=='tower'&&h.kind!=='near'
+function damageProfile([skill,amount,role,note]){
+ return {skill,damage:Math.round(amount*1000),tank:role==='T',note:note||''}
+}
+// One row per hit that somebody has to take, for the table under the player.
+function damageOf({it}){
+ const seen=new Set()
+ return namesOf(sceneOf(it.id,method,branch(it))).filter(({h,d})=>!isDodge(h,d)).map(({d})=>damageProfile(d)).filter(e=>{
+  const key=e.skill+e.damage+e.tank
+  return !seen.has(key)&&seen.add(key)
+ })
+}
+// Whom the hits of one skill at one time take, as one phrase.
+function hitTarget(s,hits){
+ const kinds=hits.map(({h,d})=>isDodge(h,d)?'躲開':h.kind==='gaze'?'背對':'')
+ const taken=hits.filter((_,n)=>!kinds[n]).map(({h})=>h),says=[...new Set(kinds.filter(Boolean))]
+ if(!taken.length)return {target:says.join('、'),who:[]}
+ const met=new Set(taken.flatMap(h=>h.kind==='near'||h.kind==='raid'?all:struck(s,h).filter(i=>!isDown(s,i,h.t-.01))))
+ const who=all.filter(i=>met.has(i)),every=test=>taken.every(test),{need}=taken[0]
+ const how=every(h=>h.kind==='spread')&&who.length>1?'（分散）':need>1&&every(h=>h.kind==='stack'&&h.need===need)?'（'+need+' 人分攤）':''
+ return {target:[who.length===8?'全體':who.map(i=>roles[i]).join('、'),...says].join('、')+how,who}
+}
+// Hits of one skill at one time share a line.
+function damageRows(id,k,v,now){
+ const s=sceneOf(id,k,v),waves=[],rows=[]
+ for(const {h,d} of namesOf(s)){
+  if(now<h.t-cueLead-1e-6||now>=h.t+cueLifetime-1e-6)continue
+  const same=waves.find(w=>w.skill===d[0]&&Math.abs(w.at-h.t)<.16)
+  if(same)same.hits.push({h,d})
+  else waves.push({at:h.t,skill:d[0],hits:[{h,d}]})
+ }
+ for(const {at,skill,hits} of waves){
+  const {target,who}=hitTarget(s,hits)
+  // The next of a quick series takes over the line of the one before.
+  const before=rows.findIndex(r=>r.skill===skill&&(r.target===target||r.who.some(i=>who.includes(i))))
+  if(before>=0&&now>=at-.25)rows.splice(before,1)
+  else if(before>=0)continue
+  const taken=hits.find(({h,d})=>!isDodge(h,d)&&h.kind!=='gaze')
+  rows.push({at,end:at+cueLifetime,skill,target,who,profile:taken?damageProfile(taken.d):null})
+ }
+ return rows
+}
+// What the shared list of hits above the map asks for. `previous` keeps the last
+// hits of the mechanic before on screen for a moment.
+function damageCues({mechanic,k,v,now},previous){
+ const rows=damageRows(mechanic,k,v,now)
+ if(previous&&previous.p===sectionOf.get(mechanic).p)for(const e of damageRows(previous.id,k,previous.v,now))if(e.at<=now&&!rows.some(r=>r.skill===e.skill))rows.unshift(e)
+ return rows.sort((a,b)=>a.at-b.at).slice(0,4)
+}
+const amountNote=row=>amountText(row)
+let stageNote={say:'',tail:''}
+// The marks between clauses are where a long label may break.
+const words=name=>'<b class="words">'+name.replace(/ ?・ ?|，|　/g,'<b class="cut">$&</b>')+'</b>'
+function writeHUD(s,now){
+ const live=rows=>rows.filter(([from,to])=>now>=from-1e-6&&now<to-1e-6)
+ stageNote={say:live(s.says).at(-1)?.[2]||'',tail:''}
+ const html=live(s.pills).map(([,,text,status,style])=>status?
+  `<button class="${style}" data-effect="${status}" title="${effectInfo[status][1]}">${statusIcon(status)}${words(text)}</button>`:
+  `<span class="${style}">${words(text)}</span>`).join('')
+ if(html!==previousHUD){previousHUD=html;$('#hud').innerHTML=html}
+}
+function draw(id,step,k,v,f){
+ const pic=scenePose(id,step,k,v,f),{art,team}=drawPose(pic)
+ renderLayer($('#art'),art)
+ renderLayer($('#team'),team)
+ writeHUD(pic.scene,pic.now)
+ stageCaption()
+ showDamage(pic)
+}
+
+// The judgments of a step, for the time line, and the walk between two mechanics.
+const activeStarts=(id,v)=>enemyWindows[sectionOf.get(id).p].map(([start,,names])=>[start,castName(names,v)+'讀條'])
+function moments(id,step,variant){
+ const s=sceneOf(id,method,variant),from=timeMap(id,step),to=timeMap(id,step+1)
+ const list=[...activeStarts(id,variant),...namesOf(s).filter(({h})=>h.kind!=='auto').map(({h,d})=>[h.t,d[0]])].filter(([at])=>at>=from-1e-6&&at<to-1e-6).sort((a,b)=>a[0]-b[0])
+ const once=[]
+ for(const [at,label] of list)if(!once.some(e=>e[1]===label&&at-e[0]<.3))once.push([at,label])
+ const total=label=>once.filter(e=>e[1]===label).length,count={}
+ return once.map(([at,label])=>[Math.max(0,timeMap(id,at+.014,true)-step),total(label)>1?label+' '+(count[label]=(count[label]||0)+1):label])
+}
+function bridgePicture(){
+ const prev=precedingItem(),now=timing[item.id][0][1]+t,gone=t+prepTime[item.id]
+ const scene=sceneOf(item.id,method,variant),goal=drawnTeam(scene,now)
+ // Within a phase the script itself holds the walk from the last mechanic.
+ if(prev.p===item.p)return {mechanic:item.id,step:0,k:method,v:variant,now,scene,P:goal}
+ const from=drawnTeam(sceneOf(prev.id,method,branch(prev)),timing[prev.id].at(-1)[1]-.001)
+ const P=goal.map((q,i)=>{const far=spanOf(from[i],q)/unit;return far<.01?q:between(from[i],q,Math.min(1,gone/Math.min(prepTime[item.id],Math.max(.3,far/runSpeed))))})
+ return {mechanic:item.id,step:0,k:method,v:variant,now,scene,P}
+}
+function drawBridge(){
+ const pic=bridgePicture(),prev=precedingItem(),{art,team}=drawPose(pic)
+ renderLayer($('#art'),art)
+ renderLayer($('#team'),team)
+ bridgeNote=(prev.p!==item.p?'轉入 P'+item.p:'準備下一個機制')+'　'+Math.ceil(-t)+' 秒'
+ writeHUD(pic.scene,pic.now)
+ stageCaption()
+ showDamage(pic)
 }

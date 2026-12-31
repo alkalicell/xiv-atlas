@@ -315,17 +315,6 @@ const tvReady=(id,now)=>now>=({tv:169.66,dworld:71.1,oworld:235.8}[id]??Infinity
 const kyriosOrder=[[6,4,2,3,5,7],[6,2,4,5,3,7],[2,4,6,7,5,3]]
 // One decision, one encounter instant. The comparison gallery and all
 // position-only sheets sample the same eight players as the animation.
-// The local text editor numbers each text with one private character. Two texts
-// are the same whatever their numbers.
-const unmarked=text=>text.replace(/[\uE000-\uF8FF]/g,'')
-function groupSame(values){
- const grouped=new Map()
- values.forEach((value,i)=>{
-  if(!grouped.has(value))grouped.set(value,[])
-  grouped.get(value).push(i)
- })
- return [...grouped].map(([value,ids])=>({value,ids}))
-}
 // Same-symbol pairs are ranked separately for single and double marks.
 // Use the original queue, not this pull's randomly assigned job names.
 const sigmaRules=[
@@ -339,7 +328,6 @@ const sigmaHandRules=[
  '攻擊 2 從北逆轉向一標\n攻擊 1 從北順轉向一標'
 ]
 // Moogle has no line-up in Phase 3, so its picture is of a later moment.
-const shotTime=(time,k)=>Array.isArray(time)?time[k]:time
 function positionShots(id){
  // Compare symbol slots, not the roles dealt to them by the earlier split.
  // A change of starting side by itself is already covered by 圖形分組.
@@ -2619,15 +2607,7 @@ function overheadCasts(id,now,k,v){
    ({'協作程式LB':70,'合成盾':52,'擴散波動砲':34,'潛在錯誤':69,'探測式波動砲':35,'盲信':86})[name]||0
   const add=(p,label=name,source=actor,width=108,shift=0,under=false)=>{
    const x=Math.max(-241+width/2,Math.min(241-width/2,p[0]+shift)),y=under?p[1]+44:Math.max(-221,p[1]-30-rise)
-   const filled=progress*width
-   const font=Math.min(14,(width+7)/label.length)
-   const edge=filled<.5?'':'<path d="M'+filled+' -2.5v5" stroke="#fffbde" stroke-width="1.6"/>'
-   const bar='<rect x="-1" y="-3.5" width="'+(width+2)+'" height="7" rx="1.7" fill="url(#cast-track)" stroke="#160f09" stroke-width="1.5"/>'+
-    '<path d="M0 3.1h'+width+'" stroke="#b99a70" stroke-width=".85"/>'+
-    '<rect y="-2.5" width="'+filled+'" height="5" rx=".7" fill="url(#cast-fill)"/>'+edge
-   out+='<g data-caster="'+source+'" data-cast="'+label+'" data-progress="'+progress.toFixed(5)+'" pointer-events="none">'+
-    g([x,y],'<g stroke="#1c100b" stroke-width="2.9" stroke-linejoin="round" paint-order="stroke fill">'+
-    txt([0,-11.7],label,'#fff9e8',font)+'</g>'+g([-width/2,0],bar))+'</g>'
+   out+=castBar([x,y],label,width,progress,source)
   }
   const pair=(a,w)=>{
    add(pt(a,10*unit),w<2?'盾連擊G':'劍擊','M',86)

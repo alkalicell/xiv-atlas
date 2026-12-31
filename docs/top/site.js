@@ -708,7 +708,7 @@ function topSources(){
  ${link(gmtUrl,'作者附錄 B　GMT')}${gmtClips.map(([nm,u])=>link(u,'Twitch　'+nm)).join('')}
  <p>作者另收錄八個職責的通關片。未能讀取這八支原片，亦無法確認來自同一場。</p>
  ${povCodes.map((c,i)=>link('https://www.youtube.com/live/'+c,roles[i]+' ↗')).join('')}
- <h3>P5 太陽射線與無敵分配</h3><p>六種職業搭配共用同一套排軸資料。切換攻略會保留雙坦職業與無敵輪次。實戰有不同排法，請先核對前段擊殺時間與後續冷卻。</p>${Object.values(raySources).map(([href,s])=>link(href,s)).join('')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1','暗槍・忍者視角')}${link('https://www.bilibili.com/video/BV1Yr421g74J/?t=558','暗槍・賢者視角')}${link('https://www.bilibili.com/video/BV15N411z7bf/?t=570','騎暗・騎士視角')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=10','騎暗・第二組換坦')}${link('https://github.com/alkalicell/omega-protocol-atlas/blob/main/POSITIONS.md#p5-四組太陽射線','各組合的實戰核對表')}
+ <h3>P5 太陽射線與無敵分配</h3><p>六種職業搭配共用同一套排軸資料。切換攻略會保留雙坦職業與無敵輪次。實戰有不同排法，請先核對前段擊殺時間與後續冷卻。</p>${Object.values(raySources).map(([href,s])=>link(href,s)).join('')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1','暗槍・忍者視角')}${link('https://www.bilibili.com/video/BV1Yr421g74J/?t=558','暗槍・賢者視角')}${link('https://www.bilibili.com/video/BV15N411z7bf/?t=570','騎暗・騎士視角')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=10','騎暗・第二組換坦')}${link('https://github.com/alkalicell/xiv-atlas/blob/main/sites/top/POSITIONS.md#p5-四組太陽射線','各組合的實戰核對表')}
  <h3>P2 擊破雙體</h3><p>${p2GuardHint}</p>${link(doc(2,'limit'),'Tuufless・協作程式LB')}${link(nicoUrl+'?from=255','實戰示例・宇宙記憶後轉火')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=242','另一場次・提早轉火')}
  <h3>Δ 一傳・日野主流</h3><p>以巨集的「ハロワ散開」為準。圖中依點名安排無世界的藍線兩人接近傳，職位隨點名改變。</p>${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta7.jpg','ふうc・一傳站位圖')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=605','日服實戰・近世界兩跳')}
  <h3>Hello, World・起手八方</h3><p>以下是各圖解的八方示例。先在王圈內散開，等塔出現再按本輪狀態分路。</p>
@@ -741,17 +741,6 @@ function topSources(){
  ${link('https://ffxiv.consolegameswiki.com/wiki/Signs','攻擊、鎖鏈、禁止原圖')}
  <h3>場地與圖示</h3><p>P3、P4 使用 Tuufless 相同場地的三張攻略圖，對齊未被隊員擋住的地板。</p>${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_01.jpg','Tuufless・轉場 1')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/transition_03.jpg','Tuufless・轉場 3')}${link('https://ffxiv.tuufless.com/images/ultimates/top/03/hello_world_0_0a.jpg','Tuufless・Hello, World')}<p>場標取自遊戲圖示 061241～061248，隊員使用 062571～062574 方框。站位仍以隊內代號為準。</p>${link('https://v2.xivapi.com/api/asset?path=ui/icon/061000/061241_hr1.tex&format=png','場標 A')}${link('https://v2.xivapi.com/api/asset?path=ui/icon/062000/062571_hr1.tex&format=png','職能圖示')}<p>點戰術圖右上角「地標」可查空場圖、座標與實戰截圖。場底參照莫古力一圖流。紅綠線與藍線按實戰和攻略圖重繪。遮擋區以其他紋路拼接，角色移動與技能範圍為教學示例。狀態表按 XIVAPI 的狀態編號顯示圖示。實戰截圖與參照圖出自 Tuufless。</p><p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 莫古力攻略組、Nanjolno灰。</p>`
  return html
-}
-function topHelp(){
- return `<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在三套攻略中追蹤同一人。再次點選可取消。</p>
- <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P6完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播與傷害量的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到截線、地火、飛彈與傳遞的時點。點名、轉向和塔位是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
- <h3>機制標記</h3><div class="symbolNotes">${[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']].map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。</p>
- <h3>玩家狀態表</h3>${statusTabs(item.p)}
- <h3>戰術圖例</h3><p>Ω 為王的中心。A 北、B 東、C 南、D 西，數字 1～4 從東北順時針起算。地標使用 Tuufless 座標，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。實戰請依出現位置整體旋轉站位，地標留在原位。</p>
- <p>預設以 1.5× 自動播放。點倍率後拖曳滑桿，1× 為實戰速度。時間軸採用遊戲內的秒數。</p><p>多重金環是塔，紫色連線是需要引開的攻擊。色帶代表作用範圍。電視的金色數字代表小電視順位，白色數字代表無標順位。白箭頭指角色正面，藍色電視朝照射方向。點藍色面板可查看這一面會照到哪兩人。P5 世界結算後的火焰圖示顯示潛能量層數。</p>
- <div class="strandLegend"><span>${strandPreview('local',68)}紅綠線・靠近斷線</span><span>${strandPreview('remote',68)}藍線・拉開斷線</span></div><p>先確認線已實體化，再按機制指定的順序與時機斷線。</p>
- <h3>標點與麻將</h3><p>頭標在職位正上方，麻將和其他狀態貼在職位右上角。攻擊、鎖鏈、禁止由隊伍分配，詳見動畫旁的本例分工。Tuufless 原圖的 △ 是近世界、＋ 是遠世界，動畫以狀態顯示。點分工表或圖中角色可追蹤該玩家，再點一次回到全隊。</p>${[['攻擊','a',6],['鎖鏈','b',3],['禁止','s',2]].map(([name,p,n])=>'<div class="rankOrder"><b>'+name+'</b>'+seq(n).map(i=>rankIcon(signFile(p+(i+1)),signName(p+(i+1)))).join('')+'</div>').join('')}<div class="rankOrder"><b>麻將</b>${numbers.map(statusImage).join('')}</div>
- <h3>隊伍用語</h3><p>散開就是各自離開，分攤則要一起承傷。踩塔是在圈裡等它結算。引導是站到指定位置讓攻擊朝你打。死刑是坦克重擊。</p><p>HTDH 的優先順序為 ${priority}。同組內才需要比較先後，順位靠前的人先取位置。</p>`
 }
 // Buttons inside the panels above.
 function click(b,x){
@@ -798,6 +787,18 @@ function ready(){
   $('#caseRows [data-turn="'+turn+'"]').focus({preventScroll:true})
  })
 }
+const topHelp=()=>playerHelp({
+ ways:'同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。',
+ jumps:'截線、地火、飛彈與傳遞的時點',examples:'點名、轉向和塔位',
+ signs:[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']],
+ marks:'角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。',
+ legend:'Ω 為王的中心。A 北、B 東、C 南、D 西，數字 1～4 從東北順時針起算。地標使用 Tuufless 座標，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。實戰請依出現位置整體旋轉站位，地標留在原位。',
+ areas:'多重金環是塔，紫色連線是需要引開的攻擊。色帶代表作用範圍。電視的金色數字代表小電視順位，白色數字代表無標順位。白箭頭指角色正面，藍色電視朝照射方向。點藍色面板可查看這一面會照到哪兩人。P5 世界結算後的火焰圖示顯示潛能量層數。',
+ extra:`<div class="strandLegend"><span>${strandPreview('local',68)}紅綠線・靠近斷線</span><span>${strandPreview('remote',68)}藍線・拉開斷線</span></div><p>先確認線已實體化，再按機制指定的順序與時機斷線。</p>
+ <h3>標點與麻將</h3><p>頭標在職位正上方，麻將和其他狀態貼在職位右上角。攻擊、鎖鏈、禁止由隊伍分配，詳見動畫旁的本例分工。Tuufless 原圖的 △ 是近世界、＋ 是遠世界，動畫以狀態顯示。點分工表或圖中角色可追蹤該玩家，再點一次回到全隊。</p>${[['攻擊','a',6],['鎖鏈','b',3],['禁止','s',2]].map(([name,p,n])=>'<div class="rankOrder"><b>'+name+'</b>'+seq(n).map(i=>rankIcon(signFile(p+(i+1)),signName(p+(i+1)))).join('')+'</div>').join('')}<div class="rankOrder"><b>麻將</b>${numbers.map(statusImage).join('')}</div>
+ `,
+ more:`HTDH 的優先順序為 ${priority}。同組內才需要比較先後，順位靠前的人先取位置。`
+})
 const site={
  store:'omega',
  sheets:[['lily','アスト式電視　／　Σ 22.5°'],['moogle','中國大陸　／　繁中整理'],['tuufless','Elemental　／　繁中整理']],

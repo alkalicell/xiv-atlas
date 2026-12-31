@@ -22,7 +22,7 @@ const blocksOfFight=[],sectionOf=new Map()
 const prepTime=Object.fromEntries(data.map((it,n)=>{
  if(!n)return [it.id,0]
  const prev=data[n-1],start=timing[it.id][0][1],finish=timing[prev.id].at(-1)[1]
- if(prev.p!==it.p)return [it.id,followsOn.includes(it.id)?0:start]
+ if(prev.p!==it.p)return [it.id,followsOn.includes(it.id)?0:Math.max(0,start)]
  if(start<finish-1e-6)throw Error('Overlapping clocks: '+it.id)
  return [it.id,Math.round((start-finish)*1000)/1000]
 }))

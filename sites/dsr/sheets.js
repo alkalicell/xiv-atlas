@@ -1,14 +1,4 @@
-// The three one-page guides. Every picture is a moment of the animation, and
-// the words come from the same steps and rows as the player's guide column.
-const fs=require('node:fs')
-const dist='docs/'
-const stub={},document={querySelector:q=>(stub[q]??={})}
-let follow=-1
-const escape=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const inline=x=>escape(x).replaceAll('&lt;br&gt;','<br>')
-const prefix=(s,p)=>s.replace(/id="([\w-]+)"/g,'id="'+p+'$1"').replaceAll('url(#','url(#'+p).replaceAll('href="#','href="#'+p)
-const sheetFiles=['lily','moogle','tuufless']
-const sheetSources=['https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178834/','https://docs.qq.com/doc/DUnhlTUhLSG9qU2h1','https://ffxiv.tuufless.com/elemental/dsr/']
+// The rows of the three one-page guides. tools/rows.js draws them.
 // [mechanic, steps it covers, heading, [caption, second, pattern]...]. The
 // second is one of the phase's clock, just before the hit it shows.
 const sheetRows=[
@@ -68,93 +58,11 @@ const sheetRows=[
 ]
 // Status icons under a sheet's pictures.
 const sheetStatus={slash:[2661],comet:[562],dive:[3004,3005,3006,2755,2756,2757],eyes:[2775,2777,2776],mirage:[2775,2776],death:[2976],wroth:[2758,2759],breath1:[2898,2899],breath2:[2898,2899],akhafah:[2896],cauterize:[2898,2899]}
-const placesAt=(id,k,v,time)=>teamAt(sceneOf(id,k,v),time).map(p=>p.map(n=>n.toFixed(1))).join()
-// A row of the concise guide that only repeats the steps is left out. The
-// measure is the share of its pairs of neighbouring characters found there.
-const pairs=text=>{const c=[...unmarked(text).replace(/<br>|[\s，。、：；｜（）＞→・　]/g,'')];return c.slice(1).map((x,n)=>c[n]+x)}
-const repeats=(row,notes)=>{const own=pairs(row),told=new Set(pairs(notes));return own.filter(x=>told.has(x)).length>=.55*own.length}
-const sheetLines=(id,steps,k,first)=>{
- const it=data.find(a=>a.id===id),note=(o,g)=>Array.isArray(o)?o[g]:o
- const told=g=>steps.map(n=>note(it.steps[n][0],g)+note(it.steps[n][1],g)).join('')
- const notes=steps.map(n=>'<b>'+oneLine(note(it.steps[n][0],k))+'</b>　'+note(it.steps[n][1],k))
- const rows=brief[id].filter(([at,,value])=>(at?steps.includes(at[0]):first)&&!guides.every((_,g)=>repeats(briefText(value,g),told(g)))).map(([,label,value])=>'<b>'+label+'</b>　'+briefText(value,k))
- return [...notes,...rows]
-}
-function build(k){
- const title=guides[k],accent=['#67e8f3','#ffba90','#b4b3ff'][k],key=sheetFiles[k]
- const floorsUsed=new Map(),blocks=[],started=new Set()
- // Each arena is drawn once and reused by all of its pictures.
- const floorAt=id=>{
-  const name=floorOf(id)
-  if(!floorsUsed.has(name)){
-   currentFloor=''
-   makeField(id,k)
-   floorsUsed.set(name,prefix(stub['#defs'].innerHTML+'<g id="floor">'+stub['#floor'].innerHTML+'</g>',name))
-  }
-  return name
- }
- const link=(g,id,time,v)=>{
-  const pose=timeMap(id,time,true),step=Math.floor(pose)
-  return './#m='+id+'&g='+g+'&v='+v+'&mode=0&step='+(step+1)+'&at='+Number((pose-step).toFixed(7))
- }
- sheetRows.forEach(([id,steps,heading,...frames],n)=>{
-  const it=data.find(a=>a.id===id),name=floorAt(id),first=!started.has(id)
-  started.add(id)
-  const said=guides.map((_,g)=>sheetLines(id,steps,g,first).join('|')+frames.map(([,at,v=0])=>placesAt(id,g,v,at)).join('|'))
-  blocks.push({p:it.p,id,ix:n+1,name:it.title+(heading?'　'+heading:''),common:new Set(said).size===1,lines:sheetLines(id,steps,k,first),effects:first?sheetStatus[id]||[]:[],
-   frames:frames.map(([cap,at,v=0])=>({cap,url:link(k,id,at,v),svg:prefix('<use href="#floor"/>'+positionDiagram(id,at,k,v),name)}))})
- })
- web({key,title,k,defs:()=>[...floorsUsed.values()].join(''),blocks,accent,positions:positionsEdition(k,link,floorAt)})
-}
-// A second, position-only view uses the pictures of the comparison table.
-function positionsEdition(k,link,floorAt){
- return phases.map((_,p)=>{
-  const shots=data.filter(it=>it.p===p+1).flatMap(({id})=>positionShots(id).map(([label,time,v,captions],n)=>{
-   const keys=shotKeys(id,captions)
-   const frame=g=>'<a class="toFrame" data-guide="'+g+'" href="'+escape(link(g,id,time,v))+'" aria-label="開啟動畫　'+guides[g]+'　'+label+'"><b>'+guides[g]+'</b><svg viewBox="-245 -245 490 490" aria-label="'+label+'" role="img">'+
-    prefix('<use href="#floor"/>'+positionDiagram(id,time,g,v),floorAt(id))+'</svg><strong>'+inline(captions[g])+'</strong></a>'
-   const peers=captions.map((_,g)=>keys[g]===keys[k]?'':'<template data-peer="'+g+'">'+frame(g)+'</template>').join('')
-   return '<section id="pos-'+id+'-'+n+'" class="positionShot" hidden><h3>'+label+'</h3>'+frame(k)+peers+'</section>'
-  }))
-  return shots.length?'<div class="positionGrid">'+shots.join('')+'</div>':''
- })
-}
-function web({key,title,k,defs,blocks,accent,positions}){
- const switcher='<nav class="switcher" aria-label="切換攻略">'+sheetFiles.map((file,n)=>'<a href="'+file+'.html"'+(n===k?' aria-current="page"':'')+'>'+guides[n]+'</a>').join('')+'</nav>'
- const flow=blocks.map(({p,id,ix,name,common,frames,lines,effects},i)=>{
-  const cross=common?'':'<nav class="otherGuides" aria-label="同一站位的攻略比較">'+sheetFiles.map((file,n)=>n===k?'':'<a href="'+file+'.html#'+id+'-'+ix+'">'+guides[n]+'</a>').join('')+'</nav>'
-  const header=blocks[i-1]?.p===p?'':`<h2 id="p${p}"><span>P${p}</span> ${phases[p-1]}</h2>${positions[p-1]}`
-  const shown=name+(common?' ・ 共通':'')
-  return header+`<article id="${id}-${ix}"${common?' class="common"':''}><div class="sheetHeading"><h3><span>${pad(ix)}</span>${shown}</h3>${cross}</div><p class="castNames">${data.find(d=>d.id===id).en}</p><div class="frames">${frames.map(({svg,url,cap})=>`<a href="${escape(url)}" aria-label="開啟動畫　${name} ${cap}"><strong>${cap}</strong><svg viewBox="-245 -245 490 490" role="img" aria-label="${cap}">${svg}</svg></a>`).join('')}</div>${effects.length?`<div class="effectStrip" aria-label="相關狀態對照">${effects.map(n=>`<span title="${statuses[n][0]}　#${n}">${statusIcon(n)}${statuses[n][0]}</span>`).join('')}</div>`:''}<ul>${lines.map(x=>'<li>'+x+'</li>').join('')}</ul></article>`
- }).join('')
- const html=`<!doctype html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><title>${title} 一圖流｜幻想龍詩絕境戰</title>
-<link rel="stylesheet" href="posters.css"><link rel="icon" href="data:,"></head>
-<body style="--ac:${accent}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${defs()}</defs></svg>
-<div class="top"><div class="wrap"><div class="links"><b>${title}　／　一圖流</b><a id="back" href="./#m=open&amp;g=${k}">← 動畫攻略</a><div class="skillSwitch" data-skill-switch role="group" aria-label="招式名稱語言"><span>招式</span><button type="button" lang="zh-Hant" data-skills="zh" title="繁體中文" aria-label="招式名稱・繁體中文" aria-pressed="true">中</button><button type="button" lang="en" data-skills="en" title="English" aria-label="招式名稱・English" aria-pressed="false">EN</button><button type="button" lang="ja" data-skills="ja" title="日本語" aria-label="招式名稱・日本語" aria-pressed="false">日</button></div><button type="button" id="foldShared" aria-pressed="false" aria-controls="comparison">比較差別</button><button type="button" id="foldTop" aria-expanded="true" aria-label="收合頂部選單" title="收合頂部選單"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div><nav class="tabs" aria-label="階段">${phaseShort.map((x,i)=>`<a href="#p${i+1}">P${i+1}<span> ${x}</span></a>`).join('')}</nav>
-<div id="comparison" hidden>
- <label>主攻略<select id="primaryGuide" aria-label="主攻略"></select></label>
- <button type="button" id="swapGuides" aria-label="互換主攻略與對照攻略" title="互換主攻略與對照攻略">⇄</button>
- <label>對照攻略<select id="secondGuide" aria-label="對照攻略"></select></label>
- <span id="pairCount" role="status"></span>
-</div></div></div>
-<script src="topbar.js"></script>
-<main class="wrap"><header><small>最終幻想 XIV　/　絕境戰</small><h1>幻想龍詩絕境戰</h1>${switcher}<p>${groups[1]}</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button><a href="${sheetSources[k]}" target="_blank" rel="noreferrer">${k===0?'Lily Doll 巨集':'攻略原文'} ↗</a></header>${flow}<p class="credit">P1 與拯救奧爾什方的地板取自莫古力影片，其他場地取自 Tuufless 攻略圖。分攤、擊退及距離衰減使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自遊戲資料。FINAL FANTASY XIV © SQUARE ENIX。</p><footer>${title}　/　非官方繁中圖解　<a href="#top">回頁首 ↑</a></footer></main>
-<script>
-const zoom=document.getElementById('zoom')
-zoom.onclick=()=>{const big=document.body.classList.toggle('big');zoom.setAttribute('aria-pressed',big);zoom.textContent=big?'恢復雙欄':'放大站位圖'}
-const heads=[...document.querySelectorAll('h2')],links=[...document.querySelectorAll('.tabs a')]
-function track(){
- let current=0
- heads.forEach((h,i)=>{if(h.getBoundingClientRect().top<topBar.min+26)current=i})
- links.forEach((a,i)=>a.classList.toggle('here',i===current))
-}
-addEventListener('scroll',track,{passive:true});track()
-</script><script src="compare.js"></script><script src="names.js"></script></body></html>`
- fs.writeFileSync(dist+key+'.html',html)
-}
-const pad=n=>String(n).padStart(2,'0')
-build(0)
-build(1)
-build(2)
+// The original guides, and where the pictures come from.
+const sheetSources=['https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178834/','https://docs.qq.com/doc/DUnhlTUhLSG9qU2h1','https://ffxiv.tuufless.com/elemental/dsr/']
+const sheetText=k=>({
+ order:groups[1],
+ sources:'<a href="'+sheetSources[k]+'" target="_blank" rel="noreferrer">'+(k===0?'Lily Doll 巨集':'攻略原文')+' ↗</a>',
+ credit:'P1 與拯救奧爾什方的地板取自莫古力影片，其他場地取自 Tuufless 攻略圖。分攤、擊退及距離衰減使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自遊戲資料。FINAL FANTASY XIV © SQUARE ENIX。'
+})
+for(const k of [0,1,2])buildRows(k)

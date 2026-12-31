@@ -310,7 +310,7 @@ th,td{padding:12px}#transport{gap:16px}
 #hud button,#hud span{display:flex;align-items:center;gap:7px;font-size:.9rem;background:#152237;border-radius:6px;color:#e4edf9;min-height:33px;padding:4px 10px;border:1px solid #314056;line-height:1.4}
 #hud button:hover{border-color:var(--accent);color:var(--accent)}
 #hud i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px color-mix(in srgb,var(--accent) 46%,transparent)}
-#hud .yellow{--accent:#ffcf6b}#hud .red{--accent:#fe606b}#hud .sky{--accent:#67cbfc}#hud .violet{--accent:#cf90fc}#hud .silver{--accent:#ecfaff}#hud .mint{--accent:#50ebb3}
+#hud .yellow{--accent:#ffcf6b}#hud .red{--accent:#fe606b}#hud .sky{--accent:#67cbfc}#hud .violet{--accent:#cf90fc}#hud .silver{--accent:#ecfaff}#hud .mint,#hud .green{--accent:#50ebb3}#hud .blue{--accent:#6f9dff}
 #hud .local{--accent:#70eec3}
 #hud .remote{--accent:#70c3ff}
 .strandPreview{display:block;flex:none}

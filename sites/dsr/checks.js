@@ -57,6 +57,6 @@ for(const it of data){
  shownVariant=()=>0
 }
 for(const list of Object.values(phaseStates).flat())if(!statuses[list])fail('unknown status '+list)
-for(const id of Object.keys(statuses))if(!fs.existsSync('docs/'+statusSrc(+id)))fail('missing status picture '+id)
+for(const id of Object.keys(statuses))if(!fs.existsSync(siteFolder+statusSrc(+id)))fail('missing status picture '+id)
 if(problems.length){console.log([...new Set(problems)].join('\n'));console.log(problems.length+' problems');process.exitCode=1}
 else console.log('OK: everyone stands where each hit needs them')

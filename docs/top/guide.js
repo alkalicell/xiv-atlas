@@ -26,6 +26,8 @@ function sigmaTowers(k,far){
 const halfTurnTower='從原地標往場中收，順時針轉 22.5°，站在兩個地標之間。跳過與自己同方向的塔，找左右最近的一座。兩邊一樣近就選雙人塔。'
 const towerLists=far=>[0,1,2].map(k=>sigmaTowers(k,far).map(([,str])=>[...str].join('＋')).join(' ／ '))
 const phases=['歐米茄','歐米茄 M / F','最終歐米茄','藍屏','潛能量','阿爾法歐米茄']
+// The names on the tabs, where a long one does not fit.
+const phaseShort=phases
 const guides=['日野主流','莫古力','Tuufless']
 const priority='H1 → MT → ST → D1 → D2 → D3 → D4 → H2'
 const paths=['01_omega','02_omega_mf','03_omega_reconfigured','04_blue_screen','05_run_dynamis_delta','06_alpha_omega']

@@ -534,3 +534,6 @@ const enemyWindows={
 const joined=[]
 // Steps without an entry use the title of their walkthrough.
 const stepNames={}
+
+// Every mechanic goes by its own title, and each phase starts its clock at zero.
+const actionTitles={},followsOn=[]
