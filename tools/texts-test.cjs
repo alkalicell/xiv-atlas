@@ -61,3 +61,4 @@ for(const [name,html] of Object.entries(plain)){
 }
 console.log('OK '+short+' text editing keeps '+found.texts.length+' texts in place')
 }
+assert(sites.homePage()===sites.read('docs/index.html'),'docs/index.html is out of date, run npm run build')

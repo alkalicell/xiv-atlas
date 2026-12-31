@@ -15,6 +15,4 @@ for(const site of chosen){
   Function('require','process',stub+[...sites.engine(site),...checks.map(name=>path.posix.join('sites',site.id,name+'.js'))].map(sites.read).join('\n'))(require,process)
  }else for(const [name,html] of Object.entries(texts.of(site.id).pages()))fs.writeFileSync(path.join('docs',site.id,name),html)
 }
-if(!testing){
- fs.writeFileSync('docs/index.html',sites.homePage(sites.read('tools/home.html'),sites.home(),sites.all()))
-}
+if(!testing)fs.writeFileSync('docs/index.html',sites.homePage())

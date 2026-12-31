@@ -151,9 +151,9 @@ function pieces(src,parts,html){
 
 const lookups=/^(includes|indexOf|lastIndexOf|split|replace|replaceAll|startsWith|endsWith|match|get|has|set|delete|querySelector|querySelectorAll|getElementById|closest|matches|getItem|setItem|Error|RegExp)$/
 // Tables whose words the code looks up elsewhere by their exact wording.
-const tables=['hwCycle','leadRows','rowSteps','enemyWindows','wordsBeside','splitRaids','deltaTVHits']
+const tables=['hwCycle','leadRows','wordsBeside','splitRaids','deltaTVHits'],sceneTables=[...tables,'rowSteps','enemyWindows']
 // Where each such table starts and ends in a list of tokens.
-function tableSpans(list){
+function tableSpans(list,tables){
  return list.flatMap((token,i)=>{
   if(!tables.includes(token.v)||list[i-1]?.v!=='const')return []
   let j=i+2,depth=0
@@ -185,10 +185,10 @@ function spoken(list,i){
 // Some words also work as names inside the code, such as the skill names the
 // damage table is looked up by. Those stay as they are, and so do single
 // characters, which mostly stand for a colour, a side or a lane.
-function reserved(tokensByFile){
+function reserved(tokensByFile,scenes){
  const names=new Set(),endings=new Set(),own=new Set()
  for(const [file,lists] of Object.entries(tokensByFile))for(const list of lists){
-  const spans=tableSpans(list)
+  const spans=tableSpans(list,scenes?sceneTables:tables)
   list.forEach((token,i)=>{
   const before=list[i-1]?.v,after=list[i+1]?.v,equal=/^[!=]==?$/
   const key=after===':'&&(before==='{'||before===',')
@@ -212,9 +212,9 @@ function reserved(tokensByFile){
 
 // How to read a file: with tags, as a script, or not at all.
 const isScript=f=>/\.c?js$/.test(f)
-function indexOf(files,sources){
+function indexOf(files,sources,scenes){
  const tokens=Object.fromEntries(Object.entries(sources).filter(([f])=>isScript(f)).map(([f,s])=>[f,tokenize(s)]))
- const {skip}=reserved(tokens),texts=[]
+ const {skip}=reserved(tokens,scenes),texts=[]
  for(const file of files){
   const src=sources[file],add=p=>texts.push({file,...p})
   if(file.endsWith('.html'))pieces(src,[[0,src.length]],true).forEach(add)
@@ -301,7 +301,7 @@ function of(id){
   const {guides}=make(site,(name,html)=>{out[name]=html})
   return {'index.html':sites.indexPage(site,sources['tools/page.html'],guides),...out}
  }
- const found={id,site,files,engine,readAll,index:(sources=readAll())=>indexOf(files,sources),pages}
+ const found={id,site,files,engine,readAll,index:(sources=readAll())=>indexOf(files,sources,site.scenes),pages}
  cache.set(id,found)
  return found
 }

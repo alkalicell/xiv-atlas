@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync(path.join(root,file),'utf8')
 const run=(source,file)=>{const module={exports:{}};Function('module',source+'\n//# sourceURL='+file)(module);return module.exports}
 const home=()=>run(read('sites/home.cjs'),'sites/home.cjs')
 const load=(id,source=read('sites/'+id+'/site.cjs'))=>({id,...run(source,'sites/'+id+'/site.cjs')})
-const all=()=>home().groups.flatMap(g=>g.sites).map(id=>load(id))
+const all=(sources={})=>home().groups.flatMap(g=>g.sites).map(id=>load(id,sources['sites/'+id+'/site.cjs']))
 const published=()=>all().filter(site=>site.ready!==false)
 // 'guide' and '../shared/app' as seen from the pages of a site.
 const file=(id,name)=>path.posix.normalize('docs/'+id+'/'+name+'.js')
@@ -23,11 +23,13 @@ function indexPage(site,template,guides){
  return fill(template,{...site,phaseRow:site.phaseRow||4,guides:guides.join('、'),tools:site.tools||'',
   scripts:[...site.engine,...site.page].map(script).join('')})
 }
-function homePage(template,home,sites){
+// `sources` holds changed files that are not saved yet.
+function homePage(sources){
+ const {groups,...names}=home(),sites=all(sources)
  const card=site=>{
   const open=site.ready!==false,text='<div><b>'+site.name+'</b><span>'+(open?'P1–P'+site.phases:'準備中')+'</span><small lang="en">'+site.english+'</small></div>'
   return open?'<a class="site" href="'+site.id+'/"><i style="--art:url(\'../'+site.id+'/assets/'+site.art+'\')"></i>'+text+'</a>':'<div class="site soon"><i>'+site.short+'</i>'+text+'</div>'
  }
- return fill(template,{...home,groups:home.groups.map(({title,sites:ids})=>'<section><h2>'+title+'</h2><div class="sites">\n'+ids.map(id=>card(sites.find(s=>s.id===id))).join('\n')+'\n</div></section>').join('\n')})
+ return fill(read('tools/home.html'),{...names,groups:groups.map(({title,sites:ids})=>'<section><h2>'+title+'</h2><div class="sites">\n'+ids.map(id=>card(sites.find(s=>s.id===id))).join('\n')+'\n</div></section>').join('\n')})
 }
 module.exports={root,read,home,load,all,published,file,engine,sheets,indexPage,homePage}

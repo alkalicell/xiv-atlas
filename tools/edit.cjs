@@ -43,6 +43,7 @@ function save({site:id,version,edits}){
   const site=texts.of(other),sources=Object.fromEntries(site.files.map(f=>[f,next[f]??sites.read(f)]))
   for(const [name,html] of Object.entries(site.pages(sources)))writes.push(['docs/'+other+'/'+name,html])
  }
+ writes.push(['docs/index.html',sites.homePage(next)])
  const before=writes.map(([f])=>[f,fs.readFileSync(path.join(texts.root,f),'utf8')])
  try{for(const [f,src] of writes)fs.writeFileSync(path.join(texts.root,f),src)}
  catch(error){
