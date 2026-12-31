@@ -7,6 +7,7 @@
 | 絕 歐米茄驗證戰（TOP） | [/top/](https://alkalicell.github.io/xiv-atlas/top/) | [說明](sites/top/README.md)、[站位與來源](sites/top/POSITIONS.md) |
 | 絕 龍詩戰爭（DSR） | [/dsr/](https://alkalicell.github.io/xiv-atlas/dsr/) | [說明](sites/dsr/README.md)、[站位與來源](sites/dsr/POSITIONS.md) |
 | 絕 光暗未來殲滅戰（FRU） | [/fru/](https://alkalicell.github.io/xiv-atlas/fru/) | [說明](sites/fru/README.md)、[站位與來源](sites/fru/POSITIONS.md) |
+| 絕 妖星亂舞（DMU，暫譯） | [/dmu/](https://alkalicell.github.io/xiv-atlas/dmu/) | [說明](sites/dmu/README.md)、[站位與來源](sites/dmu/POSITIONS.md) |
 
 ## 檔案放哪裡
 

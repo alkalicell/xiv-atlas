@@ -2,10 +2,14 @@
 const caseNames={image1:'連線與火',image2:'第 1 輪連線',image3:'箭頭與連線',last1:'火的效果',forsaken1:'例子',forsaken2:'例子',forsaken3:'例子',trine:'例子',crystals:'先判定的',vacuum:'先判定的',blaster:'衝鋒方向',quake:'例子',holes1:'例子',holes2:'例子',holes3:'例子',holes4:'例子',stomp:'先分攤的',cross:'例子',naught:'例子',water1:'第一輪',water2:'第二輪',release:'放出',flood:'轉的方向',celestriad:'例子',apoc:'例子'}
 // Comparison rows shown next to the pictures.
 const wordsBeside={}
-const you='https://youtu.be/',yan='https://yan-flash.com/ultimate/yosei-ranbu'
+const yan='https://yan-flash.com/ultimate/yosei-ranbu'
+const yanGuide=['ヤーン速報',yan],kanatan=(p,n)=>['貫たん P'+p,'https://kanatan.info/archives/'+n+'.html']
 const phaseSources=[
- [[['P1（ヤーン速報）',yan]],[]],
- [[],[]],[[],[]],[[],[]],[[],[]]
+ [[yanGuide],[]],
+ [[['P2（ぴれん式）','https://note.com/suri_ko/n/nba321d0f0683'],yanGuide],[['融合改 2222','https://docs.qq.com/doc/DTFBPRkJ0bVFoeGVV'],['盜火','https://docs.qq.com/doc/DSG5ST0J3bGFQR05i']]],
+ [[yanGuide,kanatan(3,41970818)],[['夜音式','https://www.bilibili.com/video/BV1aPE56rE9f'],['黑洞接線','https://www.bilibili.com/video/BV12CjN6KEHt/']]],
+ [[kanatan(4,41960996),yanGuide],[]],
+ [[kanatan(5,41984416),yanGuide],[]]
 ]
 const guideUrl=['https://fuucdayo.com/battle/8500/','https://github.com/mmw-devs/mmw-review-system/pull/106']
 const links=list=>list.map(([name,url])=>link(url,name+' ↗')).join('')
