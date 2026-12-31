@@ -1,4 +1,4 @@
-# FF14 攻略圖鑑（XIV Atlas）
+# FF14 高難副本整合攻略 by 456（XIV Atlas）
 
 [開啟網站](https://alkalicell.github.io/xiv-atlas/) · [網站與動畫規範](CLAUDE.md)
 
