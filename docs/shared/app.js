@@ -328,7 +328,7 @@ function wordedDifferences(part){
  const differ=values=>new Set(values.map(plain)).size>1
  let rows=briefRows(part)
   .map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]).filter(([,values])=>differ(values))
- if(!rows.length&&part.to-part.from===it.steps.length)rows=it.rows.filter(row=>row.length>2&&differ(row.slice(1))).map(([label,...values])=>[label,values])
+ if(!rows.length&&part.to-part.from===it.steps.length)rows=it.rows.map(([label,...values])=>[label,site.rowWords?.(it.id,values)||values]).filter(([,values])=>values.length>1&&differ(values))
  return positionShots(it.id).length?rows.filter(([label])=>site.wordsBeside?.[it.id]?.includes(label)):rows
 }
 // One table for the whole section, then its pictures.

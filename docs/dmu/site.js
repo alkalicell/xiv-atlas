@@ -1,5 +1,5 @@
 // What only this fight has: the names of its patterns, its sources and its help.
-const caseNames={image1:'連線與火',image2:'第 1 輪連線',image3:'箭頭與連線',last1:'火的效果',forsaken1:'例子',forsaken2:'例子',forsaken3:'例子',trine:'例子'}
+const caseNames={image1:'連線與火',image2:'第 1 輪連線',image3:'箭頭與連線',last1:'火的效果',forsaken1:'例子',forsaken2:'例子',forsaken3:'例子',trine:'例子',crystals:'先判定的',vacuum:'先判定的',blaster:'衝鋒方向',quake:'例子',holes1:'例子',holes2:'例子',holes3:'例子',holes4:'例子',stomp:'先分攤的'}
 // Comparison rows shown next to the pictures.
 const wordsBeside={}
 const you='https://youtu.be/',yan='https://yan-flash.com/ultimate/yosei-ranbu'
@@ -29,7 +29,7 @@ function sourcesBody(){
 // Another method of MMW. The scripts are written again, since the mechanics
 // after this one start where it ends.
 function chooseWay(id,n){
- for(const part of partsOf(id))chosen[part]=n
+ for(const part of waysOf(id))chosen[part]=n
  written.clear()
 }
 const site={
@@ -44,11 +44,12 @@ const site={
   showField(item.id)
   return true
  },
- onVariant(id,v){for(const part of partsOf(id))branches.set(part,v)},
+ onVariant(id,v){for(const part of casesOf(id))branches.set(part,v)},
  stepTitle:(it,i)=>wayText(it.steps[i][0],it.id,method),
  stepNote:i=>wayText(item.steps[i][1],item.id,method),
  caseState:()=>[JSON.stringify(chosen)],
  timelineState:()=>[JSON.stringify(chosen)],
+ rowWords:(id,values)=>values.length>1&&guides.map((_,k)=>wayText(values,id,k)),
  shotName:(id,ids)=>[...new Set(ids.map(k=>editionName(id,k)))].join(' · '),
  // Pressing a picture of another method also chooses it.
  openGuide(k,id){
@@ -60,7 +61,7 @@ const site={
   return own.length?['way='+own.join('_')]:[]
  },
  readLink(init){
-  for(const [id,n] of (init.get('way')||'').split('_').map(x=>x.split('.')))if(ways[id]?.[n])chosen[id]=+n
+  for(const [id,n] of (init.get('way')||'').split('_').map(x=>x.split('.')))if(ways[id]?.[n])for(const part of waysOf(id))chosen[part]=+n
  },
  sources:sourcesBody,
  help:()=>playerHelp({

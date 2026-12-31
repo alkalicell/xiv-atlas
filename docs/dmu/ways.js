@@ -8,11 +8,21 @@ const ways={
  last1:['固定式','盜火固定','坦補上、輸出下'],
  forsaken1:['融合改 2222','盜火','灰九'],
  forsaken2:['融合改 2222','盜火','灰九'],
- forsaken3:['融合改 2222','盜火','灰九']
+ forsaken3:['融合改 2222','盜火','灰九'],
+ crystals:['夜音式','盜火','OverClock'],
+ vacuum:['夜音式','盜火','OverClock'],
+ holes1:['照標記順序','一人接兩條','美野'],
+ holes2:['照標記順序','一人接兩條','美野'],
+ holes3:['照標記順序','一人接兩條','美野'],
+ holes4:['照標記順序','一人接兩條','美野'],
+ stomp:['場中集合','盜火']
 }
-// These are one mechanic in several parts, so they share the method and the pattern.
-const together=[['forsaken1','forsaken2','forsaken3']]
-const partsOf=id=>together.find(list=>list.includes(id))||[id]
+// These are one mechanic in several parts. They share the method, or what the
+// game picks at random.
+const forsakenParts=['forsaken1','forsaken2','forsaken3'],holeParts=['holes1','holes2','holes3','holes4']
+const partsIn=lists=>id=>lists.find(list=>list.includes(id))||[id]
+const waysOf=partsIn([forsakenParts,['crystals','vacuum'],holeParts])
+const casesOf=partsIn([forsakenParts,['crystals','vacuum','blaster'],['quake',...holeParts,'stomp']])
 // What the viewer chose, by mechanic.
 const chosen={}
 const chosenWay=id=>chosen[id]||0

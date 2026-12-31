@@ -530,3 +530,353 @@ scenes.trine=(k,v)=>{
  s.say(143,153.2,'集合在王腳下').say(153.2,159.5,'記住第 1 批三個，躲發光的半場').say(159.5,165.3,'回場中，等第 1 批炸完').say(165.3,169.6,'坦克去'+(v?'西北':'北')+'，其他人去'+C.where[mmw?1:0]).say(169.6,176.8,'兩坦回王的北側疊好').say(176.8,180,'把王打到 0%')
  return s
 }
+
+// Phase 3. Two bosses, and three crystals on three of the four corners. Wind is
+// always the one in the middle. It is drawn in the north-east, and the second
+// pattern swaps fire and water. Places are written for the first pattern.
+const fireInk='#ff7a45',waterInk='#4fb4ff',windInk='#5fe39a'
+const swapSides=([x,y])=>[-y,-x]
+const crystalAt=v=>({火:v?[9.9,9.9]:[-9.9,-9.9],水:v?[-9.9,-9.9]:[9.9,9.9],風:[9.9,-9.9]})
+// Who has water and who has fire. The order in which they run out is that of the list.
+const elements=v=>v?[['火',[2,5]],['水',[1,6]]]:[['水',[3,4]],['火',[1,7]]]
+const twoBosses=(s,chaos,exdeath,o={})=>s.foe('卡',{label:'卡奧斯',r:6,at:chaos,face:180,color:'#ff9a6a',...o}).foe('艾',{label:'艾克斯',r:3.8,at:exdeath,face:180,color:'#8fb4ff',...o})
+const drawCrystals=(s,v,from=34,to=133)=>s.art(from,to,()=>Object.entries(crystalAt(v)).map(([name,p])=>{
+ const ink={火:fireInk,水:waterInk,風:windInk}[name]
+ return g(px(p),'<path d="M0 -19L13 0L0 19L-13 0Z" fill="'+ink+'" fill-opacity=".85" stroke="#fff" stroke-width="1.6"/>'+txt([0,0],name,'#0a1220',14))
+}).join(''))
+const around=(p,ids)=>sameSpot(ids,p)
+// The places for one element of 盜火. Those who hold the first one stand at its
+// crystal, those with the other one wait in the middle to be pushed. `late` is
+// how they stand the second time, closer to the boss in the middle.
+const ownCrystal={火:{inner:[-5.5,-4.5],outer:[-12.5,-12.2],wait:[[-.7,1],[.5,-.8]]},水:{inner:[4.7,5.5],outer:[13,13.2],wait:[[3.2,2.5],[1.3,4.1]]}}
+function crystalSpots(way,v,round){
+ const m=v?swapSides:p=>p,sets=elements(v),[name,ids]=sets[round],fire=sets.find(([x])=>x==='火')[1],water=sets.find(([x])=>x==='水')[1]
+ if(way==='jp'||way==='clock'){
+  const outside=way==='jp'?[[6,[6.8,13.8]],[7,[15.8,6.4]]]:[[3,[7.9,16.5]],[2,[17,7.7]]]
+  const outer=way==='jp'?[4,5]:dealers,inner=all.filter(i=>!outer.includes(i)&&!outside.some(([j])=>j===i))
+  return {...around([3.4,-4.1],inner,.5),...around(way==='jp'?[13.1,-13.5]:[12.4,-13.4],outer,way==='jp'?.3:.8),...Object.fromEntries(outside.map(([i,p])=>[i,m(p)]))}
+ }
+ if(way==='night'){
+  const rest=all.filter(i=>!fire.includes(i))
+  return {...around(m([-11.7,-11.6]),rest,.6),[fire[0]]:m([-8.4,1.3]),[fire[1]]:m([1,-10.9])}
+ }
+ const spots=ownCrystal[name],other=name==='火'?water:fire,wind=all.filter(i=>!fire.includes(i)&&!water.includes(i))
+ return {[ids[0]]:m(spots.inner),[ids[1]]:m(spots.outer),[other[0]]:m(spots.wait[0]),[other[1]]:m(spots.wait[1]),...placesOf(wind,[[12.1,-6.8],[13.4,-4],[6.7,-12.1],[3.8,-13.3]])}
+}
+const wayName3=k=>isMmw(k)?['night','own','clock'][wayOf('crystals',k)]:'jp'
+// Two debuffs run out, then the crystal of the same element aims at the two who
+// are nearest to it. In 盜火 its hit pushes the two who wait in the middle.
+function burst(s,t,round,way,v){
+ const [name,ids]=elements(v)[round],water=name==='水',P=()=>teamAt(s,t),near=c=>all.map(i=>[gapOf(P()[i],c),i]).sort((a,b)=>a[0]-b[0]).slice(0,2).map(([,i])=>i)
+ const count=(i,r)=>all.filter(j=>gapOf(P()[i],P()[j])<=r).length
+ ids.forEach((i,n)=>s.hit(water?{t,on:i,area:['d',4,10],lead:4,color:waterInk,d:n?null:deadly('混沌之水')}:{t,kind:'spread',on:i,area:['c',5],need:count(i,5),lead:4,color:fireInk,d:n?null:hurt('混沌之炎')}))
+ const aimed=near(crystalAt(v)[name]),other=elements(v)[1-round][1]
+ aimed.forEach((i,n)=>s.hit(water?{t:t+1,kind:'spread',on:i,area:['c',5],need:count(i,5),lead:1,color:waterInk,d:n?null:hurt('海嘯','','打離水水晶最近的兩人')}:{t:t+1,on:i,area:['d',4,10],lead:1,color:fireInk,ok:way==='own'?other:[],d:n?null:hurt('烈焰','','打離火水晶最近的兩人')}))
+ s.mark(62.9,t,ids,water?1601:1600)
+ if(way!=='own')return
+ const from=P()[ids[0]]
+ s.move(t+1,t+1.6,Object.fromEntries(other.map(i=>[i,pushed(P()[i],from,10)])),true)
+ const wind=all.filter(i=>!ids.includes(i)&&!other.includes(i))
+ for(const [n,pair] of [[wind[0],wind[1]],[wind[2],wind[3]]].entries())s.hit({t:t+2.7,kind:'stack',on:pair[0],ids:pair,area:['c',6],need:2,lead:1.6,color:windInk,d:n?null:hurt('龍捲','','兩人分攤')})
+}
+// The two cuts of Chaos: front and back, then the sides, or the other way round.
+function implosion(s,[a,b],face,sidesFirst,o={}){
+ const cut=(t,sides,lead)=>s.hit({t,from:'卡',b:[0,180].map(n=>face+n+(sides?90:0)),area:['cone',90,40],lead,color:'#ff9a6a',d:deadly(sidesFirst?'緯度聚爆':'經度聚爆')})
+ cut(a,sidesFirst,4.8);cut(b,!sidesFirst,2)
+ return s
+}
+const decisive=[[7.8,-5.4],[-8.7,-6.8],[5.2,4.4],[-12.1,4.6],[-8.6,6.4],[-5.2,5],[7.9,5],[10.5,4.4]]
+scenes.crystals=(k,v)=>{
+ const way=wayName3(k),m=v?swapSides:p=>p,night=way==='night',own=way==='own',[[one],[two]]=elements(v)
+ const s=twoBosses(script(decisive),[-8.7,0],[7.8,0]);drawCrystals(s,v)
+ s.pill(38.5,43.5,'兩王只能各打一隻，照分組站',0,'yellow')
+ s.fly('卡',48,51,[-2,-.4]).fly('艾',48,51,[3.4,.4])
+ s.move(46,50,[[3.4,-5.2],[-2,-6.8],[6,4.4],[-6,5.4],[-2.4,6],[.4,5.8],[3.6,5.4],[6.6,2.6]])
+ s.hit({t:62.9,kind:'raid',lead:5,d:hurt('深層痛楚')})
+ // Where Chaos is held, and the corner to which the other boss is taken for his
+ // circle: away from everyone, or the crystal that goes off later.
+ const hold=own?[2,-2]:night?m([-6.9,-7.2]):[7.8,-7.8],away=own?crystalAt(v)[two].map(n=>n*1.19):night?m([8.4,8.2]):[-9.4,9.5]
+ const spots=crystalSpots(way,v,0),apart=plus(away,pol(angleOf(away),own?3.2:4.6)).map(n=>Math.max(-13.2,Math.min(13.2,n)))
+ s.move(63.2,71.5,{...spots,0:apart})
+ s.fly('卡',63.6,69,hold).fly('艾',64.4,72,away)
+ s.move(75.2,81.2,{0:spots[0]})
+ s.hit({t:82.2,from:away,area:['c',14.8],lead:7,color:'#b98cff',d:deadly('大雷電')})
+ burst(s,82,0,way,v)
+ // The tank with the other boss takes two in a row and stays by himself.
+ const alone=own?[7.5,7.5]:night?m([-1,-1]):[-8.7,8.2]
+ const late=crystalSpots(way,v,1),pause=own?late:way==='jp'?{4:[4.4,-5.2],5:[5,-4.4],6:m([5.1,2.8]),7:m([8.1,2.6])}:{}
+ const standBy=own?86.2:83.4
+ s.move(standBy,89.8,{...pause,0:alone}).fly('艾',84,88.5,own?[3.8,3.8]:night?m([2.7,2.7]):away)
+ for(const [n,t] of [91.3,94.3].entries())s.hit({t,kind:'bust',on:0,ids:[0],ok:[0],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','連續兩下，開無敵')})
+ // The cuts start with the sides in the first pattern. Everyone waits where the
+ // second cut goes and steps over.
+ const sides=!v
+ const face=own?0:night?(v?90:180):(v?315:135)
+ const middle=[0,0],chaos=own?middle:hold
+ if(own)s.fly('卡',86,90,middle)
+ s.fly('卡',100,100.5,undefined,face)
+ const safeAt=side=>{
+  if(!own){
+   if(night){const [tn,dps]=elements(v).find(([x])=>x==='火')[1];return side?{...around(m([-13.2,-10.9]),all.filter(i=>i!==tn&&i!==dps),.6),[tn]:m([-13.2,-3.7]),[dps]:m([-.1,-9.8])}:{...around(m([-10.5,-13]),all.filter(i=>i!==tn&&i!==dps),.6),[tn]:m([-9.6,-1]),[dps]:m([-2.2,-13.6])}}
+   const outer=way==='jp'?[4,5]:dealers,far=way==='jp'?[6,7]:[3,2],inner=all.filter(i=>!outer.includes(i)&&!far.includes(i))
+   return side?{...around(m([3.2,-4.1]),inner,.7),...around(m([11.8,-12.8]),outer,.5),[far[0]]:m([6.4,14.2]),[far[1]]:m([6,12])}:{...around(m([8.8,-2.6]),inner,.7),...around(m([14.4,-7]),outer,.5),[far[0]]:m([9.7,14.2]),[far[1]]:m([9.7,12])}
+  }
+  // Stand where you will be needed. Whoever is in the wrong quarter crosses the
+  // nearest line between two of them.
+  return Object.fromEntries(Object.entries(late).map(([i,p])=>{
+   const [x,y]=p,vertical=Math.abs(y)>Math.abs(x),faces=face%180===0
+   const inSide=faces?!vertical:vertical
+   const at=inSide===side?p:x*y>0?[y,x]:[-y,-x]
+   const [ax,ay]=at,wide=faces===side,less=Math.max(0,Math.abs(wide?ax:ay)-2.6),near=n=>Math.sign(n)*Math.min(less,Math.abs(n))
+   return [i,wide?[ax,near(ay)]:[near(ax),ay]]
+  }))
+ }
+ s.move(95.4,102.6,safeAt(!sides)).fly('艾',95.6,103.5,own?[3,-3]:plus(hold,m([.6,.6])))
+ implosion(s,[104.9,106.9],face,sides)
+ s.move(105,106.8,safeAt(sides)).move(107,108.8,late)
+ burst(s,109,1,way,v)
+ // D3 stands on the far side here and has to leave early for the next one.
+ if(way==='clock')s.move(110.2,114,{6:[-.5,-.8]})
+ s.pill(62.9,82.1,one+'先，'+two+'後，再來是風',0,'yellow').pill(100.1,106.9,sides?'緯度：先左右，再前後':'經度：先前後，再左右',0,'yellow')
+ const side=own?'兩個'+one+'去'+one+'水晶，兩個'+two+'在場中等':night?'兩個帶火的在場中散開，其他人去火水晶場邊':way==='jp'?'卡奧斯在風水晶，D3 D4 站水水晶兩側':'卡奧斯在風水晶，補師站水水晶兩側'
+ s.say(34,43.5,'分兩組站到自己的王旁邊').say(43.5,63,'全體攻擊前補滿').say(63,75.2,side).say(75.2,82.3,'MT 放完雷電就回來').say(82.3,86.5,own?'被推開的人解掉風，其他人兩兩分攤':'站好不動').say(86.5,94.5,'MT 單獨吃兩下').say(94.5,107,'看先後，走一步躲兩下').say(107,114,own?'換兩個'+two+'去'+two+'水晶':'回到同樣的位置')
+ return s
+}
+scenes.vacuum=(k,v)=>{
+ const way=wayName3(k),m=v?swapSides:p=>p,night=way==='night',own=way==='own'
+ const hold=own?[10.2,-10.2]:night?m([-6.6,-7.1]):[6.5,-7.5],group=own?[8.4,-7.6]:night?m([-3.1,-3.6]):[3.4,-4.1],bait=own?[-9.4,9.1]:night?m([12.9,12.8]):[-12.8,13.2]
+ const s=twoBosses(script([]),plus(hold,night?m([-.3,-.1]):own?[-1,1]:[1,-.7]),hold);drawCrystals(s,v)
+ s.move(114.1,118.6,{...around(group,all.filter(i=>i!==6),.7),6:bait})
+ blasts(s,v)
+ s.hit({t:124.2,kind:'near',at:bait,area:['c',20],lead:5,d:hurt('本影爆碎','','離落點越遠越輕')})
+ s.fly('卡',119.3,119.8,undefined,angleOf([bait[0]-hold[0],bait[1]-hold[1]])).fly('卡',124,124.3,bait).fly('卡',126,129,m([-8.7,8.6]))
+ const winds=all.filter(i=>!elements(v).some(([,ids])=>ids.includes(i))),[tanks,hitters]=[winds.filter(i=>i<4),winds.filter(i=>i>3)]
+ if(own){
+  // Only the four with wind left are pushed. The other four hold their ground.
+  const water=elements(v).find(([x])=>x==='水')[1],fire=elements(v).find(([x])=>x==='火')[1]
+  const wait={[hitters[0]]:[5.5,-12.7],[hitters[1]]:[5.5,-8.2],[tanks[0]]:[8,-5],[tanks[1]]:[12,-5.1]},after={[hitters[0]]:[-4.4,-14.5],[hitters[1]]:[-2.5,-5.4],[tanks[0]]:[3.8,2],[tanks[1]]:[12.9,4.6]}
+  const still={[water[1]]:[-3.7,-13.3],[water[0]]:[-1.9,-4.2],[fire[0]]:[3.7,3.5],[fire[1]]:[12.5,5.8]}
+  s.move(119.6,125.4,{...wait,...still})
+  s.hit({t:127.4,kind:'push',from:'艾',lead:4})
+  s.move(127.4,128.6,after,true)
+  for(const [n,pair] of [[hitters[0],water[1]],[hitters[1],water[0]],[tanks[0],fire[0]],[tanks[1],fire[1]]].entries())s.hit({t:131.3,kind:'stack',on:pair[0],ids:pair,area:['c',6],need:2,lead:3,color:windInk,d:n?null:hurt('龍捲','','兩人分攤')})
+ }else{
+  const landed=pushed(group,hold,10)
+  s.move(119.6,124,{6:plus(group,[.7,0])})
+  s.hit({t:127.4,kind:'push',from:'艾',lead:4})
+  s.move(127.5,128.8,around(landed,all,.8),true)
+  s.hit({t:131.3,kind:'stack',on:0,area:['c',6],need:8,lead:3,color:windInk,d:hurt('龍捲','','連續 8 下，坦克 LB3')})
+  s.pill(124.3,131.4,'坦克 LB3 硬吃 8 下龍捲',0,'sky')
+ }
+ s.mark(114,127.5,all.filter(i=>!own||winds.includes(i)).filter(i=>i%2===0),1603).mark(114,127.5,all.filter(i=>!own||winds.includes(i)).filter(i=>i%2),1602)
+ s.pill(119.6,127.4,'混沌之風背對王，逆風面對王',0,'yellow')
+ s.say(114,119.3,'D3 去對面引導，其他人在艾克斯迪司腳邊集合').say(119.3,124.3,'記住第一次衝鋒的起點和方向').say(124.3,127.5,own?'有風的站目標圈，沒風的開防擊退':'照自己的風轉面向').say(127.5,135,own?'兩人一組分攤':'全員疊在一起')
+ return s
+}
+// Kefka charges along the eight directions, here from the east going round with
+// the clock. Later each charge comes again, in the opposite order round the floor.
+const blastFrom=v=>[v?0:90,v?-1:1]
+function blasts(s,v){
+ const [a,way]=blastFrom(v),at=n=>120.1+2.03*n
+ s.art(117.6,136.4,now=>[...Array(8).keys()].map(n=>{
+  const p=pol(a+way*45*n,20),q=pol(a+way*45*n+180,20),t=at(n),seen=now>=t-2.4
+  const beam=now>=t-.5&&now<t+.6?line(px(p),px(q),'#a56bff',6*unit,.34):''
+  return beam+(seen?circle(px(pol(a+way*45*n,18.6)),n?8.5:12,n?'#c9a0ff':'#ffd84d',n?1.4:2.4,'#2a1050',n?.7:1)+txt(px(pol(a+way*45*n,18.6)),String(n+1),n?'#e3d2ff':'#ffd84d',n?11:14):'')
+ }).join(''))
+ for(let n=0;n<8;n++)s.hit({t:at(n),kind:'raid',lead:.6,color:'#a56bff',quiet:n>0,d:n?null:hurt('究極衝擊波','','全體攻擊，連續 8 次')})
+ return s
+}
+const dieSpot=(v,n)=>{const [a,way]=blastFrom(v);return pol(a+180-way*(45*n+22.5),17.9)}
+const dieOrder=[7,5,4,1,0,3,2,6]
+for(let n=1;n<9;n++)headSigns['骰'+n]=()=>'<path d="M-6 -11H6L12 0L6 11H-6L-12 0Z" fill="#241a05" stroke="#ffd84d" stroke-width="1.8"/>'+txt(O,String(n),'#ffe48a',14)
+scenes.blaster=(k,v)=>{
+ const way=wayName3(k),m=v?swapSides:p=>p,night=way==='night',s=twoBosses(script([]),m([-8.7,8.6]),[1,-.9]),[a,turn]=blastFrom(v)
+ dieOrder.forEach((i,n)=>s.mark(135,142.2+.2*n,i,'骰'+(n+1)))
+ s.move(135.1,141,Object.fromEntries(dieOrder.map((i,n)=>[i,dieSpot(v,n)])))
+ s.art(135,143.9,()=>[...Array(8).keys()].map(n=>circle(px(pol(a+turn*45*n,18.6)),n?6:12,n?'#c9a0ff':'#ffd84d',n?1.4:2.4,'#2a1050',n?.6:1)+(n?'':txt(px(pol(a,18.6)),'1','#ffd84d',14))).join(''))
+ dieOrder.forEach((i,n)=>s.hit({t:142.2+.2*n,kind:'bust',from:pol(a-turn*45*n,20),toward:i,ids:[i],ok:[i],area:['rect',40,6],lead:n?.5:2,color:'#a56bff',quiet:true,d:hurt('究極衝擊波')}))
+ s.fly('艾',143.8,147,[9.8,-4]).fly('卡',143.8,147,[2,-1])
+ s.move(143.9,148.6,{0:[12.8,-4.2],1:[2.6,-7.6],...sameSpot([2,3,4,5,6,7],[-2.4,.6])})
+ s.hit({t:149.7,kind:'bust',on:0,ids:[0],ok:[0],area:['c',5],lead:5,color:'#b98cff',d:hurt('大雷電','T','MT、ST 各吃一下')})
+ s.move(149.9,152.4,{0:[12.8,3.4],1:[9.8,-7.4]})
+ s.hit({t:152.7,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:2.6,color:'#b98cff'})
+ s.pill(135,142.4,'1 號站起點正對面，往反方向半格',0,'yellow').pill(144.7,152.8,'MT 吃第一下，ST 吃第二下',0,'sky')
+ s.say(135,141,'照號碼貼場邊，站在兩個場標中間').say(141,143.9,'不要動').say(143.9,152.8,'其他人離艾克斯迪司遠一點').say(152.8,154,'準備再分兩組')
+ return s
+}
+
+// The second half. Chaos stays in the middle. Kefka stands far outside and turns
+// up in five places: at the first three groups of black holes, at the fourth, and
+// for the last line and the towers.
+const giantAt=v=>v?[225,315,315,180,0]:[135,315,0,315,270]
+const giant=(s,deg,from,to,key='凱')=>s.foe(key,{label:'凱夫卡',at:pol(deg,21.6),face:deg+180,color:'#ff9bd0',from,to})
+// Three hits on the half he strikes, then the middle. Seen by someone who looks
+// at him: with the left half safe each role gets a fan of its own, with the right
+// half safe all eight share one.
+const roleGroups=[[0,1],[2,3],[4,5,6,7]]
+const slapSpots=(deg,left)=>left?Object.fromEntries(roleGroups.flatMap((ids,n)=>ids.map(i=>[i,pol(deg-45*(n+1),[9.7,12.6,10][n])]))):sameSpot(all,pol(deg+90,9.7))
+function slap(s,t,deg,left,o={}){
+ const side=left?1:-1
+ for(const [n,[at,far]] of [[45,14.1],[90,10],[135,14.1]].entries())s.hit({t:t+[0,.8,1.5][n],at:pol(deg+side*at,far),area:['c',13],lead:n?.8:5,color:'#ff9bd0',d:n?null:deadly('響亮亮耳光')})
+ s.hit({t:t+2.5,at:[0,0],area:['c',6],lead:1,color:'#ff9bd0'})
+ if(left)for(const [n,ids] of roleGroups.entries())s.hit({t:t+2.5,kind:'spread',from:O,toward:ids[0],area:['cone',60,40],need:ids.length,lead:1.6,d:n?null:hurt('衝擊波','','坦克、補師、輸出各一道扇形')})
+ else s.hit({t:t+2.5,kind:'stack',from:O,toward:0,area:['cone',60,40],need:8,lead:1.6,d:hurt('重衝擊','','八人分攤')})
+ return s.pill(t-5.4,t+2.5,left?'左半場安全：職能分散':'右半場安全：八人分攤',0,left?'red':'blue')
+}
+// Who has which number and who has the mud, then who takes a line in which order:
+// attack 1 to 3, bind 1 to 3, ignore 1 and 2.
+const quakeCases=[
+ {mud:[2,5],numbers:[[2,3,7],[0,4,5],[1,6]],order:[7,2,3,5,0,4,1,6],roles:[7,3,2,4,0,5,6,1]},
+ {mud:[3,5],numbers:[[1,3,6],[2,5,7],[0,4]],order:[1,6,3,5,7,2,0,4],roles:[6,1,3,7,2,5,4,0]}
+]
+const holesWay=k=>isMmw(k)?['order','twice','roles'][wayOf('holes1',k)]:'jp'
+const lineOrder=(k,v)=>quakeCases[v][holesWay(k)==='roles'?'roles':'order']
+// Whoever has no line stands on the boss, just off his name.
+const idle=[0,2.8]
+const lineSigns=['sign-a1','sign-a2','sign-a3','sign-b1','sign-b2','sign-b3','sign-s1','sign-s2']
+// The ones with a line, by group, going round from Kefka with the clock. In the
+// first and last group one comes by itself.
+const lineHoles=v=>v?[[180,0,90],[0,90,270],[90,180,270],[180,270,0]]:[[0,180,270],[90,180,270],[0,180,270],[180,270,0]]
+// The other black holes lie in one of two patterns.
+const holeCross=[45,135,225,315].map(a=>pol(a,8.6)).concat([[5.2,-11.7],[11.7,5.2],[-5.2,11.7],[-11.7,-5.2]])
+const holeX=[0,90,180,270].map(a=>pol(a,9.1)).concat([[-5.3,-12.5],[12.5,-5.2],[5.2,12.5],[-12.4,5.2]])
+const holesIn=(v,group)=>group===1?holeCross:group===2?holeX:(group===3?!v:v)?holeX:holeCross
+const holeFloor=(s,from,to,list)=>s.art(from,to,now=>list.map(p=>circle(px(p),2*unit,'#b68cff',1.6,'#14041f',.92*Math.min(1,(now-from)/.4+.05))+circle(px(p),1.1*unit,'#7d4bd0',1.2,'none',.8)).join(''))
+// Take the line on the side that lies with the clock, so that it passes by the
+// middle and the next one.
+const besideHole=(k,hole,side=1)=>pol(hole+side*(isMmw(k)?62:75),isMmw(k)?8.5:8.2)
+function blackHoles(s,k,v,group,from,to,plan,o={}){
+ const inner=holesIn(v,group),blocks=inner.map(([x,y])=>[x,y,2.15]),order=lineOrder(k,v)
+ holeFloor(s,from,to,inner)
+ for(const hole of lineHoles(v)[group]){
+  holeFloor(s,from,plan.findLast(([,,list])=>list.some(([,h])=>h===hole))[1],[pol(hole,17)])
+ }
+ for(const [i,sign] of order.map((i,n)=>[i,lineSigns[n]]))s.mark(from,to,i,sign)
+ for(const [n,[start,t,list]] of plan.entries()){
+  const now=list.map(([slot])=>order[slot]),spots={}
+  for(const [slot,hole,spot] of list)spots[order[slot]]=spot||besideHole(k,hole)
+  // Whoever is done goes back to the middle.
+  const before=n?plan[n-1][2].map(([slot])=>order[slot]):[],go=n?plan[n-1][1]+.2:start
+  walkRound(s,go,Math.min(t-.8,go+(o.pace||3.6)),{...spots,...(o.stay?{}:sameSpot(before.filter(i=>!now.includes(i)),idle))},blocks)
+  for(const [slot,hole] of list){
+   s.link(start,t,pol(hole,17),order[slot])
+   s.hit({t,kind:'bust',from:pol(hole,17),toward:order[slot],ids:[order[slot]],ok:[order[slot]],area:['rect',44,6],lead:1.4,color:'#b68cff',d:slot===list[0][0]&&hole===list[0][1]?hurt('無之波動','','每人總共要吃 3 下'):null})
+  }
+ }
+ return s
+}
+scenes.quake=(k,v)=>{
+ const C=quakeCases[v],s=twoBosses(script([]),[2.6,-1],[10.8,-1]),deg=giantAt(v)[0],west=[-2.4,-.4]
+ s.move(154,157.2,[[15,-2],[3,-7],[11.6,5.2],[-2.6,-4.6],[-3.6,-1],[-1.6,3],[15,1.8],[8,4.4]])
+ s.pill(154.7,157.7,'再綁一次，這次到其中一王倒下才解除',0,'yellow')
+ s.move(158.2,163.4,{...sameSpot([1,2,3,4,5,6,7],west),0:[13.6,1.4]}).fly('卡',158.4,163,[0,0])
+ for(const [n,t] of [166.9,169.9].entries())s.hit({t,kind:'bust',on:n,ids:[n],ok:[n],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','MT、ST 各吃一下')})
+ s.move(167,169.4,{0:west,1:[11.6,-4]}).move(170,172,{1:west}).fly('艾',170.4,175,v?[-3.9,-3.1]:[3.2,0])
+ s.hit({t:171.9,kind:'raid',lead:4.9,d:hurt('地震','','全員剩 1 血')})
+ giant(s,deg,169,191.1)
+ for(const [n,ids] of C.numbers.entries())for(const i of ids)s.mark(172,182.4,i,3004+n)
+ s.mark(172,177.1,C.mud[0],1604).mark(172,181.2,C.mud[1],1604)
+ s.hit({t:177.1,kind:'raid',lead:1,d:hurt('地震','','有泥土的人補滿時')}).hit({t:181.2,kind:'raid',lead:1})
+ s.pill(172.2,181.2,'補師先補滿帶泥土的補師，再補滿全員',0,'yellow')
+ s.move(182.7,187.3,slapSpots(deg,!v))
+ slap(s,188.3,deg,!v)
+ return s.say(154,158,'各自貼近自己的王').say(158,170,'坦克單獨吃，其他人離遠').say(170,182.4,'兩個帶泥土的先補滿').say(182.4,191.1,'面向凱夫卡，看哪半場安全')
+}
+scenes.holes1=(k,v)=>{
+ const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),[a,b,c]=lineHoles(v)[0],way=holesWay(k),deg=giantAt(v)[0],order=lineOrder(k,v)
+ giant(s,deg,191.1,206.5)
+ const middle=idle,first=order[way==='twice'?1:0],two=order[way==='twice'?0:1],corner=pol(b+45,14.1)
+ // In the Japanese guide the first one stays on his side for the next line, and
+ // the second one waits across from him.
+ const across=way==='jp'?besideHole(k,c):middle
+ walkRound(s,191.3,194.6,{...sameSpot(all.filter(i=>i!==first&&i!==two),middle),[two]:across},holesIn(v,0).map(([x,y])=>[x,y,2.15]))
+ const plan=way==='twice'?[[191.4,198.2,[[1,a]]],[198.4,205.3,[[0,b,corner],[0,c,corner]]]]:[[191.4,198.2,[[0,a]]],[198.4,205.3,[[0,b,way==='jp'?besideHole(k,b,-1):null],[1,c]]]]
+ blackHoles(s,k,v,0,191.1,205.5,plan)
+ // One tank takes both hits next to the boss, the others keep away.
+ const far=v?[-6,5.6]:[-5.4,-5.8]
+ s.move(205.6,208.2,{...sameSpot(all.filter(i=>i!==1),far),1:v?[-.4,-3.1]:[4.1,.7]})
+ for(const [n,t] of [208.5,211.5].entries())s.hit({t,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','ST 連吃兩下，開無敵')})
+ return s.say(191.1,198.4,way==='twice'?'攻擊 2 接第一條':'攻擊 1 接第一條').say(198.4,205.5,way==='twice'?'攻擊 1 一人接兩條':'攻擊 1 和 2 各接一條').say(205.5,212,'ST 單獨吃，其他人離開 5 米')
+}
+scenes.holes2=(k,v)=>{
+ const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),deg=giantAt(v)[1],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[1]
+ giant(s,deg,212,232)
+ const face=v?270:180,back=v?[2.2,6.6]:[-1.5,-4.4]
+ s.fly('卡',211.7,212,undefined,face)
+ s.move(212,216,allTo(back))
+ s.hit({t:216.7,from:'卡',b:[face],area:['cone',180,40],lead:4.6,color:'#ff9a6a',d:deadly('詛咒敕令')})
+ s.move(216.8,220.9,slapSpots(deg,true))
+ slap(s,218.8,deg,true)
+ s.move(221.4,224,sameSpot(all.filter(i=>!order.slice(0,3).includes(i)),idle))
+ blackHoles(s,k,v,1,221.8,239.1,[[221.9,228.7,[[0,a],[1,b],[2,c]]],[228.7,233.8,[[3,a],[1,b],[2,c]]],[233.8,238.9,[[3,a],[4,b],[2,c]]]])
+ return s.say(212,216.8,'到卡奧斯背後').say(216.8,221.4,'衝到安全半場，職能分散').say(221.4,228.8,'攻擊 1、2、3 各接一條').say(228.8,233.9,'鎖鏈 1 換攻擊 1').say(233.9,239.2,'鎖鏈 2 換攻擊 2')
+}
+scenes.holes3=(k,v)=>{
+ const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),deg=giantAt(v)[2],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[2]
+ giant(s,deg,239.2,258)
+ const face=v?180:270,safe=v?[6.2,-7.6]:[12,-.6]
+ s.fly('卡',239.1,239.4,undefined,face)
+ s.move(239.3,243.2,allTo(safe))
+ s.hit({t:243.9,from:'卡',b:[face],area:['cone',180,40],lead:4.6,color:'#ff9a6a',d:deadly('詛咒敕令')})
+ s.hit({t:245.4,at:pol(deg,20),b:deg+180,area:['strip',40,16],lead:3.4,color:'#ff9bd0',d:deadly('本色出演的我')})
+ const exdeath=v?[1,-3.4]:[7.8,-.3],near=v?[1.6,-6.4]:[10.6,-.4],crowd=v?[-3,5.5]:[-3,1.5]
+ s.fly('艾',241,244.4,exdeath)
+ s.move(245.6,249,{...sameSpot(all.filter(i=>i),crowd),0:near})
+ for(const [n,t] of [249.8,252.8].entries())s.hit({t,kind:'bust',on:n,ids:[n],ok:[n],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','MT、ST 各吃一下')})
+ s.move(249.9,252.4,{0:crowd,1:near})
+ s.move(253,256,sameSpot(all.filter(i=>!order.slice(3,6).includes(i)),idle))
+ blackHoles(s,k,v,2,256.3,273.4,[[256.4,263,[[3,a],[4,b],[5,c]]],[263,268.1,[[6,a],[4,b],[5,c]]],[268.1,273.2,[[6,a],[7,b],[5,c]]]])
+ return s.say(239.2,245.5,'到卡奧斯背後，同時離開中線').say(245.5,253,'MT 先吃，ST 再吃').say(253,263.1,'鎖鏈 1、2、3 各接一條').say(263.1,268.2,'禁止 1 換鎖鏈 1').say(268.2,273.5,'禁止 2 換鎖鏈 2')
+}
+scenes.holes4=(k,v)=>{
+ const s=twoBosses(script([]),[0,0],v?[1,1.8]:[-1.3,2]),deg=giantAt(v)[3],last=giantAt(v)[4],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[3],way=holesWay(k)
+ giant(s,deg,273.5,297).foe('凱二',{label:'凱夫卡',at:pol(last,21.6),face:last+180,color:'#ff9bd0',from:297.3,to:333})
+ // Chaos looks at Kefka's side or away from it, half a turn between the marks.
+ const face=v?45:0,sides=!!v,[wait,next]=v?[[-7.6,2.2],[-8.5,-1.9]]:[[7.5,.5],[5.5,-8.2]]
+ s.fly('卡',278,279,undefined,face)
+ s.move(279.5,284,allTo(wait))
+ s.hit({t:284.4,kind:'raid',lead:5,d:hurt('白洞','','沒補滿會石化，低於一半會死')})
+ implosion(s,[285.2,287.2],face,sides)
+ s.move(285.4,287,allTo(next)).move(287.3,288.7,allTo(slapSpots(deg,false)[0]))
+ slap(s,286.7,deg,false)
+ const middle=idle,one=order[6],two=order[7],corner=pol(225,14.1),out=v?[11.3,-10.2]:[-5.8,-17.3]
+ s.move(289.4,292,sameSpot(all.filter(i=>!(way==='twice'?[two]:[one,two]).includes(i)),middle))
+ const plan=way==='twice'?[[289.7,296.6,[[7,a,corner],[7,b,corner]]],[297,303.8,[[6,c,out]]]]:[[289.7,296.6,[[6,a],[7,b]]],[297,303.8,[[7,c,out]]]]
+ blackHoles(s,k,v,3,289.6,304,plan,{stay:true,pace:5.6})
+ const shooter=way==='twice'?one:two,safe=v?[-9.6,5]:[-1,12]
+ walkRound(s,297.4,301.2,sameSpot(all.filter(i=>i!==shooter),safe),holesIn(v,3).map(([x,y])=>[x,y,2.15]))
+ s.hit({t:303.4,at:pol(last,20),b:last+180,area:['strip',40,16],lead:4.4,color:'#ff9bd0',d:deadly('本色出演的我')})
+ s.pill(279.3,287.2,sides?'緯度：先左右，再前後':'經度：先前後，再左右',0,'yellow')
+ return s.say(273.5,284.5,'補滿全員，站到安全半場').say(284.5,289.3,'走一步躲兩下，再分攤').say(289.3,296.8,way==='twice'?'禁止 2 一人接兩條':'禁止 1 和 2 各接一條').say(296.8,304.2,(way==='twice'?'禁止 1':'禁止 2')+'往場外射，其他人去另一半場')
+}
+// The places are written with Kefka in the north and turned to where he stands.
+scenes.stomp=(k,v)=>{
+ const last=giantAt(v)[4],at=p=>turn(p,last),all4=o=>Object.fromEntries(Object.entries(o).map(([i,p])=>[i,at(p)])),s=twoBosses(script([]),[0,0],v?[-3.6,1.1]:[1.1,-1.3])
+ giant(s,last,304.2,323)
+ const own=isMmw(k)&&wayOf('stomp',k)===1,mmw=isMmw(k)&&!own,left=[0,2,4,6],right=[1,3,5,7]
+ const pairs=own?{上左:[1,3],上右:[0,2],下左:[4,6],下右:[5,7]}:{上左:[0,2],上右:[1,3],下左:[4,6],下右:[5,7]}
+ // The first circle under everyone, then the second one a step away from it.
+ const first=own?{...sameSpot(support,[0,-7.3]),...sameSpot(dealers,[0,7.3])}:sameSpot(all,[0,0])
+ const second=mmw?{...sameSpot(support,[0,-8.5]),...sameSpot(dealers,[0,8.5])}:Object.fromEntries(Object.entries(pairs).flatMap(([where,ids])=>ids.map(i=>[i,[(where[1]==='左'?-1:1)*(own?6.7:7.6),(where[0]==='上'?-1:1)*(own?7.3:6.6)]])))
+ s.move(304.4,310.4,all4(first)).move(312.7,315,all4(second))
+ for(const [n,[t,spots]] of [[315.8,first],[318.8,second]].entries()){
+  const places=[...new Set(Object.values(spots).map(p=>at(p).map(x=>x.toFixed(2)).join()))].map(p=>p.split(',').map(Number))
+  s.hit({t,at:places,area:['c',6],lead:3,color:ice,d:n?null:hurt('大暴雪','','連續兩圈，落在自己腳下')})
+ }
+ // The role with the mark shares in the middle, the other one takes the towers.
+ // They come down left, right, left, right. Then the two roles change over.
+ const side=ids=>[ids.filter(i=>own&&i<4?i%2:!(i%2)),ids.filter(i=>own&&i<4?!(i%2):i%2)]
+ const [now,then]=v?[support,dealers]:[dealers,support],[l,r]=side(then),[ll,rr]=side(now),tower={左:[-10,0],右:[10,0]}
+ s.mark(313.1,318.1,now,'stack').mark(318.6,323.6,then,'stack')
+ s.move(315.9,317.7,all4({...sameSpot(now,[0,0]),...sameSpot(l,tower.左),...sameSpot(r,tower.右)}))
+ s.move(318.4,320.6,all4({...sameSpot(ll,tower.左),...sameSpot(l,[0,0])})).move(319.7,321.7,all4({...sameSpot(rr,tower.右),...sameSpot(r,[0,0])}))
+ for(const [n,t] of [318.1,323.6].entries())s.hit({t,kind:'stack',at:[0,0],area:['c',6],lead:4,need:4,color:gold,d:n?null:hurt('轟擊','','同職能四人分攤，做兩次')})
+ for(const [n,t] of [318.3,319.6,320.9,322.2].entries())s.hit({t,kind:'tower',at:at(n%2?tower.右:tower.左),area:['c',5],need:2,lead:n<2?3.6:2.4,d:n?null:hurt('轟隆隆跺腳','','左右各兩座，每座兩人')})
+ // Nobody may stand still, and the middle bursts again.
+ const ring=(ids,a,b,far)=>s.move(323.9,326,all4(sameSpot(ids,pol(a,far)))).move(326,328.8,all4(sameSpot(ids,pol(b,far))))
+ ring(ll,240,205,10);ring(rr,60,25,10);ring(l,300,335,8.8);ring(r,120,155,8.8)
+ s.hit({t:326.8,kind:'raid',lead:4,color:ice,d:hurt('大暴雪','','站著不動會被凍住')})
+ s.hit({t:328.2,at:[0,0],area:['c',6],lead:4.8,color:'#ff9a6a',d:deadly('頂起')})
+ s.pill(323.8,328.3,'一直移動，離開場中',0,'yellow')
+ return s.say(304.2,312.7,own?'坦補到北、輸出到南，放第一圈':'全員在場中放第一圈').say(312.7,315.8,mmw?'坦補往上、輸出往下，放第二圈':'散到四個斜角，放第二圈').say(315.8,318.8,'有分攤的回場中，沒有的踩塔').say(318.8,323.8,'兩個職能交換').say(323.8,330,'離開場中，不要停下來')
+}

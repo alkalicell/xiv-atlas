@@ -1,12 +1,21 @@
 // Status ID → [name, icon, what it means].
 const statuses={
  5078:['連環環陷阱',214406,'倒數結束時炸半徑 6，要剛好四人分攤，另外三人會被推開 14 米。陷阱接著傳給被打到的其中一人。第 1 次 5 秒，第 2 次 68 秒，第 3 次 49 秒。'],
- 2941:['魔法受傷加重',215057,'被波動砲、岩石彈、火或陷阱打到就會中。帶著它不能踩塔，也不能連吃第二下。']
+ 2941:['魔法受傷加重',215057,'被波動砲、岩石彈、火或陷阱打到就會中。帶著它不能踩塔，也不能連吃第二下。'],
+ 1600:['混沌之炎',215902,'結束時炸自己腳下半徑 5。火水晶接著對離它最近的兩人各放一個半徑 4 到 10 的環。'],
+ 1601:['混沌之水',215903,'結束時放半徑 4 到 10 的環。水水晶接著對離它最近的兩人各放一個半徑 5 的圓。'],
+ 1602:['混沌之逆風',215904,'68 秒。面對擊退來源被推開才會解除。結束時還在身上就會引發龍捲，要兩人分攤。'],
+ 1603:['混沌之風',215905,'68 秒。背對擊退來源被推開才會解除。結束時還在身上就會引發龍捲，要兩人分攤。'],
+ 5454:['混沌之土',215907,'受到致命傷時留下 1 血並解除，之後全體受傷。1 號 72 秒、2 號 106 秒、3 號 139 秒。'],
+ 1604:['混沌之泥土',215906,'補滿血才會解除，解除時全體受傷。'],
+ 3004:['第一目標',215401,'混沌之土 1 號，標攻擊 1 到 3。'],
+ 3005:['第二目標',215402,'混沌之土 2 號，標鎖鏈 1 到 3。'],
+ 3006:['第三目標',215403,'混沌之土 3 號，標禁止 1、2。']
 }
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
 const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
 
-const phaseStates=[[5078,2941],[],[],[],[]]
+const phaseStates=[[5078,2941],[],[1600,1601,1603,1602,5454,1604,3004,3005,3006],[],[]]
 function statusEntry(id){
  const [name,icon,text]=statuses[id]
  return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`
