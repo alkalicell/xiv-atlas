@@ -14,6 +14,7 @@ a:hover,button:hover{color:#fff}a:focus-visible,button:focus-visible{outline:2px
 .tabs a{font-size:.95rem;font-weight:bold;color:#adbed4;padding:9px 4px;border-bottom:3px solid transparent}
 .tabs a.here{color:var(--ac);border-color:var(--ac)}.tabs span{font-size:.88rem;font-weight:normal}
 header{padding:32px 0 22px}small{color:var(--ac);letter-spacing:2px;font-size:.75rem}h1{font-size:2rem}
+.siteState{display:inline-block;margin-left:.6em;padding:0 .5em;border:1px solid #735632;border-radius:5px;color:#ffd6a3;letter-spacing:.06em;line-height:1.7;vertical-align:.3em}
 header p{color:#b6c6dd;line-height:1.8}
 .switcher{gap:8px;margin:14px 0 18px}
 .switcher a{flex:1;color:#c3d0e5;font-weight:bold;text-align:center;padding:10px 3px;border-radius:8px;border:1px solid #344560}

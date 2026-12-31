@@ -1,6 +1,6 @@
 // What the shared pages need to know about this site.
 module.exports={
- name:'絕 光暗未來殲滅戰',english:'Futures Rewritten (Ultimate)',short:'FRU',series:'絕境戰',art:'p2.jpg',
+ name:'絕 光暗未來殲滅戰',english:'Futures Rewritten (Ultimate)',short:'FRU',series:'絕境戰',state:'監修中',art:'p2.jpg',
  phases:5,phaseRow:5,
  // Names of the saved settings.
  store:'futures',

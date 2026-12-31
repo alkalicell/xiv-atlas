@@ -80,7 +80,7 @@
 
 還沒有傷害數字的站，`damageDefaults` 寫 `null`，`scenes.js` 的傷害填 0，「顯示傷害量」就不會出現。補上數字後再寫預設血量。
 
-`site.cjs` 寫 `ready:false` 時，首頁只顯示「準備中」，不建置也不測試。
+`site.cjs` 寫 `ready:false` 時，首頁只顯示「準備中」，不建置也不測試。`state:'監修中'` 會標在首頁、該站標題和一圖流的站名旁，拿掉這一項標示就消失。
 
 ## GitHub Pages
 
