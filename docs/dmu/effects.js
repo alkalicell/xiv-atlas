@@ -10,12 +10,22 @@ const statuses={
  1604:['混沌之泥土',215906,'補滿血才會解除，解除時全體受傷。'],
  3004:['第一目標',215401,'混沌之土 1 號，標攻擊 1 到 3。'],
  3005:['第二目標',215402,'混沌之土 2 號，標鎖鏈 1 到 3。'],
- 3006:['第三目標',215403,'混沌之土 3 號，標禁止 1、2。']
+ 3006:['第三目標',215403,'混沌之土 3 號，標禁止 1、2。'],
+ 5545:['水屬性壓縮',215696,'結束時以自己為中心半徑 8。真的要三人分攤，假的要分散。'],
+ 5544:['叉形閃電',215623,'結束時以自己為中心半徑 8。真的要分散，假的要三人分攤。'],
+ 5546:['加速度炸彈',215727,'結束時真的不能動，假的一定要動，做錯會被炸飛。'],
+ 5543:['詛咒之嚎',215588,'結束時真的會石化看著他的人，假的會石化沒看著他的人。第 1 次 60 秒，第 2 次 69 秒。'],
+ 5547:['混沌之炎',215902,'結束時落在腳下，5 秒後爆。真的是半徑 6 的圓，假的是 6 米外的環。'],
+ 5548:['混沌之水',215903,'結束時落在腳下，5 秒後爆。真的是 6 米外的環，假的是半徑 6 的圓。'],
+ 5541:['生者之傷',215782,'決定白色是自己的顏色。'],
+ 5542:['死者之傷',215783,'決定黑色是自己的顏色。'],
+ 5464:['超越死亡',215780,'倒數結束就會死，要先受到致命傷才會解除。'],
+ 454:['亞拉戈領域',215590,'把受到的傷害存起來，結束時放大 10 倍打全體。']
 }
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
 const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
 
-const phaseStates=[[5078,2941],[],[1600,1601,1603,1602,5454,1604,3004,3005,3006],[],[]]
+const phaseStates=[[5078,2941],[],[1600,1601,1603,1602,5454,1604,3004,3005,3006],[5545,5544,5546,5543,5547,5548,5464,454,5541,5542],[]]
 function statusEntry(id){
  const [name,icon,text]=statuses[id]
  return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`

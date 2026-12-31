@@ -44,7 +44,7 @@ const graven=(s,parts=['像'])=>{for(const part of parts)s.foe('神'+part,{label
 const kefka=(s,o={})=>s.foe('王',{r:6,face:0,color:'#ff9bd0',...o})
 // Real magic comes with a blue orb, false magic with a red one that has a
 // question mark. They are listed in the corner of the picture.
-const orbs=(s,from,to,list)=>s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,-238+n*36,32,32)+txt([-182,-222+n*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
+const orbs=(s,from,to,list)=>s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,-238+n*36,32,32)+txt([-179+7.5*(name.length-1),-222+n*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
 const ice='#8fd8ff',volt='#b98cff',flame='#ff8a4c'
 // The ice takes two of the four quarters, here the north-east and south-west.
 const iceFan=(s,t)=>s.hit({t,from:O,b:[45,225],area:['cone',90,40],lead:4.2,color:ice,d:deadly('擴大大冰封')})
@@ -879,4 +879,128 @@ scenes.stomp=(k,v)=>{
  s.hit({t:328.2,at:[0,0],area:['c',6],lead:4.8,color:'#ff9a6a',d:deadly('頂起')})
  s.pill(323.8,328.3,'一直移動，離開場中',0,'yellow')
  return s.say(304.2,312.7,own?'坦補到北、輸出到南，放第一圈':'全員在場中放第一圈').say(312.7,315.8,mmw?'坦補往上、輸出往下，放第二圈':'散到四個斜角，放第二圈').say(315.8,318.8,'有分攤的回場中，沒有的踩塔').say(318.8,323.8,'兩個職能交換').say(323.8,330,'離開場中，不要停下來')
+}
+
+// Phase 4. All three say things that are true or false. The two patterns are two
+// kills: who got what, which of it was true, and where the ice and lightning fell.
+const liarCases=[
+ {
+  // For each of the three casts: the ice, the lightning and what each orb says.
+  magic:[{ice:[45,225],zap:[45,1],orbs:[['冰',0],['雷',1]],safe:[-3.5,-2.3]},{ice:[135,315],zap:[135,-1],orbs:[['冰',1],['雷',1]],safe:[2.8,-3.2]},{ice:[45,225],zap:[135,1],orbs:[['冰',0],['雷',1]],safe:[1.8,5]}],
+  cross:[1,0],fire:1,water:1,
+  round:[{real:1,water:[2,6],bolt:[3,5],stop:[0,1,4,7],howl:[1,4]},{real:0,water:[0,4],bolt:[1,7],stop:[2,3,5,6],howl:[2,5]}],
+  // Who has to die and who must not, then who has which of the two colours.
+  beyond:[1,3,5,7],white:[0,2,3,5,6,7],from:315,
+  bolt:{zap:[135,1],real:1},ice:{ice:[135,315],real:0},
+  release:{ice:[45,225],zap:[135,1],orbs:[['冰',1],['雷',0]]},cells:[[-3,-1.4],[1.4,3]]
+ },{
+  magic:[{ice:[135,315],zap:[45,1],orbs:[['冰',0],['雷',1]],safe:[-5.3,2.5]},{ice:[135,315],zap:[45,-1],orbs:[['冰',1],['雷',0]],safe:[-2,5.3]},{ice:[45,225],zap:[135,1],orbs:[['冰',1],['雷',1]],safe:[2.3,5]}],
+  cross:[0,0],fire:0,water:1,
+  round:[{real:0,water:[1,6],bolt:[0,7],stop:[2,3,4,5],howl:[3,4]},{real:0,water:[2,4],bolt:[3,5],stop:[0,1,6,7],howl:[1,7]}],
+  beyond:[0,3,5,7],white:[0,1,3],from:270,
+  bolt:{zap:[135,1],real:0},ice:{ice:[45,225],real:0},
+  release:{ice:[135,315],zap:[45,1],orbs:[['冰',0],['雷',0]]},cells:[[1.4,-3],[-3,1.5]]
+ }
+]
+const threeKings=s=>kefka(s).foe('卡',{label:'卡奧斯',at:[-12.7,-12.7],face:135,color:'#ff9a6a',to:36})
+const newborn=(s,deg,from,to,key='新')=>s.foe(key,{label:'新生艾克斯',at:pol(deg,20.6),face:deg+180,color:'#8fb4ff',from,to})
+const iceAt=(s,t,list,o={})=>s.hit({t,from:O,b:list,area:['cone',90,40],lead:4.2,color:ice,d:deadly('擴大大冰封'),...o})
+// Two stripes of ten. They run along 45 or 135 degrees, five to one side of the
+// middle and fifteen to the other.
+const zapAt=(s,t,[axis,side],o={})=>{const n=axis===45?[.7071,.7071]:[.7071,-.7071];return s.hit({t,at:[5,-15].map(far=>n.map(x=>x*far*side)),b:axis,area:['strip',40,10],lead:4.2,color:volt,d:deadly('劈啪啪大雷電'),...o})}
+// Both have a radius of 8. When it is false they change places.
+const debuffs={water:5545,bolt:5544,stop:5546,howl:5543,beyond:5464,field:454,white:5541,black:5542}
+function pressure(s,t,round){
+ const [together,apart]=round.real?[round.water,round.bolt]:[round.bolt,round.water]
+ s.hit({t,kind:'stack',on:together,area:['c',8],need:3,lead:4,color:round.real?waterInk:volt,d:hurt(round.real?'死亡波紋':'死亡落雷')})
+ s.hit({t,kind:'spread',on:apart,area:['c',8],lead:4,color:round.real?volt:waterInk,d:hurt(round.real?'死亡落雷':'死亡波紋')})
+ s.mark(t-9,t,round.water,debuffs.water).mark(t-9,t,round.bolt,debuffs.bolt)
+ return s.pill(t-9,t,round.real?'水分攤，雷分散':'水分散，雷分攤',0,round.real?'blue':'red').pill(t-9,t+.4,round.real?'加速度炸彈：停住不動':'加速度炸彈：要動',debuffs.stop,round.real?'blue':'red')
+}
+// The two who have it, seen by everyone else.
+function howl(s,t,round){
+ s.mark(t-6,t,round.howl,debuffs.howl).hit({t,kind:'gaze',on:round.howl,lead:5,d:round.real?hurt('死亡尖叫'):null})
+ return s.pill(t-6,t,round.real?'背對帶著它的兩人':'看著帶著它的兩人',debuffs.howl,round.real?'red':'blue')
+}
+scenes.cross=(k,v)=>{
+ const C=liarCases[v],s=newborn(threeKings(script(allTo([0,-3.4]))),45,2,45.9),names=['大十字 1','大十字 2','大十字 3'],element=[['烈焰',C.fire],['海嘯',C.water]]
+ for(const [n,a] of [0,15,30].entries()){
+  const M=C.magic[n]
+  s.move(a+(n?4.4:3),a+7.6,allTo(M.safe))
+  orbs(s,a+4.5,a+9.6,[...M.orbs,...n<2?[[names[n],C.cross[n]]]:[]])
+  iceAt(s,a+9.5,M.ice);zapAt(s,a+9.5,M.zap)
+  if(n<2){
+   orbs(s,a+9.9,a+19,[[element[n][0],element[n][1]],...a<1?[[names[n],C.cross[n]]]:[[names[n],C.cross[n]]]])
+   s.hit({t:a+19,kind:'raid',lead:5,color:n?waterInk:fireInk,d:hurt(element[n][0])})
+  }
+  s.hit({t:a+13.9,kind:'raid',lead:5,color:'#8fb4ff',d:hurt('大十字')})
+ }
+ return s.say(2,9.6,'先躲冰雷，同時看另外兩隻有沒有問號').say(9.6,19.4,'記住大十字 1 和烈焰的真假').say(19.4,24.6,'躲冰雷').say(24.6,34.4,'記住大十字 2 和海嘯的真假').say(34.4,39.9,'躲冰雷').say(39.9,46,'大十字 3 的真假不用記')
+}
+// Where someone stands relative to the line from the newborn one to the middle:
+// so far towards him, so far to the right of it.
+const splitSpot=(deg,ahead,right)=>plus(pol(deg,ahead),pol(deg+90,right))
+scenes.naught=(k,v)=>{
+ const C=liarCases[v],s=newborn(kefka(script([])),C.from,47,66),mmw=isMmw(k),black=all.filter(i=>!C.white.includes(i)),field=all.filter(i=>!C.beyond.includes(i))
+ // Those who have to die take their own colour, the others take the other one.
+ // The white light lies on the left as seen from the middle in the first pattern.
+ const whiteSide=v?1:-1,inWhite=i=>C.white.includes(i)===C.beyond.includes(i)
+ const spots=Object.fromEntries(all.map(i=>{
+  const right=inWhite(i)?whiteSide:-whiteSide
+  if(!mmw)return [i,splitSpot(C.from,i<4?5:-5,2.8*right)]
+  const goal=[0,i<4?-7:7],[u,w]=[pol(C.from,1),pol(C.from+90,1)],side=goal[0]*w[0]+goal[1]*w[1],along=goal[0]*u[0]+goal[1]*u[1]
+  return [i,splitSpot(C.from,along*.8,Math.sign(side)===right&&Math.abs(side)>1.8?side*.8:2.4*right)]
+ }))
+ s.move(47.4,53.6,spots)
+ const shade=(side,ink,op)=>'<g transform="rotate('+C.from+')"><rect x="'+(side>0?0:-20*unit)+'" y="'+-20*unit+'" width="'+20*unit+'" height="'+40*unit+'" fill="'+ink+'" fill-opacity="'+op+'"/></g>'
+ s.art(49,56.8,()=>shade(whiteSide,'#eef2ff',.3)+shade(-whiteSide,'#1c0633',.72))
+ s.hit({t:56.4,from:pol(C.from,20),b:C.from+180,area:['rect',47,2],lead:5.5,color:'#ff4058',d:deadly('生死之境')}).hit({t:56.4,kind:'raid',lead:5,color:'#c9b8ff',d:hurt('無之氾濫')})
+ s.mark(46,56.4,C.white,debuffs.white).mark(46,56.4,black,debuffs.black).mark(46,56.4,C.beyond,debuffs.beyond).mark(46,56.4,field,debuffs.field)
+ orbs(s,50.9,56.4,[['無之氾濫',1]])
+ return s.pill(47,56.4,'站同色',debuffs.beyond,'yellow').pill(47,56.4,'站異色',debuffs.field,'yellow').say(46,56.6,'看有沒有問號，決定站哪一色')
+}
+scenes.water1=(k,v)=>{
+ const C=liarCases[v],round=C.round[0],mmw=isMmw(k),s=newborn(kefka(script([])),C.from,56.6,66),apart=round.real?round.bolt:round.water
+ const spread=i=>mmw?(i<4?[10,0]:[-10.3,0]):pol(C.from+(i<4?-60:240),15.5)
+ s.move(57,63,{...sameSpot(support,mmw?[0,-8.8]:pol(C.from,7.6)),...sameSpot(dealers,mmw?[0,8.8]:pol(C.from+180,8)),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
+ pressure(s,64.9,round)
+ // Then the lightning, and right after it the gaze of the two.
+ zapAt(s,73.2,C.bolt.zap);orbs(s,68.2,73.2,[['雷',C.bolt.real]])
+ const [a,b]=round.howl
+ if(mmw)s.move(65.2,70.6,{...sameSpot(all.filter(i=>i!==a&&i!==b),[-4.6,4.4]),...round.real?{[a]:[-8,4.8],[b]:[-4.8,8]}:{[a]:[-2.4,.6],[b]:[-.6,2.4]}})
+ else s.move(65.2,70.6,{...sameSpot(support.filter(i=>i!==a),[-5.4,-4]),...sameSpot(dealers.filter(i=>i!==b),[4.6,6]),[a]:[-2.2,-.8],[b]:[1.7,3.2]})
+ howl(s,74.1,round)
+ s.pill(61.9,73.2,'凱夫卡存下這次的雷',0,'yellow')
+ return s.say(56.6,65.1,mmw?'坦補去 A，輸出去 C，該分散的人順時針出去':'以新生艾克斯迪司為 12 點，坦補過去、輸出到對面').say(65.1,73.3,'到王旁邊的安全區').say(73.3,75,round.real?'背對兩人':'看著兩人')
+}
+scenes.water2=(k,v)=>{
+ const C=liarCases[v],round=C.round[1],mmw=isMmw(k),s=kefka(script([])),apart=round.real?round.bolt:round.water,middle=[0,.4]
+ const flip=C.ice.ice.includes(45)?-1:1
+ const spread=i=>mmw===(i<4)?[mmw?10.5:12,-1.2*flip]:[mmw?-10.5:-13,1.2*flip]
+ s.move(75.2,79.8,allTo(middle))
+ s.art(80.9,85.9,()=>circle(px(middle),6*unit,fireInk,1.4,'none',.5,'stroke-dasharray="4 5"'))
+ s.hit({t:85.9,at:middle,area:C.fire?['c',6]:['d',6,40],lead:5,color:fireInk,d:deadly('混沌之炎')})
+ s.move(C.fire?81.1:86.1,C.fire?85.2:89.5,{...sameSpot(support,[.9*flip,-9.4]),...sameSpot(dealers,[-.9*flip,9.8]),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
+ s.hit({t:83.3,kind:'raid',lead:4,color:'#ff9bd0',d:hurt('撲騰騰究極')})
+ pressure(s,90,round)
+ iceAt(s,91.2,C.ice.ice);orbs(s,86.2,91.2,[['冰',C.ice.real]])
+ s.mark(75,80.9,all,5547)
+ return s.pill(76,85.9,C.fire?'炎是真的：圓形，落地就走':'炎是假的：環形，留在原地',5547,C.fire?'red':'blue').say(75,81,'全員在場中疊好放炎').say(81,86.1,C.fire?'立刻離開場中':'等環打完').say(86.1,92.5,'分攤或分散，同時站進安全的扇形')
+}
+scenes.release=(k,v)=>{
+ const C=liarCases[v],round=C.round[1],mmw=isMmw(k),s=kefka(script([])),[a,b]=[...round.howl].sort((x,y)=>x-y),middle=[0,.4],R=C.release
+ if(mmw)s.move(92.6,96.4,{...sameSpot(all.filter(i=>i!==a&&i!==b),[0,7.6]),...round.real?{[a]:[-2.4,10.4],[b]:[2.4,10.4]}:{[a]:[-1.8,3.4],[b]:[1.8,3.4]}})
+ else s.move(92.6,96.4,{...sameSpot(support.filter(i=>i!==a),[0,-6.8]),...sameSpot(dealers.filter(i=>i!==b),[.6,7.6]),[a]:[0,-2.8],[b]:[.4,3.8]})
+ howl(s,98,round)
+ s.move(98.2,102.6,allTo(middle)).mark(98.2,103.6,all,5548)
+ s.hit({t:108.6,at:middle,area:C.water?['d',6,40]:['c',6],lead:5,color:waterInk,d:deadly('混沌之水')})
+ iceAt(s,109.4,R.ice,{lead:5});zapAt(s,109.4,R.zap,{lead:5});orbs(s,97.4,104.4,R.orbs)
+ const [near,other]=C.cells
+ s.move(103.8,106.6,mmw?allTo(v?other:near):{...sameSpot(support,near),...sameSpot(dealers,other)})
+ for(const [n,[name,now]] of R.orbs.entries()){
+  const kept=n?C.bolt.real:C.ice.real,word=x=>x?'真':'假'
+  s.pill(97.4,109.4,name+'：存的'+word(kept)+'，放的'+word(now)+'，當成'+word(kept===now),0,kept===now?'blue':'red')
+ }
+ s.pill(98.4,108.6,C.water?'水是真的：環形，留在 6 米內':'水是假的：圓形，離開場中',5548,C.water?'blue':'red')
+ return s.say(92.5,98.2,round.real?'背對兩人':'看著兩人').say(98.2,103.8,'全員回場中疊好放水').say(103.8,109.6,'在目標圈裡找冰和雷都打不到的地方').say(109.6,118,'把王打到 20% 以下')
 }

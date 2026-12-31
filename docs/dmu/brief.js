@@ -22,7 +22,12 @@ const rowSteps={
  holes2:[[1],[2],[3]],
  holes3:[[2],[3],[4]],
  holes4:[[1],[2]],
- stomp:[[1],[2]]
+ stomp:[[1],[2]],
+ cross:[null,null,null],
+ naught:[[0],[0]],
+ water1:[[0],[0]],
+ water2:[[1],[1]],
+ release:[[0]]
 }
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:texts[0]])]))
 const briefText=(value,k)=>typeof value==='string'?value:wayText(value.texts,value.id,k)

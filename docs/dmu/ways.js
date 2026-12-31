@@ -22,7 +22,7 @@ const ways={
 const forsakenParts=['forsaken1','forsaken2','forsaken3'],holeParts=['holes1','holes2','holes3','holes4']
 const partsIn=lists=>id=>lists.find(list=>list.includes(id))||[id]
 const waysOf=partsIn([forsakenParts,['crystals','vacuum'],holeParts])
-const casesOf=partsIn([forsakenParts,['crystals','vacuum','blaster'],['quake',...holeParts,'stomp']])
+const casesOf=partsIn([forsakenParts,['crystals','vacuum','blaster'],['quake',...holeParts,'stomp'],['cross','naught','water1','water2','release']])
 // What the viewer chose, by mechanic.
 const chosen={}
 const chosenWay=id=>chosen[id]||0

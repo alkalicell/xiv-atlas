@@ -1,5 +1,5 @@
 // What only this fight has: the names of its patterns, its sources and its help.
-const caseNames={image1:'連線與火',image2:'第 1 輪連線',image3:'箭頭與連線',last1:'火的效果',forsaken1:'例子',forsaken2:'例子',forsaken3:'例子',trine:'例子',crystals:'先判定的',vacuum:'先判定的',blaster:'衝鋒方向',quake:'例子',holes1:'例子',holes2:'例子',holes3:'例子',holes4:'例子',stomp:'先分攤的'}
+const caseNames={image1:'連線與火',image2:'第 1 輪連線',image3:'箭頭與連線',last1:'火的效果',forsaken1:'例子',forsaken2:'例子',forsaken3:'例子',trine:'例子',crystals:'先判定的',vacuum:'先判定的',blaster:'衝鋒方向',quake:'例子',holes1:'例子',holes2:'例子',holes3:'例子',holes4:'例子',stomp:'先分攤的',cross:'例子',naught:'例子',water1:'第一輪',water2:'第二輪',release:'放出'}
 // Comparison rows shown next to the pictures.
 const wordsBeside={}
 const you='https://youtu.be/',yan='https://yan-flash.com/ultimate/yosei-ranbu'
