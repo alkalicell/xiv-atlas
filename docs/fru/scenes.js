@@ -164,7 +164,7 @@ scenes.faith=(k,v)=>{
  }
  lineOrder.forEach((i,n)=>{
   const side=n%2,mates=[lineOrder[(n+2)%4],...helpers(side)]
-  if(pattern[n]==='火')s.hit({t:hit[n],kind:'stack',from:i,b:(side?90:270)+axis,area:['cone',90,40],lead:2.6,need:4,ids:[i,...mates],d:hurt('罪冰焰','','四人分攤')})
+  if(pattern[n]==='火')s.hit({t:hit[n],kind:'stack',from:i,b:(side?90:270)+axis,area:['cone',90,40],lead:2.6,need:4,ids:[i,...mates],d:hurt('罪冰焰','','至少三人分攤')})
   else s.hit({t:hit[n],kind:'spread',from:i,toward:mates,area:['cone',120,40],lead:2.6,need:2,color:'#8fa8ff',d:hurt('弓形衝波')})
  })
  s.hit({t:121.3,kind:'raid',d:hurt('光焰圓光','','附帶持續傷害')})
