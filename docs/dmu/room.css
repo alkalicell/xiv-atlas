@@ -1,241 +1,281 @@
 /* Room for the labels above the map, by mechanic and board width.
    Chinese is shorter than English and Japanese and has its own.
    Written by tools/room.cjs. Do not edit by hand. */
-#board #stage[data-group="finale"]{--room:111px}
-#board #stage[data-group="box"]{--room:0px}
-#board #stage[data-group="strikes"]{--room:111px}
-#board #stage[data-group="wings"]{--room:71px}
-#board #stage[data-group="blade"]{--room:42px}
-#board #stage[data-group="morn2"]{--room:50px}
-#board #stage[data-group="crystallize"]{--room:117px}
-#board #stage[data-group="morn"]{--room:24px}
-#board #stage[data-group="darklit"]{--room:59px}
-#board #stage[data-group="fragment"]{--room:20px}
-#board #stage[data-group="apocalypse"]{--room:59px}
-#board #stage[data-group="halo"]{--room:15px}
-#board #stage[data-group="relativity"]{--room:91px}
-#board #stage[data-group="hell"]{--room:9px}
-#board #stage[data-group="crystal"]{--room:34px}
-#board #stage[data-group="banish2"]{--room:53px}
-#board #stage[data-group="rampant"]{--room:59px}
-#board #stage[data-group="mirror"]{--room:54px}
-#board #stage[data-group="twin"]{--room:20px}
-#board #stage[data-group="holy"]{--room:67px}
-#board #stage[data-group="dust"]{--room:93px}
-#board #stage[data-group="slap"]{--room:13px}
-#board #stage[data-group="towers"]{--room:53px}
-#board #stage[data-group="faith"]{--room:53px}
-#board #stage[data-group="halos"]{--room:21px}
-#board #stage[data-group="cyclone2"]{--room:76px}
-#board #stage[data-group="utopia"]{--room:41px}
-#board #stage[data-group="cyclone"]{--room:76px}
-#board #stage[data-group="all"]{--room:117px}
-html[data-skills=zh] #board #stage[data-group="finale"]{--room:111px}
-html[data-skills=zh] #board #stage[data-group="box"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="strikes"]{--room:111px}
-html[data-skills=zh] #board #stage[data-group="wings"]{--room:33px}
-html[data-skills=zh] #board #stage[data-group="blade"]{--room:8px}
-html[data-skills=zh] #board #stage[data-group="morn2"]{--room:34px}
-html[data-skills=zh] #board #stage[data-group="crystallize"]{--room:113px}
-html[data-skills=zh] #board #stage[data-group="morn"]{--room:8px}
-html[data-skills=zh] #board #stage[data-group="darklit"]{--room:57px}
-html[data-skills=zh] #board #stage[data-group="fragment"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="apocalypse"]{--room:57px}
-html[data-skills=zh] #board #stage[data-group="halo"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="relativity"]{--room:91px}
-html[data-skills=zh] #board #stage[data-group="hell"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="crystal"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="banish2"]{--room:28px}
-html[data-skills=zh] #board #stage[data-group="rampant"]{--room:56px}
-html[data-skills=zh] #board #stage[data-group="mirror"]{--room:27px}
-html[data-skills=zh] #board #stage[data-group="twin"]{--room:8px}
-html[data-skills=zh] #board #stage[data-group="holy"]{--room:38px}
-html[data-skills=zh] #board #stage[data-group="dust"]{--room:72px}
-html[data-skills=zh] #board #stage[data-group="slap"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="towers"]{--room:47px}
-html[data-skills=zh] #board #stage[data-group="faith"]{--room:52px}
-html[data-skills=zh] #board #stage[data-group="halos"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="cyclone2"]{--room:51px}
-html[data-skills=zh] #board #stage[data-group="utopia"]{--room:8px}
-html[data-skills=zh] #board #stage[data-group="cyclone"]{--room:51px}
-html[data-skills=zh] #board #stage[data-group="all"]{--room:113px}
+#board #stage[data-group="end"]{--room:58px}
+#board #stage[data-group="orchestra2"]{--room:50px}
+#board #stage[data-group="apoc"]{--room:12px}
+#board #stage[data-group="celestriad"]{--room:2px}
+#board #stage[data-group="orchestra"]{--room:102px}
+#board #stage[data-group="flood"]{--room:59px}
+#board #stage[data-group="repeater"]{--room:0px}
+#board #stage[data-group="release"]{--room:78px}
+#board #stage[data-group="water2"]{--room:56px}
+#board #stage[data-group="water1"]{--room:49px}
+#board #stage[data-group="naught"]{--room:24px}
+#board #stage[data-group="cross"]{--room:46px}
+#board #stage[data-group="stomp"]{--room:84px}
+#board #stage[data-group="holes4"]{--room:76px}
+#board #stage[data-group="holes3"]{--room:47px}
+#board #stage[data-group="holes2"]{--room:31px}
+#board #stage[data-group="holes1"]{--room:43px}
+#board #stage[data-group="quake"]{--room:50px}
+#board #stage[data-group="blaster"]{--room:0px}
+#board #stage[data-group="vacuum"]{--room:21px}
+#board #stage[data-group="crystals"]{--room:105px}
+#board #stage[data-group="trine"]{--room:50px}
+#board #stage[data-group="forsaken3"]{--room:117px}
+#board #stage[data-group="forsaken2"]{--room:138px}
+#board #stage[data-group="forsaken1"]{--room:138px}
+#board #stage[data-group="embrace"]{--room:27px}
+#board #stage[data-group="last1"]{--room:83px}
+#board #stage[data-group="image3"]{--room:27px}
+#board #stage[data-group="hyper2"]{--room:16px}
+#board #stage[data-group="image2"]{--room:40px}
+#board #stage[data-group="hyper"]{--room:16px}
+#board #stage[data-group="image1"]{--room:72px}
+#board #stage[data-group="ruin"]{--room:39px}
+#board #stage[data-group="all"]{--room:138px}
+html[data-skills=zh] #board #stage[data-group="end"]{--room:40px}
+html[data-skills=zh] #board #stage[data-group="orchestra2"]{--room:40px}
+html[data-skills=zh] #board #stage[data-group="apoc"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="celestriad"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="orchestra"]{--room:92px}
+html[data-skills=zh] #board #stage[data-group="flood"]{--room:40px}
+html[data-skills=zh] #board #stage[data-group="repeater"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="release"]{--room:40px}
+html[data-skills=zh] #board #stage[data-group="water2"]{--room:39px}
+html[data-skills=zh] #board #stage[data-group="water1"]{--room:38px}
+html[data-skills=zh] #board #stage[data-group="naught"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="cross"]{--room:8px}
+html[data-skills=zh] #board #stage[data-group="stomp"]{--room:77px}
+html[data-skills=zh] #board #stage[data-group="holes4"]{--room:53px}
+html[data-skills=zh] #board #stage[data-group="holes3"]{--room:2px}
+html[data-skills=zh] #board #stage[data-group="holes2"]{--room:12px}
+html[data-skills=zh] #board #stage[data-group="holes1"]{--room:18px}
+html[data-skills=zh] #board #stage[data-group="quake"]{--room:27px}
+html[data-skills=zh] #board #stage[data-group="blaster"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="vacuum"]{--room:18px}
+html[data-skills=zh] #board #stage[data-group="crystals"]{--room:103px}
+html[data-skills=zh] #board #stage[data-group="trine"]{--room:17px}
+html[data-skills=zh] #board #stage[data-group="forsaken3"]{--room:113px}
+html[data-skills=zh] #board #stage[data-group="forsaken2"]{--room:119px}
+html[data-skills=zh] #board #stage[data-group="forsaken1"]{--room:113px}
+html[data-skills=zh] #board #stage[data-group="embrace"]{--room:17px}
+html[data-skills=zh] #board #stage[data-group="last1"]{--room:73px}
+html[data-skills=zh] #board #stage[data-group="image3"]{--room:27px}
+html[data-skills=zh] #board #stage[data-group="hyper2"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="image2"]{--room:33px}
+html[data-skills=zh] #board #stage[data-group="hyper"]{--room:0px}
+html[data-skills=zh] #board #stage[data-group="image1"]{--room:44px}
+html[data-skills=zh] #board #stage[data-group="ruin"]{--room:26px}
+html[data-skills=zh] #board #stage[data-group="all"]{--room:119px}
 @container(max-width:610px){
- #board #stage[data-group="finale"]{--room:108px}
- #board #stage[data-group="box"]{--room:19px}
- #board #stage[data-group="strikes"]{--room:108px}
- #board #stage[data-group="wings"]{--room:103px}
- #board #stage[data-group="blade"]{--room:59px}
- #board #stage[data-group="morn2"]{--room:54px}
- #board #stage[data-group="crystallize"]{--room:130px}
- #board #stage[data-group="morn"]{--room:30px}
- #board #stage[data-group="darklit"]{--room:60px}
- #board #stage[data-group="fragment"]{--room:47px}
- #board #stage[data-group="apocalypse"]{--room:69px}
- #board #stage[data-group="halo"]{--room:24px}
- #board #stage[data-group="relativity"]{--room:107px}
- #board #stage[data-group="hell"]{--room:28px}
- #board #stage[data-group="crystal"]{--room:53px}
- #board #stage[data-group="banish2"]{--room:54px}
- #board #stage[data-group="rampant"]{--room:60px}
- #board #stage[data-group="mirror"]{--room:60px}
- #board #stage[data-group="twin"]{--room:30px}
- #board #stage[data-group="holy"]{--room:82px}
- #board #stage[data-group="dust"]{--room:106px}
- #board #stage[data-group="slap"]{--room:30px}
- #board #stage[data-group="towers"]{--room:71px}
- #board #stage[data-group="faith"]{--room:61px}
- #board #stage[data-group="halos"]{--room:47px}
- #board #stage[data-group="cyclone2"]{--room:84px}
- #board #stage[data-group="utopia"]{--room:58px}
- #board #stage[data-group="cyclone"]{--room:84px}
- #board #stage[data-group="all"]{--room:130px}
- html[data-skills=zh] #board #stage[data-group="finale"]{--room:108px}
- html[data-skills=zh] #board #stage[data-group="box"]{--room:8px}
- html[data-skills=zh] #board #stage[data-group="strikes"]{--room:108px}
- html[data-skills=zh] #board #stage[data-group="wings"]{--room:70px}
- html[data-skills=zh] #board #stage[data-group="blade"]{--room:30px}
- html[data-skills=zh] #board #stage[data-group="morn2"]{--room:52px}
- html[data-skills=zh] #board #stage[data-group="crystallize"]{--room:114px}
- html[data-skills=zh] #board #stage[data-group="morn"]{--room:28px}
- html[data-skills=zh] #board #stage[data-group="darklit"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="fragment"]{--room:31px}
- html[data-skills=zh] #board #stage[data-group="apocalypse"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="halo"]{--room:0px}
- html[data-skills=zh] #board #stage[data-group="relativity"]{--room:107px}
- html[data-skills=zh] #board #stage[data-group="hell"]{--room:0px}
- html[data-skills=zh] #board #stage[data-group="crystal"]{--room:30px}
- html[data-skills=zh] #board #stage[data-group="banish2"]{--room:50px}
- html[data-skills=zh] #board #stage[data-group="rampant"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="mirror"]{--room:53px}
- html[data-skills=zh] #board #stage[data-group="twin"]{--room:28px}
- html[data-skills=zh] #board #stage[data-group="holy"]{--room:54px}
- html[data-skills=zh] #board #stage[data-group="dust"]{--room:78px}
- html[data-skills=zh] #board #stage[data-group="slap"]{--room:13px}
- html[data-skills=zh] #board #stage[data-group="towers"]{--room:54px}
- html[data-skills=zh] #board #stage[data-group="faith"]{--room:61px}
- html[data-skills=zh] #board #stage[data-group="halos"]{--room:22px}
- html[data-skills=zh] #board #stage[data-group="cyclone2"]{--room:76px}
- html[data-skills=zh] #board #stage[data-group="utopia"]{--room:30px}
- html[data-skills=zh] #board #stage[data-group="cyclone"]{--room:76px}
- html[data-skills=zh] #board #stage[data-group="all"]{--room:114px}
+ #board #stage[data-group="end"]{--room:60px}
+ #board #stage[data-group="orchestra2"]{--room:60px}
+ #board #stage[data-group="apoc"]{--room:33px}
+ #board #stage[data-group="celestriad"]{--room:30px}
+ #board #stage[data-group="orchestra"]{--room:107px}
+ #board #stage[data-group="flood"]{--room:60px}
+ #board #stage[data-group="repeater"]{--room:33px}
+ #board #stage[data-group="release"]{--room:89px}
+ #board #stage[data-group="water2"]{--room:91px}
+ #board #stage[data-group="water1"]{--room:77px}
+ #board #stage[data-group="naught"]{--room:51px}
+ #board #stage[data-group="cross"]{--room:59px}
+ #board #stage[data-group="stomp"]{--room:103px}
+ #board #stage[data-group="holes4"]{--room:78px}
+ #board #stage[data-group="holes3"]{--room:54px}
+ #board #stage[data-group="holes2"]{--room:51px}
+ #board #stage[data-group="holes1"]{--room:48px}
+ #board #stage[data-group="quake"]{--room:54px}
+ #board #stage[data-group="blaster"]{--room:27px}
+ #board #stage[data-group="vacuum"]{--room:44px}
+ #board #stage[data-group="crystals"]{--room:102px}
+ #board #stage[data-group="trine"]{--room:60px}
+ #board #stage[data-group="forsaken3"]{--room:147px}
+ #board #stage[data-group="forsaken2"]{--room:153px}
+ #board #stage[data-group="forsaken1"]{--room:147px}
+ #board #stage[data-group="embrace"]{--room:30px}
+ #board #stage[data-group="last1"]{--room:90px}
+ #board #stage[data-group="image3"]{--room:30px}
+ #board #stage[data-group="hyper2"]{--room:45px}
+ #board #stage[data-group="image2"]{--room:58px}
+ #board #stage[data-group="hyper"]{--room:45px}
+ #board #stage[data-group="image1"]{--room:83px}
+ #board #stage[data-group="ruin"]{--room:53px}
+ #board #stage[data-group="all"]{--room:153px}
+ html[data-skills=zh] #board #stage[data-group="end"]{--room:58px}
+ html[data-skills=zh] #board #stage[data-group="orchestra2"]{--room:58px}
+ html[data-skills=zh] #board #stage[data-group="apoc"]{--room:23px}
+ html[data-skills=zh] #board #stage[data-group="celestriad"]{--room:21px}
+ html[data-skills=zh] #board #stage[data-group="orchestra"]{--room:105px}
+ html[data-skills=zh] #board #stage[data-group="flood"]{--room:58px}
+ html[data-skills=zh] #board #stage[data-group="repeater"]{--room:5px}
+ html[data-skills=zh] #board #stage[data-group="release"]{--room:73px}
+ html[data-skills=zh] #board #stage[data-group="water2"]{--room:74px}
+ html[data-skills=zh] #board #stage[data-group="water1"]{--room:74px}
+ html[data-skills=zh] #board #stage[data-group="naught"]{--room:30px}
+ html[data-skills=zh] #board #stage[data-group="cross"]{--room:44px}
+ html[data-skills=zh] #board #stage[data-group="stomp"]{--room:95px}
+ html[data-skills=zh] #board #stage[data-group="holes4"]{--room:73px}
+ html[data-skills=zh] #board #stage[data-group="holes3"]{--room:38px}
+ html[data-skills=zh] #board #stage[data-group="holes2"]{--room:43px}
+ html[data-skills=zh] #board #stage[data-group="holes1"]{--room:42px}
+ html[data-skills=zh] #board #stage[data-group="quake"]{--room:49px}
+ html[data-skills=zh] #board #stage[data-group="blaster"]{--room:8px}
+ html[data-skills=zh] #board #stage[data-group="vacuum"]{--room:31px}
+ html[data-skills=zh] #board #stage[data-group="crystals"]{--room:102px}
+ html[data-skills=zh] #board #stage[data-group="trine"]{--room:42px}
+ html[data-skills=zh] #board #stage[data-group="forsaken3"]{--room:114px}
+ html[data-skills=zh] #board #stage[data-group="forsaken2"]{--room:122px}
+ html[data-skills=zh] #board #stage[data-group="forsaken1"]{--room:122px}
+ html[data-skills=zh] #board #stage[data-group="embrace"]{--room:30px}
+ html[data-skills=zh] #board #stage[data-group="last1"]{--room:88px}
+ html[data-skills=zh] #board #stage[data-group="image3"]{--room:30px}
+ html[data-skills=zh] #board #stage[data-group="hyper2"]{--room:18px}
+ html[data-skills=zh] #board #stage[data-group="image2"]{--room:55px}
+ html[data-skills=zh] #board #stage[data-group="hyper"]{--room:10px}
+ html[data-skills=zh] #board #stage[data-group="image1"]{--room:67px}
+ html[data-skills=zh] #board #stage[data-group="ruin"]{--room:49px}
+ html[data-skills=zh] #board #stage[data-group="all"]{--room:122px}
 }
 @container(max-width:410px){
- #board #stage[data-group="finale"]{--room:131px}
- #board #stage[data-group="box"]{--room:36px}
- #board #stage[data-group="strikes"]{--room:131px}
- #board #stage[data-group="wings"]{--room:113px}
- #board #stage[data-group="blade"]{--room:67px}
- #board #stage[data-group="morn2"]{--room:78px}
- #board #stage[data-group="crystallize"]{--room:154px}
- #board #stage[data-group="morn"]{--room:70px}
- #board #stage[data-group="darklit"]{--room:84px}
- #board #stage[data-group="fragment"]{--room:72px}
- #board #stage[data-group="apocalypse"]{--room:88px}
- #board #stage[data-group="halo"]{--room:37px}
- #board #stage[data-group="relativity"]{--room:130px}
- #board #stage[data-group="hell"]{--room:37px}
- #board #stage[data-group="crystal"]{--room:67px}
- #board #stage[data-group="banish2"]{--room:95px}
- #board #stage[data-group="rampant"]{--room:84px}
- #board #stage[data-group="mirror"]{--room:72px}
- #board #stage[data-group="twin"]{--room:37px}
- #board #stage[data-group="holy"]{--room:91px}
- #board #stage[data-group="dust"]{--room:148px}
- #board #stage[data-group="slap"]{--room:37px}
- #board #stage[data-group="towers"]{--room:106px}
- #board #stage[data-group="faith"]{--room:95px}
- #board #stage[data-group="halos"]{--room:61px}
- #board #stage[data-group="cyclone2"]{--room:123px}
- #board #stage[data-group="utopia"]{--room:67px}
- #board #stage[data-group="cyclone"]{--room:108px}
- #board #stage[data-group="all"]{--room:154px}
- html[data-skills=zh] #board #stage[data-group="finale"]{--room:115px}
- html[data-skills=zh] #board #stage[data-group="box"]{--room:30px}
- html[data-skills=zh] #board #stage[data-group="strikes"]{--room:115px}
- html[data-skills=zh] #board #stage[data-group="wings"]{--room:91px}
- html[data-skills=zh] #board #stage[data-group="blade"]{--room:55px}
- html[data-skills=zh] #board #stage[data-group="morn2"]{--room:61px}
- html[data-skills=zh] #board #stage[data-group="crystallize"]{--room:154px}
- html[data-skills=zh] #board #stage[data-group="morn"]{--room:37px}
- html[data-skills=zh] #board #stage[data-group="darklit"]{--room:67px}
- html[data-skills=zh] #board #stage[data-group="fragment"]{--room:54px}
- html[data-skills=zh] #board #stage[data-group="apocalypse"]{--room:76px}
- html[data-skills=zh] #board #stage[data-group="halo"]{--room:23px}
- html[data-skills=zh] #board #stage[data-group="relativity"]{--room:114px}
- html[data-skills=zh] #board #stage[data-group="hell"]{--room:26px}
- html[data-skills=zh] #board #stage[data-group="crystal"]{--room:55px}
- html[data-skills=zh] #board #stage[data-group="banish2"]{--room:61px}
- html[data-skills=zh] #board #stage[data-group="rampant"]{--room:84px}
- html[data-skills=zh] #board #stage[data-group="mirror"]{--room:67px}
- html[data-skills=zh] #board #stage[data-group="twin"]{--room:37px}
- html[data-skills=zh] #board #stage[data-group="holy"]{--room:79px}
- html[data-skills=zh] #board #stage[data-group="dust"]{--room:120px}
- html[data-skills=zh] #board #stage[data-group="slap"]{--room:33px}
- html[data-skills=zh] #board #stage[data-group="towers"]{--room:85px}
- html[data-skills=zh] #board #stage[data-group="faith"]{--room:95px}
- html[data-skills=zh] #board #stage[data-group="halos"]{--room:44px}
- html[data-skills=zh] #board #stage[data-group="cyclone2"]{--room:91px}
- html[data-skills=zh] #board #stage[data-group="utopia"]{--room:55px}
- html[data-skills=zh] #board #stage[data-group="cyclone"]{--room:91px}
- html[data-skills=zh] #board #stage[data-group="all"]{--room:154px}
+ #board #stage[data-group="end"]{--room:78px}
+ #board #stage[data-group="orchestra2"]{--room:101px}
+ #board #stage[data-group="apoc"]{--room:55px}
+ #board #stage[data-group="celestriad"]{--room:55px}
+ #board #stage[data-group="orchestra"]{--room:148px}
+ #board #stage[data-group="flood"]{--room:67px}
+ #board #stage[data-group="repeater"]{--room:55px}
+ #board #stage[data-group="release"]{--room:113px}
+ #board #stage[data-group="water2"]{--room:117px}
+ #board #stage[data-group="water1"]{--room:101px}
+ #board #stage[data-group="naught"]{--room:67px}
+ #board #stage[data-group="cross"]{--room:67px}
+ #board #stage[data-group="stomp"]{--room:115px}
+ #board #stage[data-group="holes4"]{--room:117px}
+ #board #stage[data-group="holes3"]{--room:61px}
+ #board #stage[data-group="holes2"]{--room:77px}
+ #board #stage[data-group="holes1"]{--room:55px}
+ #board #stage[data-group="quake"]{--room:78px}
+ #board #stage[data-group="blaster"]{--room:51px}
+ #board #stage[data-group="vacuum"]{--room:53px}
+ #board #stage[data-group="crystals"]{--room:109px}
+ #board #stage[data-group="trine"]{--room:84px}
+ #board #stage[data-group="forsaken3"]{--room:188px}
+ #board #stage[data-group="forsaken2"]{--room:177px}
+ #board #stage[data-group="forsaken1"]{--room:154px}
+ #board #stage[data-group="embrace"]{--room:54px}
+ #board #stage[data-group="last1"]{--room:97px}
+ #board #stage[data-group="image3"]{--room:54px}
+ #board #stage[data-group="hyper2"]{--room:76px}
+ #board #stage[data-group="image2"]{--room:67px}
+ #board #stage[data-group="hyper"]{--room:68px}
+ #board #stage[data-group="image1"]{--room:91px}
+ #board #stage[data-group="ruin"]{--room:61px}
+ #board #stage[data-group="all"]{--room:188px}
+ html[data-skills=zh] #board #stage[data-group="end"]{--room:73px}
+ html[data-skills=zh] #board #stage[data-group="orchestra2"]{--room:84px}
+ html[data-skills=zh] #board #stage[data-group="apoc"]{--room:37px}
+ html[data-skills=zh] #board #stage[data-group="celestriad"]{--room:50px}
+ html[data-skills=zh] #board #stage[data-group="orchestra"]{--room:131px}
+ html[data-skills=zh] #board #stage[data-group="flood"]{--room:67px}
+ html[data-skills=zh] #board #stage[data-group="repeater"]{--room:36px}
+ html[data-skills=zh] #board #stage[data-group="release"]{--room:100px}
+ html[data-skills=zh] #board #stage[data-group="water2"]{--room:94px}
+ html[data-skills=zh] #board #stage[data-group="water1"]{--room:84px}
+ html[data-skills=zh] #board #stage[data-group="naught"]{--room:55px}
+ html[data-skills=zh] #board #stage[data-group="cross"]{--room:63px}
+ html[data-skills=zh] #board #stage[data-group="stomp"]{--room:113px}
+ html[data-skills=zh] #board #stage[data-group="holes4"]{--room:85px}
+ html[data-skills=zh] #board #stage[data-group="holes3"]{--room:57px}
+ html[data-skills=zh] #board #stage[data-group="holes2"]{--room:60px}
+ html[data-skills=zh] #board #stage[data-group="holes1"]{--room:55px}
+ html[data-skills=zh] #board #stage[data-group="quake"]{--room:61px}
+ html[data-skills=zh] #board #stage[data-group="blaster"]{--room:38px}
+ html[data-skills=zh] #board #stage[data-group="vacuum"]{--room:50px}
+ html[data-skills=zh] #board #stage[data-group="crystals"]{--room:109px}
+ html[data-skills=zh] #board #stage[data-group="trine"]{--room:63px}
+ html[data-skills=zh] #board #stage[data-group="forsaken3"]{--room:171px}
+ html[data-skills=zh] #board #stage[data-group="forsaken2"]{--room:141px}
+ html[data-skills=zh] #board #stage[data-group="forsaken1"]{--room:143px}
+ html[data-skills=zh] #board #stage[data-group="embrace"]{--room:37px}
+ html[data-skills=zh] #board #stage[data-group="last1"]{--room:97px}
+ html[data-skills=zh] #board #stage[data-group="image3"]{--room:54px}
+ html[data-skills=zh] #board #stage[data-group="hyper2"]{--room:40px}
+ html[data-skills=zh] #board #stage[data-group="image2"]{--room:67px}
+ html[data-skills=zh] #board #stage[data-group="hyper"]{--room:40px}
+ html[data-skills=zh] #board #stage[data-group="image1"]{--room:87px}
+ html[data-skills=zh] #board #stage[data-group="ruin"]{--room:61px}
+ html[data-skills=zh] #board #stage[data-group="all"]{--room:171px}
 }
 @container(max-width:345px){
- #board #stage[data-group="finale"]{--room:153px}
- #board #stage[data-group="box"]{--room:43px}
- #board #stage[data-group="strikes"]{--room:153px}
- #board #stage[data-group="wings"]{--room:170px}
- #board #stage[data-group="blade"]{--room:122px}
- #board #stage[data-group="morn2"]{--room:97px}
- #board #stage[data-group="crystallize"]{--room:176px}
- #board #stage[data-group="morn"]{--room:75px}
- #board #stage[data-group="darklit"]{--room:122px}
- #board #stage[data-group="fragment"]{--room:82px}
- #board #stage[data-group="apocalypse"]{--room:96px}
- #board #stage[data-group="halo"]{--room:43px}
- #board #stage[data-group="relativity"]{--room:168px}
- #board #stage[data-group="hell"]{--room:75px}
- #board #stage[data-group="crystal"]{--room:89px}
- #board #stage[data-group="banish2"]{--room:114px}
- #board #stage[data-group="rampant"]{--room:106px}
- #board #stage[data-group="mirror"]{--room:92px}
- #board #stage[data-group="twin"]{--room:58px}
- #board #stage[data-group="holy"]{--room:113px}
- #board #stage[data-group="dust"]{--room:170px}
- #board #stage[data-group="slap"]{--room:60px}
- #board #stage[data-group="towers"]{--room:113px}
- #board #stage[data-group="faith"]{--room:116px}
- #board #stage[data-group="halos"]{--room:83px}
- #board #stage[data-group="cyclone2"]{--room:162px}
- #board #stage[data-group="utopia"]{--room:106px}
- #board #stage[data-group="cyclone"]{--room:162px}
- #board #stage[data-group="all"]{--room:176px}
- html[data-skills=zh] #board #stage[data-group="finale"]{--room:153px}
- html[data-skills=zh] #board #stage[data-group="box"]{--room:42px}
- html[data-skills=zh] #board #stage[data-group="strikes"]{--room:153px}
- html[data-skills=zh] #board #stage[data-group="wings"]{--room:118px}
- html[data-skills=zh] #board #stage[data-group="blade"]{--room:85px}
- html[data-skills=zh] #board #stage[data-group="morn2"]{--room:81px}
- html[data-skills=zh] #board #stage[data-group="crystallize"]{--room:159px}
- html[data-skills=zh] #board #stage[data-group="morn"]{--room:73px}
- html[data-skills=zh] #board #stage[data-group="darklit"]{--room:106px}
- html[data-skills=zh] #board #stage[data-group="fragment"]{--room:66px}
- html[data-skills=zh] #board #stage[data-group="apocalypse"]{--room:92px}
- html[data-skills=zh] #board #stage[data-group="halo"]{--room:38px}
- html[data-skills=zh] #board #stage[data-group="relativity"]{--room:152px}
- html[data-skills=zh] #board #stage[data-group="hell"]{--room:40px}
- html[data-skills=zh] #board #stage[data-group="crystal"]{--room:70px}
- html[data-skills=zh] #board #stage[data-group="banish2"]{--room:98px}
- html[data-skills=zh] #board #stage[data-group="rampant"]{--room:89px}
- html[data-skills=zh] #board #stage[data-group="mirror"]{--room:75px}
- html[data-skills=zh] #board #stage[data-group="twin"]{--room:58px}
- html[data-skills=zh] #board #stage[data-group="holy"]{--room:93px}
- html[data-skills=zh] #board #stage[data-group="dust"]{--room:151px}
- html[data-skills=zh] #board #stage[data-group="slap"]{--room:43px}
- html[data-skills=zh] #board #stage[data-group="towers"]{--room:109px}
- html[data-skills=zh] #board #stage[data-group="faith"]{--room:103px}
- html[data-skills=zh] #board #stage[data-group="halos"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="cyclone2"]{--room:96px}
- html[data-skills=zh] #board #stage[data-group="utopia"]{--room:86px}
- html[data-skills=zh] #board #stage[data-group="cyclone"]{--room:96px}
- html[data-skills=zh] #board #stage[data-group="all"]{--room:159px}
+ #board #stage[data-group="end"]{--room:89px}
+ #board #stage[data-group="orchestra2"]{--room:122px}
+ #board #stage[data-group="apoc"]{--room:66px}
+ #board #stage[data-group="celestriad"]{--room:70px}
+ #board #stage[data-group="orchestra"]{--room:202px}
+ #board #stage[data-group="flood"]{--room:73px}
+ #board #stage[data-group="repeater"]{--room:66px}
+ #board #stage[data-group="release"]{--room:151px}
+ #board #stage[data-group="water2"]{--room:139px}
+ #board #stage[data-group="water1"]{--room:138px}
+ #board #stage[data-group="naught"]{--room:73px}
+ #board #stage[data-group="cross"]{--room:73px}
+ #board #stage[data-group="stomp"]{--room:137px}
+ #board #stage[data-group="holes4"]{--room:139px}
+ #board #stage[data-group="holes3"]{--room:67px}
+ #board #stage[data-group="holes2"]{--room:99px}
+ #board #stage[data-group="holes1"]{--room:65px}
+ #board #stage[data-group="quake"]{--room:83px}
+ #board #stage[data-group="blaster"]{--room:65px}
+ #board #stage[data-group="vacuum"]{--room:75px}
+ #board #stage[data-group="crystals"]{--room:114px}
+ #board #stage[data-group="trine"]{--room:89px}
+ #board #stage[data-group="forsaken3"]{--room:193px}
+ #board #stage[data-group="forsaken2"]{--room:214px}
+ #board #stage[data-group="forsaken1"]{--room:214px}
+ #board #stage[data-group="embrace"]{--room:60px}
+ #board #stage[data-group="last1"]{--room:136px}
+ #board #stage[data-group="image3"]{--room:60px}
+ #board #stage[data-group="hyper2"]{--room:82px}
+ #board #stage[data-group="image2"]{--room:106px}
+ #board #stage[data-group="hyper"]{--room:82px}
+ #board #stage[data-group="image1"]{--room:130px}
+ #board #stage[data-group="ruin"]{--room:100px}
+ #board #stage[data-group="all"]{--room:214px}
+ html[data-skills=zh] #board #stage[data-group="end"]{--room:87px}
+ html[data-skills=zh] #board #stage[data-group="orchestra2"]{--room:106px}
+ html[data-skills=zh] #board #stage[data-group="apoc"]{--room:56px}
+ html[data-skills=zh] #board #stage[data-group="celestriad"]{--room:66px}
+ html[data-skills=zh] #board #stage[data-group="orchestra"]{--room:170px}
+ html[data-skills=zh] #board #stage[data-group="flood"]{--room:73px}
+ html[data-skills=zh] #board #stage[data-group="repeater"]{--room:56px}
+ html[data-skills=zh] #board #stage[data-group="release"]{--room:124px}
+ html[data-skills=zh] #board #stage[data-group="water2"]{--room:138px}
+ html[data-skills=zh] #board #stage[data-group="water1"]{--room:138px}
+ html[data-skills=zh] #board #stage[data-group="naught"]{--room:70px}
+ html[data-skills=zh] #board #stage[data-group="cross"]{--room:73px}
+ html[data-skills=zh] #board #stage[data-group="stomp"]{--room:120px}
+ html[data-skills=zh] #board #stage[data-group="holes4"]{--room:90px}
+ html[data-skills=zh] #board #stage[data-group="holes3"]{--room:67px}
+ html[data-skills=zh] #board #stage[data-group="holes2"]{--room:67px}
+ html[data-skills=zh] #board #stage[data-group="holes1"]{--room:61px}
+ html[data-skills=zh] #board #stage[data-group="quake"]{--room:67px}
+ html[data-skills=zh] #board #stage[data-group="blaster"]{--room:57px}
+ html[data-skills=zh] #board #stage[data-group="vacuum"]{--room:66px}
+ html[data-skills=zh] #board #stage[data-group="crystals"]{--room:114px}
+ html[data-skills=zh] #board #stage[data-group="trine"]{--room:72px}
+ html[data-skills=zh] #board #stage[data-group="forsaken3"]{--room:193px}
+ html[data-skills=zh] #board #stage[data-group="forsaken2"]{--room:214px}
+ html[data-skills=zh] #board #stage[data-group="forsaken1"]{--room:208px}
+ html[data-skills=zh] #board #stage[data-group="embrace"]{--room:60px}
+ html[data-skills=zh] #board #stage[data-group="last1"]{--room:119px}
+ html[data-skills=zh] #board #stage[data-group="image3"]{--room:60px}
+ html[data-skills=zh] #board #stage[data-group="hyper2"]{--room:74px}
+ html[data-skills=zh] #board #stage[data-group="image2"]{--room:73px}
+ html[data-skills=zh] #board #stage[data-group="hyper"]{--room:58px}
+ html[data-skills=zh] #board #stage[data-group="image1"]{--room:96px}
+ html[data-skills=zh] #board #stage[data-group="ruin"]{--room:83px}
+ html[data-skills=zh] #board #stage[data-group="all"]{--room:214px}
 }
