@@ -542,7 +542,7 @@ function renderExample(){
   return
  }
  if(active==='fire'){
-  el.innerHTML='<div class="caseBtns rotate"><button data-instant="9.5">太陽射線讀條</button><button data-instant="14.1">查看雙坦紅圈</button></div>'+firewallTeams().map((ids,j)=>'<p class="why"><b>'+(j?'東側打 F':'西側打 M')+'</b>　'+ids.map(i=>roles[i]).join('、')+'</p>').join('')+
+  el.innerHTML=firewallTeams().map((ids,j)=>'<p class="why"><b>'+(j?'東側打 F':'西側打 M')+'</b>　'+ids.map(i=>roles[i]).join('、')+'</p>').join('')+
    '<p class="why">兩坦誰打 M 可在隊伍組成調整，其他人不變。雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }

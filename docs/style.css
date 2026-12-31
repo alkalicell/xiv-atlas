@@ -404,7 +404,6 @@ th,td{padding:12px}#transport{gap:16px}
 .realTethers p{font-size:.9rem;line-height:1.6;margin:12px 0 0}
 
 .tracked{color:var(--cyan)}
-#p2panel .rotate{grid-template-columns:1fr 1fr}
 #p2panel p+p{margin-top:3px}
 @media(max-width:700px){
  #p2panel p{font-size:.86rem}
