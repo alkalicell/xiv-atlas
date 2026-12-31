@@ -24,7 +24,7 @@ function sourcesBody(){
  <h3>MMW　中國大陸</h3>
  ${link(guideUrl[1],'MMW・妖星亂舞絕境戰 攻略文件 ↗')}${links(mmw)}
  <p>文件每個機制常列出兩三種解法，P1 到 P3 都能在攻略方式下面切換。預設是中國 8 場通關紀錄採用的那一種，其他解法進隊先確認。站位從文件的圖解和通關紀錄量出。</p>
- <h3>時間軸與判定</h3><p>動畫的秒數採公開戰鬥時間軸，再用通關紀錄核對。範圍、距離與判定次序參照機制紀錄。各階段以轉階事件重新計時，省略因隊伍輸出而變動的等待。站位的誤差約 0.5 米。沒有公開數據的走動路線為教學示意。</p>
+ <h3>時間軸與判定</h3><p>動畫的秒數採公開戰鬥時間軸，再用通關紀錄核對。範圍、距離與判定次序參照機制紀錄。各階段以轉階事件重新計時，省略因隊伍輸出而變動的等待。站位的誤差約 0.5 公尺。沒有公開數據的走動路線為教學示意。</p>
  ${link(cactbotUrl,'戰鬥時間軸 ↗')}${link(bossmodUrl,'機制紀錄 ↗')}
  <h3>招式名稱</h3><p>頂欄可切換招式名稱。繁體中文版還沒有這個副本，副本名和一部分招式名是暫譯，其餘採繁體中文版用戶端裡同名招式的名稱。</p>${link('https://github.com/thewakingsands/ffxiv-datamining-tc/blob/master/Action.csv','中文招式資料表 ↗')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/en/Action.csv','English ↗')}${link('https://github.com/xivapi/ffxiv-datamining/blob/master/csv/ja/Action.csv','日本語 ↗')}
  <h3>場地與圖示</h3><p>地板、狀態圖示和真假球取自 wtfdig 攻略圖，地板去除圖上的站位後作為底圖。場標、職能方框、狀態與頭標採遊戲圖示。分攤與擊退使用 RaidPlan 圖示，倒錐採 Tabler。</p>${link('credits.txt','素材來源及授權 ↗')}

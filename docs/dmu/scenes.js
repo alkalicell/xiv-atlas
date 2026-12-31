@@ -133,7 +133,7 @@ scenes.hyper=()=>{
  s.mark(57,72,trapHolders[1],trap)
  hyperdrive(s,62.7,[65.8,67.8,69.8])
  s.pill(62.8,69.9,'MT 連吃三下',0,'sky')
- s.say(57,62.7,'全體攻擊，開減傷').say(62.7,69.9,'MT 在北，其他人離他 5 米以上').say(69.9,72,'準備第二次神像')
+ s.say(57,62.7,'全體攻擊，開減傷').say(62.7,69.9,'MT 在北，其他人離他 5 公尺以上').say(69.9,72,'準備第二次神像')
  return s
 }
 scenes.hyper2=()=>{
@@ -141,7 +141,7 @@ scenes.hyper2=()=>{
  s.mark(125,142,trapHolders[2],trap)
  hyperdrive(s,132.4,[135.6,137.7,139.7])
  s.pill(132.5,139.8,'MT 連吃三下',0,'sky')
- s.say(125,132.4,'全體攻擊，開減傷').say(132.4,139.8,'MT 在北，其他人離他 5 米以上').say(139.8,142,'準備看箭頭')
+ s.say(125,132.4,'全體攻擊，開減傷').say(132.4,139.8,'MT 在北，其他人離他 5 公尺以上').say(139.8,142,'準備看箭頭')
  return s
 }
 // Graven Image 2. Gravitas leaves a circle of 5 where each of its players stood.
@@ -470,7 +470,7 @@ scenes.embrace=()=>{
  s.move(12,16.5,{0:[-.5,-6.1],1:[.4,-6.1],2:[-3.2,6.6],3:[-.6,7.4],4:[1.6,5.4],5:[4.6,4.6],6:[2.2,7.8],7:[5.6,7.4]})
  s.hit({t:20.1,kind:'stack',on:0,ids:[0,1],area:['c',5],lead:4.8,need:2,color:'#ff9bd0',d:hurt('終末雙腕','T','兩坦分攤')})
  s.pill(15.1,20.1,'兩坦分攤死刑',0,'sky')
- s.say(8,15.1,'兩坦到王的北側疊好').say(15.1,20.2,'其他人離坦克 5 米以上').say(20.2,24,'準備看記號')
+ s.say(8,15.1,'兩坦到王的北側疊好').say(15.1,20.2,'其他人離坦克 5 公尺以上').say(20.2,24,'準備看記號')
  return s
 }
 const lineUpSpots={
@@ -820,7 +820,7 @@ scenes.holes1=(k,v)=>{
  const far=v?[-6,5.6]:[-5.4,-5.8]
  s.move(205.6,208.2,{...sameSpot(all.filter(i=>i!==1),far),1:v?[-.4,-3.1]:[4.1,.7]})
  for(const [n,t] of [208.5,211.5].entries())s.hit({t,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','ST 連吃兩下，開無敵')})
- return s.say(191.1,198.4,way==='twice'?'攻擊 2 接第一條':'攻擊 1 接第一條').say(198.4,205.5,way==='twice'?'攻擊 1 一人接兩條':'攻擊 1 和 2 各接一條').say(205.5,212,'ST 單獨吃，其他人離開 5 米')
+ return s.say(191.1,198.4,way==='twice'?'攻擊 2 接第一條':'攻擊 1 接第一條').say(198.4,205.5,way==='twice'?'攻擊 1 一人接兩條':'攻擊 1 和 2 各接一條').say(205.5,212,'ST 單獨吃，其他人離開 5 公尺')
 }
 scenes.holes2=(k,v)=>{
  const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),deg=giantAt(v)[1],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[1]
@@ -934,12 +934,14 @@ const iceAt=(s,t,list,o={})=>s.hit({t,from:O,b:list,area:['cone',90,40],lead:4.2
 const zapAt=(s,t,[axis,side],o={})=>{const n=axis===45?[.7071,.7071]:[.7071,-.7071];return s.hit({t,at:[5,-15].map(far=>n.map(x=>x*far*side)),b:axis,area:['strip',40,10],lead:4.2,color:volt,d:deadly('劈啪啪大雷電'),...o})}
 // Both have a radius of 8. When it is false they change places.
 const debuffs={water:5545,bolt:5544,stop:5546,howl:5543,beyond:5464,field:454,white:5541,black:5542}
-function pressure(s,t,round){
+// The bombs of either round come half from the first cross and half from the
+// second, so when only one of the two was false both answers are right.
+function pressure(s,t,round,cross){
  const [together,apart]=round.real?[round.water,round.bolt]:[round.bolt,round.water]
  s.hit({t,kind:'stack',on:together,area:['c',8],need:3,lead:4,color:round.real?waterInk:volt,d:hurt(round.real?'死亡波紋':'死亡落雷')})
  s.hit({t,kind:'spread',on:apart,area:['c',8],lead:4,color:round.real?volt:waterInk,d:hurt(round.real?'死亡落雷':'死亡波紋')})
  s.mark(t-9,t,round.water,debuffs.water).mark(t-9,t,round.bolt,debuffs.bolt)
- return s.pill(t-9,t,round.real?'水分攤，雷分散':'水分散，雷分攤',0,round.real?'blue':'red').pill(t-9,t+.4,round.real?'加速度炸彈：停住不動':'加速度炸彈：要動',debuffs.stop,round.real?'blue':'red')
+ return s.pill(t-9,t,round.real?'水分攤，雷分散':'水分散，雷分攤',0,round.real?'blue':'red').pill(t-9,t+.4,cross[0]===cross[1]?cross[0]?'加速度炸彈：停住不動':'加速度炸彈：要動':cross[0]?'加速度：大十字 1 的停住，2 的要動':'加速度：大十字 1 的要動，2 的停住',debuffs.stop,cross[0]===cross[1]?cross[0]?'blue':'red':'yellow')
 }
 // The two who have it, seen by everyone else.
 function howl(s,t,round){
@@ -987,7 +989,7 @@ scenes.water1=(k,v)=>{
  const C=liarCases[v],round=C.round[0],mmw=isMmw(k),s=newborn(kefka(script([])),C.from,56.6,66),apart=round.real?round.bolt:round.water
  const spread=i=>mmw?(i<4?[10,0]:[-10.3,0]):pol(C.from+(i<4?-60:240),15.5)
  s.move(57,63,{...sameSpot(support,mmw?[0,-8.8]:pol(C.from,7.6)),...sameSpot(dealers,mmw?[0,8.8]:pol(C.from+180,8)),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
- pressure(s,64.9,round)
+ pressure(s,64.9,round,C.cross)
  // Then the lightning, and right after it the gaze of the two.
  zapAt(s,73.2,C.bolt.zap);orbs(s,68.2,73.2,[['雷',C.bolt.real]])
  const [a,b]=round.howl
@@ -1006,7 +1008,7 @@ scenes.water2=(k,v)=>{
  s.hit({t:85.9,at:middle,area:C.fire?['c',6]:['d',6,40],lead:5,color:fireInk,d:deadly('混沌之炎')})
  s.move(C.fire?81.1:86.1,C.fire?85.2:89.5,{...sameSpot(support,[.9*flip,-9.4]),...sameSpot(dealers,[-.9*flip,9.8]),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
  s.hit({t:83.3,kind:'raid',lead:4,color:'#ff9bd0',d:hurt('撲騰騰究極')})
- pressure(s,90,round)
+ pressure(s,90,round,C.cross)
  iceAt(s,91.2,C.ice.ice);orbs(s,86.2,91.2,[['冰',C.ice.real]])
  s.mark(75,80.9,all,5547)
  return s.pill(76,85.9,C.fire?'炎是真的：圓形，落地就走':'炎是假的：環形，留在原地',5547,C.fire?'red':'blue').say(75,81,'全員在場中疊好放炎').say(81,86.1,C.fire?'立刻離開場中':'等環打完').say(86.1,92.5,'分攤或分散，同時站進安全的扇形')
@@ -1025,7 +1027,7 @@ scenes.release=(k,v)=>{
   const kept=n?C.bolt.real:C.ice.real,word=x=>x?'真':'假'
   s.pill(97.4,109.4,name+'：存的'+word(kept)+'，放的'+word(now)+'，當成'+word(kept===now),0,kept===now?'blue':'red')
  }
- s.pill(98.4,108.6,C.water?'水是真的：環形，留在 6 米內':'水是假的：圓形，離開場中',5548,C.water?'blue':'red')
+ s.pill(98.4,108.6,C.water?'水是真的：環形，留在 6 公尺內':'水是假的：圓形，離開場中',5548,C.water?'blue':'red')
  return s.say(92.5,98.2,round.real?'背對兩人':'看著兩人').say(98.2,103.8,'全員回場中疊好放水').say(103.8,109.6,'在目標圈裡找冰和雷都打不到的地方').say(109.6,118,'把王打到 20% 以下')
 }
 
@@ -1120,7 +1122,7 @@ scenes.celestriad=(k,v)=>{
    if(n<2)s.mark(t+.6,t+6.6,ids,starStatus[name])
   }
   s.move(n?t-5.7:55.9,n?t-1.6:60.6,spots)
-  if(n!==1)s.hit({t:n?74:61.9,from:O,area:quake?['c',10]:['d',10,40],lead:n?5:5.1,color:quake?'#d9a441':windInk,d:hurt(quake?'地槌':'龍捲風','',quake?'王腳下 10':'10 米外')})
+  if(n!==1)s.hit({t:n?74:61.9,from:O,area:quake?['c',10]:['d',10,40],lead:n?5:5.1,color:quake?'#d9a441':windInk,d:hurt(quake?'地槌':'龍捲風','',quake?'王腳下 10':'10 公尺外')})
  }
  const word=n=>C.quake[n]?'地槌：站塔的外緣':'龍捲風：站塔的內緣'
  return s.pill(56.8,62,word(0),0,'yellow').pill(69,74.1,word(1),0,'yellow').say(47,52.7,'坦克讓王留在場中').say(52.7,61.9,'看自己的減益找塔').say(61.9,67.9,'第 2 輪').say(67.9,74.1,'第 3 輪')
