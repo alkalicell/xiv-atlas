@@ -50,7 +50,7 @@ function script(start){
  // Between these times a foe who is not casting runs after the player he is aimed at.
  s.chase=(key,from,to)=>{(s.foes[key].chases??=[]).push([from,to]);return s}
  s.link=(from,to,a,b,style='line')=>{s.links.push({from,to,a,b,style});return s}
- s.mark=(from,to,ids,icon,label)=>{for(const i of list(ids))s.marks.push({from,to,i,icon,label});return s}
+ s.mark=(from,to,ids,icon,label,at)=>{for(const i of list(ids))s.marks.push({from,to,i,icon,label,at});return s}
  // A name for the job someone has, on the upper-left corner of their tile.
  s.tag=(from,to,i,text)=>{s.tags.push({from,to,i,text});return s}
  // From `t` on these players are out of the fight.
@@ -338,9 +338,10 @@ function drawMarks(s,i,now){
  const icons=own.filter(m=>typeof m.icon==='number').map(m=>({...statusTile(m.icon),left:m.label==='left'?Math.ceil(m.to-now-1e-6):m.label}))
  const signs=own.filter(m=>typeof m.icon!=='number')
  const wide=(signs.length-1)*24
- return statusRow(icons)+signs.map(({icon,label},n)=>{
+ return statusRow(icons)+signs.map(({icon,label,at},n)=>{
   const art=headSigns[icon]?headSigns[icon](now):icon.startsWith('sign-')?sprite('assets/'+icon+'.png',-14,-14,28,28):badge(icon,label||'#e3efff')
-  return headMark(g([n*24-wide/2,0],art))
+  // In a tight line-up a sign over the head would hide whoever stands behind.
+  return at?'<g data-head="true" transform="translate('+at[0]+' '+at[1]+') scale('+(at[2]||1)+')">'+art+'</g>':headMark(g([n*24-wide/2,0],art))
  }).join('')
 }
 // Where the tiles are drawn. Only a place of rest has an offset, and it changes

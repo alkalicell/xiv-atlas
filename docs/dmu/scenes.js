@@ -416,6 +416,12 @@ const forsakenPlan=(k,v)=>{
 const pairMates=[[0,2],[1,3],[4,6],[5,7]]
 const signNames={扇:'sign-b',圈:'sign-a',攤:'sign-s'}
 const inFrame=(p,axis)=>turn(p,axis)
+// Two rows wear their signs above and below, two files to the left and right.
+const signBeside=(way,i,n)=>{
+ if(way==='signs')return [(i<4?-1:1)*(27+24*n),0]
+ if(way==='numbers')return [18*n-9,i<4?-24:24,.7]
+ return [0,i%4<2?-28:28]
+}
 // The rounds from `a` to `b`, counted from zero.
 function forsaken(s,k,v,a,b,begin){
  const leave=n=>Math.max(begin+.05,spellAt[n-1]+.15)
@@ -424,12 +430,14 @@ function forsaken(s,k,v,a,b,begin){
  for(const group of ['A','B'])turnsOf[group].forEach((n,turnNo)=>{
   const from=turnNo?spellAt[turnsOf[group][turnNo-1]]+.25:35.4,to=spellAt[n]
   const ids=group==='A'?plan.A:plan.B
-  ids.forEach((i,m)=>s.mark(from,to,i,R[group][turnNo][m]))
+  // Until the line breaks up, the first sign and the second lie beside the rows.
+  const wear=(since,i,sign,n)=>since<38.4?s.mark(since,39.4,i,sign,0,signBeside(way,i,n)).mark(39.4,to,i,sign):s.mark(since,to,i,sign)
+  ids.forEach((i,m)=>wear(from,i,R[group][turnNo][m],0))
   // Marks that the team puts on: circle attack, fan bind, stack ignore.
   const waits=n-(turnNo?turnsOf[group][turnNo-1]:-1)>2||way==='signs'
   if(waits&&(way==='numbers'||way==='signs'||way==='jp'&&turnNo===3)){
    const lead=list[n].byMark
-   for(const mark of ['扇','圈','攤'])lead[mark].forEach((i,m)=>s.mark(from+1.6,to,i,signNames[mark]+(m+1+(way==='signs'&&lead[mark].length===1&&mark!=='攤'?2:0))))
+   for(const mark of ['扇','圈','攤'])lead[mark].forEach((i,m)=>wear(from+1.6,i,signNames[mark]+(m+1+(way==='signs'&&lead[mark].length===1&&mark!=='攤'?2:0)),1))
   }
  })
  for(let n=a;n<=b;n++){
