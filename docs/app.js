@@ -543,7 +543,7 @@ function renderExample(){
  }
  if(active==='fire'){
   el.innerHTML=firewallTeams().map((ids,j)=>'<p class="why"><b>'+(j?'東側打 F':'西側打 M')+'</b>　'+ids.map(i=>roles[i]).join('、')+'</p>').join('')+
-   '<p class="why">兩坦誰打 M 可在隊伍組成調整，其他人不變。雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
+   '<p class="why">兩坦目標可在隊伍組成調整，其他人不變。<br>雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }
  if(active==='hw'){
@@ -616,9 +616,6 @@ function renderExample(){
  }else if(active==='party'){
   if(step<2&&method===1)summary='<b>橫排示例</b>　ST 和 D2 同為 □。ST 順位較高去左組，D2 去右組。'
   if(step<2&&method!==1)summary='<b>兩列示例</b>　左列 H1、MT 同為 ○，右列 ST、D2 同為 □。MT 去右組，D2 去左組。'
-  if(step===2){
-   summary='<b>'+weaponTypes[weapon]+'</b>　'+weaponAdvice[weapon]
-  }
   if(step>=3){
    summary=`<b>大眼作北</b>　${far?'遠線，頭尾靠直線外緣，中兩排貼場邊。搭檔相距至少 35。':method===1?'近線（中線），保持 20～26。':'中線，保持 20～26。'}`
    list=`<div class="psCols"><small>靠眼 → 遠離眼</small>${cols(rows)}</div>`
