@@ -455,7 +455,7 @@ th,td{padding:12px}#transport{gap:16px}
 /* Examples follow the selected method, variant and party member. */
 .markTitle,.markPick span{display:flex;align-items:center;gap:4px;justify-content:center}
 .markTitle{color:#e6f3ff;justify-content:space-between;gap:6px;flex-wrap:wrap;line-height:1.45}
-.markTitle small,.markPlan .markExtra{color:#aebed1;font-size:.84rem}
+.markTitle small{color:#aebed1;font-size:.84rem}
 .markGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:9px 0}
 .markPick{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:5px 1px;border:1px solid #304459;border-radius:7px;line-height:1.35;background:#122237;color:#eef5ff}
 .markPick span{gap:2px;font-size:.88rem;min-height:28px}
@@ -466,7 +466,6 @@ th,td{padding:12px}#transport{gap:16px}
 .markGrid button[aria-pressed=true]{border-color:#65deee;background:#174351;color:#91f3f0}
 .markGrid button:hover{background:#203b50}
 .markPlan:has(+*){border-bottom:1px solid #2a4056;padding-bottom:10px;margin-bottom:10px}
-#p2panel .markPlan .markExtra{margin-top:5px}
 #team [data-ranked]{cursor:pointer}
 #info{container-type:inline-size}
 @container (max-width:420px){

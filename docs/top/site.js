@@ -184,25 +184,25 @@ const rankIcon=(src,alt,klass='')=>`<img width="27" height="27" class="${klass}"
 const statusImage=n=>rankIcon(statusSrc(n),effectInfo[n][1],'statusMini')
 function markPanel(){
  const {id}=item,k=method
- if(hasTiles(id))return ''
+ // 莫古力's own marks in the transition are in its steps and on the map.
+ if(hasTiles(id)||id==='arms'&&k===1)return ''
  const pick=(i,content,note,style='')=>`<button type="button" class="markPick ${style}" data-trace="${i}" aria-pressed="${i===follow}" title="追蹤 ${roles[i]}"><span>${content}<b>${roles[i]}</b></span><small>${note}</small></button>`
- let body='',note='',label='',extra=''
+ let body='',note='',label=''
  const plan=orderMarks(id,k,variant)
  if(!plan.length)return ''
  const sigma=id==='sworld',arms=id==='arms',last=id==='olast'
- label=arms?(k===1?'轉場手標':'同類排位'):k===2?'Tuufless 標記範例':sigma?'二傳分標':last?'四傳重新分標':'三傳分標'
+ label=arms?'同類排位':k===2?'Tuufless 標記範例':sigma?'二傳分標':last?'四傳重新分標':'三傳分標'
  body=plan.map(({i,key,effect,number,note})=>{
   const icon=key?rankIcon(signFile(key),signName(key)):effect?statusImage(effect):'<i>無</i>'
   const desc=arms?(effect===3425?'紫':effect===3426?'白':'無')+'・'+note:effect?(effect===3442?'近':'遠')+'・'+note:note
   return pick(i,(number?statusImage(numbers[number-1]):'')+icon,desc)
  }).join('')
  if(arms){
-  note=k===1?'紫圈標攻擊 1～4，從西經南往東。白圈標鎖鏈，沒點名標禁止，同號配一組。':'從左往右數，紫圈、白圈、無點名分開排。第 1 個白圈配第 1 個無點名，第 2 個也一樣。'
-  extra=k===1?'鎖鏈 1 與禁止 1 在西北分攤，鎖鏈 2 與禁止 2 在東北分攤。':''
+  note='從左往右數，紫圈、白圈、無點名分開排。第 1 個白圈配第 1 個無點名，第 2 個也一樣。'
  }else if(id==='oworld'&&k===1){
   note='本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。'
  }
- return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${id==="arms"&&k!==1?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}${extra&&!mode?'<p class="markExtra">'+extra+'</p>':''}</section>`
+ return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${arms?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}</section>`
 }
 // The full guide opens with who goes first, or with everyone's own place. The
 // text comes from the concise guide, which lists it below.
