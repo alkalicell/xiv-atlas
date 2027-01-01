@@ -87,15 +87,17 @@ const orbs=(s,from,to,list)=>{
  if(rings.length)s.art(from,to,now=>rings.map(([name,real],n)=>magicRing(px(foeAt(s,'王',now).at),name,real,rings.length>1?[54,37][n]:46,now,n?-1:1)).join(''))
  return s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,184+(n-list.length+1)*36,32,32)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
 }
-// Chaos and the newborn one carry the red orb while they cast something false.
-const lies=(s,from,to,who,real)=>real?s:s.art(from,to,now=>{
- const [x,y]=px(foeAt(s,who,now).at).map(n=>Math.max(-220,Math.min(220,n)))
- return orbArt([x+(x>60?-33:33),y+5+1.5*Math.sin(now*3)],false,28)
+// Chaos and the newborn one have two orbs beside them while they cast: blue when it
+// is real, red with a question mark when it is false.
+const casterOrbs=(s,from,to,who,real)=>s.art(from,to,now=>{
+ const [x,y]=px(foeAt(s,who,now).at).map(n=>Math.max(-212,Math.min(212,n))),sway=1.5*Math.sin(now*3)
+ return circle([x,y],30,real?'#5aa8ff':'#ff4a3d',6,'none',.35,'filter="url(#glow)"')+[-1,1].map(side=>orbArt([x+side*33,y+8+side*sway],real,24)).join('')
 },'over')
-// His wings, seen from above: those in `lit` glow, -1 is his left.
+// His wings, seen from above. Those in `lit` glow white with a pink edge, the others
+// stay grey. -1 is his left.
 const wings=(s,from,to,lit)=>s.art(from,to,now=>{
  const {at,face}=foeAt(s,'王',now)
- return [-1,1].map(side=>wingAura(px(at),face,side,['#f1e8ff','#8f5bff','#ffffff'],now,lit.includes(side))).join('')
+ return [-1,1].map(side=>lit.includes(side)?wingAura(px(at),face,side,['#ffffff','#ff6fae','#ffd9ec'],now):wingAura(px(at),face,side,['#cfc8bd','#6f665c','#efeae2'],now,'raised')).join('')
 },'over')
 // The statue: a ball of light on the side that is struck, purple on its left and
 // yellow on its right, and an eye, purple to look away from, yellow with a question
@@ -510,6 +512,13 @@ const signBeside=(way,i,n)=>{
  if(way==='numbers')return [18*n-9,i<4?-24:24,.7]
  return [0,i%4<2?-28:28]
 }
+// Three copies of him come out with the dash. They stand close around him, look the
+// same way, kick with him and go about two seconds later. The side on which each one
+// stands is not certain, so it is the side of the player it jumped at.
+const copies=(s,end,kick,face,targets)=>s.art(end+.3,kick+2.3,now=>{
+ const fade=ramp(now,end+.3,end+.8)*(1-ramp(now,kick+1.9,kick+2.3)),turned=now<kick-5.6?0:1
+ return '<g opacity="'+(.8*fade).toFixed(2)+'">'+targets.map(b=>g(px(pol(b,3.1)),circle(O,15,'#ff9bd0',1.6,'#371726')+'<path d="M-5 -16L0 -23L5 -16Z" fill="#ff9bd0"/>',turned?face:b)).join('')+targets.map(b=>txt(px(pol(b,3.7)),'分身','#ffd6ea',10)).join('')+'</g>'
+})
 // The rounds from `a` to `b`, counted from zero.
 function forsaken(s,k,v,a,b,begin){
  const leave=n=>Math.max(begin+.05,spellAt[n-1]+.15)
@@ -552,6 +561,8 @@ function forsaken(s,k,v,a,b,begin){
    const four=[...all].sort((x,y)=>Math.hypot(...spots[x])-Math.hypot(...spots[y])).slice(0,4),e=(n-1)/2
    s.hit({t:endAt[e]+.3,kind:'spread',on:four,area:['c',5],lead:4,color:'#ff8fc8',d:hurt(R.past[e]?'過去終結':'未來終結','','最近的四人')})
    for(const i of four)s.link(endAt[e]-1.2,endAt[e]+.3,'王',i,'line')
+   const next=list[n+1]
+   copies(s,endAt[e],next?kickAt[e]:132.1,next?next.axis+(R.past[e]?0:180):0,four.slice(1).map(i=>angleOf(spots[i])))
   }
  }
  return plan
@@ -639,10 +650,14 @@ const elements=v=>v?[['火',[2,5]],['水',[1,6]]]:[['水',[3,4]],['火',[1,7]]]
 const twoBosses=(s,chaos,exdeath,o={})=>s.foe('卡',{label:'卡奧斯',r:6,at:chaos,face:180,color:'#ff9a6a',...o}).foe('艾',{label:'艾克斯',r:3.8,at:exdeath,face:180,color:'#8fb4ff',...o})
 // The frames the crystals have in the game.
 const crystalShape={火:'M0 -19L19 14H-19Z',水:'M-14 -14H14V14H-14Z',風:'M0 -19L19 0L0 19L-19 0Z'}
-const drawCrystals=(s,v,from=34,to=133)=>s.art(from,to,()=>Object.entries(crystalAt(v)).map(([name,p])=>{
- const ink={火:fireInk,水:waterInk,風:windInk}[name]
- return g(px(p),'<path d="'+crystalShape[name]+'" fill="'+ink+'" fill-opacity=".85" stroke="#fff" stroke-width="1.6"/>'+txt(name==='火'?[0,4]:O,name,'#0a1220',14))
-}).join(''))
+// They appear right after 深層痛楚. Each one goes when its hit is over, wind last.
+const drawCrystals=(s,v)=>{
+ const ends={風:133};elements(v).forEach(([name],n)=>{ends[name]=[83.2,110.2][n]})
+ return s.art(63,133,now=>Object.entries(crystalAt(v)).filter(([name])=>now<ends[name]).map(([name,p])=>{
+  const ink={火:fireInk,水:waterInk,風:windInk}[name]
+  return g(px(p),'<path d="'+crystalShape[name]+'" fill="'+ink+'" fill-opacity=".85" stroke="#fff" stroke-width="1.6"/>'+txt(name==='火'?[0,4]:O,name,'#0a1220',14))
+ }).join(''))
+}
 const around=(p,ids)=>sameSpot(ids,p)
 // The places for one element of 盜火. Those who hold the first one stand at its
 // crystal, those with the other one wait in the middle to be pushed. `late` is
@@ -821,7 +836,60 @@ scenes.blaster=(k,v)=>{
 // up in five places: at the first three groups of black holes, at the fourth, and
 // for the last line and the towers.
 const giantAt=v=>v?[225,315,315,180,0]:[135,315,0,315,270]
-const giant=(s,deg,from,to,key='凱')=>s.foe(key,{label:'凱夫卡',at:pol(deg,21.6),face:deg+180,color:'#ff9bd0',from,to})
+// His body is drawn as if he stood in the north, then turned to `deg`. `side` is -1 for
+// the west, where his right hand is, and 1 for the east.
+const gold2='#e3b02f',goldEdge='#6d4208'
+function giantHand([x,y],side,size=1,high=0,tilt=0){
+ const finger=(dx,dy,len,a)=>'<g transform="translate('+dx+' '+dy+') rotate('+a+')"><path d="M0 0V'+len+'" stroke="#4a3b34" stroke-width="8.4" stroke-linecap="round"/><path d="M0 0V'+len+'" stroke="#f4efe6" stroke-width="5.8" stroke-linecap="round"/><path d="M0 '+(len-1)+'V'+(len+4)+'" stroke="#8e1f1f" stroke-width="3.2" stroke-linecap="round"/></g>'
+ const hand='<path d="M-10 -9H10L12 8Q0 15 -12 8Z" fill="#f4efe6" stroke="#4a3b34" stroke-width="1.6"/>'+finger(-9.5,7,13,9)+finger(-3.2,10,17,3)+finger(3.2,10,17,-3)+finger(9.5,7,13,-9)+finger(side*11,-3,13,side*48)+'<path d="M-12 -18H12L14 -7H-14Z" fill="'+gold2+'" stroke="'+goldEdge+'" stroke-width="1.6"/>'
+ const at=px([x,y]),wrist=[at[0],at[1]-14*size],shoulder=px([side*5.4,-20]),[dx,dy]=[wrist[0]-shoulder[0],wrist[1]-shoulder[1]],len=Math.hypot(dx,dy)||1,n=[-dy/len,dx/len],edge=(q,w)=>(q[0]+n[0]*w).toFixed(1)+' '+(q[1]+n[1]*w).toFixed(1)
+ const sleeve='<path d="M'+edge(shoulder,13)+'L'+edge(wrist,8*size)+'L'+edge(wrist,-8*size)+'L'+edge(shoulder,-13)+'Z" fill="'+gold2+'" stroke="'+goldEdge+'" stroke-width="1.6" stroke-linejoin="round"/>'
+ const shade=high?'<ellipse cx="'+(at[0]-side*6)+'" cy="'+(at[1]+16*high)+'" rx="'+17*size+'" ry="'+14*size+'" fill="#000" opacity=".45"/>'+circle([at[0],at[1]+4],25*size,'#ff9bd0',9,'none',.75*high,'filter="url(#glow)"'):''
+ return shade+sleeve+'<g transform="translate('+at[0].toFixed(1)+' '+at[1].toFixed(1)+') rotate('+tilt+') scale('+size+')">'+hand+'</g>'
+}
+// Where each hand rests, where the raised one is held and where the other leans.
+const handRest=side=>[side*9.3,-14.2],handUp=side=>[side*11.6,-18.4],handLean=side=>[side*9,-10.6]
+const blend=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]
+// `slapAt` is the first of three slaps and `arm` the side of the raised hand. It comes
+// down on each of them, and then the other one strikes the middle. `held` asks for the
+// raised hand alone: it is outside the arena and needs the upper layer.
+function giantHands(now,slapAt,arm,held){
+ const rest=side=>held?'':'<g opacity=".7">'+giantHand(handRest(side),side)+'</g>'
+ if(slapAt===undefined||now<slapAt-5.4||now>slapAt+3.3)return rest(-1)+rest(1)
+ const keys=[[slapAt-5.4,handRest(arm),0],[slapAt-4.8,handUp(arm),1],[slapAt-.2,handUp(arm),1],[slapAt,[arm*10,-10],0],[slapAt+.4,[arm*11,-7],.6],[slapAt+.8,[arm*10,0],0],[slapAt+1.15,[arm*11,3],.6],[slapAt+1.5,[arm*10,9],0],[slapAt+2.3,handRest(arm),0],[slapAt+3.3,handRest(arm),0]]
+ const other=[[slapAt-5.4,handRest(-arm),0],[slapAt-4.8,handLean(-arm),0],[slapAt+1.7,handLean(-arm),0],[slapAt+2.1,[-arm*3,-4],.8],[slapAt+2.5,[0,0],0],[slapAt+2.8,[0,0],0],[slapAt+3.3,handRest(-arm),0]]
+ const draw=(list,side)=>{
+  const n=Math.max(1,list.findIndex(([t])=>t>=now)),[t0,a,h0]=list[n-1],[t1,b,h1]=list[n],u=ramp(now,t0,t1),high=h0+(h1-h0)*u
+  return giantHand(blend(a,b,u),side,1+.28*high,high,side*-14*high)
+ }
+ const outside=now<slapAt-.01
+ return (held?'':draw(other,-arm))+(held===outside?draw(keys,arm):'')
+}
+// He throws himself flat into the arena, face down, and is up again after a second.
+function giantBody(now,t){
+ const u=now<t?ramp(now,t-.55,t):1-ramp(now,t+1.1,t+1.7)
+ if(u<=0)return ''
+ const m=unit,arm=side=>'<path d="M'+side*4.4*m+' '+-10*m+'L'+side*7.4*m+' '+-4*m+'" stroke="'+goldEdge+'" stroke-width="'+2.9*m+'" stroke-linecap="round"/><path d="M'+side*4.4*m+' '+-10*m+'L'+side*7.4*m+' '+-4*m+'" stroke="'+gold2+'" stroke-width="'+2.5*m+'" stroke-linecap="round"/>'+circle([side*7.4*m,-3*m],1.3*m,'#4a3b34',1.4,'#f4efe6')
+ const stripes=seq(6).map(n=>'<path d="M'+-4.6*m+' '+(-11.5+n*1.1)*m+'H'+4.6*m+'" stroke="'+(n%2?'#c32b2b':gold2)+'" stroke-width="'+1.1*m+'"/>').join('')
+ return '<g transform="translate(0 '+(-19*m*(1-u)).toFixed(1)+')" opacity="'+(.25+.75*u).toFixed(2)+'"><path d="M'+-4*m+' '+-12*m+'L'+-7*m+' '+-22*m+'H'+7*m+'L'+4*m+' '+-12*m+'Z" fill="#a51f2b" stroke="#4a0c12" stroke-width="2"/>'+arm(-1)+arm(1)+'<rect x="'+-5*m+'" y="'+-12.2*m+'" width="'+10*m+'" height="'+6.9*m+'" rx="'+2.4*m+'" fill="#c32b2b" stroke="#4a0c12" stroke-width="2"/>'+stripes+circle([0,-4*m],2.7*m,'#7a5a10',1.8,'#f0d45a')+'<path d="M0 '+-6.6*m+'V'+-1.4*m+'M'+-1.2*m+' '+-6.2*m+'Q'+-1.9*m+' '+-4*m+' '+-1.1*m+' '+-1.7*m+'M'+1.2*m+' '+-6.2*m+'Q'+1.9*m+' '+-4*m+' '+1.1*m+' '+-1.7*m+'" fill="none" stroke="#a07c1c" stroke-width="1.6"/></g>'+
+  (now>=t?circle([0,-4*m],(5+9*ramp(now,t,t+1))*m,'#d8cdbb',5,'none',.6*(1-ramp(now,t,t+1))):'')
+}
+// What he does while he is there: slaps with `arm`, or falls at `fall`.
+const giant=(s,deg,from,to,key='凱',{slapAt,arm,fall}={})=>s.foe(key,{label:'凱夫卡',at:pol(deg,21.6),face:deg+180,color:'#ff9bd0',from,to}).art(from,to,now=>{
+ const lying=fall!==undefined&&now>fall-.55&&now<fall+1.7
+ return g(O,lying?giantBody(now,fall):giantHands(now,slapAt,arm,false),deg)
+}).art(from,to,now=>g(O,giantHands(now,slapAt,arm,true),deg),'over')
+// The towers are his feet: he stands over the middle and comes down left, right,
+// left, right. Each foot is up in the air before it lands.
+const stompTimes={左:[318.3,320.9],右:[319.6,322.2]}
+const giantFeet=(s,deg)=>s.art(311.7,323,now=>g(O,Object.entries(stompTimes).map(([name,times])=>{
+ const side=name==='左'?-1:1,next=times.find(t=>t>now),last=times.findLast(t=>t<=now),up=next===undefined?0:last===undefined?ramp(now,311.7,313)*(1-ramp(now,next-.25,next)):Math.min(ramp(now,last+.25,last+.9),1-ramp(now,next-.25,next)),size=1+.3*up
+ const [x,y]=px([side*10,0])
+ return '<ellipse cx="'+x+'" cy="'+(y+14*up)+'" rx="'+17*size+'" ry="'+37*size+'" fill="#000" opacity=".4"/><g transform="translate('+(x+side*5*up).toFixed(1)+' '+(y-9*up).toFixed(1)+') rotate('+-side*7+') scale('+size.toFixed(3)+')"><path d="M-12 -32Q0 -42 12 -32L14 14Q13 38 0 41Q-13 38 -14 14Z" fill="#f6f1e8" stroke="#3c1414" stroke-width="2.4"/><path d="M-12 -32Q0 -42 12 -32L13 -10H-13Z" fill="#b3202c" stroke="#3c1414" stroke-width="2"/><path d="M-13.6 2H13.6M-13.8 12H13.8M-12.6 23H12.6" stroke="#b3202c" stroke-width="4"/>'+circle([0,-24],13,'#3c1414',2,'#7d1420')+'</g>'
+}).join(''),deg))
+// After the quake an earth crystal floats in the arena: an orange ball in a frame of
+// three points. Its exact place is not certain.
+const earthCrystal=(s,from,to)=>s.art(from,to,()=>g(px([7,0]),'<path d="M-17 -15L-4 -9L0 -8L4 -9L17 -15L9 -1L0 17L-9 -1Z" fill="#ffb02e" fill-opacity=".25" stroke="#ffc14d" stroke-width="2" stroke-linejoin="round"/>'+circle(O,7.5,'#ffe3a0',1.4,'#e08a1a')+txt(O,'土','#2a1400',10)))
 // Three hits on the half he strikes, then the middle. Seen by someone who looks
 // at him: with the left half safe each role gets a fan of its own, with the right
 // half safe all eight share one.
@@ -906,7 +974,7 @@ scenes.quake=(k,v)=>{
  for(const [n,t] of [166.9,169.9].entries())s.hit({t,kind:'bust',on:n,ids:[n],ok:[n],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','MT、ST 各吃一下')})
  s.move(167,169.4,{0:west,1:[11.6,-4]}).move(170,172,{1:west}).fly('艾',170.4,175,v?[-3.9,-3.1]:[3.2,0])
  s.hit({t:171.9,kind:'raid',lead:4.9,d:hurt('地震','','全員剩 1 血')})
- giant(s,deg,169,191.1)
+ earthCrystal(s,172,191.1);giant(s,deg,169,191.1,'凱',{slapAt:188.3,arm:v?-1:1})
  shocked(s,166.9,[0,1])
  // The number itself does not count down, the earth does. So does the mud, unless they are healed up first.
  for(const [n,ids] of C.numbers.entries()){s.mark(crustFrom,182.4,ids,3004+n);counts(s,crustFrom,182.4,ids,5454,crustTimes[n])}
@@ -919,7 +987,7 @@ scenes.quake=(k,v)=>{
 }
 scenes.holes1=(k,v)=>{
  const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),[a,b,c]=lineHoles(v)[0],way=holesWay(k),deg=giantAt(v)[0],order=lineOrder(k,v)
- giant(s,deg,191.1,206.5)
+ earthCrystal(s,191.1,212);giant(s,deg,191.1,206.5)
  const middle=idle,first=order[way==='twice'?1:0],two=order[way==='twice'?0:1],corner=pol(b+45,14.1)
  // In the Japanese guide the first one stays on his side for the next line, and
  // the second one waits across from him.
@@ -937,7 +1005,7 @@ scenes.holes1=(k,v)=>{
 }
 scenes.holes2=(k,v)=>{
  const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),deg=giantAt(v)[1],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[1]
- giant(s,deg,212,232)
+ earthCrystal(s,212,239.2);giant(s,deg,212,232,'凱',{slapAt:218.8,arm:1})
  const face=v?270:180,back=v?[2.2,6.6]:[-1.5,-4.4]
  s.fly('卡',211.7,212,undefined,face)
  s.move(212,216,allTo(back))
@@ -950,7 +1018,7 @@ scenes.holes2=(k,v)=>{
 }
 scenes.holes3=(k,v)=>{
  const s=twoBosses(script([]),[0,0],v?[-3.9,-3.1]:[3.2,0]),deg=giantAt(v)[2],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[2]
- giant(s,deg,239.2,258)
+ earthCrystal(s,239.2,273.5);giant(s,deg,239.2,258,'凱',{fall:245.4})
  const face=v?180:270,safe=v?[6.2,-7.6]:[12,-.6]
  s.fly('卡',239.1,239.4,undefined,face)
  s.move(239.3,243.2,allTo(safe))
@@ -968,7 +1036,7 @@ scenes.holes3=(k,v)=>{
 }
 scenes.holes4=(k,v)=>{
  const s=twoBosses(script([]),[0,0],v?[1,1.8]:[-1.3,2]),deg=giantAt(v)[3],last=giantAt(v)[4],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[3],way=holesWay(k)
- giant(s,deg,273.5,297).foe('凱二',{label:'凱夫卡',at:pol(last,21.6),face:last+180,color:'#ff9bd0',from:297.3,to:333})
+ earthCrystal(s,273.5,304);giant(s,deg,273.5,297,'凱',{slapAt:286.7,arm:-1});giant(s,last,297.3,333,'凱二',{fall:303.4})
  // Chaos looks at Kefka's side or away from it, half a turn between the marks.
  const face=v?45:0,sides=!!v,[wait,next]=v?[[-7.6,2.2],[-8.5,-1.9]]:[[7.5,.5],[5.5,-8.2]]
  s.fly('卡',278,279,undefined,face)
@@ -990,7 +1058,10 @@ scenes.holes4=(k,v)=>{
 // The places are written with Kefka in the north and turned to where he stands.
 scenes.stomp=(k,v)=>{
  const last=giantAt(v)[4],at=p=>turn(p,last),all4=o=>Object.fromEntries(Object.entries(o).map(([i,p])=>[i,at(p)])),s=twoBosses(script([]),[0,0],v?[-3.6,1.1]:[1.1,-1.3])
- giant(s,last,304.2,323)
+ giant(s,last,304.2,307.6)
+ // For the towers he stands over the middle. His name is put a little behind it, so
+ // that it does not cover Chaos.
+ s.foe('凱中',{label:'凱夫卡',at:at([0,-4.6]),face:last+180,color:'#ff9bd0',from:307.6,to:323});giantFeet(s,last)
  const own=isMmw(k)&&wayOf('stomp',k)===1,mmw=isMmw(k)&&!own,left=[0,2,4,6],right=[1,3,5,7]
  const pairs=own?{上左:[1,3],上右:[0,2],下左:[4,6],下右:[5,7]}:{上左:[0,2],上右:[1,3],下左:[4,6],下右:[5,7]}
  // The first circle under everyone, then the second one a step away from it.
@@ -1090,7 +1161,7 @@ scenes.cross=(k,v)=>{
    orbs(s,a+9.9,a+19,[[element[n][0],element[n][1]],...a<1?[[names[n],C.cross[n]]]:[[names[n],C.cross[n]]]])
    s.hit({t:a+19,kind:'raid',lead:5,color:n?waterInk:fireInk,d:hurt(element[n][0])})
   }
-  if(n<2){lies(s,a+5,a+13.9,'新',C.cross[n]);lies(s,a+10,a+19,'卡',element[n][1])}
+  if(n<2){casterOrbs(s,a+5,a+13.9,'新',C.cross[n]);casterOrbs(s,a+10,a+19,'卡',element[n][1])}
   s.hit({t:a+13.9,kind:'raid',lead:5,color:'#8fb4ff',d:hurt('大十字')})
  }
  for(const n of [0,1])for(const [ids,icon,ends] of carried(C,n))counts(s,crossAt[n],46,ids,icon,Math.round(ends-crossAt[n]))
