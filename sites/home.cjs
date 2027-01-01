@@ -2,6 +2,6 @@
 // name under `sites` is a folder in sites/ and, once published, in docs/.
 module.exports={
  title:'FF14 高難副本整合攻略 by 456',name:'XIV ATLAS',
- notice:'本站攻略為個人整理，內容可能有誤或遺漏。站位、時間與處理方式請以實機狀況和隊伍安排為準。',
+ notice:'本站攻略為個人整理，內容可能有誤或遺漏。<br>站位、時間與處理方式請以實機狀況和隊伍安排為準。',
  groups:[{title:'絕境戰',sites:['top','dsr','fru','dmu']}]
 }
