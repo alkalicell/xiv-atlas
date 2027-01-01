@@ -517,8 +517,8 @@ const signBeside=(way,i,n)=>{
 // stands is not certain, so it is the side of the player it jumped at.
 const copies=(s,end,kick,face,targets)=>s.art(end+.3,kick+2.3,now=>{
  const fade=ramp(now,end+.3,end+.8)*(1-ramp(now,kick+1.9,kick+2.3)),turned=now<kick-5.6?0:1
- return '<g opacity="'+(.8*fade).toFixed(2)+'">'+targets.map(b=>g(px(pol(b,3.1)),circle(O,15,'#ff9bd0',1.6,'#371726')+'<path d="M-5 -16L0 -23L5 -16Z" fill="#ff9bd0"/>',turned?face:b)).join('')+targets.map(b=>txt(px(pol(b,3.7)),'分身','#ffd6ea',10)).join('')+'</g>'
-})
+ return '<g opacity="'+(.92*fade).toFixed(2)+'">'+targets.map(b=>g(px(pol(b,3.3)),circle(O,14.5,'#ff9bd0',1.6,'#371726')+'<path d="M-5 -16L0 -23L5 -16Z" fill="#ff9bd0"/>',turned?face:b)).join('')+targets.map(b=>txt(px(pol(b,3.3)),'分身','#ffe6f2',11.5)).join('')+'</g>'
+},'over')
 // The rounds from `a` to `b`, counted from zero.
 function forsaken(s,k,v,a,b,begin){
  const leave=n=>Math.max(begin+.05,spellAt[n-1]+.15)
