@@ -1,3 +1,5 @@
+// These pages hold for every pair of tanks.
+showInvuln=false
 // The rows of the one-page guides. tools/rows.js draws them.
 // [mechanic, short notes, heading, [caption, second, pattern]...]. The second is
 // one of the phase's clock, just before the hit it shows. A sheet is a quick
