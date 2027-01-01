@@ -7,6 +7,10 @@ main h2{font-size:1.12rem;letter-spacing:.06em;margin-bottom:14px}
 .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
 .site{display:grid;border:1px solid #2c394d;border-radius:12px;overflow:hidden;background:#101929;color:var(--ink);text-decoration:none;transition:border-color .2s}
 .site i{display:block;aspect-ratio:16/9;background:var(--art) center/118% no-repeat,#0b1322;border-bottom:1px solid #2c394d}
+/* The last boss in pixels, 64 by 56. Only whole multiples, so every pixel stays square. */
+.site i:has(img){display:grid;place-items:center;width:100%;min-height:176px;overflow:hidden;container-type:inline-size}
+.site img{display:block;width:192px;height:168px;image-rendering:pixelated}
+@container (min-width:440px){.site img{width:256px;height:224px}}
 .site div{padding:15px 18px 17px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px}
 .site b{font-size:1.2rem;letter-spacing:.04em}
 .site small{grid-column:1/-1;color:#9db4ce;font-size:.84rem}
