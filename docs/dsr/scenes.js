@@ -868,7 +868,7 @@ scenes.death=(k,v)=>{
   s.hit({t:106.1,from:[pol(a,23)],b:a+180,area:['rect',long,wide],lead:5,d:[name,99,'','即死級']})
  })
  // The other white dragon lays the four white circles from the edge.
- s.foe('潔',{label:'龍',at:pol(diver+spin-90,23),face:diver+spin+90,color:'#e8f4ff',from:97,to:107,nose:true})
+ s.foe('潔',{label:'龍',at:pol(diver+spin-90,23),face:diver+spin+90,color:'#e8f4ff',from:95,to:107,nose:true})
  for(let n=0;n<5;n++)s.hit({t:[104.3,106.3,108.1,110,111.9][n],from:'斧',area:n?['d',6*n,6*n+6]:['c',6],lead:n?1.9:5,d:n?null:['沉重衝擊',99,'','即死級']})
  s.hit({t:106.3,kind:'spread',on:all,area:['c',5],lead:4,d:['百雷',44]})
  s.hit({t:106.2,kind:'spread',on:[top[1],dooms[3],low[2],clean[0]],area:['c',2],lead:1.2,stay:6.2,grace:1.1,color:'#2fd58c',stain:'#2fd58c'})
@@ -1324,7 +1324,8 @@ function gigaflare(s,k,t,fire,first,clock,back){
 scenes.alt=k=>{
  // He appears north of the middle and only comes in once the raid damage is done.
  const s=script(crowd([0,9.6]))
- s.foe('左眼',{label:'眼',at:[10,0],face:270,color:'#ff7a5c',to:9}).foe('右眼',{label:'眼',at:[-10,0],face:90,color:'#7fb8ff',to:9})
+ // Footage: the two eyes belong to the scene before, on the square floor. Here the
+ // round floor is empty until he comes.
  king(s,0,{from:9.4,at:[0,-12]}).aim('王',9.4,180).aim('王',18.4,'0').fly('王',18.6,20.4,O)
  s.hit({t:0,kind:'raid',d:['衝擊波',42,'','之後每跳約 1.4 萬']})
  lasting(s,.3,9,all,2951)
