@@ -116,16 +116,17 @@ function weaponViews(){
  return `<button data-weapon="${i}" aria-pressed="${weapon===i}"><svg viewBox="-245 -245 490 490" aria-label="${label}，綠圈標示可站位置"><use href="#floor"/><g clip-path="url(#clip)">${w.fx}</g>${w.core}</svg><strong>${label.replace(/[MF] /g,'')}</strong></button>`
  }).join('')}</div>`
 }
-// A prompt with an icon is a status to wait out. The others are instructions.
+// What to do about the lines right now, as [order, status to wait out, kind]. The order
+// goes to the caption. The status shows at the top right until it is gone.
 function tetherPrompt(id,k,now){
- const wait=(text,icon=0)=>[text,icon,'holdLine']
- const move=text=>[text,0,'moveLine']
+ const wait=(text,status=0)=>[text,status,'wait']
+ const move=text=>[text,0,'move']
  if(id==='hw'){
   const e=hwEvents(hwRound(now),k)
   const {tower:T,remote,clear,near,far,last}=e
   const debuff=hwWindow(e,now)
-  if(last&&now>=e.towerStatus&&now<e.leave)return now<clear?[...wait('等易傷消失',2941),'藍線一起往場中']:move('藍線一起往場中')
-  if(debuff==='tower')return wait('等魔法易傷消失',2941)
+  if(last&&now>=e.towerStatus&&now<e.leave)return wait('藍線一起往場中',now<clear?2941:0)
+  if(debuff==='tower')return wait('等魔法受傷加重消失',2941)
   if(debuff==='remote'&&!last)return wait('紅綠線等破滅之印與易傷消失')
   if(last){
    if(now>=e.go&&now<near)return move('紅綠線先靠攏，實體化就斷')
@@ -148,7 +149,7 @@ function tetherPrompt(id,k,now){
   if(now>=deltaMonitor&&now<deltaMagicClear)return wait(first+'等魔法受傷加重消失',2941)
   if(now>=deltaMagicClear&&now<deltaClear)return wait(first+'再等全隊破滅之印：貳消失',2534)
   if(now>=deltaClear&&now<deltaFirst(k))return move(k===2?'印已消失，內組靠近合斷（線剩約 15 秒）':'印已消失，危險側靠近合斷')
-  if(now>=deltaWorldStart&&now<deltaWorldClear)return wait('等魔法易傷消失',2941)
+  if(now>=deltaWorldStart&&now<deltaWorldClear)return wait('等魔法受傷加重消失',2941)
   if(now>=deltaWorldClear&&now<deltaSecond(k))return move(k===2?'易傷已消失，線剩約 2 秒時合斷':'易傷已消失，靠近合斷紅綠線')
   if(now>=deltaSecond(k)&&now<deltaSecond(k)+.82)return move('最後一條紅綠線已斷')
  }
@@ -166,32 +167,32 @@ function drawStatus(id,s,k,v,f,pic){
  let said='',tail=[]
  const say=text=>said=text,add=text=>tail.push(text)
  const people=a=>a.map(i=>roles[i]).join(' ')
+ // One or two players are named, more are counted.
+ const who=a=>a.length===8?'全員':a.length>2?a.length+' 人':people(a)
+ const give=(name,ids,status,style)=>ids.length&&show(name+' '+who(ids),status,style)
+ const marked=b=>all.filter(i=>pic.badges[i]===b)
  const nearCode=pic.bonds.filter(b=>b[2]==='local'),blueCode=pic.bonds.filter(b=>b[2]==='remote')
- const dynamis=stackStage.indexOf(id),snap=id==='sworld'?2:id==='dworld'?3:1
+ const snap=id==='sworld'?2:id==='dworld'?3:1
  const distance=(id==='party'?!v:v)?3428:3427
  if(id==='loop'){
-  const order=s+1,next=(s+2)%4+1
-  show('踩塔 '+people(all.filter(i=>+pic.badges[i]===order)),numbers[s],'yellow')
-  const carriers=pic.bonds.map(b=>b[1])
-  const caught=carriers.length&&carriers.every(i=>carrier(s).includes(i))
-  const state=f<.3?'接到線':f<.79?'持線':f<.925?'爆炸':'判定後'
-  if(caught)show(state+' '+people(carriers),numbers[next-1],'violet')
+  if(!s&&now<loopBlasts[0]-5)give('循環程式',all,3456,'silver')
+  give('踩塔',loopPairs[s],numbers[s],'yellow')
+  if(now<loopBlasts[s])give('接線',carrier(s),numbers[(s+2)%4],'violet')
  }else if(id==='panto'){
-  const {time,drops,hit,stage}=pic.panto
-  if(hit){
-   show('飛彈爆炸',3424,'red')
-   show('光束分攤',3507,'sky')
-  }else{
-   if(stage===2&&!drops.some(d=>d.visible||d.burst)&&time<=9)say(rotation===1?'火扇順時針':'火扇逆時針')
-   if(time>9.14)say('4 號往外避地火')
-   if(time<9)show('下一發飛彈',numbers[Math.max(0,Math.floor(time/3)+1)],'sky')
+  const {time,drops,stage}=pic.panto,n=Math.max(0,Math.floor(time/3)+1)
+  if(stage===2&&!drops.some(d=>d.visible||d.burst)&&time<=9)say(rotation===1?'火扇順時針':'火扇逆時針')
+  if(time>9.14)say('4 號往外避地火')
+  if(time<9){
+   const job=(name,n,style)=>give(name,pantoTeams.map(team=>team[n]),numbers[n],style)
+   job('飛彈',n,'red');job('光束',(n+2)%4,'sky')
   }
  }else if(id==='fire'&&s){
-  show('防護程式M → 打 F',3499,'sky');show('防護程式F → 打 M',3500,'yellow')
+  give('防護程式M',marked('M'),3499,'sky');give('防護程式F',marked('F'),3500,'yellow')
  }else if(['party','knock','sigma','stower'].includes(id)){
   if(id==='party'&&s===2)add(weaponTypes[weapon])
+  if(id==='party'||pic.badges.some(b=>symbolColor[b]))show('○ × △ □ 各 2 人',0,'silver')
   if(id!=='sigma'||now>=124.8){
-   show(distance===3427?'故障：中':'故障：遠',distance,'silver')
+   give(distance===3427?'故障：中':'故障：遠',all,distance,'silver')
    if(id==='stower'&&s===1&&k!==2)add('順時針 22.5°，站兩標之間')
   }
  }else if(id==='limit'){
@@ -199,78 +200,70 @@ function drawStatus(id,s,k,v,f,pic){
   else if(s===3&&now>=106.7)add(roles[shieldTank]+' 中盾')
   else if(s===4)add(roles[shieldTank]+' 繞外，'+roles[1-shieldTank]+' 靠盾 M 側')
   else if(s===6)say(p2Kill[p2Target(now)]||'雙體已擊破')
+  give('劍連線',pic.bonds.filter(b=>b[2]==='blade').map(b=>b[1]),0,'yellow')
+  if(now>=p2Finish.cast&&now<p2Finish.male)show('無敵 F',671,'silver')
  }else if(id==='arms'){
   if(now<sniperHit-1e-6){
-   show('紫圈 × 4',3425,'violet')
-   show('白圈 × 2',3426,'silver')
-   if(k!==1||now>=armMove)show('無點名 × 2',0,'silver')
-   else if(now>=armMark)say('各自標記')
+   give('紫圈',marked('紫'),3425,'violet')
+   give('白圈',marked('白'),3426,'silver')
+   give('無點名',all.filter(i=>!pic.badges[i]),0,'silver')
+   if(k===1&&now>=armMark&&now<armMove)say('各自標記')
   }else if(now>=28.9)say('第二批拳頭')
- }else if(id==='hw'||id==='delta'||id==='dworld'&&s<3){
-  const hw=id==='hw'
-  for(const [list,label,color,ready,active] of [[nearCode,'紅綠','local',hw?3503:3440,3529],[blueCode,'藍線','remote',hw?3441:3504,3530]]){
-   const count=list.length
-   if(count){
-    show(label+' '+(list[0][3]?(color==='local'?'靠近斷':'拉開斷'):'預備')+(count>1?' × '+count:''),list[0][3]?active:ready,color)
-   }
-  }
-  if(id==='delta'&&now>=64.9&&now<64.9+patchDuration||id==='dworld'&&s===2&&now>=deltaFirst(k)&&now<deltaFirst(k)+patchDuration)show('魔法受傷加重',3516,'red')
-  if(id==='dworld'&&now>=73.6&&now<74.9)show('破滅之印：貳',2534,'violet')
-  if(id==='delta'&&s===0){show('近世界 MT',3442,'mint');show('遠世界 ST',3443,'yellow')}
-  if(hw){
-   if(s===5){if(now<150.1)show('溢位免疫',3431,'yellow')}
-   else{
-    const round=hwEvents(pass,k),{last,appear,tower,near,far,expiry,contact}=round
-    const reached=x=>now>=x-1e-6
-    const patch=hwWindow(round,now)
-    if(reached(expiry)){
-     if(last&&now>=expiry+.85)show('保留溢位免疫',3431,'yellow')
-     else say(now<expiry+.85?'舊毒爆炸':'依新分工換路')
-    }else if(reached(far)&&last)say('藍線已斷')
-    else if(reached(tower)&&last)say('三人分攤 × 2')
-    else if(!reached(tower)&&!(last&&reached(near))){
-     const early=!pass&&now>=44.4&&!reached(appear)
-     if(!early&&!last&&now>appear-1&&now<round.go)say('線組在圈內等')
-     show(v?'紅大藍分':'藍大紅分',s===0&&now<44.3?3437:3525,'violet')
+ }else if(id==='hw'){
+  if(s===5){if(now<150.1)give('溢位免疫',all,3431,'yellow')}
+  else{
+   const round=hwEvents(pass,k),{last,appear,tower,near,far,expiry,contact}=round
+   const reached=x=>now>=x-1e-6,color=j=>(j===0)===!!v?'紅':'藍'
+   const next=reached(expiry+.18)&&!last
+   if(!reached(tower)||next){
+    // The four tasks, by the icon each player shows.
+    const jobs=hwPairs(next?pass+1:pass),task=(name,j,style)=>{
+     const tile=assignment(pic,jobs[j][0])
+     if(tile?.id)give(name,jobs[j],tile.id,style)
     }
-    if(patch&&patch!=='tower')show('破滅之印：參',2530,'patchMark')
+    task(color(0)+'大圈',0,'violet');task(color(1)+'分攤',1,'yellow')
+    task('紅綠線',2,'local');task('藍線',3,'remote')
+   }else{
+    give('紅綠線',nearCode.flatMap(b=>b.slice(0,2)),3529,'local')
+    give('藍線',blueCode.flatMap(b=>b.slice(0,2)),3530,'remote')
+    // The old holders keep the rot until the lines have taken it.
+    if(!last&&!reached(contact))for(const j of [0,1])give(color(j)+'毒',hwPairs(pass)[j],color(j)==='紅'?3526:3429,color(j)==='紅'?'red':'sky')
    }
+   // Only while somebody still has a line to break.
+   if(hwWindow(round,now)===(last?'local':'remote'))show('破滅之印：參',2530,'patchMark')
+   if(reached(expiry)){
+    if(last&&now>=expiry+.85)give('溢位免疫',all,3431,'yellow')
+    else say(now<expiry+.85?'舊毒爆炸':'依新分工換路')
+   }else if(reached(far)&&last)say('藍線已斷')
+   else if(reached(tower)&&last)say('三人分攤 × 2')
+   else if(!reached(tower)&&!last&&now>appear-1&&now<round.go&&(pass||now<44.4||reached(appear)))say('線組在圈內等')
   }
+ }else if(isDelta(id)){
+  const marks=deltaEffects(pic),held=n=>all.filter(i=>marks[i].some(m=>m.id===n))
+  for(const [list,label,style,ready,active] of [[nearCode,'紅綠線','local',3440,3529],[blueCode,'藍線','remote',3504,3530]])
+   give(label,list.flatMap(b=>b.slice(0,2)),list[0]?.[3]?active:ready,style)
+  if(now<worldStart.dworld){give('近世界',[0],3442,'mint');give('遠世界',[1],3443,'yellow')}
+  if(now<deltaSecond(k))give('魔法受傷加重',held(2941),2941,'red')
+  if(now>=deltaMonitor)give('破滅之印：貳',held(2534),2534,'violet')
+  if(now>=worldStart.dworld&&now<worldStart.dworld+3.42)add(['起爆','第一跳','第二跳'][Math.min(2,f<.46?0:f<.74?1:2)])
  }else if(id==='tv'){
- }else if(dynamis>=0){
-  if(s>snap||id==='dworld'&&s===3&&f>=.84){
-   show(['六人 1 層','四人 2 層、四人 1 層','兩人 3 層、六人 2 層','全員 3 層'][dynamis],3444,'yellow')
-  }else{
-   const target=badge=>roles[pic.badges.indexOf(badge)]
-   show('近世界 '+target('近'),3442,'mint');show('遠世界 '+target('遠'),3443,'yellow')
-   if(id==='sworld'&&s<=1){
-    const n=sigmaShot(now)
-    if(n){
-     say(now<173.92?(sigmaCross?'F 十字，外側等候':'F 刀腳，進中線'):now<178.76?'按分工移動':'準備引手')
-     add('尾砲 '+n+' / 14')
-    }else if(now>=158.6)add(sigmaCross?'F 十字':'F 刀腳')
-   }
-   if(s===snap){
-    const n=f<.46?0:f<.74?1:2
-    const name=(label,far)=>roles[worldHops(pic.P,pic.badges.indexOf(label),far)[n]]
-    pills.length=0
-    add(['起爆','第一跳','第二跳'][n])
-    show('近 '+name('近',false),3442,'mint');show('遠 '+name('遠',true),3443,'yellow')
-   }
+ }else if(stackStage.includes(id)){
+  if(id==='sworld'&&s<=1){
+   const n=sigmaShot(now)
+   if(n){
+    say(now<173.92?(sigmaCross?'F 十字，外側等候':'F 刀腳，進中線'):now<178.76?'按分工移動':'準備引手')
+    add('尾砲 '+n+' / 14')
+   }else if(now>=158.6)add(sigmaCross?'F 十字':'F 刀腳')
   }
-  if(id==='dworld'&&s===3){if(now<deltaSecond(k))show('紅綠線',3529,'local');else if(now<deltaSecond(k)+patchDuration)show('魔法受傷加重',3516,'red')}
+  if(s===snap)add(['起爆','第一跳','第二跳'][f<.46?0:f<.74?1:2])
+  if(id==='olast'&&now<beetleBlast)give('衝擊波連線',pic.bonds.filter(b=>b[2]==='blast').map(b=>b[1]),0,'red')
  }else if(id==='omega'){
   const n=now>=omegaTime.hit1+.055?1:0,r=omegaActive().rounds[n]
-  if(now<omegaTime.pair1){show('電視時結算',3004,'sky');show('蟲線時結算',3005,'violet')}
-  else{
+  if(now>=omegaTime.pair1){
    if(n||now<omegaTime.light)say(r.tag)
    if(now>=omegaTime.light)add('掃'+r.axis+'　'+r.note)
   }
  }else if(sectionOf.get(id).p===6){
-  if(gunIds.includes(id)){
-   const share=gunShares[gunIds.indexOf(id)],{tank,skill}=gunRound(id)
-   if(now>=share-3&&now<share+.65)show(roles[tank]+' '+skill,0,'yellow')
-  }
   if(id==='exa'&&s<=1||id==='dive'&&s===0&&now<meleeExample[0][0]){
    const clock=now-firstBait(id),idx=puddleTimes().filter(t=>t<=clock+1e-5).length
    if(!idx)add('外圈地火 '+Math.min(4,Math.floor(clock+5+1e-6)+1)+' / 4')
@@ -290,55 +283,61 @@ function drawStatus(id,s,k,v,f,pic){
   }else if(id==='meteor'&&s===3){
    say(now>=meteorClock.hit?'核爆＋五人分攤':v?'D3 無核爆，五人北 A':'D3 有核爆，五人南 C')
   }else if(id==='memory'&&s===0){
-   show('潛能量 × 3',3444,'yellow')
    if(now<61.8)say('MT 往 A，ST 往 2 外')
    else if(now>=64.25&&now<67.8)say(tankLabel(k)+' TLB3')
   }
-  else if(id==='magic'&&(s===1||s===2&&f>=.48))show('魔數 · '+(s===1?'H1':'H2')+' LB3 清除',3532,'red')
-  else if(id==='magic'&&s===3)show('光輝 · 不回充',3448,'silver')
+  else if(id==='magic'){
+   // The status is on everyone for six seconds after each of the two hits.
+   const n=[266.7,282.8].findIndex(at=>now>=at-1e-6&&now<at+6)
+   if(n>=0){give('魔數',all,3532,'red');say(['H1','H2'][n]+' LB3 清除')}
+  }
   else if(id==='dive'){
    const lb=meleeExample.findIndex(([a,b])=>now>=a&&now<b)
    if(lb>=0)add('輸出示例：第'+(lb?'二':'一')+'位近戰 LB3')
    else if(now>=meleeExample[0][1]&&now<meleeExample[1][0])add('等極限技量表回滿')
   }
-  else if(id==='meteor'&&(s===1||s===2)||id==='magic'){
-   show('光芒 · 可回充',3446,'yellow');show('使用後 → 光輝',3448,'silver')
-  }else if(id!=='meteor')show('光芒 · 可回充',3446,'yellow')
  }
+ // Worlds of Sigma and Omega, until they go off. Omega hands out two sets at once.
+ const sets=['sigma','stower','sworld'].includes(id)?[['sworld']]:['omega','oworld','olast'].includes(id)?[['oworld',3004],['olast',3005]]:[]
+ const waiting=sets.filter(([at])=>now<worldStart[at]-1e-6).map(([at,number])=>{
+  const order=worldOrder(at,k)
+  return {near:order[4],far:order[5],number}
+ })
+ if(waiting.length>1)for(const {near,far,number} of waiting)show('近世界 '+roles[near]+'　遠世界 '+roles[far],number,number===3004?'sky':'violet')
+ else for(const {near,far} of waiting){give('近世界',[near],3442,'mint');give('遠世界',[far],3443,'yellow')}
+ // The stacks decide who does what next, so they show when all have landed.
+ if(stackStage.includes(id)&&now>=worldStart[id]+2&&now<(solarHits[id]?.[0]??Infinity)-5){
+  const count=all.map(i=>dynamisStacks(pic,i)),levels=[3,2,1].filter(n=>count.includes(n))
+  show('潛能量　'+levels.map(n=>n+' 層 '+who(all.filter(i=>count[i]===n))).join('、'),3444,'yellow')
+ }
+ give('HP衰減',all.filter(i=>hpPenalty(pic,i)?.left),3401,'red')
+ const mark=tellWindow(id,now,k,v)
+ if(mark)give({stack:'分攤',wave:'波動砲',lock:'波動砲P',flare:'核爆'}[mark.kind],mark.ids,0,mark.kind==='stack'?'yellow':'red')
  if(tvActive(id,now)){
   const rows=tvPlan(id,k,v),focus=tvReady(id,now)?tvFocus:-1
   const hit=now>=tvEnd(id)-1e-6
   const tv=rows.find(row=>row.owner>=0&&row.owner===follow)
-  if(id!=='oworld'&&focus>=0||id==='tv')pills.length=0
   const chosen=focus>=0?rows[focus]:tv
   // Following one player keeps everyone's monitor in the list.
-  if(id==='tv'&&!hit)for(const code of monitors){
+  if(!hit)for(const code of monitors){
    const a=rows.filter(r=>r.status===code).map(r=>r.owner)
-   if(a.length)show(people(a)+' '+(code===3452?'右':'左')+'側小電視',code,chosen&&a.includes(chosen.owner)?'sky':'mint')
+   give((code===3452?'右':'左')+'側小電視',a,code,chosen&&a.includes(chosen.owner)?'sky':'mint')
   }
   if(chosen){
    const {owner,status,face,aim,targets}=chosen
    const label=owner<0?'王電視':roles[owner]+' '+(status===3452?'右':'左')+'側小電視'
-   if(id!=='tv'&&!hit&&status)show(label,status,'sky')
    if(!hit)say(label+(owner>=0?(tvReady(id,now)?'面':'定位後面')+tvDirection(face)+'，':'')+'照'+tvDirection(aim)+'的 '+people(targets))
   }else{
    if(!hit)add('電視照'+tvDirection(rows[0].aim))
-   if(id!=='tv'&&id!=='oworld'&&!hit){
-    const n=rows[1].status
-    show(roles[tvBlue]+' '+(n===3452?'右':'左')+'側小電視',n,'mint')
-   }
   }
  }
  if(id==='olast'&&s===3){
-  if(now>=exitClock.cut)pills.length=0
   say(now<exitClock.clear?'目標圈南緣集合':now<exitClock.push?'盲信結束':now<exitClock.land?'擊退':now<exitClock.cut?'南側落地':'過場動畫')
  }
  const ray=solarAt(id,now,k)
  if(ray&&!(id==='fire'&&ray.hit)){
   const targets=ray.targets.map(i=>roles[i]).join('、')
-  if(!ray.simultaneous)pills.length=0
-  if(ray.simultaneous||ray.hit);
-  else if(!ray.swap)show(targets+' '+ray.skill,0,'yellow')
+  if(ray.simultaneous||ray.hit||!ray.swap);
   else if(ray.index)say('新一仇 '+targets+' 接第二擊')
   else if(ray.provoke)say(roles[1-ray.first]+' 挑釁，'+targets+' 退避')
  }
@@ -352,13 +351,8 @@ function drawStatus(id,s,k,v,f,pic){
  showDamage(pic)
  const prompt=tetherPrompt(id,k,now)
  if(prompt){
-  // Keep the world/monitor events visible, remove any contradictory generic cues.
-  for(let i=pills.length-1;i>=0;i--){
-   const [name,code,style]=pills[i]
-   if(['local','remote'].includes(style)||code===prompt[1]&&code||id==='hw'&&['紅大藍分','藍大紅分'].includes(name))pills.splice(i,1)
-  }
-  if(prompt[1])pills.unshift(prompt)
-  const order=prompt[1]?prompt[3]:prompt[0]
+  const [order,status]=prompt
+  if(status&&id!=='dworld')give('魔法受傷加重',all,status,'red')
   if(order){say(order);tail=[]}
  }
  stageNote={say:said,tail:tail.join('　')}
@@ -366,9 +360,9 @@ function drawStatus(id,s,k,v,f,pic){
  // The marks between clauses are where a long label may break.
  const words=name=>'<b class="words">'+(name.includes('<')?name:name.replace(/ ?・ ?|，|　/g,'<b class="cut">$&</b>'))+'</b>'
  const h=pills.map(([name,code,style])=>{
- if(style==='patchMark')return `<button class="patchMark" data-effect="2530"><b class="words">${statusIcon(2530,2)}${name}</b><b class="words">${statusIcon(3516,2)}魔法受傷加重</b></button>`
+ if(style==='patchMark')return `<button class="patchMark" data-effect="2530"><b class="words">${statusIcon(2530,2)}${name}</b><b class="words">${statusIcon(3516,2)}魔法受傷加重 全員</b></button>`
  const label=code?statusNames[code][2]:name
- return code?`<button class="${style}" data-effect="${code}" title="${label}">${style==='local'||style==='remote'?strandPreview(style,46):id==='hw'&&code===3516?'':[2534,3516,3425,3426,3427,3428,3442,3443,...numbers,3452,3453,2941].includes(code)?statusIcon(code,code===3516?2:1):code===3444&&/層|×/.test(name)?statusIcon(code,id==='memory'?3:[1,2,3,3][dynamis]):''}${words(name)}</button>`:`<span class="${style}">${words(name)}</span>`
+ return code?`<button class="${style}" data-effect="${code}" title="${label}">${style==='local'||style==='remote'?strandPreview(style,46):statusIcon(code,code===3516?2:code===3444?+name.match(/\d/)[0]:1)}${words(name)}</button>`:`<span class="${style}">${words(name)}</span>`
  }).join('')
  if(h!==previousHUD){previousHUD=h;$('#hud').innerHTML=h}
 }
