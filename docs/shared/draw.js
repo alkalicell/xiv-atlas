@@ -12,6 +12,28 @@ const sector=(a,w,r=205,c=red)=>`<path d="M0 0 L${pt(a-w/2,r)} A${r} ${r} 0 ${w>
 const tower=(p,c=gold,r=38)=>g(p,circle(O,r,c,6,c+'31',.5,'filter="url(#glow)"')+circle(O,r,c,2,c+'27')+circle(O,r-4,c,1.3,'none',.86)+circle(O,r-9,c,1.8,'none',.88,'stroke-dasharray="4 6"')+seq(4).map(i=>g(O,`<path d="M-6 -${r+5} L0 -${r-2} L6 -${r+5} Z" fill="${c}"/>`,i*90)).join(''))
 const tether=(p,q,c=purple)=>line(p,q,c,9,.27)+line(p,q,c,3.4)+line(p,q,'#ffffff',1.3,.9,'5 7')
 const boss=(p=O,label='Ω',c='#ff7283')=>g(p,'<g data-enemy="true">'+circle(O,22,'#0a1421',2,'#371726')+circle(O,20,c,1.8,'url(#enemy)')+circle(O,17.5,'#ffb4bf',.75,'none',.42)+txt(O,label,'#ffeced',label.length===1?20:label.length>3?10:13.5)+'</g>')
+// What a boss wears while the element of the next hit shows on them. Fire licks
+// upwards in round tongues, lightning is thin, jagged and white inside, so the two
+// differ in shape as well as in colour. Both stay within 46 of the middle, which
+// leaves the name on the token free. `now` moves them, a still picture is complete too.
+const flameTongue=(r,h,w,lean)=>`M${-w} ${-r} C${-w*1.25} ${-r-h*.42} ${lean-w*.55} ${-r-h*.5} ${lean} ${-r-h} C${lean+w*.35} ${-r-h*.55} ${w*1.3} ${-r-h*.4} ${w} ${-r}Z`
+function fireAura(p,now,size=1){
+ const ring=(count,r,tall,w,fill,op,speed)=>[...Array(count).keys()].map(n=>{
+  const a=n*360/count,h=tall*(.78+.22*Math.sin(now*speed+n*2.4))*(1+.28*Math.cos(a*Math.PI/180)),lean=3*Math.sin(now*speed*.7+n*1.7)
+  return '<path transform="rotate('+a+')" d="'+flameTongue(r,h,w,lean)+'" fill="'+fill+'" opacity="'+op+'"/>'
+ }).join('')
+ return g(p,'<g data-aura="fire" transform="scale('+size+')">'+circle(O,27,'#ff3d14',13,'none',.5,'filter="url(#glow)"')+ring(11,20,23,6.6,'#e92a0b',.96,7)+ring(11,19.5,15,4.8,'#ff8a1a',1,8.5)+ring(11,19,8.5,3,'#ffe27a',1,10)+circle(O,20,'#ffcf5a',2.4)+'</g>')
+}
+function boltAura(p,now,size=1){
+ const beat=Math.floor(now*9),rough=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
+ const bolts=[...Array(8).keys()].map(n=>{
+  const a=n*45+14*(rough(n+beat*3)-.5),at=(turn,r)=>pt(a+turn,r).map(x=>x.toFixed(1)),far=40+6*rough(n*7+beat)
+  const main='M'+[at(0,19),at(13,26),at(-5,30),at(9,36),at(1,far)].join(' L'),twig='M'+[at(-5,30),at(-16,35),at(-13,39)].join(' L')
+  return '<path d="'+main+twig+'" fill="none" stroke="#3557ff" stroke-width="5.4" opacity=".85"/><path d="'+main+twig+'" fill="none" stroke="#e9f2ff" stroke-width="2"/>'
+ }).join('')
+ const arcs=[0,1,2].map(n=>{const a=n*120+beat*37;return '<path d="M'+[0,14,28,42,56,70].map((d,m)=>pt(a+d,m%2?27:22.5).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="#bcd0ff" stroke-width="2.2"/>'}).join('')
+ return g(p,'<g data-aura="bolt" transform="scale('+size+')" stroke-linejoin="round" stroke-linecap="round">'+circle(O,27,'#4a5cff',12,'none',.5,'filter="url(#glow)"')+bolts+arcs+circle(O,20,'#9db8ff',2.4)+'</g>')
+}
 // A boss who is defeated: the token shrinks and fades, a ring opens and specks rise.
 // Only for bosses who are really brought down. Those who leave, give up or change
 // just go. `token` is what was drawn there, `age` the seconds since the kill.

@@ -16,9 +16,8 @@ const isMmw=k=>k===1
 // Nobody has published the damage of this fight in a form we can cite.
 const hurt=(name,role='',note='')=>[name,0,role,note]
 const deadly=name=>[name,99,'','即死級']
-// The boss glows red or blue while he casts.
-const redGlow='#ff5a3c',blueGlow='#5b8dff'
-const glow=(s,key,from,to,color)=>s.art(from,to,now=>{const p=px(foeAt(s,key,now).at);return circle(p,30+1.6*Math.sin(now*5),color,5,'none',.85)+circle(p,36+1.6*Math.sin(now*5),color,2,'none',.4)})
+// The element shows on the boss himself: fire or lightning.
+const wear=(s,key,from,to,fire)=>s.art(from,to,now=>((typeof fire==='function'?fire():fire)?fireAura:boltAura)(px(foeAt(s,key,now).at),now),'over')
 // A status and its seconds. It is worn between the first two times. `got` is when
 // the game gives it and the seconds it then shows, both read off logs.
 const timed=(s,from,to,ids,icon,got,still=false,layers)=>s.mark(from,to,ids,icon,layers).timer(...got,ids,icon,still)
@@ -48,7 +47,7 @@ const cycloneWidth=23,eightWays=seq(8).map(n=>n*45)
 function cyclone(s,k,v,from,wide){
  const [a,b,c,d]=[from,from+2,from+4,from+6],home=firstSeats(k,v,wide),mmw=isMmw(k)
  const glowFrom=from-(wide?7.7:7.2),apart=mmw?v?mmwPairs:mmwSpread:v?pairSeats:spreadSeats
- glow(s,'王',glowFrom,b,v?redGlow:blueGlow)
+ wear(s,'王',glowFrom,b,v)
  const cone={from:'王',area:['cone',cycloneWidth,40]}
  s.hit({t:a,kind:'spread',lead:2.4,...cone,toward:all,d:hurt('暴風破')})
  s.move(a+.1,b-.15,apart)
@@ -81,7 +80,7 @@ const mmwSearch=[[0,-17.4],[12.3,-12.3],[-17.6,0],[0,17.3],[-12.5,12.3],[12.3,12
 scenes.utopia=(k,v)=>{
  const mmw=isMmw(k),s=script(mmw?mmwSearch:searchSeats)
  s.foe('王',{r:5,face:0,color:'#ff8f6b',to:36.2}).foe('回',{label:'王',r:5,face:0,color:'#ff8f6b',from:48.9})
- glow(s,'王',31.2,36.2,v?redGlow:blueGlow)
+ wear(s,'王',31.2,36.2,v)
  timed(s,27,40.6,0,4166,[24.6,16])
  for(const n of seq(8)){
   const a=n*45,up=raised.includes(a)
@@ -108,7 +107,8 @@ scenes.cyclone2=(k,v)=>{
  const s=script(firstSeats(k,v,true))
  s.foe('王',{r:5,face:0,color:'#ff8f6b',to:64.6})
  s.foe('影',{r:5,at:[0,-14],face:180,color:'#c9a0ff',from:55.6,to:64.6})
- glow(s,'影',56.8,63.8,'#e9dcff')
+ // His colour belongs to the next mechanic: it tells which haloes are the large ones.
+ wear(s,'影',56.8,63.8,()=>!shownVariant(data.find(it=>it.id==='halos')))
  cyclone(s,k,v,56.6,true)
  s.pill(56.8,62.8,'看北邊分身的顏色',0,'yellow')
  return s
@@ -162,7 +162,7 @@ scenes.faith=(k,v)=>{
   if(n)s.foe(key,{label:'影',r:5,at:from[n],face:[0,135,180,225][n],color:fire?'#ff8a5c':'#8fa8ff',from:linked[n]-1.1,to:hit[n]+1.7})
   s.link(linked[n],lock[n],key,i,fire?'fire':'blue')
   s.move(linked[n]+.35,linked[n]+3.4,{[i]:place(side,[n>1?outer:near,0])})
-  glow(s,key,linked[n]-(n?1:.1),hit[n],fire?redGlow:blueGlow)
+  wear(s,key,linked[n]-(n?1:.1),hit[n],fire)
   s.pill(linked[n],hit[n],'第 '+(n+1)+' 條'+(fire?'火線':'雷線')+'　'+whoHas([i]),0,fire?'red':'blue')
  })
  // MMW has the first of the two on the left, facing the boss.
@@ -194,7 +194,7 @@ const towerSpots=[[-13,-9.6],[-16.3,0],[-13,9.6]]
 scenes.towers=(k,v)=>{
  const mmw=isMmw(k),s=script(startsOf(k)),who=coverOf('towers')
  s.foe('王',{r:5,face:0,color:'#ff8f6b'})
- glow(s,'王',134.8,143.1,v?redGlow:blueGlow)
+ wear(s,'王',134.8,143.1,v)
  s.hit({t:129.9,kind:'bust',on:who,area:['c',2],ids:[who],ok:[who],lead:3,d:hurt('連鎖爆印銘刻','T')})
  timed(s,129.9,145.6,who,4166,[129.6,16])
  const crews=[[2],[3,4,5],[7,6]],spots=mmw?[[[-12.7,-10]],[[-16.4,0],[-14.4,-1.3],[-14.4,1.3]],[[-12.7,9.9],[-10.7,9.9]]]:[[[-13,-9.5]],[[-16.4,0],[-14.7,-1.2],[-14.7,1.5]],[[-13.4,9.9],[-11.3,8.9]]]
