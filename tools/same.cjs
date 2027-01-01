@@ -25,12 +25,15 @@ const walk=async({guide,every})=>{
  const plain=s=>s.replaceAll(' class=""','').replace(/(id="skipCut"[^>]*hidden=""[^>]*>)[^<]*/,'$1')
  const tell=(name,...parts)=>out[name]=sign(plain(parts.map(q=>document.querySelector(q).outerHTML).join('')))
  const buttons=()=>[...document.querySelectorAll('#caseRows button,#strategyCard button')]
- changeMethod(guide);setPlaying(false)
+ // changeMethod() would stay on the first guide where the guides do the same, and
+ // choose() goes back to the preferred one.
+ setPlaying(false);method=preferredGuide=guide;rebuild()
  for(const block of blocksOfFight){
   choose(block);setPlaying(false);await rest()
   for(let n=-1;n<buttons().length;n++){
    const button=buttons()[n]
    if(n>=0){if(button.disabled||button.closest('#methods'))continue;button.click();setPlaying(false);await rest()}
+   if(method!==guide)throw Error(block.title+' shows '+guides[method]+' in place of '+guides[guide])
    const name=guides[guide]+'　'+block.title+(button?'　'+button.textContent.trim():'')
    tell(name+'　page','header','main')
    const {segments:[first]}=playTrack()
