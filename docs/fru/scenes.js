@@ -477,9 +477,11 @@ scenes.relativity=(k,v)=>{
   for(let n=0;n<10;n++)s.hit({t:first+n,from:[glassAt(a)],b:a+way*(15*n-67.5),area:['rect',34,5],lead:n?.95:3,ok:n?[]:[+i],color:'#ffb45c',quiet:n>0||+i!==[5,3,7][turn],d:n||+i!==[5,3,7][turn]?null:hurt('罪熔毀','','沙漏旁一人')})
  }
  // Debuffs: the fire or the ice first, then what waits for the rewind.
- for(const [t,ids,holy] of waves)s.mark(33.2,t,ids,2455,'left').mark(33.2,t,holy,2454,'left')
- s.mark(33.2,54.3,cold,2462,'left')
- s.mark(64.4,76.2,[1,3,4,6],2460,'left').mark(64.4,76.2,7,2461,'left').mark(64.4,76.2,[0,2,5],2456,'left')
+ for(const [t,ids,holy] of waves)s.mark(33.2,t,ids,2455).mark(33.2,t,holy,2454)
+ s.mark(33.2,54.3,cold,2462).timer(33.2,21,cold,2462,true)
+ waves.forEach(([,ids,holy],n)=>s.timer(33.2,11+10*n,ids,2455,true).timer(33.2,11+10*n,holy,2454,true))
+ s.mark(64.4,76.2,[1,3,4,6],2460).mark(64.4,76.2,7,2461).mark(64.4,76.2,[0,2,5],2456)
+ s.timer(33.2,43,[1,3,4,6],2460,true).timer(33.2,43,7,2461,true).timer(33.2,43,[0,2,5],2456,true)
  s.move(37,40,of(all,6))
  const fires=(go,[t,ids,holy])=>{
   const rest=all.filter(i=>!ids.includes(i))
@@ -544,7 +546,7 @@ scenes.apocalypse=k=>{
  // `side` is south for the Japanese example and north for MMW.
  const land=[0,9.4*way.side],edge=[0,17.6*way.side],nudge=way.side*.5
  s.foe('巫',{r:6,face:0,color:oracle}).fly('巫',126,126.4,way.apart[2],0).fly('巫',129.4,129.6,O,0).fly('巫',145.6,146,land,way.side>0?180:0)
- waters.forEach((ids,n)=>s.mark(105.9,[124.8,143.7,152.8][n],ids,2461,'left'))
+ waters.forEach((ids,n)=>s.mark(105.9,[124.8,143.7,152.8][n],ids,2461).timer(114.8,[10,29,38][n],ids,2461,true))
  s.move(109,113.6,way.swap)
  s.move(118.5,121.5,groupsOf(...way.pool))
  // The lights: the middle and two opposite ones first, then on round the floor.
@@ -621,7 +623,7 @@ scenes.darklit=(k,v)=>{
  s.move(28.4,32,way.rows)
  s.hit({t:34.1,kind:'raid',lead:5,d:hurt('光與暗的龍詩')})
  for(const [a,b] of darkLinks(w,e,p,q)[v])s.link(34.9,57.2,a,b)
- s.mark(34.9,57.2,linked,4158,'left').mark(34.9,53.3,[0,2],2461,'left')
+ s.mark(34.9,57.2,linked,4158).mark(34.9,53.3,[0,2],2461)
  // Two of the linked four change places when the shape is not crossed.
  const moved=[w,e,p,q].filter((i,n)=>seats[n]!==i),place=i=>way.rows[linked[seats.indexOf(i)]]
  if(moved.length)s.move(35.2,38.3,Object.fromEntries(moved.map(i=>[i,place(i)])))
@@ -708,8 +710,11 @@ scenes.crystallize=(k,v)=>{
   s.hit({t,at:angles.map(lampAt),area:['c',12],lead:3,color:'#ff9d5c',d:deadly('巨漩渦')})
  }
  lapse(s,101.6)
- s.mark(98.5,110.5,[near,far],3263,'left').mark(98.5,114.9,[crowd,lone],3263,'left').mark(98.5,125,[eruption,...blues],3264)
- s.mark(98.5,110.5,[near,far,6],2462,'left').mark(98.5,110.5,[crowd,lone],2463,'left').mark(98.5,110.5,eruption,2460,'left').mark(98.5,108.5,4,2461,'left').mark(98.5,113.5,7,2454,'left')
+ s.mark(98.5,110.5,[near,far],3263).mark(98.5,114.9,[crowd,lone],3263).mark(98.5,125,[eruption,...blues],3264)
+ s.mark(98.5,110.5,[near,far,6],2462).mark(98.5,110.5,[crowd,lone],2463).mark(98.5,110.5,eruption,2460).mark(98.5,108.5,4,2461).mark(98.5,113.5,7,2454)
+ // The claws have 17 seconds with the ice and 40 with the wind, and go early on a dragon head.
+ s.timer(98.5,17,[near,far],3263,true).timer(98.5,40,[crowd,lone],3263,true)
+ s.timer(98.5,12,[near,far,6],2462,true).timer(98.5,12,[crowd,lone],2463,true).timer(98.5,12,eruption,2460,true).timer(98.5,10,4,2461,true).timer(98.5,15,7,2454,true)
  // Places
  s.move(102.2,105.4,{[near]:f(way.near),[far]:f(way.far),[eruption]:f(way.eruption),[crowd]:f(way.aero),[lone]:f([-way.aero[0],way.aero[1]]),...sameSpot(blues,f(way.blue))})
  s.hit({t:108.5,kind:'stack',on:4,area:['c',6],lead:3.4,need:4,color:'#6fb7ff',d:hurt('黑暗大水花','','四人分攤')})

@@ -25,11 +25,11 @@ const statusRank=({id,empty})=>empty||leadingStatus.includes(id)?0:numbers.inclu
 function statusRow(icons,halfWidth=16.5){
  if(!icons.length)return ''
  icons=[...icons].sort((a,b)=>statusRank(a)-statusRank(b))
- return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left},j)=>{
+ return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left,above},j)=>{
   if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
   const width=statusWidth,height=width*4/3,dx=j*width
   return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+
-   (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,height/2+4.5],left,'#ffffff',11)+'</g>':'')+'</g>'
+   (left?'<g data-left="'+left+'" stroke="#0a111c" stroke-width="3" stroke-linejoin="round" paint-order="stroke fill">'+txt([dx,(height/2+4.5)*(above?-1:1)],left,'#ffffff',11)+'</g>':'')+'</g>'
  }).join('')+'</g>'
 }
 function badge(s,c='#e3efff'){

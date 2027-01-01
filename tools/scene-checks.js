@@ -24,6 +24,17 @@ for(const it of data){
   const s=sceneOf(id,k,v)
   for(const [,,,status] of s.pills)if(status&&!statuses[status])fail(id+': unknown status '+status)
   for(const m of s.marks)if(typeof m.icon==='number'&&!statuses[m.icon])fail(id+': unknown status '+m.icon)
+  // A countdown belongs to a status someone wears, and the icon goes at zero at the latest.
+  for(const c of s.timers){
+   const own=s.marks.filter(m=>m.i===c.i&&m.icon===c.icon&&m.from<c.to&&m.to>c.from),who=id+' '+nameOf(k)+': '+roles[c.i]+' '+(statuses[c.icon]?.[1]||c.icon)+' '
+   if(typeof c.icon!=='number'||!(c.to-c.from>0))fail(who+'has a countdown without a status or without seconds')
+   if(!own.length)fail(who+'counts down at '+c.from+' without an icon')
+   if(s.timers.some(d=>d!==c&&d.i===c.i&&d.icon===c.icon&&d.from===c.from))fail(who+'counts down twice at '+c.from)
+   // The number is a matter of the clock alone: whole seconds, never below one, gone at zero.
+   const last=s.timers.filter(d=>d.i===c.i&&d.icon===c.icon&&d.from>c.from&&d.from<c.to+.5).length
+   if(!last)for(const [t,n] of [[c.to-.01,1],[c.from+.01,Math.ceil(c.to-c.from-.01)],[c.to-1.5,c.to-c.from>1.5?2:null],[c.to+.51,0]])if(n!==null&&secondsLeft(s,c.i,c.icon,t)!==n)fail(who+'shows '+secondsLeft(s,c.i,c.icon,t)+' at '+t.toFixed(2)+', not '+n)
+   for(const m of own)if(m.to>c.to+.5&&!s.timers.some(d=>d.i===c.i&&d.icon===c.icon&&d.from>c.from&&d.from<c.to+.5))fail(who+'is still shown '+(m.to-c.to).toFixed(1)+' s after zero at '+c.to.toFixed(1))
+  }
   // Comets that follow someone may only reach the ones they follow.
   for(const h of s.hits)if(h.free&&h.on!==undefined)for(const i of struck(s,h))if(!list(h.on).includes(i))fail(id+' '+nameOf(k)+': '+roles[i]+' stands in a hit meant for others at '+h.t.toFixed(1))
   if(!damageDefaults&&s.hits.some(h=>h.d?.[1]&&!isDodge(h,h.d)))fail(id+': has damage numbers, but damageDefaults is null')

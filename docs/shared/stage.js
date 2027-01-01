@@ -24,7 +24,7 @@ function script(start){
    const from=entry?.team[i]??start[i],list=[{t0:-1e9,p0:from,t1:-1e9,p1:from}]
    if(entry&&start[i])list.push({t0:entry.at,p0:from,t1:entry.at+Math.max(.3,gapOf(from,start[i])/runSpeed),p1:start[i],walk:true})
    return list
-  }),drift:entry?.drift,hits:[],foes:{},links:[],marks:[],tags:[],says:[],pills:[],arts:[],fallen:[]}
+  }),drift:entry?.drift,hits:[],foes:{},links:[],marks:[],timers:[],tags:[],says:[],pills:[],arts:[],fallen:[]}
  // A move sets off at `go` and is due at `by`. Everyone runs at normal speed,
  // or a little faster if the time is short. A push is an even slide.
  s.move=(go,by,to,push=false)=>{
@@ -50,7 +50,13 @@ function script(start){
  // Between these times a foe who is not casting runs after the player he is aimed at.
  s.chase=(key,from,to)=>{(s.foes[key].chases??=[]).push([from,to]);return s}
  s.link=(from,to,a,b,style='line')=>{s.links.push({from,to,a,b,style});return s}
+ // A sign or a status over someone. For a status `label` is the number of stacks.
  s.mark=(from,to,ids,icon,label,at)=>{for(const i of list(ids))s.marks.push({from,to,i,icon,label,at});return s}
+ // The seconds a status shows in the game: given at `from` with `seconds` on it.
+ // Only for a status that really counts down there. It draws nothing by itself,
+ // it adds the number to the icons of `mark`, also when the icon goes early.
+ // Sheets leave it out, unless the seconds tell who is first (`still`).
+ s.timer=(from,seconds,ids,icon,still=false)=>{for(const i of list(ids))s.timers.push({from,to:from+seconds,i,icon,still});return s}
  // A name for the job someone has, on the upper-left corner of their tile.
  s.tag=(from,to,i,text)=>{s.tags.push({from,to,i,text});return s}
  // From `t` on these players are out of the fight.
@@ -321,6 +327,57 @@ const headSigns={
  fire:now=>'<g>'+circle(O,10.5,'#2c0a04',1.6,'#ff6a3a')+'<path d="M0 -8C5 -3 5.5 1 4.6 3.4C3.6 6 -3.6 6 -4.6 3.4C-5.2 1 -3 0 -2.6 -2.4C-1 -1.6 -.4 -4 0 -8Z" fill="#ffb27a"/></g>',
 }
 function marksAt(s,i,now){return s.marks.filter(m=>m.i===i&&now>=m.from-1e-6&&now<m.to)}
+// Whole seconds left on a status, or 0 when it has no countdown. The newest one
+// counts. It stays at 1 for the instant between zero and the hit.
+function secondsLeft(s,i,icon,now,still=false){
+ const own=s.timers.filter(c=>c.i===i&&c.icon===icon&&now>=c.from-1e-6).sort((a,b)=>b.from-a.from)[0]
+ return own&&now<own.to+.5&&(!still||own.still)?Math.max(1,Math.ceil(own.to-now-1e-6)):0
+}
+// A shared tile has a number only if it is right for everyone who has the status.
+function timedTile(s,ids,icon,now,still,count){
+ const tile=statusTile(icon,count),times=new Set(ids.map(i=>secondsLeft(s,i,icon,now,still))),left=times.size===1?[...times][0]:0
+ return left?{...tile,left,label:tile.label+'　剩 '+left+' 秒'}:tile
+}
+// The icons of one tile. A shared tile shows what someone in it carries, up to three kinds.
+function iconsOf(s,ids,now,still){
+ const worn=ids.flatMap(i=>marksAt(s,i,now)).filter(m=>typeof m.icon==='number')
+ if(ids.length===1)return worn.map(m=>timedTile(s,ids,m.icon,now,still,m.label))
+ return worn.filter((m,n)=>worn.findIndex(o=>o.icon===m.icon)===n).slice(0,3).map(m=>timedTile(s,worn.filter(o=>o.icon===m.icon).map(o=>o.i),m.icon,now,still,m.label))
+}
+// Seconds stand under their icon, as in TOP. Where that covers the name, the icons
+// or the seconds of somebody close by, they stand above it. The place of rest
+// decides for it and the walk to it, so no number hops while people pass each other.
+const raisedTimers=new WeakMap()
+function raisedOf(s,id){
+ if(raisedTimers.has(s))return raisedTimers.get(s)
+ const raised=new Set(),shots=[],line=timing[id]
+ raisedTimers.set(s,raised)
+ if(!s.timers.length)return raised
+ // Boxes: left, right, top, bottom.
+ const box=(x,y,w,h)=>[x-w,x+w,y-h,y+h],meet=(a,b)=>a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2]
+ for(let t=line[0][1];t<line.at(-1)[1];t+=.5){
+  const Q=drawnTeam(s,t),{tiles,free}=tilesOf(Q)
+  shots.push({t,spots:[...tiles,...free.map(i=>[i])].map(ids=>{
+   const [x,y]=Q[ids[0]],icons=iconsOf(s,ids,t).sort((a,b)=>statusRank(a)-statusRank(b)),at=icons.map((_,j)=>x+17.75+j*statusWidth)
+   const seconds=side=>icons.flatMap(({left},j)=>left?[box(at[j],y-17+15.8*side,left>9?6.5:3.5,4.3)]:[])
+   return {i:ids[0],name:box(x,y,11.5,5.5),icons:at.map(x=>box(x,y-17,statusWidth/2,11.3)),under:seconds(1),over:seconds(-1)}
+  })})
+ }
+ const legAt=(i,t)=>s.segments[i].findLast(seg=>seg.t0<=t)
+ for(const i of all)s.segments[i].forEach((seg,n,own)=>{
+  const during=shots.filter(({t,spots})=>t>=seg.t0&&t<(own[n+1]?.t0??1e9)&&spots.some(o=>o.i===i&&o.under.length)),resting=during.filter(({t})=>t>=seg.t1)
+  let gain=0
+  for(const {t,spots} of resting.length?resting:during){
+   const me=spots.find(o=>o.i===i)
+   const cost=mine=>mine.reduce((sum,b)=>sum+spots.reduce((all,o)=>o===me?all:all+(meet(b,o.name)?4:0)+o.icons.filter(q=>meet(b,q)).length+
+    (o.i<i?2*(raised.has(legAt(o.i,t))?o.over:o.under).filter(q=>meet(b,q)).length:0),0),0)
+   gain+=cost(me.under)-cost(me.over)
+  }
+  if(gain>0)raised.add(seg)
+ })
+ return raised
+}
+const placeTimers=(s,id,i,now,icons)=>raisedOf(s,id).has(s.segments[i].findLast(seg=>seg.t0<=now))?icons.map(m=>m.left?{...m,above:true}:m):icons
 const tagColor={1:'#ffd84d',2:'#5ce8ff',3:'#ff9ad5'}
 const tagsAt=(s,ids,now)=>s.tags.filter(m=>ids.includes(m.i)&&now>=m.from-1e-6&&now<m.to)
 // One tag sits on the corner. A shared tile only says whose numbers are in it.
@@ -332,10 +389,10 @@ function drawTags(tags,shared=false){
  const body=numbers.map((n,j)=>(j?txt([-w/2+j*16+1,0],'/','#8fa6c4',10):'')+txt([-w/2+9+j*16,0],n,tagColor[n],12.5)).join('')+txt([w/2-10.5,0],'號','#e8f1ff',12)
  return tagShape([-6-w/2,-19],w,body,'#8fa6c4',tags.map(m=>m.i).join())
 }
-function drawMarks(s,i,now){
+function drawMarks(s,i,now,still,id){
  const own=marksAt(s,i,now)
  if(!own.length)return ''
- const icons=own.filter(m=>typeof m.icon==='number').map(m=>({...statusTile(m.icon),left:m.label==='left'?Math.ceil(m.to-now-1e-6):m.label}))
+ const icons=placeTimers(s,id,i,now,iconsOf(s,[i],now,still))
  const signs=own.filter(m=>typeof m.icon!=='number')
  const wide=(signs.length-1)*24
  return statusRow(icons)+signs.map(({icon,label,at},n)=>{
@@ -434,10 +491,7 @@ function drawParty(pic,still){
  for(const ids of tiles){
   const p=pic.P[ids[0]]
   out+=groupTile(ids,p)
-  // The tile shows what someone in it carries, up to three kinds.
-  const seen=[]
-  for(const i of ids)for(const m of marksAt(s,i,now))if(!seen.some(x=>x.icon===m.icon))seen.push(m)
-  const icons=seen.filter(m=>typeof m.icon==='number').slice(0,3).map(m=>statusTile(m.icon)),sign=seen.find(m=>typeof m.icon!=='number'&&headSigns[m.icon])
+  const icons=placeTimers(s,pic.mechanic,ids[0],now,iconsOf(s,ids,now,still)),sign=ids.flatMap(i=>marksAt(s,i,now)).find(m=>typeof m.icon!=='number'&&headSigns[m.icon])
   const tags=tagsAt(s,ids,now)
   if(tags.length)names+=g(p,drawTags(tags,true))
   if(icons.length||sign)labels+=g(p,statusRow(icons)+(sign?headMark(headSigns[sign.icon](now)):''))
@@ -446,7 +500,7 @@ function drawParty(pic,still){
  for(const i of [...free].sort((a,b)=>weight(a)-weight(b))){
   const opacity=isDown(s,i,now)?.3:still||follow<0||follow===i?1:.62
   out+='<g data-player="'+i+'" opacity="'+opacity+'">'+player(i,Q[i])+'</g>'
-  const marks=drawMarks(s,i,now),tags=tagsAt(s,[i],now)
+  const marks=drawMarks(s,i,now,still,pic.mechanic),tags=tagsAt(s,[i],now)
   if(tags.length)names+='<g opacity="'+opacity+'">'+g(Q[i],drawTags(tags))+'</g>'
   if(marks)labels+='<g data-mark-for="'+i+'" opacity="'+opacity+'"><title>'+roles[i]+'</title>'+g(Q[i],marks)+'</g>'
  }
