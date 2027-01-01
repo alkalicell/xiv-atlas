@@ -2554,19 +2554,12 @@ function p2Protection(m,f,now,v){
  const immune='<g data-invulnerable="F">'+p2ImmuneTag(f,v)+g(f,p2ImmuneToken)+'</g>'
  return guard+shield+immune
 }
+const bossSpeck='#ff9aa8'
 // M falls. He fades out and the link to F breaks dash by dash from his end.
 // Her blue token then warms to red. The target ring is not part of this.
 function p2Fall(m,f,now,v){
- const age=now-p2Finish.male,gone=ramp(age,0,1.05),tone=ramp(age,.75,1.65)
- let art=''
- if(gone<1){
-  art+=g(m,'<g data-fallen="M" opacity="'+(1-gone)+'"><g transform="scale('+(1-.3*gone)+')">'+p2Wings+boss(O,'M',red)+'</g></g>'+
-   circle(O,24+20*gone,red,2.4*(1-gone),'none',1-gone)+
-   seq(10).map(n=>{
-    const [x,y]=pt(36*n+9,12+(20+7*(n%3))*gone)
-    return '<rect x="'+(x-2)+'" y="'+(y-14*gone-2)+'" width="4" height="4" fill="'+(n%2?'#ff9aa8':'#bbdfff')+'" opacity="'+(1-gone)+'" transform="rotate('+(45+90*gone)+' '+x+' '+(y-14*gone)+')"/>'
-   }).join(''))
- }
+ const age=now-p2Finish.male,tone=ramp(age,.75,1.65)
+ let art=bossFall(m,'M',p2Wings+boss(O,'M',red),age,red,bossSpeck)
  const from=offset(m,0,-31),to=offset(f,0,29),length=spanOf(from,to)
  for(let d=0;d<length;d+=11){
   // Each dash holds until the break reaches it, then drops away.
@@ -2627,7 +2620,16 @@ function overheadCasts(id,now,k,v){
  return out
 }
 
+// Omega at the end of P1, P3 and P6, and F at the end of P2. The ring goes at once.
+function bossFalls(id,now,still){
+ const last={kyrios:['Ω',bossKill[1],O],limit:['F',p2Finish.female,[0,-10*unit]],tv:['Ω',bossKill[3],O],magic:['Ω',bossKill[6],O]}[id]
+ if(!last||now<last[1]-1e-6)return null
+ const [name,at,p]=last
+ return {core:still?'':bossFall(p,name,boss(O,name,red),Math.max(0,now-at),red,bossSpeck),rings:''}
+}
 function arenaTargets(id,now,k,v,P,core,s,still=false){
+ const fallen=bossFalls(id,now,still)
+ if(fallen)return fallen
  let rings=''
  const add=(name,p,r,a)=>{rings+=targetArc(name,p,r,a)}
  if(id==='pull'){
@@ -2664,7 +2666,6 @@ function arenaTargets(id,now,k,v,P,core,s,still=false){
   const separated=now>=85.5
   const m=O,f=separated?[0,-10*unit]:O
   const target=p2Target(now)
-  if(!target)return {core:'',rings:''}
   if(target==='F'){
    add('F',f,5.01,180)
    return {core:now<p2Finish.male+1.65?p2Fall(m,f,now,v):boss(f,'F',red),rings}
@@ -2687,7 +2688,7 @@ function arenaTargets(id,now,k,v,P,core,s,still=false){
    else if(id==='delta')core+=boss(pos,name)
    else if(Math.hypot(...pos)>41)core+=boss(pos,name)
   }else if(id==='olast'&&s>=2)core=''
- }else if(['memory','arrow','exa','agun','dive','meteor','magic'].includes(id)&&now>=54.7&&now<=321.9){
+ }else if(['memory','arrow','exa','agun','dive','meteor','magic'].includes(id)&&now>=54.7){
   add('alpha',O,13,alphaFacing(now,P,k))
  }
  return {core,rings}

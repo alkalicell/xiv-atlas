@@ -480,7 +480,7 @@ function skip(){
 }
 function skipCut(){
  if(item.id==='limit'&&step===6&&!$('#skipCut').hidden){
-  positionAt(segment().end-1.5)
+  positionAt(segment().end-(p2Finish.end-p2Finish.female)-1.5)
   if(!playing)setPlaying(true)
   return
  }

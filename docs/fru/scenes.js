@@ -210,7 +210,7 @@ scenes.towers=(k,v)=>{
  s.hit({t:145.6,kind:'bust',on:[0,1],area:['c',10],ids:[0,1],ok:[0,1],lead:3,d:hurt('爆印','T')})
  s.pill(124.9,129.9,coverPill(who),0,'sky').pill(134.8,143.4,v?'紅色　擊退進塔':'藍色　直接進塔',0,'yellow').pill(134.8,145.1,'本例由北到南 1、3、2 人',0,'')
  s.say(124.9,130,roles[who]+' 吃死刑').say(134.8,139.6,'看塔的人數，D1、D2、D3 從北補').say(139.6,143.1,v?'第一下打完再走進中線':'直接進塔').say(143.1,145.7,'踩塔，兩坦在對側')
- return s
+ return s.fall(killTime('towers'),'王')
 }
 // Phase 2. The reflection of the Oracle is 影, the Usurper herself 王.
 const ice='#8fd8ff'
@@ -811,7 +811,7 @@ scenes.morn2=k=>{
  mornAfah(s,162.5)
  s.pill(148,165,'兩王血量差 5% 以內',0,'yellow').pill(165.7,175.7,'讀完前打倒兩王',0,'red')
  s.say(144,156.5,mmw?'MT 組在西，ST 組在東':'ST 單吃暗之巫女，其他七人分攤濕婆').say(156.5,160.6,'場中集合，全體攻擊').say(160.6,162.6,'八人分攤').say(162.6,176,'輸出')
- return s
+ return s.fall(killTime('morn2'),'濕','巫')
 }
 // Phase 5. Pandora is 潘. Every part repeats later in the phase, so each is a
 // function of the second it starts at.
@@ -939,5 +939,5 @@ scenes.finale=k=>{
  s.move(243,246,allTo(O))
  s.pill(166.6,178,wingCover('finale'),0,'sky').pill(250.2,271.7,'讀完前打倒，近戰極限技',0,'red')
  s.say(117,124.3,'全體攻擊').say(124.3,147,'找最先亮的兩條，穿三次').say(147,152.5,'MT 組左、ST 組右').say(152.5,167.5,'看第一座塔').say(167.5,182,'先暗後光，D3 D4 先去西側的塔').say(182,206,'坦克、近戰、遠程、補師輪流擋').say(206,214.8,'全體攻擊').say(214.8,237.5,'找最先亮的兩條，穿三次').say(237.5,242,'MT 組左、ST 組右').say(242,272,'全力輸出')
- return s
+ return s.fall(killTime('finale'),'潘')
 }
