@@ -137,7 +137,7 @@ scenes.utopia=(k,v)=>{
 scenes.cyclone2=(k,v)=>{
  const s=script(firstSeats(k,v,true))
  s.foe('王',{r:5,face:0,color:'#ff8f6b',to:64.6})
- s.foe('影',{r:5,at:[0,-14],face:180,color:'#c9a0ff',from:55.6,to:64.6})
+ s.foe('影',{r:5,at:[0,-12],face:180,color:'#c9a0ff',from:55.6,to:64.6})
  // His colour belongs to the next mechanic: it tells which haloes are the large ones.
  wear(s,'影',56.8,63.8,()=>!shownVariant(data.find(it=>it.id==='halos')))
  cyclone(s,k,v,56.6,true)
@@ -361,8 +361,11 @@ scenes.twin=(k,v)=>{
  s.say(64.2,66.9,mmw?'背後的一組滑到正對面':case_===3?'滑到鏡像正對面':'等讀條，不要亂動').say(66.9,70.5,v?'滑到鏡像正面':'滑到鏡像背後').say(70.5,72.9,v?'再滑到背後':'再滑到正面').say(76.2,83.4,'八人排成一直線')
  return s
 }
-// Over her head, above the cast bar: one sphere or four.
-const spheres=(s,from,to,many)=>s.art(from,to,now=>{const p=px(foeAt(s,'王',now).at);return (many?[-42,-14,14,42]:[0]).map((x,n)=>{const q=[p[0]+x,p[1]-66+1.5*Math.sin(now*4+n)];return circle(q,15,'#5cc8ff',6,'none',.45,'filter="url(#glow)"')+circle(q,11,'#7fd4ff',2.6,'#eefaff')+circle([q[0]-3,q[1]-3.4],3.4,'#fff',0,'#fff')}).join('')},'over')
+// A ring of light over her head with one sphere on it, or four, going round.
+const spheres=(s,from,to,many)=>s.art(from,to,now=>{
+ const [x,y]=px(foeAt(s,'王',now).at),ring='<ellipse cx="'+x+'" cy="'+(y-74)+'" rx="48" ry="13"',balls=seq(many?4:1).map(n=>n*90+35+now*40).map(a=>[x+48*Math.sin(a*Math.PI/180),y-74+13*Math.cos(a*Math.PI/180)]).sort((a,b)=>a[1]-b[1])
+ return ring+' fill="none" stroke="#ffc45c" stroke-width="7" opacity=".5" filter="url(#glow)"/>'+ring+' fill="none" stroke="#fff3d0" stroke-width="2.6"/>'+balls.map(q=>circle(q,13,'#ffb02e',6,'none',.6,'filter="url(#glow)"')+circle(q,10.5,'#a8620c',2,'#fffaf0')+g(q,'<path d="M-10 -2.6 Q0 2.4 10 -2.6 M-8.6 4.4 Q0 8.6 8.6 4.4" fill="none" stroke="#d68a1c" stroke-width="2.6"/>')).join('')
+},'over')
 scenes.mirror=(k,v)=>{
  const s=script([]),blue=[-20,0],reds=[[14.1,14.1],[-14.1,14.1]],near=[0,1,4,5],far=[2,3,6,7],mmw=isMmw(k)
  s.foe('王',{r:6,face:0,color:ice})
@@ -507,8 +510,8 @@ const oracle='#c9a0ff'
 linkStyle.quick=(p,q)=>tether(p,q,'#ffd75a')
 linkStyle.slow=(p,q)=>tether(p,q,'#b46bff')
 scenes.hell=()=>{
- const s=script(all.map(()=>[0,5]))
- s.foe('巫',{r:6,at:[0,14],face:0,color:oracle,from:14.3}).fly('巫',21.2,21.4,O,0)
+ const s=script(all.map(()=>[0,3.5]))
+ s.foe('巫',{r:6,at:[0,10],face:0,color:oracle,from:14.3}).fly('巫',21.2,21.4,O,0)
  s.hit({t:18.3,kind:'raid',lead:4,d:hurt('地獄審判','','全員剩 1')})
  s.say(0,14.3,'上護盾和持續恢復').say(14.3,18.3,'減傷無效').say(18.3,22.4,'馬上補滿')
  return s
@@ -721,8 +724,9 @@ scenes.darklit=(k,v)=>{
  s.hit({t:48.7,kind:'spread',on:6,area:['c',5],lead:2,d:hurt('碎靈一擊','','隨機一人')})
  const late=!mmw,north=[seats[0],seats[1],bait[0],late?bait[3]:bait[1]],south=[seats[2],seats[3],bait[2],late?bait[1]:bait[3]]
  s.move(49,53.1,{...sameSpot(north,way.pool[0]),...sameSpot(south,way.pool[1])})
- // The raised wing is over the half that is hit. She looks south.
- s.art(48.3,53.3,now=>wingAura(px(O),180,-1,'ice',now),'over')
+ // Her wings are white and do not glow: the one over the half that is hit is raised
+ // high from the start of the cast, the other one hangs low. She looks south.
+ s.art(48.3,53.5,now=>wingAura(px(O),180,1,'ice',now,'rest')+wingAura(px(O),180,-1,'ice',now,now<48.6?'rest':'raised'),'over')
  s.hit({t:53.3,from:[[10,20]],area:['rect',40,20],lead:3.4,color:'#bfe8ff',d:deadly('神聖之翼')})
  s.hit({t:53.3,kind:'stack',on:[0,2],area:['c',6],lead:3.4,need:4,color:'#6fb7ff',d:hurt('黑暗大水花','','四人分攤')})
  // Somber Dance: the far one, then the near one.
@@ -914,6 +918,10 @@ function fulgent(s,cast,first,morn,rot){
  s.pill(morn-3.6,morn,'死亡輪迴　左右各 1 人',0,'sky')
  s.hit({t:morn,kind:'stack',on:[0,1],area:['c',4],lead:3.6,need:4,d:hurt('死亡輪迴','','四人分攤')})
 }
+const wings=(s,from,to,lit=()=>false)=>s.art(from,to,now=>{
+ const {at,face}=foeAt(s,'潘',now),p=px(at)
+ return [[-1,'light','white',true],[1,'dark','black',false]].map(([hand,glow,plain,bright])=>lit(now,bright)?[1,wingAura(p,face,hand,glow,now)]:[0,wingAura(p,face,hand,plain,now,'rest')]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('')
+},'over')
 // The first tower is south, the second north-east, the third north-west. The
 // first list is light first and safe in the east, the second the other way.
 const wingPlaces=[
@@ -928,19 +936,15 @@ function paradise(s,k,v,at){
  s.move(at+1.1,at+3,{0:w.MT,2:[0,6.6],3:[0,6.6]})
  towers.forEach((p,n)=>s.hit({t:falls[n],kind:'tower',at:p,area:['c',3],lead:9.5,need:2,ids:n?(n===1)===!v?[6,7]:[4,5]:[2,3],d:hurt('爆炸','','第 '+(n+1)+' 座塔，兩人踩')}))
  s.move(at+5,at+8.2,spots(''))
- // His left wing is light and hits that side, the right one is dark. The one that
- // glows first goes first.
- const wing=(from,to,light)=>s.art(from,to,now=>{
-  const {at:here,face}=foeAt(s,'潘',now),p=px(here)
-  return [[-1,'light'],[1,'dark']].sort((a,b)=>(a[1]==='light')===light?1:-1).map(([hand,kind])=>wingAura(p,face,hand,kind,now,(kind==='light')===light)).join('')
- },'over')
+ // One wing of hers is white, the left, the other black. Both flare up as the towers are
+ // called. Then the one that goes first burns until it hits, the second with its hit.
+ const light=!v
+ wings(s,at-1,at+17.5,(now,bright)=>now>at-.7&&now<at+.8||(bright===light?now>at+3.3&&now<at+10.2:now>at+13.3&&now<at+14.3))
  const cone=(t,who,light,lead)=>{
   const target=who?w.ST2:w.MT
   s.hit({t,kind:'bust',from:O,b:bearing(O,target)+(light?-67.5:67.5),area:['cone',225,40],ids:[who],ok:[who],lead,color:light?lightInk:darkInk,d:hurt('光與暗的孤翼','T','扇形')})
  }
  const tie=(t,who,light,lead)=>s.hit({t,kind:'bust',on:who,area:['c',4],ids:[who],ok:[who],lead,color:light?lightInk:darkInk,d:hurt('光與暗的孤翼','T',light?'線，打最遠的人':'線，打最近的人')}).link(t-lead,t+.2,'潘',who,light?'quick':'slow')
- const light=!v
- wing(at+4.2,at+10.1,light);wing(at+10.2,at+13.9,!light)
  cone(at+10.1,0,light,4);tie(at+10.8,1,light,4)
  s.move(at+10.45,at+13.4,{2:w.H2,3:w.H2,4:w.far2,5:w.far2,6:w.near2,7:w.near2})
  s.move(at+10.85,at+13.4,{0:w.MT2,1:w.ST2})
@@ -955,7 +959,9 @@ const strikeRows=[
 const strikeSpots=[[[4.6,4.6],[5.7,5.7],[7.2,7.2],[8.7,8.7]],[[4.3,4.1],[6,6],[7,6.9],[7.8,7.8]]]
 function strikes(s,k,at){
  const rows=strikeRows[k],place=n=>Object.fromEntries(rows[n].flatMap((row,side)=>row.map((i,m)=>[i,[strikeSpots[k][m][0]*(side?1:-1),strikeSpots[k][m][1]]])))
- const lines=[[225,lightInk,'光'],[135,darkInk,'暗']]
+ const lines=[[225,'#ffd24a','光'],[135,'#e25cff','暗']]
+ // The golden beam leaves on the side of the white wing, the purple one under the black.
+ wings(s,at-8,at+17)
  rows.forEach((row,n)=>{
   const t=at+4.6*n
   s.move(n?t-1.8:at-8.5,n?t-.25:at-3,place(n))

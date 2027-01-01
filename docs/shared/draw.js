@@ -34,18 +34,18 @@ function boltAura(p,now,size=1){
  const arcs=[0,1,2].map(n=>{const a=n*120+beat*37;return '<path d="M'+[0,14,28,42,56,70].map((d,m)=>pt(a+d,m%2?27:22.5).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="#bcd0ff" stroke-width="2.2"/>'}).join('')
  return g(p,'<g data-aura="bolt" transform="scale('+size+')" stroke-linejoin="round" stroke-linecap="round">'+circle(O,27,'#4a5cff',12,'none',.5,'filter="url(#glow)"')+bolts+arcs+circle(O,20,'#9db8ff',2.4)+'</g>')
 }
-// One wing, seen from above: `side` is -1 for the left hand of somebody facing `face`
-// and 1 for the right. A lit wing is spread wide and glows, the other one is folded.
+// One wing of somebody facing `face`: `side` is -1 for the left hand, 1 for the right.
 // `kind` is one of the colours below or a list of its own: feather, edge, middle line.
-const wingInk={light:['#fff3c4','#ffc93c','#fff'],dark:['#9a55ff','#3c1173','#f0dcff'],ice:['#e6faff','#45b6ff','#fff']}
+// Lit is spread wide and glows, `raised` the same without a glow, 'rest' a smaller wing
+// in full colour, and false a faint one.
+const wingInk={light:['#ffe27a','#ffa400','#fffbe0'],dark:['#b02ee0','#ff6bf0','#ffd6ff'],white:['#f3f1ee','#77738a','#c3bfce'],black:['#2a2538','#a89bc4','#5d5277'],ice:['#f4fbff','#4f8fc4','#a9cfe8']}
+const wingShape='M10 -15 C20 -33 38 -41 62 -39 C57 -33 55 -30 52 -29 C60 -27 63 -24 65 -21 C59 -18 55 -17 51 -17 C58 -13 61 -9 62 -4 C55 -4 51 -5 47 -6 C52 0 54 5 54 10 C47 9 43 6 39 3 C42 9 43 14 42 19 C35 17 31 13 28 8 C29 14 28 19 26 23 C20 18 17 11 16 5Z'
+const wingLines='M15 -14 C26 -27 41 -33 55 -34 M18 -11 C30 -19 43 -22 56 -22 M19 -7 C31 -11 42 -10 53 -7 M19 -3 C29 -4 38 0 46 5 M18 1 C25 3 31 8 36 14'
 function wingAura(p,face,side,kind,now,lit=true){
- const [fill,edge,core]=wingInk[kind]||kind,beat=lit?1+.05*Math.sin(now*6):.62
- const feathers=[[38,34],[60,42],[82,43],[104,37],[126,28]].map(([a,len],n)=>{
-  const w=6.6-n*.35,tip=17+len*beat
-  return '<path transform="rotate('+side*a+')" d="M'+-w*.55+' -15 C'+-w*1.5+' '+-(17+len*.45)+' '+-w*.9+' '+-(tip-6)+' 0 '+-tip+' C'+w*.9+' '+-(tip-6)+' '+w*1.5+' '+-(17+len*.45)+' '+w*.55+' -15Z" fill="'+fill+'" stroke="'+edge+'" stroke-width="2.4"/>'+(lit?'<path transform="rotate('+side*a+')" d="M0 -20 L0 '+-(tip-9)+'" stroke="'+core+'" stroke-width="1.7" stroke-linecap="round"/>':'')
- }).reverse().join('')
- const halo=lit?'<path d="M'+pt(side*25,24)+' L'+pt(side*40,52)+' A52 52 0 0 '+(side>0?1:0)+' '+pt(side*125,46)+' L'+pt(side*140,24)+'Z" fill="'+edge+'" opacity="'+(.5+.15*Math.sin(now*6)).toFixed(2)+'" filter="url(#glow)"/>':''
- return g(p,'<g data-aura="wing" opacity="'+(lit?1:.5)+'">'+halo+feathers+'</g>',face)
+ const [fill,edge,core]=wingInk[kind]||kind,wide=lit&&lit!=='rest',size=wide?1.04+(lit==='raised'?0:.03*Math.sin(now*6)):.72
+ const glowing=lit===true?'<path d="'+wingShape+'" fill="'+edge+'" stroke="'+edge+'" stroke-width="13" stroke-linejoin="round" opacity="'+(.62+.18*Math.sin(now*6)).toFixed(2)+'" filter="url(#glow)"/>':''
+ const shards=lit===true&&kind==='dark'?[[66,-31],[69,-9],[58,16],[38,26]].map(([x,y],n)=>'<path transform="translate('+(x+2*Math.sin(now*3+n))+' '+(y+2*Math.cos(now*3+n))+') rotate('+(n*50+now*40).toFixed(0)+')" d="M0 -5 L3.4 0 L0 5 L-3.4 0Z" fill="#1a0826" stroke="#ff6bf0" stroke-width="1"/>').join(''):''
+ return g(p,'<g data-aura="wing" opacity="'+(lit?1:.5)+'" transform="scale('+(side*size).toFixed(3)+' '+size.toFixed(3)+')">'+glowing+'<path d="'+wingShape+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="2.2" stroke-linejoin="round"/><path d="'+wingLines+'" fill="none" stroke="'+core+'" stroke-width="1.8" stroke-linecap="round"/>'+shards+'</g>',face)
 }
 // A boss who is defeated: the token shrinks and fades, a ring opens and specks rise.
 // Only for bosses who are really brought down. Those who leave, give up or change
