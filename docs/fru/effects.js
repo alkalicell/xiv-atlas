@@ -17,7 +17,13 @@ const statuses={
  2463:['延遲詠唱：黑暗大勁風',215308,'倒數結束時炸半徑 15，把旁邊的人推開 30 公尺。'],
  4174:['延遲詠唱：寂滅',215341,'倒數結束時造成全體傷害，每有一份就多打一次。'],
  3263:['聖龍爪',215241,'紅色。撞龍頭解除，時間到之前沒撞就會倒下。'],
- 3264:['聖龍牙',215242,'藍色。踩龍頭留下的白圈解除，時間到之前沒踩就會倒下。']
+ 3264:['聖龍牙',215242,'藍色。踩龍頭留下的白圈解除，時間到之前沒踩就會倒下。'],
+ // Common ones. Only the descriptions show them, so no phase lists them.
+ 4162:['物理受傷加重',215053,'受到的物理傷害增加，康復可以解除。'],
+ 2940:['物理受傷加重',215053,'受到的物理傷害增加。'],
+ 2941:['魔法受傷加重',215057,'受到的魔法傷害增加。'],
+ 2951:['出血',215530,'持續受到傷害。'],
+ 2516:['死亡宣告',215503,'倒數結束時倒下。']
 }
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
 const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
@@ -29,7 +35,11 @@ function statusEntry(id){
 }
 const numbers=[],stackStatus=[2257],leadingStatus=[]
 // Words of the descriptions that get a status icon, besides the full names.
-const statusWords={}
+const statusWords={
+ all:{連鎖爆印銘刻:null,爆印:4166,黑暗大火焰:2455,黑暗大暴雪:2462,黑暗神聖:2454,黑暗大水花:2461,黑暗大勁風:2463,暗炎噴發:2460,暗影之眼:2456,寂滅:4174},
+ apocalypse:{暗炎噴發:null},
+ crystallize:{冰:2462,風:2463,水:2461,暗炎:2460}
+}
 const libraryIntro=()=>'<p>列出本階段會影響走位的玩家狀態。按編號查閱資料列，編號依序為十進位及十六進位。</p>'
 const libraryEmpty='<h3>光、暗屬性耐性大幅降低</h3><p>星靈之劍每一輪擋在最前面的人會中一層，所以四輪要換四組人擋，擋過的人換到另一排。</p>'
 function floorDetails(){
