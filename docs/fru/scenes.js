@@ -16,8 +16,39 @@ const isMmw=k=>k===1
 // Nobody has published the damage of this fight in a form we can cite.
 const hurt=(name,role='',note='')=>[name,0,role,note]
 const deadly=name=>[name,99,'','即死級']
+// What the Fatebreaker wears while the element of the next hit shows on him, after
+// footage of the fight: two broken rings behind his back, one in the other, and a
+// small orb. Burning orange for fire, deep blue with white lightning for thunder. The
+// outer edge stays within 54 of the middle and the name on the token is free.
+// A crescent that opens upwards: outer radius, thickness below, half of the opening.
+const crescent=(r,thick,open)=>{
+ const a=open*Math.PI/180,c=((r-thick)**2-r*r)/(2*(r*Math.cos(a)+r-thick)),x=(r*Math.sin(a)).toFixed(1),y=(-r*Math.cos(a)).toFixed(1),inner=(r-thick-c).toFixed(1)
+ return `M${x} ${y} A${r} ${r} 0 1 1 ${-x} ${y} A${inner} ${inner} 0 1 0 ${x} ${y}Z`
+}
+const auraRings=[[46,12,17,-38],[33.5,8,38,24]]
+const auraOrb=(a,fill,edge)=>{const q=pt(a,49);return circle(q,9,edge,4,'none',.6,'filter="url(#glow)"')+circle(q,6.2,edge,2,fill)+circle([q[0]-1.8,q[1]-2],1.8,'#fff',0,'#fff',.9)}
+function ringFire(p,now,size=1){
+ const ring=auraRings.map(([r,thick,open,roll],m)=>{
+  const count=m?9:15,tongues=(h,w,fill,speed)=>[...Array(count).keys()].map(n=>{
+   const a=open+14+(360-2*open-28)*n/(count-1),tall=h*(.72+.28*Math.sin(now*speed+n*2.4+m))
+   return '<path transform="rotate('+a.toFixed(1)+')" d="'+flameTongue(r-2,tall,w,2.6*Math.sin(now*speed*.7+n*1.7))+'" fill="'+fill+'"/>'
+  }).join('')
+  return '<g transform="rotate('+roll+')">'+tongues(m?8:16,m?4.4:6.2,'#f0350a',8)+tongues(m?4.5:10,m?3:4,'#ffa51f',10)+'<path d="'+crescent(r,thick,open)+'" fill="#ff7a12" stroke="#a81e00" stroke-width="1.6" stroke-linejoin="round"/><path d="'+crescent(r-thick*.24,thick*.42,open+9)+'" fill="#ffe17a"/></g>'
+ }).join('')
+ return g(p,'<g data-aura="fire" transform="scale('+size+')">'+circle(O,38,'#ff5a14',20,'none',.42,'filter="url(#glow)"')+ring+auraOrb(64,'#ff9a2e','#ff5a14')+'</g>')
+}
+function ringBolt(p,now,size=1){
+ const beat=Math.floor(now*9),rough=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)},spot=(a,r)=>pt(a,r).map(x=>x.toFixed(1))
+ const ring=auraRings.map(([r,thick,open,roll],m)=>{
+  // Lightning crawls along the ring and leaps off it.
+  const steps=m?13:20,from=open+10,span=360-2*from,crawl='M'+[...Array(steps).keys()].map(n=>{const a=from+span*n/(steps-1),wide=thick*(1-Math.cos(a*Math.PI/180))/2;return spot(a,r-wide*(.5+(n%2?.42:-.42)*(.6+.4*rough(n+beat*5+m))))}).join(' L')
+  const leaps=m?'':[0,1,2,3,4,5,6].map(n=>{const a=34+n*49+18*(rough(n+beat*3)-.5);return 'M'+[spot(a,r-3),spot(a+8,r+2),spot(a-1,r+4),spot(a+6,r+10)].join(' L')}).join('')
+  return '<g transform="rotate('+roll+')"><path d="'+crescent(r,thick,open)+'" fill="#1136d8" stroke="#06104d" stroke-width="1.6"/><path d="'+crawl+leaps+'" fill="none" stroke="#4db4ff" stroke-width="4.4" opacity=".75"/><path d="'+crawl+leaps+'" fill="none" stroke="#f2fbff" stroke-width="1.9"/></g>'
+ }).join('')
+ return g(p,'<g data-aura="bolt" transform="scale('+size+')" stroke-linejoin="round" stroke-linecap="round">'+circle(O,38,'#2f6bff',20,'none',.42,'filter="url(#glow)"')+ring+auraOrb(64,'#2f74ff','#39a0ff')+'</g>')
+}
 // The element shows on the boss himself: fire or lightning.
-const wear=(s,key,from,to,fire)=>s.art(from,to,now=>((typeof fire==='function'?fire():fire)?fireAura:boltAura)(px(foeAt(s,key,now).at),now),'over')
+const wear=(s,key,from,to,fire)=>s.art(from,to,now=>((typeof fire==='function'?fire():fire)?ringFire:ringBolt)(px(foeAt(s,key,now).at),now),'over')
 // A status and its seconds. It is worn between the first two times. `got` is when
 // the game gives it and the seconds it then shows, both read off logs.
 const timed=(s,from,to,ids,icon,got,still=false,layers)=>s.mark(from,to,ids,icon,layers).timer(...got,ids,icon,still)
@@ -330,7 +361,8 @@ scenes.twin=(k,v)=>{
  s.say(64.2,66.9,mmw?'背後的一組滑到正對面':case_===3?'滑到鏡像正對面':'等讀條，不要亂動').say(66.9,70.5,v?'滑到鏡像正面':'滑到鏡像背後').say(70.5,72.9,v?'再滑到背後':'再滑到正面').say(76.2,83.4,'八人排成一直線')
  return s
 }
-const spheres=(s,from,to,many)=>s.art(from,to,now=>{const p=px(foeAt(s,'王',now).at);return (many?[-27,-9,9,27]:[0]).map(x=>circle([p[0]+x,p[1]-46],7,'#eaf6ff',2,'#9fd8ff',.95)).join('')},'over')
+// Over her head, above the cast bar: one sphere or four.
+const spheres=(s,from,to,many)=>s.art(from,to,now=>{const p=px(foeAt(s,'王',now).at);return (many?[-42,-14,14,42]:[0]).map((x,n)=>{const q=[p[0]+x,p[1]-66+1.5*Math.sin(now*4+n)];return circle(q,15,'#5cc8ff',6,'none',.45,'filter="url(#glow)"')+circle(q,11,'#7fd4ff',2.6,'#eefaff')+circle([q[0]-3,q[1]-3.4],3.4,'#fff',0,'#fff')}).join('')},'over')
 scenes.mirror=(k,v)=>{
  const s=script([]),blue=[-20,0],reds=[[14.1,14.1],[-14.1,14.1]],near=[0,1,4,5],far=[2,3,6,7],mmw=isMmw(k)
  s.foe('王',{r:6,face:0,color:ice})
@@ -689,6 +721,8 @@ scenes.darklit=(k,v)=>{
  s.hit({t:48.7,kind:'spread',on:6,area:['c',5],lead:2,d:hurt('碎靈一擊','','隨機一人')})
  const late=!mmw,north=[seats[0],seats[1],bait[0],late?bait[3]:bait[1]],south=[seats[2],seats[3],bait[2],late?bait[1]:bait[3]]
  s.move(49,53.1,{...sameSpot(north,way.pool[0]),...sameSpot(south,way.pool[1])})
+ // The raised wing is over the half that is hit. She looks south.
+ s.art(48.3,53.3,now=>wingAura(px(O),180,-1,'ice',now),'over')
  s.hit({t:53.3,from:[[10,20]],area:['rect',40,20],lead:3.4,color:'#bfe8ff',d:deadly('神聖之翼')})
  s.hit({t:53.3,kind:'stack',on:[0,2],area:['c',6],lead:3.4,need:4,color:'#6fb7ff',d:hurt('黑暗大水花','','四人分攤')})
  // Somber Dance: the far one, then the near one.
@@ -894,10 +928,11 @@ function paradise(s,k,v,at){
  s.move(at+1.1,at+3,{0:w.MT,2:[0,6.6],3:[0,6.6]})
  towers.forEach((p,n)=>s.hit({t:falls[n],kind:'tower',at:p,area:['c',3],lead:9.5,need:2,ids:n?(n===1)===!v?[6,7]:[4,5]:[2,3],d:hurt('爆炸','','第 '+(n+1)+' 座塔，兩人踩')}))
  s.move(at+5,at+8.2,spots(''))
- // The wing that glows first says which half is hit first.
+ // His left wing is light and hits that side, the right one is dark. The one that
+ // glows first goes first.
  const wing=(from,to,light)=>s.art(from,to,now=>{
-  const face=light===!v?0:bearing(O,w.ST2),[x,y]=px(O),c=light?lightInk:darkInk,p=pt(face+(light?-90:90),34),q=pt(face+(light?-60:60),52)
-  return line([x,y],[x+p[0],y+p[1]],c,9,.75+.2*Math.sin(now*6))+line([x+p[0]*.5,y+p[1]*.5],[x+q[0],y+q[1]],c,6,.7)
+  const {at:here,face}=foeAt(s,'潘',now),p=px(here)
+  return [[-1,'light'],[1,'dark']].sort((a,b)=>(a[1]==='light')===light?1:-1).map(([hand,kind])=>wingAura(p,face,hand,kind,now,(kind==='light')===light)).join('')
  },'over')
  const cone=(t,who,light,lead)=>{
   const target=who?w.ST2:w.MT
