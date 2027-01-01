@@ -33,7 +33,7 @@ const rowSteps={
  breath2:[rule(0),[1],[1]],
  cauterize:[[1],[1],[3]],
  alt:[[1],null],
- exa7:[[0],[0],[1,2],rule(3),rule(3),null,null,null,rule(3)],
+ exa7:[[0],[0],[1,2],rule(3),rule(3),null,null],
  akh7:[rule(0),rule(0),[0,1],[1],rule(2),rule(2),null],
  giga:[rule(0),[0,1],rule(2),rule(2),[1]],
  exa7b:[[0],[0],[1,2],rule(3),rule(3),null],
