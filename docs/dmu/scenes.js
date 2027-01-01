@@ -410,8 +410,9 @@ scenes.last1=(k,v)=>{
  else s.move(181.6,186,goal)
  orbs(s,181.3,187.2,[['火',!v],['雷',1]])
  stripes(s,186.3,band)
- s.art(181.3,186.3,now=>statueEye(px([v?-5:5,-19.6]),!v,now),'over')
- s.hit({t:186.3,kind:'gaze',from:v?'神頭':'神手',lead:5,d:v?null:hurt('懶惰的神氣')})
+ s.art(181.3,186.3,now=>statueEye(px([v?-5:5,-17.1]),!v,now),'over')
+ // statueEye draws the eye, so this hit shows no sign of its own.
+ s.hit({t:186.3,kind:'gaze',from:v?'神頭':'神手',lead:0,d:v?null:hurt('懶惰的神氣')})
  if(v)s.hit({t:187.1,kind:'stack',on:[2,5],area:['c',6],lead:3.4,need:4,color:gold,d:hurt('呼啦啦大火焰','','四人分攤')})
  else s.hit({t:187.1,kind:'spread',on:all,area:['c',5],lead:3.4,color:flame,d:hurt('呼啦啦大火焰')})
  s.pill(181.3,187.1,v?'火是假的，分攤':'火是真的，分散',0,v?'red':'blue').pill(181.3,186.3,v?'黃色眼睛，面對神像':'紫色眼睛，背對神像',0,'yellow')
