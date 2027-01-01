@@ -257,10 +257,10 @@ function markBrief(step){
 // sight in the patterns and steps where the guides agree.
 // Keep the source preference for the next mechanic and for recording links.
 function methodGroups(){
- const own=site.methodGroups?.()
- if(own)return own
+ const told=k=>unmarked(JSON.stringify(section().parts.map(p=>ownSteps.has(p.it.id)?0:seq(p.to-p.from).map(n=>stepNote(p.it,p.from+n,k)))))
  const said=guides.map((_,k)=>unmarked(JSON.stringify(section().parts.map(({it})=>it.rows.map(r=>r[k+1]??r[1])))))
- return groupSame(said).map(g=>g.ids)
+ // Guides with the same rows still get a tab each where a step tells them apart.
+ return (site.methodGroups?.()||groupSame(said).map(g=>g.ids)).flatMap(ids=>groupSame(ids.map(told)).map(g=>g.ids.map(n=>ids[n]))).sort((a,b)=>a[0]-b[0])
 }
 const methodName=ids=>ids.length===guides.length?countWord+'套共通':ids.map(i=>guides[i]).join(' · ')
 const activeGroup=()=>methodGroups().find(ids=>ids.includes(method))
