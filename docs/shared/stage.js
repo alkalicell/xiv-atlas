@@ -364,26 +364,27 @@ function timerWaysOf(s,id){
     const at=icons.map((_,j)=>side>0?x+17.75+j*statusWidth:x-17.75-(icons.length-1-j)*statusWidth)
     return {icons:at.map(x=>box(x,y-17,statusWidth/2-.5,11)),seconds:icons.flatMap(({left},j)=>left?[box(at[j],y-17+15.8*under,left>9?6.5:3.5,4.3)]:[]),blocked:side<0&&(tagged||at[0]<-235)}
    })
-   return {i:ids[0],name:box(x,y,11.5,5.5),laid,timed:laid[0].seconds.length>0}
+   return {i:ids[0],name:box(x,y,11.5,5.5),tile:box(x,y,16.5,16.5),laid,timed:laid[0].seconds.length>0}
   })})
  }
  const wayAt=(i,t)=>ways.get(s.segments[i].findLast(seg=>seg.t0<=t))||0
  const count=(mine,theirs)=>mine.reduce((sum,a)=>sum+theirs.filter(b=>meet(a,b)).length,0)
- // What each way would cover of the others: names weigh most, then seconds, then icons.
+ // What each way would cover of the others: names weigh most, then seconds, then
+ // icons, then the rest of a tile.
  for(const i of all)s.segments[i].forEach((seg,n,own)=>{
-  const during=shots.filter(({t,spots})=>t>=seg.t0&&t<(own[n+1]?.t0??1e9)&&spots.some(o=>o.i===i&&o.timed)),resting=during.filter(({t})=>t>=seg.t1),costs=[0,0,0,0]
-  for(const {t,spots} of resting.length?resting:during){
+  const during=shots.filter(({t,spots})=>t>=seg.t0&&t<(own[n+1]?.t0??1e9)&&spots.some(o=>o.i===i&&o.timed)),resting=during.filter(({t})=>t>=seg.t1),seen=resting.length?resting:during,costs=[0,0,0,0]
+  for(const {t,spots} of seen){
    const me=spots.find(o=>o.i===i)
    me.laid.forEach((mine,way)=>{
     if(mine.blocked)costs[way]+=99
     for(const o of spots)if(o!==me){
      const their=o.laid[wayAt(o.i,t)]
-     costs[way]+=4*count(mine.seconds,[o.name])+3*count(mine.icons,[o.name])+2*count(mine.seconds,their.seconds)+count(mine.seconds,their.icons)+count(mine.icons,their.seconds)+count(mine.icons,their.icons)
+     costs[way]+=4*count(mine.seconds,[o.name])+3*count(mine.icons,[o.name])+2*count(mine.seconds,their.seconds)+count(mine.seconds,their.icons)+count(mine.icons,their.seconds)+count(mine.icons,their.icons)+count(mine.icons,[o.tile])/2
     }
    })
   }
-  // The right corner is the rule, so the left one has to be at least twice as good.
-  const right=Math.min(costs[0],costs[1]),left=Math.min(costs[2],costs[3]),best=costs.indexOf(left*2<right?left:right)
+  // The right corner is the rule, so the left one has to be clearly better.
+  const right=Math.min(costs[0],costs[1]),left=Math.min(costs[2],costs[3]),best=costs.indexOf(left*2<right&&right-left>=seen.length?left:right)
   if(best>0)ways.set(seg,best)
  })
  return ways
