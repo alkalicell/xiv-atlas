@@ -8,8 +8,12 @@ module.exports={
  // engine, sheets and checks.
  scenes:true,
  // In this order. The build and the tests run those before the page's own.
- engine:['../shared/base','../shared/draw','guide','ways','../shared/timeline','../shared/stage','floor','../shared/field','scenes','effects','../shared/status','brief','shots'],
+ engine:['../shared/base','../shared/draw','guide','invuln','ways','../shared/timeline','../shared/stage','floor','../shared/field','scenes','effects','../shared/status','brief','shots'],
  page:['site','../shared/app','skills','../shared/names'],
+ // Party settings that a sheet's links carry over to the second guide.
+ keep:['jobs'],
+ tools:`<button type="button" data-act="partySetup" id="partySetup" aria-haspopup="dialog" aria-controls="modal" data-icon="roster">隊伍組成</button>
+`,
  damageLead:'護盾只抵一次。',
  damageNote:'本戰的承傷數字還沒整理，目前只列承傷對象。',
  damageSources:''
