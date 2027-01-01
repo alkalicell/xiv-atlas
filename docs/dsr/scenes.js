@@ -1094,6 +1094,9 @@ const baitOrder=(k,n)=>[k?[4,5]:[2,3],k?[6,7]:[4,5],k?[2,3]:[6,7]][n%3]
 // over just stays there. The last one goes to A, so the towers lie as before.
 const swings=[[44.2,48.3],[68.7,72.7],[101.9,106],[123.1,127.2],[148.7,152.7],[181.9,185.9],[203.1,207.1],[229.7,233.7]]
 const swingSouth=[0,1,0,0,1,0,0,0]
+// After 1-1-6 the tank from the front tower takes him and stays on that side, so
+// the king keeps looking north.
+const southAt=(n,way)=>swingSouth[n]&&!way
 const towerTeams=[[2,4,6],[3,5,7],[0,1]]
 // Healers toward him, the two others beside each other, the tanks side by side.
 // `six` and `two` are how far the towers' players stand from the middle.
@@ -1105,14 +1108,17 @@ const towerSpots=(six,two)=>{
  }
  return Object.assign(at,{0:[-1.5,two],1:[1.5,two]})
 }
+// 1-1-6: six front left, the tank who is next on his list front right, and the
+// other one behind him.
+const soloSpots=(n,six,two)=>({...places([2,3,4,5,6,7],Array(6).fill(pol(300,six))),[n%2]:pol(60,six),[1-n%2]:[0,two]})
 // Where everyone waits during the swings. After the towers the six stay by theirs.
-const waits=(k,n)=>{
- const south=swingSouth[n],front=n%2,west=south?front===1:k===1,far=k===1?7.6:9.4
- const rest=n%3===1&&south?towerSpots(9.9,9):crowd(k===1?[0,12]:[0,11.4])
+const waits=(k,n,way=0)=>{
+ const south=southAt(n,way),front=n%2,west=south?front===1:k===1&&!way,far=k===1?7.6:9.4
+ const rest=n%3===1&&way?places([2,3,4,5,6,7],Array(6).fill(pol(300,9.9))):n%3===1&&south?towerSpots(9.9,9):crowd(k===1?[0,12]:[0,11.4])
  return {...rest,[front]:[0,south?far:-far],[1-front]:pol(south?(west?240:120):(west?300:60),k===1?7.6:9)}
 }
-const under=n=>[0,swingSouth[n]?-.6:.6]
-const after=(k,n)=>{const at=waits(k,n);return all.map(i=>i===baitOrder(k,n)[1]?under(n):at[i])}
+const under=(n,way)=>[0,southAt(n,way)?-.6:.6]
+const after=(k,n,way)=>{const at=waits(k,n,way);return all.map(i=>i===baitOrder(k,n)[1]?under(n,way):at[i])}
 // The debuffs of every swing so far. They come a moment after the swing, and a
 // second swing of a pair adds a stack and starts the seconds anew.
 function bladeMarks(s,k,id){
@@ -1148,11 +1154,11 @@ function ascalon(s,t,fire){
  s.pill(t-6,t,fire?'紅劍　目標圈外':'藍劍　目標圈內',0,fire?'red':'sky')
 }
 // Two swings: the tank in front, the other tank, and the closest of the rest.
-function trinity(s,k,n,go,free=go){
- const [t1,t2]=swings[n],front=n%2,back=1-front,ids=baitOrder(k,n),spots=waits(k,n)
+function trinity(s,k,n,go,free=go,way=0){
+ const [t1,t2]=swings[n],front=n%2,back=1-front,ids=baitOrder(k,n),spots=waits(k,n,way)
  s.aim('王',free,String(front))
- s.move(go,t1-.25,{...spots,[ids[0]]:under(n)})
- s.move(t1+.25,t2-.6,{[ids[0]]:spots[ids[0]],[ids[1]]:under(n)})
+ s.move(go,t1-.25,{...spots,[ids[0]]:under(n,way)})
+ s.move(t1+.25,t2-.6,{[ids[0]]:spots[ids[0]],[ids[1]]:under(n,way)})
  ;[t1,t2].forEach((t,m)=>{
   s.hit({t,kind:'bust',on:front,area:['c',3],ids:[front],ok:[front],lead:2.4,color:'#9a6bff',d:m?null:['三劍一體',58,'T','前面坦克：暗耐性降低']})
   s.hit({t,kind:'bust',on:back,area:['c',3],ids:[back],ok:[back],lead:2.4,color:'#ffe9a0',d:m?null:['三劍一體',58,'T','另一名坦克：光耐性降低']})
@@ -1177,19 +1183,22 @@ function exaflare(s,k,t,fire,arrows,stay){
 }
 // The first hit, a pause of about two seconds, then one after another.
 const towerTime=(t,n)=>n?t+2.2+1.07*(n-1):t
-function akhEdge(s,k,t,count,fire){
- const last=towerTime(t,count-1)
- s.move(t-5.7,t-1.6,fire?towerSpots(9.9,9):towerSpots(7.1,7))
- for(let n=0;n<count;n++)edgeSpots.forEach((at,m)=>s.hit({t:towerTime(t,n),kind:'tower',at,area:['c',4],lead:n>1?1:n?2:5.6,need:m<2?3:2,ids:towerTeams[m],color:m<2?'#ff5a4d':'#59b8ff',d:n?null:m===0?['死亡輪迴劍',38,'','每下，三人分攤後每人']:m===2?['死亡輪迴劍',62,'T','每下，雙坦分攤後每人']:null}))
+function akhEdge(s,k,t,count,fire,n,way){
+ const last=towerTime(t,count-1),solo=n%2,spots=(six,two)=>way?soloSpots(n,six,two):towerSpots(six,two)
+ const teams=way?[[2,3,4,5,6,7],[solo],[1-solo]]:towerTeams
+ const share=way?[['死亡輪迴劍',19,'','每下，六人分攤後每人'],['死亡輪迴劍',75,'T','每下，一名坦克單吃'],['死亡輪迴劍',142,'T','每下，一名坦克單吃背後的塔']]
+  :[['死亡輪迴劍',38,'','每下，三人分攤後每人'],null,['死亡輪迴劍',62,'T','每下，雙坦分攤後每人']]
+ s.move(t-5.7,t-1.6,fire?spots(9.9,9):spots(7.1,7))
+ for(let n=0;n<count;n++)edgeSpots.forEach((at,m)=>s.hit({t:towerTime(t,n),kind:'tower',at,area:['c',4],lead:n>1?1:n?2:5.6,need:teams[m].length,ids:teams[m],color:m<2?'#ff5a4d':'#59b8ff',d:n?null:share[m]}))
  ascalon(s,t+.1,fire)
- s.move(t+.2,t+1.6,towerSpots(7.1,7))
- s.pill(t-.1,last,count+' 下連續分攤',0,'red').say(t-6,t,'H1 D1 D3 左前　H2 D2 D4 右前　雙坦背後').say(t+.1,last,'往內靠，別踏出塔')
+ s.move(t+.2,t+1.6,spots(7.1,7))
+ s.pill(t-.1,last,count+' 下連續分攤',0,'red').say(t-6,t,way?'六人左前　'+roles[solo]+' 右前　'+roles[1-solo]+' 背後':'H1 D1 D3 左前　H2 D2 D4 右前　雙坦背後').say(t+.1,last,'往內靠，別踏出塔')
+ if(way)s.pill(t-6,last,n>1?roles[1-solo]+' 無敵　'+roles[solo]+' 減傷全開':'要先開 TLB3',0,'yellow')
 }
-// He faces south here, so his back is north. First blast, then clockwise or
-// anticlockwise, always from across the ring.
-const farSpots=[pol(0,14),pol(120,14),pol(240,14)]
-function gigaflare(s,k,t,fire,first,clock){
- const order=[0,1,2].map(n=>farSpots[(first+n*(clock?1:2))%3])
+// Behind him and to both sides of his front, `back` is the way his back looks.
+// First blast, then clockwise or anticlockwise, always from across the ring.
+function gigaflare(s,k,t,fire,first,clock,back){
+ const order=[0,1,2].map(n=>pol((back+120*(first+n*(clock?1:2)))%360,14))
  const opposite=(p,r)=>{const d=Math.hypot(...p);return [-p[0]/d*r,-p[1]/d*r]}
  const one=opposite(order[0],fire?9.6:6.6)
  const two=k===1?plus(order[0].map(x=>x*.92),opposite(order[1],3)):opposite(order[1],10.4)
@@ -1221,38 +1230,39 @@ scenes.alt=k=>{
 const inward=[135,225,0],straight=[90,180,180]
 const ready=k=>{const at=waits(k,0);return crowd([0,9.6],{0:at[0],1:at[1]})}
 // Every skill of every round is a mechanic of its own. They share the script of
-// their kind and go on from the swings of the one before.
-const exaRound=(k,v,id,t,n)=>{
- const s=script(n?after(k,n-1):ready(k));king(s)
+// their kind and go on from the swings of the one before. `n` counts the pairs of
+// swings, and ways.js says who shares the towers and which guide a number means.
+const exaRound=(id,t,n)=>scenes[id]=(edition,v)=>{
+ const k=guideOf(edition),s=script(n?after(k,n-1):ready(k));king(s)
  exaflare(s,k,t,!v,v?straight:inward,k===2&&v)
  trinity(s,k,n,t+4.3)
  return enmity(bladeMarks(s,k,id),id)
 }
-const akhRound=(k,v,id,t,n,count)=>{
- const s=script(after(k,n-1)),last=towerTime(t,count-1);king(s)
- akhEdge(s,k,t,count,!v)
- trinity(s,k,n,last+.5,last+2.1)
+const akhRound=(id,t,n,count)=>scenes[id]=(edition,v)=>{
+ const k=guideOf(edition),way=splitOf(id,edition),s=script(after(k,n-1)),last=towerTime(t,count-1);king(s)
+ akhEdge(s,k,t,count,!v,n,way)
+ trinity(s,k,n,last+.5,last+2.1,way)
  // The limit break, or all the party has, covers the hits of the second round.
- if(n===4)s.pill(t,last+.2,k===0?'TLB3':'團減全開',0,'yellow')
+ if(n===4&&!way)s.pill(t,last+.2,k===0?'TLB3':'團減全開',0,'yellow')
  return enmity(bladeMarks(s,k,id),id)
 }
-const gigaRound=(k,v,id,t,n,first)=>{
- const s=script(after(k,n-1));king(s,180)
- gigaflare(s,k,t,!v,first,!v)
+const gigaRound=(id,t,n,first)=>scenes[id]=(edition,v)=>{
+ const k=guideOf(edition),back=splitOf(id,edition)?180:0,s=script(after(k,n-1,splitOf(id,edition)));king(s,180-back)
+ gigaflare(s,k,t,!v,first,!v,back)
  s.aim('王',t+4.3,String(n%2))
  trinity(s,k,n,t+9.3)
  return enmity(bladeMarks(s,k,id),id)
 }
-scenes.exa7=(k,v)=>exaRound(k,v,'exa7',35.9,0)
-scenes.akh7=(k,v)=>akhRound(k,v,'akh7',56.9,1,5)
-scenes.giga=(k,v)=>gigaRound(k,v,'giga',83.7,2,0)
-scenes.exa7b=(k,v)=>exaRound(k,v,'exa7b',114.7,3)
-scenes.akh7b=(k,v)=>akhRound(k,v,'akh7b',135.8,4,6)
-scenes.gigab=(k,v)=>gigaRound(k,v,'gigab',163.7,5,1)
-scenes.exa7c=(k,v)=>exaRound(k,v,'exa7c',194.7,6)
-scenes.akh7c=(k,v)=>akhRound(k,v,'akh7c',215.8,7,7)
-scenes.morn7=k=>{
- const s=script(after(k,7));king(s)
+exaRound('exa7',35.9,0)
+akhRound('akh7',56.9,1,5)
+gigaRound('giga',83.7,2,0)
+exaRound('exa7b',114.7,3)
+akhRound('akh7b',135.8,4,6)
+gigaRound('gigab',163.7,5,1)
+exaRound('exa7c',194.7,6)
+akhRound('akh7c',215.8,7,7)
+scenes.morn7=edition=>{
+ const k=guideOf(edition),s=script(after(k,7,splitOf('morn7',edition)));king(s)
  const one=[2,3,0],two=[6,7,1],near=pos=>pos.map(x=>x*.42)
  s.move(234.4,239,{...places(one,edgeSpots),...places([6,7],edgeSpots.map(near)),4:[-4.6,1.8],5:[4.6,1.8]}).move(236,240,{1:near(edgeSpots[2])})
  s.move(246.45,248.6,places(two,edgeSpots))

@@ -33,14 +33,14 @@ const rowSteps={
  cauterize:[[0],[1],[1],[3]],
  alt:[[1],null],
  exa7:[[0],[0],[1,2],[3],[3],null,null,null,[3]],
- akh7:[[0],[0,1],[1],[2],[2],null],
+ akh7:[[0],[0],[0,1],[1],[2],[2],null],
  giga:[[0],[0,1],[2],[2],[1]],
  exa7b:[[0],[0],[1,2],[3],[3],null],
- akh7b:[[0],[0,1],[1],[2],[2],[0]],
+ akh7b:[[0],[0],[0,1],[1],[2],[2],[0]],
  gigab:[[0],[0,1],[2],[2],[1]],
  exa7c:[[0],[0],[1,2],[3],[3],null],
- akh7c:[[0],[0,1],[1],[2],[2]],
+ akh7c:[[0],[0],[0,1],[1],[2],[2]],
  morn7:[[0],[1],[1],null]
 }
-const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?texts:texts[0]])]))
-const briefText=(value,k)=>Array.isArray(value)?value[k]:value
+const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:Array.isArray(texts[0])?{id,texts:texts[0]}:texts[0]])]))
+const briefText=(value,k)=>typeof value==='string'?value:wayText(value.texts,value.id,k)
