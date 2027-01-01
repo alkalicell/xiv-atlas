@@ -107,6 +107,20 @@ let jobPair=defaultJobs.slice()
 // Who opens P6 with the tank limit break. Only the macro names a tank.
 const tankLabel=k=>[roles[1],'雙坦議定','依職業順位'][k]
 let weapon=0,shieldTank=0
+// Omega-M and Omega-F as they stand in the game. He has a long sword, with or without
+// a large clear shield on the other arm. She has a staff and ordinary legs, or legs
+// that are long white blades from the knee down. The legs tell her two apart.
+const blade='M0 0 L3.4 -5 L3 -38 L0 -46 L-3 -38 L-3.4 -5Z'
+const gearArt={
+ sword:g([-17,12],'<path d="'+blade+'" fill="#f2f7ff" stroke="#3b4d68" stroke-width="1.6"/><path d="M-7 1 H7 M0 1 V10" stroke="#e5c06b" stroke-width="3.4" stroke-linecap="round"/>',-152),
+ shield:'<path d="M15 -14 C25 -38 41 -46 52 -45 C47 -32 53 -10 46 12 C42 27 33 36 23 40 C26 26 21 14 17 9Z" fill="#8fd8ff" fill-opacity=".62" stroke="#e6f8ff" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 -9 C31 -23 39 -31 46 -36 M23 2 C34 -6 42 -12 48 -14 M25 13 C34 11 41 8 46 4 M28 27 C34 24 38 21 41 17" fill="none" stroke="#f4fcff" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>',
+ staff:'<path d="M-11 17 L-12 38 L-5 38 L-3 20Z M11 17 L12 38 L5 38 L3 20Z" fill="#4a4356" stroke="#d9cfe6" stroke-width="1.5" stroke-linejoin="round"/><path d="M31 39 L31 -34" stroke="#2a2233" stroke-width="6" stroke-linecap="round"/><path d="M31 39 L31 -34" stroke="#e5c06b" stroke-width="3" stroke-linecap="round"/><path d="M31 -50 L38 -39 L31 -28 L24 -39Z" fill="#bfeaff" stroke="#2d6c93" stroke-width="1.8"/>',
+ legs:'<path d="M-4 15 L-15 20 L-21 33 L-27 62 L-10 38Z M4 15 L15 20 L21 33 L27 62 L10 38Z" fill="#fbfdff" stroke="#55708f" stroke-width="1.8" stroke-linejoin="round"/><path d="M-13 24 L-24 53 M13 24 L24 53" stroke="#a9c3dc" stroke-width="1.6"/>'
+}
+const gearOf={m:shield=>gearArt.sword+(shield?gearArt.shield:''),f:staff=>staff?gearArt.staff:gearArt.legs}
+// At the right edge he is mirrored, so that a phone shows the shield too.
+const maleToken=(p,shield,c=gold,name='M')=>g(p,'<g data-gear="'+(shield?'shield':'sword')+'"'+(p[0]>130?' transform="scale(-1 1)"':'')+'>'+gearOf.m(shield)+'</g>')+boss(p,name,c)
+const femaleToken=(p,staff,c=gold)=>g(p,'<g data-gear="'+(staff?'staff':'legs')+'">'+gearOf.f(staff)+'</g>')+boss(p,'F',c)
 function weapons(which,mini=false){
  const shield=which<2,staff=which===1||which===2
  const angle=-22.5,axis=10*unit
@@ -116,10 +130,10 @@ function weapons(which,mini=false){
  const lanes=staff?rect(-5*unit,-220,10*unit,440,red,.22)+rect(-220,5*unit,440,10*unit,red,.22):rect(-220,-220,220-4*unit,440,red,.25)+rect(4*unit,-220,220-4*unit,440,red,.25)
  const spot=samples[which]
  const points=all.map(()=>rot(spot))
- const captions=boss(rot([0,-axis]),shield?'盾':'劍',gold)+boss(rot([0,axis]),staff?'杖':'刃',gold)
+ const captions=maleToken(rot([0,-axis]),shield)+femaleToken(rot([0,axis]),staff)
  const labels=[[-69,-axis],[68,axis]].map((p,j)=>{
   const at=rot(p),from=rot([0,j?axis:-axis])
-  return boss(from,j?'F':'M',gold)+line(from,at,gold)+tag(at,j?(staff?'F 杖':'F 刀腳'):(shield?'M 盾':'M 劍'),gold)
+  return line(from,at,gold)+(j?femaleToken(from,staff):maleToken(from,shield))+tag(at,j?(staff?'F 杖':'F 刀腳'):(shield?'M 盾':'M 劍'),gold)
  }).join('')
  return {fx:g(O,mech+lanes,angle),labels,core:mini?captions+halo(rot(spot),20,green):'',points}
 }
@@ -2198,6 +2212,13 @@ function sigmaTrack(job,t,dir,cross){
  }
  return pt(base+dir*a,r*unit)
 }
+// The ring of arrows that runs on the floor below the rear lasers before they turn.
+// Pale blue runs counterclockwise, white to black over an orange light clockwise.
+function turnArrows(now,dir){
+ const r=53,cw=dir>0,ink=cw?['#ffffff','#b9b4ae','#55504c','#0c0a0a']:['#ffffff','#c9f8ff','#8beeff','#4fd6f5']
+ const arrows=seq(12).map(n=>'<path transform="rotate('+(dir*(n*30+now*48)).toFixed(1)+') translate(0 '+-r+') scale('+dir+' 1)" d="M-9 -11 L1 -11 L10 0 L1 11 L-9 11 L0 0Z" fill="'+ink[3-n%4]+'" stroke="'+(cw?(n%4?'#3a1c08':'#fff1dc'):'#06374a')+'" stroke-width="1.6" stroke-linejoin="round"/>').join('')
+ return '<g data-turn="'+(cw?'cw':'ccw')+'">'+circle(O,r,cw?'#ff9a4d':'#39cfff',30,cw?'#ffb98a':'#9df0ff',.34)+arrows+'</g>'
+}
 const sigmaShot=now=>Math.max(0,Math.min(14,Math.floor((now-170.6+1e-6)/.6)+1))
 function sigmaFrame(now,k,v,actual){
  const t=now-170.6,dir=v?1:-1,shot=sigmaShot(now),jobs=sigmaJobs(k,v)
@@ -2209,8 +2230,9 @@ function sigmaFrame(now,k,v,actual){
   return travel([start,mid,pos],t+13.5,10.44)
  })
  let fx='',core=''
- if(t>=-12&&t<3.38)core+=tag([0,-10*unit],sigmaCross?'F 十字':'F 刀腳',gold)
+ if(t>=-12&&t<3.38)core+=femaleToken([0,-10*unit],sigmaCross)
  if(t>=3.38&&t<10.6)core+=boss([0,-221],'F',gold)
+ if(t>=-3&&t<.6)fx+='<g opacity="'+(ramp(t,-3,-2.7)*(1-ramp(t,.2,.6))).toFixed(2)+'">'+turnArrows(now,dir)+'</g>'
  if(t>=-3&&t<8.17){
   const elapsed=t-(shot-1)*.6
   fx+=g(O,rect(-6*unit,-220,12*unit,440,red,!shot?.12:elapsed<.27?.41:.17),dir*9*Math.max(0,shot-1))
@@ -2469,9 +2491,15 @@ function omegaWeaponArea(r,hit){
 }
 function omegaClones(r,live){
  const angle=45+r.m*90,c=live?gold:'#b6c8dc'
- const pair=boss(pt(angle,10*unit),r.w<2?'盾':'劍',c)+boss(pt(angle+180,10*unit),r.w===1||r.w===2?'杖':'腳刀',c)
+ const pair=maleToken(pt(angle,10*unit),r.w<2,c)+femaleToken(pt(angle+180,10*unit),r.w===1||r.w===2,c)
  const markers=[0,1].map(j=>g(pt(angle+180*j,16.8*unit),txt(O,(r.n?'Ⅱ':'Ⅰ')+(j?' F':' M'),c,15))).join('')
  return '<g data-omega-wave="'+(r.n+1)+'" opacity="'+(live?1:.74)+'">'+pair+markers+'</g>'
+}
+// The great ring around the beetle during Diffuse Wave Cannon. It faces the two sides
+// that get hit. The rows of pale blue lights are at its two ends, on the safe sides.
+function cannonRing(blockNS,now){
+ const lights=[-1,1].flatMap(x=>[[72,0],[65,-10],[65,10],[53,-14],[53,14]].map(([a,b],n)=>circle([x*a,b],3.9+.5*Math.sin(now*6+n),'#e9fdff',1.3,'#62dcff'))).join('')
+ return g(O,'<g data-cannon-ring="'+(blockNS?'NS':'EW')+'"><ellipse rx="66" ry="12" fill="none" stroke="#0a0c14" stroke-width="10"/><ellipse rx="66" ry="12" fill="none" stroke="#8d97ab" stroke-width="5.4"/><path d="M-66 0 A66 12 0 0 1 66 0" fill="none" stroke="#f4f7ff" stroke-width="3.2"/>'+lights+'</g>',blockNS?0:90)
 }
 function omegaScene(now){
  const {rounds}=omegaActive(),T=omegaTime,n=now<T.hit1+.055?0:1,r=rounds[n]
@@ -2483,7 +2511,7 @@ function omegaScene(now){
   const axis=r.blockNS?0:90,hit=now>=(n?T.weapon2:T.weapon1)
   const light=[axis,axis+180].map(dir=>sector(dir,120,340,hit?'#ffb147':red)).join('')
   fx+='<g data-omega-pattern="'+[r.m,r.w,+r.blockNS].join('')+'">'+omegaWeaponArea(r,hit)+light+'</g>'
-  front+=[axis,axis+180].map(dir=>circle(pt(dir,20),5,'#ffedb0',1.5,'#ff9b44')).join('')
+  core=cannonRing(r.blockNS,now)+core
  }
  return {core,front,fx,P:all.map(()=>point)}
 }
@@ -2602,7 +2630,7 @@ function overheadCasts(id,now,k,v){
    case 'memoryPair':for(const side of [-1,1])add(memoryClone(side),name,side<0?'M 分身':'F 分身',82);break
    case 'shield':add(shieldSpot,name,'M 盾',85);break
    case 'deltaTV':add([167,0],name,'光頭',92,21);break
-   case 'deltaBug':add(deltaBeetle,name,'蟲',98);break
+   case 'deltaBug':add(deltaBeetle,name,'蟲',98,0,true);break
    case 'sigmaFinal':case 'tail':add(O,name,actor==='tail'?'背部組件':'光頭',95);break
    case 'sigmaF':add([0,-10*unit],sigmaCross?'歐米茄大暴雪':'劍連擊B','F',96);break
    case 'firstPair':case 'secondPair':{
@@ -3023,14 +3051,14 @@ function picture(id,s,k,v,f,still=false){
   }
   if(spanOf(P[partner],party)>1e-6)groups.push([rest,'6人',cyan])
   else groups.push([[partner,...rest],'7人',gold])
-  if(age<0)core+=boss(shield,'M 盾',red)
+  if(age<0)core+=maleToken(shield,true,red,'M 盾')
   else{
    if(age<.52)fx+=halo(hold[hit],5*unit,red)
    // The clone leaps in and stops 5.5 yalms short of the tank he hit, as in the
    // logs. He fires the shared hit from there and is gone. He keeps his name,
    // so nobody takes him for the real M.
    const gone=ramp(now,110.1,110.7)
-   if(gone<1)core+='<g data-shield-clone="'+roles[hit]+'" opacity="'+(1-gone)+'">'+boss(between(shield,beside,ramp(age,0,.41)),'M 盾',red)+'</g>'
+   if(gone<1)core+='<g data-shield-clone="'+roles[hit]+'" opacity="'+(1-gone)+'">'+maleToken(between(shield,beside,ramp(age,0,.41)),true,red,'M 盾')+'</g>'
    fx+=flareImpact(O,now-109.7)
    if(pulse(110,.7))fx+=halo(lean,6*unit,gold)
   }
@@ -3268,6 +3296,8 @@ function picture(id,s,k,v,f,still=false){
  // Swivel Cannon (31636/31637), 60y, 105 degrees each side of the cast axis.
  // Here the beetle is west, facing north for the cleave. The eye is inside it.
  core=boss(deltaBeetle,'蟲',gold)
+ // Pale lights hang on the side of the beetle that is about to be hit.
+ if(s===2&&now>=76.4-1e-6&&now<86.74)core=g(deltaBeetle,'<g data-swivel-lights="6">'+seq(6).map(n=>pt(-66+n*26.4,33+(n%2)*9)).map((q,n)=>circle(q,10,'#58cfff',5,'#58cfff',.34)+circle(q,6.6+.5*Math.sin(now*5+n),'#9fe8ff',2,'#f8feff')).join('')+'</g>')+core
  if(s===2&&now>=76.4-1e-6&&now<86.74){
   const origin=deltaBeetle,end=offset(origin,...pt(105,60*unit))
   fx+='<g data-swivel="210">'+g(origin,sector(0,210,60*unit,red))+
