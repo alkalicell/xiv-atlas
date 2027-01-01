@@ -11,8 +11,9 @@ const solarBrief=id=>{
  return swap?a+' 接第一擊，'+b+' 讀條中挑釁接第二擊。兩人分開站。':a+' 到正北用'+skill+'連吃兩擊，'+roles[1-first]+' 跟人群站王背後。'
 }
 // The plan of both phases. Each line plays its moment unless it is a preview.
+// The entity keeps the arrow: in the rows beside the map → turns into >.
 const axisRows=(jobs,play=true)=>'<span class="invulnAxis">'+invulnPlan(jobs).map(({p,n,when,who,job,skill})=>{
- const cells='<b>P'+p+' '+when+'</b><span>'+who+(job?' '+job:'')+'</span><strong'+(skill?'':' class="swap"')+'>'+(skill||'換坦')+'</strong>'
+ const cells='<b>P'+p+' '+when+'</b><span>'+who.replace('→','&rarr;')+(job?' '+job:'')+'</span><strong'+(skill?'':' class="swap"')+'>'+(skill||'換坦')+'</strong>'
  return play?'<button type="button" data-axis="'+p+n+'">'+cells+'</button>':'<span>'+cells+'</span>'
 }).join('')+'</span>'
 const brief={

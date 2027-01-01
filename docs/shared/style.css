@@ -945,6 +945,8 @@ main.wrap{overflow-anchor:none}
 #board:not(.big){position:relative;top:auto}
 .flow #mechs{flex-flow:row nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-inline:contain}
 .flow #mechs button,html[data-skills] .flow #mechs button{max-width:none;white-space:nowrap}
+/* A mouse cannot scroll the row, so a long phase takes a second one. */
+@media(min-width:941px){.flow #mechs{flex-wrap:wrap;overflow:visible}}
 /* The strip under the field holds the play button and the current step. */
 #board #stage{--below:38px}
 #stageStep{
