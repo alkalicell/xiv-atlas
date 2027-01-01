@@ -73,11 +73,11 @@ svg:has([data-eye],[data-curse]){overflow:visible}
 #methods button[aria-pressed=true],#methods button:hover{background:#133144;border-color:#3ac9e5;color:var(--cyan)}
 .mark{display:inline-flex;align-items:center;color:var(--symbol);vertical-align:middle}
 .mark svg{width:21px;height:21px}
-:is(#copy,#about){display:flex;flex-direction:column}
-:is(#copy,#about) h3,.ctop h2,.dialogtop h2{display:flex;gap:10px;align-items:center;font-size:1.1rem;font-weight:700;letter-spacing:.04em}
-:is(#copy,#about) h3 .ico,.ctop h2 .ico{color:var(--cyan);width:21px;height:21px}
-:is(#copy,#about) h3{margin:20px 0 10px}
-#about>p{color:#c0cbde;line-height:1.8;font-size:1rem}
+:is(#copy,#todo,#about){display:flex;flex-direction:column}
+:is(#copy,#todo,#about) h3,.ctop h2,.dialogtop h2{display:flex;gap:10px;align-items:center;font-size:1.1rem;font-weight:700;letter-spacing:.04em}
+:is(#copy,#todo,#about) h3 .ico,.ctop h2 .ico{color:var(--cyan);width:21px;height:21px}
+:is(#copy,#todo,#about) h3{margin:20px 0 10px}
+#about p{color:#c0cbde;line-height:1.8;font-size:1rem}
 #compare{margin-top:21px}
 .ctop{padding:19px var(--pad)}
 .ctop span{font-size:.88rem;color:#96aac4}
@@ -110,7 +110,7 @@ body.lock{overflow:hidden}
 #phases{gap:6px}.phase{gap:6px}.stageTitle h2{font-size:1.22rem}
 #transport{gap:10px;padding-inline:14px}#methods{gap:6px}#methods button{gap:6px}
 #drawing{inset:7% 4px 3%}
-#strategyCard{padding:17px}:is(#copy,#about) h3{margin-top:16px}
+#strategyCard{padding:17px}:is(#copy,#todo,#about) h3{margin-top:16px}
 }
 @media(max-width:940px){
 .wrap{width:94%}.tools{gap:14px}.tools>button{width:35px}.tools>button span{display:none}
@@ -212,7 +212,7 @@ th,td{padding:12px}#transport{gap:16px}
  #time::-webkit-slider-thumb{height:16px;width:16px}
  #strategyCard{padding:10px}
  #methods{gap:5px}#methods button{font-size:.87rem;min-height:42px;padding:7px 2px}
- :is(#copy,#about){padding-inline:3px}#about>p{font-size:.96rem}:is(#copy,#about) h3,.ctop h2{font-size:1rem}
+ :is(#copy,#todo,#about){padding-inline:3px}#about p{font-size:.96rem}:is(#copy,#todo,#about) h3,.ctop h2{font-size:1rem}
  .ctop{padding:14px}.ctop span{font-size:.75rem;max-width:53%;text-align:right}
 
  .ctop button{min-height:33px}
@@ -257,7 +257,7 @@ th,td{padding:12px}#transport{gap:16px}
 #browse button:last-child{justify-items:end;text-align:right}
 #browse button:hover{border-color:var(--cyan)}
 #browse small{font-size:.81rem;font-weight:500;color:#97aac3}
-#about>p,td,.statusEntry p{font-size:1rem}
+#about p,td,.statusEntry p{font-size:1rem}
 @media(max-width:680px){
  #browse button{font-size:.88rem;padding:9px 11px}
  #browse{gap:6px}
@@ -312,11 +312,30 @@ th,td{padding:12px}#transport{gap:16px}
 }
 
 .briefList{display:grid;gap:4px}
-.briefList>*{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:#101e30;font-size:.96rem;line-height:1.55}
+.briefList>*{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:baseline;width:100%;text-align:left;padding:8px 11px;border:1px solid transparent;border-radius:8px;background:#101e30;font-size:.96rem;font-weight:500;line-height:1.55}
 .briefList b{color:#96aec9;font-weight:600}.briefList span{color:#ecf4fc;overflow-wrap:anywhere}
 .briefList button:hover{border-color:#34617c}
 .briefList [aria-current=step]{background:#122f41;border-color:#2b7288}.briefList [aria-current=step] b{color:var(--cyan)}
 .signGuide:not([hidden])+.briefList{margin-top:12px}
+/* Three blocks: the rules, what to do in order, and what the mechanic is. */
+#strategyCard :is(:is(#copy,#todo)>h3,.noteFold>summary){margin:22px 0 10px;padding:8px 12px;border-left:3px solid var(--cyan);border-radius:3px 8px 8px 3px;background:#17283d}
+.noteFold>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none}
+.noteFold>summary::-webkit-details-marker{display:none}
+.noteFold>summary h3{margin:0!important}
+.noteFold>summary::after{content:"";flex:none;width:8px;height:8px;margin-right:6px;border-right:2px solid #8bb6d2;border-bottom:2px solid #8bb6d2;transform:translateY(-2px) rotate(45deg)}
+.noteFold[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.noteFold>summary:hover{background:#1d3350!important}
+.noteFold>summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.noteFold:not([open])>summary{margin-bottom:0!important}
+#todo:empty,#copy.bare:has(+#p2panel:empty){display:none}
+#todo ol{margin:0;padding:0;list-style:none;counter-reset:todo}
+#todo li{position:relative;padding:0 0 8px 32px;counter-increment:todo}
+#todo li::before{content:counter(todo);position:absolute;left:0;top:8px;width:22px;height:22px;border-radius:50%;background:#1d3a50;color:#bfe9f5;font-size:.78rem;font-weight:700;line-height:22px;text-align:center}
+#todo li:not(:last-child)::after{content:"";position:absolute;left:10px;top:34px;bottom:-4px;width:2px;background:#22384f}
+#todo li:last-child{padding-bottom:0}
+#todo li:has([aria-current=step])::before{background:var(--cyan);color:#06202a}
+#todo .briefList>*{grid-template-columns:6em minmax(0,1fr)}
+@media(max-width:600px){#todo .briefList>*{grid-template-columns:minmax(0,1fr);gap:1px}}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}
 #modalbody .posterList{display:grid;gap:12px;margin:18px 0 5px}
@@ -956,7 +975,7 @@ main.wrap{overflow-anchor:none}
 #stageStep span{display:inline-block;max-width:100%}
 #stageStep .effectIcon{width:18px;height:24px;object-fit:contain;vertical-align:middle;margin:-2px 3px 0 0}
 /* A line with an icon gives up the width of the icon, so that it stays one line. */
-#about>p{margin-right:-7px}
+#about p{margin-right:-7px}
 #about .iconLine{letter-spacing:-.03em}
 #about .iconLine .effectIcon{width:16px;height:21px;margin:-5px 0 -2px}
 @media(max-width:374px){#about .iconLine{letter-spacing:-.05em}}

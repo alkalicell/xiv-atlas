@@ -210,30 +210,34 @@ function writeExample(){
  arrangeCases()
 }
 const briefRows=({it,from,to})=>(site.briefRows?.(it)||brief[it.id]).filter(([steps])=>!steps||steps.some(n=>n>=from&&n<to))
-// Who goes first and where to stand. A row that belongs to a step jumps to it.
-function briefPanel(){
+// The rows in two blocks: who goes first and where to stand, then what to do, in the
+// order of the steps. A row that belongs to a step jumps to it.
+function briefBlocks(){
  const listed=[]
  let first=0
  for(const p of guideParts()){
   for(const [steps,label,value] of briefRows(p)){
-   const written=briefText(value,method,branch(p.it)).replaceAll('→','&gt;')
+   // An order of players is written with >. What follows in time keeps its arrow.
+   const own=briefText(value,method,branch(p.it)),written=steps&&!steps.rule?own:own.replaceAll('→','&gt;')
    const text=site.words?.(p.it.id,written)??written
    const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
    // A rule that holds in both halves of a section is listed once.
    const same=listed.find(row=>unmarked(row.label+row.text)===unmarked(label+text))
    if(same)same.at=at&&same.at?.concat(at)
-   else listed.push({label,text,at})
+   else listed.push({label,text,at,rule:!steps||steps.rule})
   }
   first+=p.to-p.from
  }
- const rows=listed.map(({label,text,at})=>{
+ const list=rows=>rows.length?'<div class="briefList">'+rows.map(({label,text,at})=>{
   const tag=at?'button':'div'
   return '<'+tag+(at?' data-step="'+at[0]+'" data-steps="'+at.join(' ')+'"':'')+'><b>'+label+'</b><span>'+text+'</span></'+tag+'>'
- }).join('')
- return (site.signGuide?.(guideParts()[0].it.id)||'')+(rows?'<div class="briefList">'+rows+'</div>':'')
+ }).join('')+'</div>':''
+ // Rows that start at the same step share a number.
+ const todo=listed.filter(row=>!row.rule),starts=[...new Set(todo.map(row=>row.at[0]))].sort((a,b)=>a-b)
+ return [(site.signGuide?.(guideParts()[0].it.id)||'')+list(listed.filter(row=>row.rule)),starts.map(n=>'<li>'+list(todo.filter(row=>row.at[0]===n))+'</li>').join('')]
 }
 function markBrief(step){
- for(const row of $$('#copy [data-steps]')){
+ for(const row of $$(':is(#copy,#todo) [data-steps]')){
   if(row.dataset.steps.split(' ').includes(String(step)))row.setAttribute('aria-current','step')
   else row.removeAttribute('aria-current')
  }
@@ -294,8 +298,11 @@ function changeMethod(k,force=false){
 function refresh(){
  renderMethods()
  explain(()=>{
-  $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`
-  $('#about').innerHTML=`<h3>${icon('target')}機制說明</h3><p>${withStatusIcons(section().intro,section().id)}</p>${site.moreNotes?.()||''}`
+  const [rules,steps]=briefBlocks()
+  $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位</h3>${rules}`
+  $('#copy').classList.toggle('bare',!rules)
+  $('#todo').innerHTML=steps&&`<h3>${icon('list')}處理步驟</h3><ol>${steps}</ol>`
+  $('#about').innerHTML=noteFold('about','target','機制說明',`<p>${withStatusIcons(section().intro,section().id)}</p>`)+(site.moreNotes?.()||'')
  })
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
@@ -304,6 +311,18 @@ function refresh(){
  step=-1;paint(false)
 }
 let comparisonPending=false
+// The notes below the steps fold at their headings. What a reader folds stays folded in
+// every mechanic and every fight.
+const foldKey='xiv-atlas-folded-notes'
+let foldedNotes=[]
+try{foldedNotes=[JSON.parse(localStorage.getItem(foldKey))||[]].flat()}catch{}
+const noteFold=(id,sign,title,body)=>'<details class="noteFold" data-note="'+id+'"'+(foldedNotes.includes(id)?'':' open')+'><summary><h3>'+icon(sign)+title+'</h3></summary>'+body+'</details>'
+document.addEventListener('toggle',e=>{
+ const id=e.target.dataset?.note
+ if(!id||foldedNotes.includes(id)!==e.target.open)return
+ foldedNotes=e.target.open?foldedNotes.filter(n=>n!==id):[...foldedNotes,id]
+ try{localStorage.setItem(foldKey,JSON.stringify(foldedNotes))}catch{}
+},true)
 // The table lists a whole phase, one fold per mechanic. The mechanic on
 // screen starts open and the others start folded, each naming its contents.
 let foldsFor='',shownDifferences=''
@@ -899,7 +918,11 @@ document.addEventListener('click',e=>{
  if(x.m){choose(blocksOfFight.find(b=>b.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
  if(x.g!=null){changeMethod(+x.g);revealField();return}
  if(x.side!=null){inspectFormation(x);return}
- if(x.step!=null)showStep(...guideSteps()[+x.step])
+ // A row of several steps goes on to its next one when it is pressed again.
+ if(x.step!=null){
+  const all=guideSteps(),own=x.steps?.split(' ')||[x.step],now=all.findIndex(([p,n])=>p===part&&n===step)
+  showStep(...all[+own[(own.indexOf(String(now))+1)%own.length]])
+ }
  if(x.neighbor){choose(blocksOfFight.find(b=>b.id===x.neighbor));$('#workspace').scrollIntoView({block:'start'})}
  if(x.effect)openModal('status',Number(x.effect))
  if(x.library)openModal('status',null,Number(x.library))

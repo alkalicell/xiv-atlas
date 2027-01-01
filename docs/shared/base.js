@@ -17,6 +17,10 @@ const runSpeed=6
 const spanOf=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 const all=seq(8)
 const unit=205/20
+// The rows beside the map stand in two blocks. A row without steps, or with the steps
+// of rule(0), says who stands where and who goes first. A row with [0] is something to
+// do at that step.
+const rule=(...at)=>Object.assign(at,{rule:true})
 const wayColors=['#ff6b75','#ffdf48','#5fc6ff','#c27bff']
 // Waymarks, role frames and signs are the same in every fight. A site keeps the
 // rest of its pictures in its own folder.
