@@ -33,7 +33,7 @@ const site={
  sheets:['Lily Doll　／　ぬけまる','中國大陸　／　MMW 正式版文件'],
  caseNames,wordsBeside,moments,
  // The parts between ｜ stand next to each other and never break inside.
- words:(_,text)=>text.split('<br>').map(line=>line.includes('　｜　')?line.split('　｜　').map(part=>'<span style="display:inline-block;margin-right:1.4em">'+part+'</span>').join(''):line).join('<br>'),
+ words:(_,text)=>text.split('<br>').map(line=>line.includes('　｜　')?line.split('　｜　').map(part=>'<span style="display:inline-block;vertical-align:top;margin-right:1.4em">'+part+'</span>').join(''):line).join('<br>'),
  readLink:readJobs,
  query:()=>[jobsQuery()],
  timelineState:()=>jobPair,

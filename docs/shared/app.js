@@ -218,7 +218,7 @@ function briefBlocks(){
  for(const p of guideParts()){
   for(const [steps,label,value] of briefRows(p)){
    // An order of players is written with >. What follows in time keeps its arrow.
-   const own=briefText(value,method,branch(p.it)),written=steps&&!steps.rule?own:own.replaceAll('→','&gt;')
+   const own=briefText(value,method,branch(p.it)),written=steps&&!steps.rule?own.replace(/(?:(?:MT|ST|[HD]\d) → ){3,}/g,order=>order.replaceAll('→','&gt;')):own.replaceAll('→','&gt;')
    const text=site.words?.(p.it.id,written)??written
    const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
    // A rule that holds in both halves of a section is listed once.
