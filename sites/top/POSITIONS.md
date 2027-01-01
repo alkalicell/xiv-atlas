@@ -125,3 +125,10 @@
 Tuufless [Σ](https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_sigma/#sigma-automarkers) 的職位順位用來選 F 側三人。[Ω](https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_omega/#omega-automarkers) 的編號左右採原圖示例。△ 和 ＋ 分別對應近世界與遠世界。
 
 [戰士視角](https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=641)可看到 Σ 讀條完成後的狀態。以 P5 121.7 秒為起點顯示遠近世界，沿用 Δ 結算的潛能量。逐人按標時間是示意。Δ 的紅綠線組在 73.6 秒吃電視，約 78.6 秒魔法受傷加重消失，約 81 秒最後的破滅之印消失才靠攏。
+
+## 機制說明的狀態圖示
+
+死亡宣告用圖示 215503。這場戰鬥的狀態編號查不到，`effects.js` 借用 2976。狀態表裡的死亡宣告只有 1738 用別張圖，其餘都是這一張。太陽射線附加的是魔法受傷加重（2941），來源是 consolegameswiki。
+
+待補圖檔：
+- 無敵，狀態 671，圖示 215024。出現在協作程式LB的「讀條期間 M 使 F 無敵」。補上圖檔後加進狀態表，就會自動顯示。
