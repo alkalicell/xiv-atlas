@@ -60,7 +60,7 @@ const stackStatus=[3444],leadingStatus=[3444,3446]
 const statusWords={
  // Elsewhere 無敵 is the tank's own cooldown.
  all:{無敵:null},
- pull:{生命上限降至:3401},
+ pull:{'1～4 號':[3004,3005,3006,3451],生命上限降至:3401},
  panto:{飛彈:3424,直線光束:3507},
  fire:{debuff:[3499,3500]},
  limit:{防護程式:[3499,3500],無敵:671},
