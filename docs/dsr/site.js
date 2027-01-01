@@ -64,11 +64,11 @@ function openRoster(){
  const choices=selected=>tankNames.map((name,i)=>'<option value="'+i+'"'+(selected===i?' selected':'')+'>'+name+'</option>').join('')
  $('#modaltitle').textContent='隊伍組成'
  $('#modalbody').innerHTML='<form id="rosterForm">'+
-  '<p>無敵軸照雙坦職業排，攻略寫明由誰開的照攻略。下面是'+guides[method]+'的軸，P6、P7 跟著死亡輪迴劍的分攤方法變。</p>'+
+  '<p>無敵軸照雙坦職業排，攻略寫明由誰開的照攻略。下面是'+guides[method]+'的軸，P6、P7 跟著死亡輪迴劍的分攤方法變。點一列就跳到那個機制。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-slot="'+i+'">'+choices(job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
   '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
  const form=$('#rosterForm'),slots=Array.from(form.querySelectorAll('[data-slot]')),readPair=()=>slots.map(el=>+el.value)
- const notes=()=>{$('#crewNote').innerHTML=axisRows(method,readPair(),false)}
+ const notes=()=>{$('#crewNote').innerHTML=axisRows(method,readPair())}
  let previous=jobPair.slice()
  form.onchange=e=>{
   const i=+e.target.dataset.slot
@@ -113,6 +113,7 @@ const site={
  stepTitle:(it,i)=>wayText(it.steps[i][0],it.id,method),
  caseState:()=>[JSON.stringify(chosenSplit),jobPair.join('')],
  timelineState:()=>[JSON.stringify(chosenSplit),jobPair.join('')],
+ axisLink:id=>id in invulnMoments,
  actions:{partySetup:openRoster},
  click(b,x){if(x.axis!=null){playAxis(x.axis);return true}},
  sheetQuery:()=>'jobs='+jobPair.join(''),

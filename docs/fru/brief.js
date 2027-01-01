@@ -38,7 +38,6 @@ const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...tex
 // in full at the first mechanic that needs it.
 const coverRow=(steps,id,more=()=>'')=>[steps,'無敵',k=>(id==='wings'||id==='finale'?wingCover(id):coverPill(coverOf(id)))+more(k)]
 brief.towers.unshift(coverRow(rule(0),'towers'))
-brief.towers.push([null,'無敵軸',()=>axisRows()])
 brief.slap.unshift(coverRow(rule(0),'slap'))
 brief.apocalypse.push(coverRow(rule(6),'apocalypse',k=>isMmw(k)&&coverOf('apocalypse')?'，散開時先和 MT 換位':''))
 brief.darklit.push(coverRow(rule(6),'darklit'))

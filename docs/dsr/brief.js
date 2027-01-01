@@ -46,9 +46,9 @@ const rowSteps={
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:Array.isArray(texts[0])?{id,texts:texts[0]}:texts[0]])]))
 // What the tanks do follows the guide and their jobs, see invuln.js. The first
 // mechanic lists the whole fight, and each line there plays its moment.
-const axisRows=(k,jobs=jobPair,play=true)=>'<span class="invulnAxis">'+invulnPlan(k,jobs).map(({id,p,when,tanks,else:other})=>{
+const axisRows=(k,jobs=jobPair)=>'<span class="invulnAxis">'+invulnPlan(k,jobs).map(({id,p,when,tanks,else:other})=>{
  const cells='<b>P'+p+' '+when+'</b><span>'+(tanks.length?tanks.map(i=>roles[i]+' '+(tanks.length>1?jobShort[jobs[i]]:tankNames[jobs[i]])).join('、'):'')+'</span><strong'+(tanks.length?'':' class="swap"')+'>'+(tanks.length>1?'雙坦無敵':tanks.length?invuln[jobs[tanks[0]]]:other)+'</strong>'
- return play?'<button type="button" data-axis="'+id+'">'+cells+'</button>':'<span>'+cells+'</span>'
+ return '<button type="button" data-axis="'+id+'">'+cells+'</button>'
 }).join('')+'</span>'
 const tankSays=ids=>ids.map(i=>roles[i]+' 開'+skillOf(i)).join('，')
 const heelRow=id=>k=>{
@@ -69,7 +69,6 @@ const towerSafe=id=>k=>{
  return !safe.length?'3-3-2 不安排':splitOf(id,k)?bothRow(id,k):tankSays(safe)
 }
 const tankRows={
- open:[[null,'無敵軸',k=>axisRows(k)]],
  mercy:[[[1],'三連斬',k=>{const [tank]=invulnTanks('mercy',k);return tank===undefined?'MT 一仇，減傷全開':roles[tank]+' 一仇，開'+skillOf(tank)}]],
  heel:[[[1,2],'天踵',heelRow('heel')]],
  soul:[[[2],'處理',k=>bothRow('soul',k)]],

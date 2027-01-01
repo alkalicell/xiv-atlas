@@ -15,9 +15,9 @@ const solarBrief=id=>{
 }
 // The plan of both phases. Each line plays its moment unless it is a preview.
 // The entity keeps the arrow: in the rows beside the map → turns into >.
-const axisRows=(jobs,play=true)=>'<span class="invulnAxis">'+invulnPlan(jobs).map(({p,n,when,who,job,skill})=>{
+const axisRows=jobs=>'<span class="invulnAxis">'+invulnPlan(jobs).map(({p,n,when,who,job,skill})=>{
  const cells='<b>P'+p+' '+when+'</b><span>'+who.replace('→','&rarr;')+(job?' '+job:'')+'</span><strong'+(skill?'':' class="swap"')+'>'+(skill||'換坦')+'</strong>'
- return play?'<button type="button" data-axis="'+p+n+'">'+cells+'</button>':'<span>'+cells+'</span>'
+ return '<button type="button" data-axis="'+p+n+'">'+cells+'</button>'
 }).join('')+'</span>'
 const brief={
  pull:[],
@@ -104,7 +104,6 @@ const brief={
   [[2,3],'第三輪','直線後先在 C 點左右外側分攤。第二圈炸完再切進去。'],
   [[4],'藍屏','王低於 20%。']],
  ray:[
-  [null,'無敵軸',()=>axisRows()],
   [[0,1],'本組',()=>solarBrief('ray')],
   [[0,1],'其他人','集中在王背後。'],
   [[1],'第二擊','約 3 秒後，沒有讀條。兩坦保持距離。']],

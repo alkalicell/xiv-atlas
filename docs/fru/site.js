@@ -37,6 +37,7 @@ const site={
  readLink:readJobs,
  query:()=>[jobsQuery()],
  timelineState:()=>jobPair,
+ axisLink:id=>momentOf(id)>=0,
  actions:{partySetup:()=>openParty('雙坦職業決定整場的無敵軸，兩套攻略共通。')},
  click(b,x){if(x.axis!=null){playAxis(x.axis);return true}},
  sources:sourcesBody,

@@ -299,9 +299,11 @@ function refresh(){
  renderMethods()
  explain(()=>{
   const [rules,steps]=briefBlocks()
-  $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位</h3>${rules}`
+  // The plan of the whole fight stands in the party settings. Mechanics that need it link there.
+  const plan=guideParts().some(p=>site.axisLink?.(p.it.id))?'<button type="button" class="axisLink" data-act="axisPlan" aria-haspopup="dialog" aria-controls="modal">查看無敵軸</button>':''
+  $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位${plan}</h3>${rules}`
   $('#copy').classList.toggle('bare',!rules)
-  $('#todo').innerHTML=steps&&`<h3>${icon('list')}處理步驟</h3><ol>${steps}</ol>`
+  $('#todo').innerHTML=steps&&`<h3>${icon('list')}處理步驟${rules?'':plan}</h3><ol>${steps}</ol>`
   $('#about').innerHTML=noteFold('about','target','機制說明',`<p>${withStatusIcons(section().intro,section().id)}</p>`)+(site.moreNotes?.()||'')
  })
  // Comparison pictures are keyed to the choice being made, not to each
@@ -894,6 +896,7 @@ function action(a){
  $('#fullscreen').innerHTML=icon(full?'close':'zoom');$('#fullscreen').title=full?'收合戰術圖':'放大戰術圖';$('#fullscreen').setAttribute('aria-label',$('#fullscreen').title)
  $$('.wrap.head,#phases,.flow,#info,#compare,#browse,footer').forEach(e=>e.inert=full);break
  case 'close':modal.close();break
+ case 'axisPlan':site.actions.partySetup();$('#crewNote').scrollIntoView({block:'nearest'});break
  default:if(site.actions?.[a])site.actions[a]();else openModal(a)
  }
 }
@@ -907,6 +910,8 @@ document.addEventListener('click',e=>{
  if(x.pickGuide!=null){preferGuide(+x.pickGuide);return}
  if(x.run){({next:playOnward,all:beginRun,off:stopOnward})[x.run]();return}
  if(b.closest('#caseRows,#guideStyle')||site.settings&&b.matches(site.settings)){configureCase(b);return}
+ // A line of the plan shows the jobs picked there, so they are applied first.
+ if(x.axis!=null)$('#rosterForm')?.requestSubmit()
  if(site.click?.(b,x))return
  if(x.seek!=null){
   const menu=!!b.closest('#cueList')
