@@ -2531,10 +2531,6 @@ function alphaFacing(now,P,k){
  }
  return 0
 }
-function p2Burn(now){
- const target=p2Target(now)
- return target?'<g data-burn="'+target+'">'+tag([0,97],p2Kill[target],cyan)+'</g>':''
-}
 const p2Wing='<path d="M-17 27 L-33 13 -37 -19 -27 -28 -29 9Z" fill="#162945" fill-opacity=".9" stroke="#bbdfff" stroke-width="1.6" stroke-linejoin="round"/>'+
  '<path d="M-27 -28 -37 -19 -33 13 -17 27 M-34 5 -22 1" fill="none" stroke="#f2fcff" stroke-width="2.6" stroke-linejoin="round"/>'
 const p2Wings=p2Wing+'<g transform="scale(-1 1)">'+p2Wing+'</g>'
@@ -3045,7 +3041,6 @@ function picture(id,s,k,v,f,still=false){
   P=all.map(()=>north)
   groups.push([all,'8人',cyan])
   if(pulse(120.3,.86))fx+=halo(O,20*unit,purple)
-  front+=p2Burn(now)
  }
  break}
  case 'arms':{

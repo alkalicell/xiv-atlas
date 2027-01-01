@@ -836,9 +836,10 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 /* Played out: the board dims and the two choices sit in the middle. */
 #field,.stageTop>*,#stageStep{transition:opacity .25s}
 #stage:has(#endCard:not([hidden])) :is(#field,.stageTop>*,#stageStep){opacity:.45}
-/* While the skip to the kill is on offer the board darkens downwards, to the same level as
-   when it has played out, and leaves the button at full brightness. */
-#stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#0b132100,#0b13218c 75%)}
+/* While the skip to the kill is on offer the map darkens around the button in its middle, to
+   the same level as when it has played out. The boss above and the caption below stay clear. */
+#stage{--mid:calc(100% - var(--below) - var(--diameter) * .5)}
+#stage::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(#0b132100 calc(var(--mid) - var(--diameter) * .3),#0b13218c calc(var(--mid) - var(--diameter) * .05) calc(var(--mid) + var(--diameter) * .2),#0b132100 calc(var(--mid) + var(--diameter) * .5))}
 #stage:has(#skipCut[data-kind="burn"]:not([hidden]))::after{opacity:1}
 #endCard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:10px;pointer-events:auto;max-width:calc(100% - 16px)}
 #endCard[hidden],#endCard [hidden]{display:none}
@@ -849,7 +850,7 @@ html:not([data-skills=zh]) .rayPanel .rayRounds button{grid-template-columns:min
 #endCard .ico{width:19px;height:19px;flex:none}
 #endCard span{min-width:0}
 #endCard small{display:block;font-size:.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis}
-#skipCut[data-kind="burn"]{top:calc(50% + (var(--above) - var(--below)) / 2 + var(--diameter) * .39);transform:translate(-50%,-50%)}
+#skipCut[data-kind="burn"]{top:var(--mid);transform:translate(-50%,-50%)}
 
 .flow #mechs button{overflow:clip;align-self:stretch;scroll-margin-block:0}
 .flow #mechs button span{display:inline}
@@ -1057,7 +1058,7 @@ main.wrap{overflow-anchor:none}
 @container(max-width:380px){
 }
 @media(min-aspect-ratio:5/4){
- #board.big #stage{--below:0px;--diameter:min(100cqw,calc((100svh - 97px)/1.024));justify-content:flex-start;min-height:calc(var(--diameter)*1.024)}
+ #board.big #stage{--below:0px;--mid:calc(var(--diameter) * .524);--diameter:min(100cqw,calc((100svh - 97px)/1.024));justify-content:flex-start;min-height:calc(var(--diameter)*1.024)}
  #board.big #stage .stageTop{display:contents}
  #board.big #stage .stageTitle{display:block;position:absolute;max-width:calc((100cqw - var(--diameter))/2 + 1cqw);max-height:calc(100% - 58px);inset:0 auto auto 0;pointer-events:auto;padding:8px}
  #board.big #stage #title{padding:0}
@@ -1255,7 +1256,7 @@ html:has(body.lock){scrollbar-gutter:auto}
  #board.big #stage #hud{max-height:none;min-height:max-content;flex-flow:row wrap;justify-content:flex-end;align-content:flex-start;pointer-events:none}
  #board.big #stage #drawing{flex:none;height:var(--diameter);inset:auto;margin:0 auto}
  #board.big #stage #field{width:100%;height:100%;max-height:none}
- #board.big #skipCut[data-kind="burn"]{top:calc(var(--labels) + var(--drop,0px) + var(--diameter) * .89)}
+ #board.big #stage{--mid:calc(var(--labels) + var(--drop,0px) + var(--diameter) * .5)}
 }
 @media(min-width:581px) and (max-aspect-ratio:1249/1000){
  #board.big #stage,#board.big.withDamage #stage{--controls:115px;--labels:calc(78px + var(--eye,0px))}

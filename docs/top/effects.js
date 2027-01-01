@@ -199,6 +199,7 @@ function drawStatus(id,s,k,v,f,pic){
   if(!s)say(now<62.2?'分攤後回場中':now<67.68?roles[maleTank()]+' 拉 M 回中，F 原地':now<77.4?'M 與 F 重合':'全員引弓')
   else if(s===3&&now>=106.7)add(roles[shieldTank]+' 中盾')
   else if(s===4)add(roles[shieldTank]+' 繞外，'+roles[1-shieldTank]+' 靠盾 M 側')
+  else if(s===5)add(p2Kill.M)
   else if(s===6)say(p2Kill[p2Target(now)]||'雙體已擊破')
   give('劍連線',pic.bonds.filter(b=>b[2]==='blade').map(b=>b[1]),0,'yellow')
   if(now>=p2Finish.cast&&now<p2Finish.male)show('無敵 F',671,'silver')
