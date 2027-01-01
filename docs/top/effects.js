@@ -267,6 +267,10 @@ function drawStatus(id,s,k,v,f,pic){
    if(now>=omegaTime.light)add('掃'+r.axis+'　'+r.note)
   }
  }else if(sectionOf.get(id).p===6){
+  if(gunIds.includes(id)){
+   const share=gunShares[gunIds.indexOf(id)],{tank,skill}=gunRound(id)
+   if(now>=share-3&&now<share+.65)show(roles[tank]+' '+skill,0,'yellow')
+  }
   if(id==='exa'&&s<=1||id==='dive'&&s===0&&now<meleeExample[0][0]){
    const clock=now-firstBait(id),idx=puddleTimes().filter(t=>t<=clock+1e-5).length
    if(!idx)add('外圈地火 '+Math.min(4,Math.floor(clock+5+1e-6)+1)+' / 4')
@@ -339,10 +343,10 @@ function drawStatus(id,s,k,v,f,pic){
   else if(ray.provoke)say(roles[1-ray.first]+' 挑釁，'+targets+' 退避')
  }
  if(rayIds.includes(id)&&now>=solarHits[id][1]+.66&&now<normalSwings[id].at(-1)+.63){
-  const {second,handoff}=solarRound(id)
+  const {handoff}=solarRound(id)
   if(handoff>=0){
    const next=roles[handoff]+' 接下一組'
-   say(id==='dworld'&&pairCode(jobPair)==='03'?roles[second]+' 再接兩次普攻，'+next:'兩擊結束，'+next)
+   say('兩擊結束，'+next)
   }
  }
  showDamage(pic)

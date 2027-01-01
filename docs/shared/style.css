@@ -1472,3 +1472,10 @@ body>header h1{transform-origin:left center}
  body>header .head h1{font-size:.93rem;letter-spacing:0}
  .barFolded>header h1{transform:translate(-5px,var(--lift,0px)) scale(.7)}
 }
+/* A plan of cooldowns, one line for each moment. */
+.invulnAxis{display:grid;gap:4px;margin:6px 0;font-size:.92rem}
+.invulnAxis>*{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;min-height:36px;padding:5px 10px;border:1px solid transparent;border-radius:7px;background:#101e30;font:inherit;line-height:1.4;text-align:left}
+.invulnAxis b{color:#96aec9;font-weight:600}.invulnAxis span{color:#ecf4fc}
+.invulnAxis strong{color:#ffd88a;font-weight:600;text-align:right}.invulnAxis .swap{color:#9eafc8;font-weight:500}
+.invulnAxis>button:hover{border-color:#34617c}
+.briefList>:has(.invulnAxis){grid-template-columns:minmax(0,1fr);gap:0}

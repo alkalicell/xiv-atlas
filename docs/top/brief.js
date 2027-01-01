@@ -10,6 +10,11 @@ const solarBrief=id=>{
  const {first,second,skill,swap}=solarRound(id),a=roles[first],b=roles[second]
  return swap?a+' 接第一擊，'+b+' 讀條中挑釁接第二擊。兩人分開站。':a+' 到正北用'+skill+'連吃兩擊，'+roles[1-first]+' 跟人群站王背後。'
 }
+// The plan of both phases. Each line plays its moment unless it is a preview.
+const axisRows=(jobs,play=true)=>'<span class="invulnAxis">'+invulnPlan(jobs).map(({p,n,when,who,job,skill})=>{
+ const cells='<b>P'+p+' '+when+'</b><span>'+who+(job?' '+job:'')+'</span><strong'+(skill?'':' class="swap"')+'>'+(skill||'換坦')+'</strong>'
+ return play?'<button type="button" data-axis="'+p+n+'">'+cells+'</button>':'<span>'+cells+'</span>'
+}).join('')+'</span>'
 const brief={
  pull:[],
  loop:[
@@ -93,7 +98,7 @@ const brief={
   [[2,3],'第三輪','直線後先在 C 點左右外側分攤。第二圈炸完再切進去。'],
   [[4],'藍屏','王低於 20%。']],
  ray:[
-  [null,'四組順序',()=>raySummary()],
+  [null,'無敵軸',()=>axisRows()],
   [[0,1],'本組',()=>solarBrief('ray')],
   [[0,1],'其他人','集中在王背後。']],
  delta:[
@@ -153,13 +158,13 @@ const brief={
   [[0],'起手','全員疊在場中。'],
   [[1],'六圈','避開首發，等它通過再轉彎，沿外側放圈。'],
   [[2],'北起順時針',['MT、D4、H2、D2、ST、D1、H1、D3','MT、D4、ST、D2、H2、D1、H1、D3','D3、D4、H2、D2、ST、D1、H1、MT']],
-  [[3],'擋槍',['南 C，雙坦在前。','南 C，雙坦在前。','東 B 王圈內，雙坦在前。']],
+  [[3],'擋槍',k=>(k===2?'東 B 王圈內':'南 C')+'，雙坦在前。'+gunAdvice('exa')],
   [[4],'普攻',autoSpots]],
  agun:[
   [[0],'起手','每個數字場標兩人。'],
   [[0,1],'天箭',arrowPath],
   [[1,2],'北起順時針',['MT、D4、H2、D2、ST、D1、H1、D3','MT、D4、ST、D2、H2、D1、H1、D3','D3、D4、H2、D2、ST、D1、H1、MT']],
-  [[3],'擋槍',['南 C，雙坦在前。','南 C，雙坦在前。','東 B 王圈內，雙坦在前。']],
+  [[3],'擋槍',k=>(k===2?'東 B 王圈內':'南 C')+'，雙坦在前。'+gunAdvice('agun')],
   [[4],'普攻',autoSpots]],
  dive:[
   [[0],'六圈','全員從場中同路走，第一道地火通過後轉彎。'],

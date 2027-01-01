@@ -37,7 +37,7 @@ const wayMenu='<select class="wayMenu" data-monitor-menu aria-label="日野主�
 const wayQuery=way=>way&&way!=='tdh'?'&priority='+way:''
 function build(k){
  let way=''
- jobPair=[1,3];chosenRounds=''
+ jobPair=[1,3]
  const lily=k===0,title=guides[k],key=guideFiles[k]
  const blocks=[]
  let part=0,defs='',ix=0
@@ -71,7 +71,6 @@ function build(k){
   const lines=[]
   if(!n){
    lines.push('本圖以 MT '+tankNames[jobPair[0]]+'、ST '+tankNames[jobPair[1]]+'示範。四組各讀條一次，兩擊約隔 3 秒。')
-   lines.push(raySummary()+'。'+rayNote())
   }
   if(n)lines.push(['','六人一層。準備 Σ。','四人兩層、四人一層。準備 Ω。','全員三層。補滿接線者，盲信結束前將 F 壓到 20% 以下。'][n])
   if(r.prepare)lines.push('上一組兩擊都結束後，讀條前將一仇交給 '+one+'。')
@@ -98,7 +97,7 @@ function build(k){
   const effects=posterEffects(id,frames),name=(heading||item.title)+(common?' ・ 共通':'')
   blocks.push({p:item.p,id,name,ix,way,lines,effects,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
    const pic=capture(id,s,v,f,w)
-   const svg=prefix(floorFor(pic.turn)+stillLayers(pic,f),'p'+part)
+   const svg=prefix(floorFor(pic.turn)+bareGun(stillLayers(pic,f)),'p'+part)
    return {cap,url:path(id,s,v,w,f),svg}
   })})
  }
@@ -393,7 +392,8 @@ function build(k){
   '全員在中央引第一圈。首發通過後往生成方向轉彎，第六圈固定就各自散開。'
  ],'地火　引導六圈',true)
  row('exa',[at6('exa','八方向散開',135.96),at6('exa','雙坦在前・'+stack,144.38)],[
-  '北起順時針　'+compass,focal+'兩批直線結束後往'+stack+'集合。'
+  '北起順時針　'+compass,focal+'兩批直線結束後往'+stack+'集合。',
+  '一擋的無敵依雙坦職業，見 P5 無敵軸。'
  ],'地火與波動砲　散開與分攤')
  row('exa',[at6('exa','首批隨機四人',136.06),at6('exa','其餘四人',138.06)],['每批四人，第一批打完先維持散開。圖中 MT、ST、H2、D1 先中砲，實際點名隨機。'],'地火後　兩批波動砲',true)
  row('agun',[at6('agun','數字場標・兩人一組',158.09),at6('agun','搭檔分開・八方就位',169.88)],[
@@ -401,7 +401,8 @@ function build(k){
   k===1?'1 號 ST 往 B，2 號 H2 往 C。':'1 號 H2 往 B，2 號 ST 往 C。'
  ],'宇宙天箭　從配對到散開')
  row('agun',[at6('agun','天箭最後一拍',172.78,1),at6('agun','雙坦在前・'+stack,178.28,1)],[
-  '兩批直線和最後一拍天箭都結束後到'+stack+'分攤。雙坦在前，六人在後。'
+  '兩批直線和最後一拍天箭都結束後到'+stack+'分攤。雙坦在前，六人在後。',
+  '二擋的無敵依雙坦職業，見 P5 無敵軸。'
  ],'宇宙天箭與波動砲　擋槍')
  row('agun',[at6('agun','第一批直線',169.98),at6('agun','第二批直線',171.96)],['先打坦補是這次的例子。等第二批與最後一拍天箭結束再集合。'],'天箭　兩批波動砲',true)
  row('dive',[at6('dive','第六圈鎖定後，雙坦切入',208.6),at6('dive','原方向分攤',212.48)],[
@@ -485,37 +486,38 @@ function positionsEdition(k){
  }
  return groups
 }
+// The invulnerable tank depends on the jobs, which the reader picks on the page.
+// The pictures of P6 are the same for every pair, so they leave the name out.
+function bareGun(art){return art.replace(/<g data-gun-invuln=.*?<\/g><\/g>/g,'')}
 function web({k,defs,blocks,rayRow,capture}){
  const combos=[0,1,2,3].flatMap(j=>[0,1,2,3].filter(l=>l!==j).map(l=>[j,l]))
- const choicesByJobs=Object.fromEntries(combos.map(pair=>[pair.join(''),rayChoices(pair)]))
  const templates=[],plans={}
  const rows=blocks.filter(o=>o.name.startsWith('太陽射線　')&&o.p===5)
+ // The second block of each has the tanks in front.
+ const guns=gunIds.map(id=>blocks.filter(o=>o.id===id)[1])
  const remember=svg=>{
   let n=templates.indexOf(svg)
   if(n<0)n=templates.push(svg)-1
   return n
  }
  for(const pair of combos){
-  for(const choice of rayChoices(pair)){
-   jobPair=pair;chosenRounds=choice
-   const code=pair.join('')+choice
-   const option={r:[],source:rayNote(),omegaTank:roles[solarRound('sworld').second]}
-   option.label=solarRounds().map(r=>[r.summary,r.swap?roles[r.first]+' → '+roles[r.second]:r.skill])
-   for(const id of rayIds)rayRow(id,(id,frames,lines,name)=>{
-    const pics=frames.map(([caption,s,v,f])=>{
-     const pic=capture(id,s,v,f,0)
-     const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true),'p5')
-     return [caption,remember(svg)]
-    })
-    option.r.push({lines,name:name+' ・ 共通',pics})
+  jobPair=pair
+  const option={r:[],omegaTank:roles[solarRound('sworld').second]}
+  option.label=invulnPlan().map(r=>[r.skill||'換坦',r.who+(r.job?' '+r.job:''),'P'+r.p+' '+r.when])
+  for(const id of rayIds)rayRow(id,(id,frames,lines,name)=>{
+   const pics=frames.map(([caption,s,v,f])=>{
+    const pic=capture(id,s,v,f,0)
+    const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true),'p5')
+    return [caption,remember(svg)]
    })
-   plans[code]=option
-  }
+   option.r.push({lines,name:name+' ・ 共通',pics})
+  })
+  plans[pair.join('')]=option
  }
- chosenRounds='';jobPair=[1,3]
+ jobPair=[1,3]
  const select=(id,title,labels)=>'<label>'+title+'<select id="'+id+'" aria-label="'+title+'">'+labels.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>'
- const tankControls=`<section class="tankTools"><div class="tankHead"><b>太陽射線 · 雙坦分工</b><a href="#${rows[3].id}-${rows[3].ix}">盲信前 ↓</a></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}${select('roundMenu','無敵輪次',[])}</div><div id="pairSource" aria-live="polite"></div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。</small></section>`
- const planData=JSON.stringify({choicesByJobs,plans,templates,rows:rows.map(o=>o.id+'-'+o.ix)})
+ const tankControls=`<section class="tankTools"><div class="tankHead"><b>無敵軸 · 三套共通</b><a href="#${rows[3].id}-${rows[3].ix}">盲信前 ↓</a></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}</div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。</small></section>`
+ const planData=JSON.stringify({plans,templates,rows:[...rows,...guns].map(o=>o.id+'-'+o.ix)})
 
 
  const src=k===1?'https://www.bilibili.com/opus/800287973844189204':k===0?'https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/':'https://ffxiv.tuufless.com/elemental/top/'
@@ -572,36 +574,29 @@ function web({k,defs,blocks,rayRow,capture}){
   sources:`<a href="${src}" target="_blank" rel="noreferrer">${k===0?'りりど巨集':'攻略原文'} ↗</a>${k===0?' <a href="https://youtu.be/u8WJpR5TIak" target="_blank" rel="noreferrer">Δ ハムカツ ↗</a> <a href="https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/" target="_blank" rel="noreferrer">Σ 22.5° ↗</a>':''}`,
   credit:`P3、P4 地板取自 Tuufless。外緣與其他場地取自莫古力攻略組一圖流。雙股連線依實戰以向量繪製。箭頭、擊退及核爆使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自 XIVAPI，隊員標記取自 FFXIV Online Wiki。FINAL FANTASY XIV © SQUARE ENIX。`,
   script:`function updateTanks(data){
- const {choicesByJobs,plans,templates,rows}=data
+ const {plans,templates,rows}=data
  const pref='omega-party-v2',params=new URLSearchParams(location.search)
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(pref))||{}}catch{}
  const raw=params.get('axis')||'',old=/^[0-2][0-3]{2}$/.test(raw)
  const legacy=old?raw.slice(1):params.get('jp')==='1'?'23':null
- const valid=s=>typeof s==='string'&&Object.hasOwn(choicesByJobs,s)
+ const valid=s=>typeof s==='string'&&Object.hasOwn(plans,s)
  const linked=[params.get('jobs'),legacy].find(valid)
  let jobs=linked||[saved.jobs,'13'].find(valid)
- let rays=params.get('rays')||(!linked&&saved.rays)
  const el=id=>document.getElementById(id)
- const menu=el('roundMenu'),selectors=[el('mtJob'),el('stJob')],tabs=el('rayLinks')
+ const selectors=[el('mtJob'),el('stJob')],tabs=el('rayLinks')
  function syncParty(q){
-  q.delete('jp');q.delete('axis')
-  q.set('jobs',jobs);q.set('rays',rays)
+  q.delete('jp');q.delete('axis');q.delete('rays')
+  q.set('jobs',jobs)
  }
  function redraw(){
-  const choices=choicesByJobs[jobs]
-  if(!choices.includes(rays))rays=choices[0]
-  const plan=plans[jobs+rays]
+  const plan=plans[jobs]
   selectors.forEach((sel,i)=>{
    sel.value=jobs[i]
    for(const opt of sel.options)opt.disabled=opt.value===jobs[1-i]
   })
-  menu.replaceChildren(...choices.map(c=>new Option('第 '+c[0]+'、'+c[1]+' 組',c)))
-  menu.value=rays
-  menu.closest('label').hidden=choices.length===1
-  el('pairSource').textContent=plan.source
   document.querySelector('.tankTools').dataset.omegaTank=plan.omegaTank
-  try{localStorage.setItem(pref,JSON.stringify({jobs,rays}))}catch{}
+  try{localStorage.setItem(pref,JSON.stringify({jobs}))}catch{}
   const page=new URL(location.href)
   syncParty(page.searchParams)
   try{history.replaceState(null,'',page)}catch{}
@@ -621,11 +616,12 @@ function web({k,defs,blocks,rayRow,capture}){
    const jump=document.createElement('a')
    jump.href='#'+id
    const title=document.createElement('b')
-   title.textContent=['Δ 前','Σ 前','Ω 前','盲信前'][i]
+   title.textContent=plan.label[i][2]
    const label=document.createElement('strong'),move=document.createElement('span')
    label.innerHTML=plan.label[i][0];move.innerHTML=plan.label[i][1]
    jump.append(title,label,move)
    tabs.append(jump)
+   if(!r)return
    a.querySelector('h3').lastChild.textContent=r.name
    a.querySelector('ul').replaceChildren(...r.lines.map(line=>{
     const li=document.createElement('li')
@@ -642,10 +638,9 @@ function web({k,defs,blocks,rayRow,capture}){
    })
   })
  }
- menu.onchange=()=>{rays=menu.value;redraw()}
  for(const sel of selectors)sel.onchange=()=>{
   const next=selectors.map(a=>a.value).join('')
-  if(valid(next)){jobs=next;rays=choicesByJobs[jobs][0]}
+  if(valid(next))jobs=next
   redraw()
  }
  el('reverseJobs').onclick=()=>{jobs=jobs[1]+jobs[0];redraw()}

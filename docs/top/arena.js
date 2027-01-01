@@ -1802,32 +1802,24 @@ const solarHits={fire:[14.5],ray:[23.6,26.8],dworld:[105.2,108.5],sworld:[194.3,
 // Indices into tankNames. A null slot means two mitigated hits on separate tanks.
 // The beetle of Run: Dynamis Delta holds this one spot until it has fired.
 const deltaBeetle=[-171,0]
-const rayIds=['ray','dworld','sworld','olast'],rayWhen=['Δ 前','Σ 前','Ω 前','盲信前']
+const rayIds=['ray','dworld','sworld','olast'],rayWhen=['開場','二運前','三運前','盲信前']
 const invuln=['死鬥','神聖領域','行屍走肉','超火流星']
 const jobShort=['戰','騎','暗','槍']
-// Keys use job IDs in ascending order. Only an explicit choice of a pair
-// of invuln rounds overrides the first documented example for those jobs.
+// One plan for each pair of jobs, shared by all guides. Keys use job IDs in
+// ascending order, values the two rounds of Solar Ray taken invulnerable.
+// The same order then covers the two Wave Cannon stacks of P6.
 // A swap starts on the current enmity holder. The next tank takes the second hit.
-const rayOptions={
- '01':['13','12'], '02':['23','12'], '03':['23','13','12'],
- '12':['12','13'], '13':['12'], '23':['23','12']
-}
+const invulnAxis={'01':'13','02':'23','03':'13','12':'12','13':'12','23':'12'}
 const pairCode=jobs=>[...jobs].sort().join('')
-const rayChoices=(jobs=jobPair)=>rayOptions[pairCode(jobs)]
-let chosenRounds=''
-const rayChoice=(jobs=jobPair,choice=chosenRounds)=>rayChoices(jobs).includes(choice)?choice:rayChoices(jobs)[0]
-const rayTimingLabel=code=>'第 '+code[0]+'、'+code[1]+' 組'
+const invulnOrder=(jobs=jobPair)=>[1,3,2,0].filter(i=>jobs.includes(i))
 const rayAtStep=(id,i)=>id==='ray'||(id==='dworld'||id==='sworld')&&i===4||id==='olast'&&i===2
-function rayPlan(jobs=jobPair,choice=chosenRounds){
- const [first,second]=[1,3,2,0].filter(i=>jobs.includes(i))
- const [one,two]=rayChoice(jobs,choice)
- const plan=[null,null,null,null]
- plan[one-1]=first
- plan[two-1]=second
+function rayPlan(jobs=jobPair){
+ const order=invulnOrder(jobs),plan=[null,null,null,null]
+ ;[...invulnAxis[pairCode(jobs)]].forEach((n,i)=>plan[n-1]=order[i])
  return plan
 }
-function solarRounds(jobs=jobPair,choice=chosenRounds){
- const plan=rayPlan(jobs,choice)
+function solarRounds(jobs=jobPair){
+ const plan=rayPlan(jobs)
  let owner=plan[0]!==null?jobs.indexOf(plan[0]):1-jobs.indexOf(plan[1])
  return plan.map((job,n)=>{
   const swap=job===null,previous=owner
@@ -1850,16 +1842,22 @@ function solarAdvice(id){
  const {previous,first,second,skill,swap,prepare,handoff}=solarRound(id)
  const a=roles[first],b=roles[second]
  const pre=prepare?'本組讀條前，'+roles[previous]+' 已把一仇交給 '+a+'。':a+' 以一仇起手。'
- const post=handoff<0?'':id==='dworld'&&pairCode(jobPair)==='03'?'本例絕槍戰士再接兩次普攻，戰士才挑釁接回。':'兩擊結束後、下一組讀條前，由 '+roles[handoff]+' 挑釁接手。'
+ const post=handoff<0?'':'兩擊結束後、下一組讀條前，由 '+roles[handoff]+' 挑釁接手。'
  return pre+(swap?b+' 在讀條中挑釁，'+a+' 退避。兩坦分開開減傷，'+a+' 接第一擊，約 3 秒後 '+b+' 接第二擊。':a+' 在正北用'+skill+'覆蓋兩擊。'+roles[1-first]+' 留在王背後和人群一起，兩擊之間不挑釁。')+post
 }
-const raySummary=(jobs=jobPair,choice=chosenRounds)=>solarRounds(jobs,choice).map(r=>r.swap?'換坦':jobShort[r.job]+'無敵').join(' → ')
-function rayNote(){
- const code=pairCode(jobPair)+rayChoice()
- if(['0113','1312'].includes(code))return '無敵輪次有排軸資料，換坦時的先後為示例。'
- if(['0223','0323','1212','1213','2323'].includes(code))return '依實戰紀錄示範。換坦組在讀條中挑釁，無敵組由同一人吃完兩擊。'
- return '依職業冷卻與公開排軸示範。換坦時的先後為示例。'
+// P6: who takes each Wave Cannon stack invulnerable. The other tank mitigates.
+const gunIds=['exa','agun'],gunShares=[144.3,178.2],gunWhen=['一擋','二擋']
+const gunRounds=(jobs=jobPair)=>invulnOrder(jobs).map((job,n)=>({n,job,tank:jobs.indexOf(job),skill:invuln[job]}))
+const gunRound=id=>gunRounds()[gunIds.indexOf(id)]
+const gunAdvice=id=>{
+ const {tank,skill}=gunRound(id)
+ return roles[tank]+' 開'+skill+'，'+roles[1-tank]+' 開大減傷。'
 }
+// The whole plan, P5 then P6: phase, time, tank and skill. A swap has no skill.
+const invulnPlan=(jobs=jobPair)=>[
+ ...solarRounds(jobs).map(r=>({p:5,n:r.n,when:rayWhen[r.n],who:r.swap?roles[r.first]+' → '+roles[r.second]:roles[r.first],job:r.swap?'':tankNames[r.job],skill:r.swap?'':r.skill})),
+ ...gunRounds(jobs).map(r=>({p:6,n:r.n,when:gunWhen[r.n],who:roles[r.tank],job:tankNames[r.job],skill:r.skill}))
+]
 function solarAt(id,now,k=0){
  const times=solarHits[id]
  if(!times)return null
@@ -3574,20 +3572,22 @@ function picture(id,s,k,v,f,still=false){
  }else if(gun){
   const east=k===2,along=d=>east?[d,0]:[0,d]
   // Elemental 2-6 / 3-11 stack inside the ring, with tanks in front.
-  const front=along(east?4.5*unit:arrows?71:60),final=along(east?10.5*unit:arrows?142:161)
+  const front0=along(east?4.5*unit:arrows?71:60),final=along(east?10.5*unit:arrows?142:161)
   const wave=!arrows&&cannonHits.exa.find(([at])=>pulse(at))?.[1]||[]
 
   on(clockOrders[k],seq(8).map((n)=>{
    const i=clockOrders[k][n]
    const home=pt(n*45,arrows?7.5*unit*(n%2?Math.SQRT2:1):12*unit)
-   const target=i<2?front:final
+   const target=i<2?front0:final
    if(arrows)return walk(home,target,now,lastLane+.105,178.15)
    return walk(exaExit(i,k,now-120.4),target,now,138.62,i<2?142.35:143.96)
   }))
-  if([0,1].every(i=>spanOf(P[i],front)<.0001))groups.push([[0,1],'雙坦',blue])
+  if([0,1].every(i=>spanOf(P[i],front0)<.0001))groups.push([[0,1],'雙坦',blue])
   if(rest.every(i=>spanOf(P[i],final)<.0001))groups.push([rest,'6人',cyan])
   lasers(wave,cyan,8)
   if(pulse(arrows?178.2:144.3,.65))fx+=beam(east?90:180,8,gold)
+  const share=gunShares[gunIds.indexOf(id)],cover=gunRound(id)
+  if(now>=share-3&&now<share+.65)front+='<g data-gun-invuln="'+cover.tank+'">'+tag(east?[front0[0],52]:[0,front0[1]+37],roles[cover.tank]+' '+cover.skill,gold)+'</g>'
  }else{
   const dive=id==='dive',impact=dive?212.4:99.3,angle=dive?exaTurn(id):225
   if(dive&&s===3){

@@ -118,7 +118,7 @@ for(const it of data)for(const k of [0,1,2])for(const v of (it.variants||['']).k
  assert(brief[it.id].length||p5Assignments[it.id]||it.id==='pull',it.id)
  for(const [steps,label,value] of brief[it.id]){
   const text=briefText(value,k,v)
-  assert(typeof text==='string'&&text&&!/undefined|NaN/.test(text)&&text.length<75,it.id+' '+label+' '+text)
+  assert(typeof text==='string'&&text&&!/undefined|NaN/.test(text)&&(text.length<75||label==='無敵軸'),it.id+' '+label+' '+text)
   assert(!steps||steps.every(n=>it.steps[n]),it.id+' '+label)
  }
 }
@@ -393,12 +393,18 @@ for(let k=0;k<3;k++){
  }
  for(let a=0;a<4;a++)for(let z=0;z<4;z++)if(a!==z){
   jobPair=[a,z]
-  const defaults={'01':'11 10 00 01','02':'02 22 00 02','03':'03 33 00 03','12':'11 22 21 12','13':'11 33 31 13','23':'23 33 22 23'}
+  const defaults={'01':'11 10 00 01','02':'02 22 00 02','03':'33 30 00 03','12':'11 22 21 12','13':'11 33 31 13','23':'33 22 23 32'}
+  const guns={'01':'10','02':'20','03':'30','12':'12','13':'13','23':'32'}
   const mapJobs=()=>solarRounds().map(r=>''+jobPair[r.first]+jobPair[r.second]).join(' ')
-  chosenRounds=''
   assert.equal(mapJobs(),defaults[pairCode(jobPair)])
-  for(chosenRounds of rayChoices()){
-   assert.equal(solarRounds().filter(r=>!r.swap).map(r=>r.n+1).join(''),chosenRounds)
+  assert.equal(gunRounds().map(r=>jobPair[r.tank]).join(''),guns[pairCode(jobPair)])
+  for(const [n,id] of gunIds.entries()){
+   const r=gunRounds()[n],art=fightScripts[id].at(gunShares[n]+.05,k).art
+   assert(art.includes('data-gun-invuln="'+r.tank+'"')&&art.includes(roles[r.tank]+' '+invuln[jobPair[r.tank]]))
+   assert(!fightScripts[id].at(gunShares[n]+1,k).art.includes('data-gun-invuln'))
+  }
+  {
+   assert.equal(solarRounds().filter(r=>!r.swap).map(r=>r.n+1).join(''),invulnAxis[pairCode(jobPair)])
    for(const r of solarRounds()){
     if(r.handoff>=0)assert.equal(r.handoff,solarRounds()[r.n+1].first)
     if(r.swap)assert.notEqual(r.first,r.second)

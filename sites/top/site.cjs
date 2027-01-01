@@ -9,7 +9,7 @@ module.exports={
  checks:['scenarios','positions'],
  page:['site','../shared/app','skills','../shared/names'],
  // Party settings that a sheet's links carry over to the second guide.
- keep:['jobs','rays'],sheetScripts:['monitors'],
+ keep:['jobs'],sheetScripts:['monitors'],
  tools:`<button type="button" data-act="partySetup" id="partySetup" aria-haspopup="dialog" aria-controls="modal" data-icon="roster">隊伍組成</button>
 `,
  damageLead:'護盾只抵一次，連段合計不假設中途補血。',

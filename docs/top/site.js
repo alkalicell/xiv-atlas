@@ -29,7 +29,7 @@ function readLink(init){
  let savedCrew=null
  try{savedCrew=JSON.parse(localStorage.getItem(partyKey))}catch{}
  const linkCrew=[init.get('jobs'),legacyJobs].find(isCrew)
- setParty(linkCrew||savedCrew?.jobs,init.get('rays')||(!linkCrew&&savedCrew?.rays))
+ setParty(linkCrew||savedCrew?.jobs)
 }
 // Everything a link needs to show the same picture again.
 const linkQuery=()=>[
@@ -46,50 +46,32 @@ const linkQuery=()=>[
 const partyKey='omega-party-v2'
 const isCrew=code=>typeof code==='string'&&/^[0-3]{2}$/.test(code)&&code[0]!==code[1]
 function saveParty(){
- try{localStorage.setItem(partyKey,JSON.stringify({jobs:jobPair.join(''),rays:rayChoice()}))}catch{}
+ try{localStorage.setItem(partyKey,JSON.stringify({jobs:jobPair.join('')}))}catch{}
 }
-function setParty(code,choice){
+function setParty(code){
  if(!isCrew(code))return
  jobPair=code.split('').map(Number)
- chosenRounds=rayChoice(jobPair,choice||'')
 }
-function partyQuery(){return '&jobs='+jobPair.join('')+'&rays='+rayChoice()}
+function partyQuery(){return '&jobs='+jobPair.join('')}
 // The P5 selection travels with the player and links straight to each cast.
-const raySources={
- '0113':['https://note.com/lucky_godwit669/n/n535c2e52ae7e','戰騎・冷卻安排'],
- '0223':['https://jp.finalfantasyxiv.com/lodestone/character/38362597/blog/5312163/','戰暗・戰士筆記'],
- '0323':['https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=537','戰槍・戰士視角'],
- '1212':['https://note.com/holy_arnica7721/n/n601e31067391','騎暗・騎士筆記'],
- '1213':['https://www.bilibili.com/video/BV18z42187cz/?t=393','騎暗・白魔法師視角'],
- '1312':['https://note.com/jiojio1020/n/n315a268bdf1e','騎槍・減傷筆記'],
- '2323':['https://jp.finalfantasyxiv.com/lodestone/character/29354207/blog/5174745/','暗槍・絕槍筆記'],
- table:['https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_delta/','職業與冷卻對照表'],
- timing:['https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=54','無敵與換坦輪次']
-}
-function rayConfig(){
- const choices=rayChoices()
- if(choices.length===1)return ''
- const buttons=choices.map(code=>'<button data-rounds="'+code+'" aria-pressed="'+(code===rayChoice())+'">'+rayTimingLabel(code)+'</button>').join('')
- return '<div class="rayAxes" role="group" aria-label="太陽射線無敵輪次">'+buttons+'</div>'
-}
+const raySources=[
+ ['https://note.com/lucky_godwit669/n/n535c2e52ae7e','戰騎・冷卻安排'],
+ ['https://jp.finalfantasyxiv.com/lodestone/character/38362597/blog/5312163/','戰暗・戰士筆記'],
+ ['https://note.com/holy_arnica7721/n/n601e31067391','騎暗・騎士筆記'],
+ ['https://note.com/jiojio1020/n/n315a268bdf1e','騎槍・減傷筆記'],
+ ['https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_delta/','職業與冷卻對照表']
+]
+const axisNotes=()=>'<h3 class="how">'+icon('zap')+'無敵軸</h3>'+axisRows()+'<p>照隊伍組成的雙坦職業顯示，點選可播放。</p>'
 function rayPanel(id){
  const q=solarRound(id)
- const buttons=solarRounds().map((r,i)=>`<button data-ray-round="${i}" aria-pressed="${q.n===i}"><small><em>${i+1}</em><span class="rayWhen">${rayWhen[i]}</span></small><b>${r.summary}</b><span>${r.swap?roles[r.first]+' → '+roles[r.second]:r.skill}</span></button>`).join('')
- const [url,name]=raySources[pairCode(jobPair)+rayChoice()]||raySources[jobPair.includes(0)&&rayChoice()==='12'?'timing':'table']
- const note=jobPair.includes(1)?'<p class="earlyRay why">若前段擊殺較快，先確認第 1 組能否使用神聖領域。</p>':''
- const targets='第一擊 '+roles[q.first]+'　→　第二擊 '+roles[q.second]
- const jobs=jobPair.map((j,i)=>'<span><b>'+roles[i]+'</b> '+tankNames[j]+'</span>').join('')
- return '<section class="rayPanel">'+
-  '<div class="tankTitle"><strong>太陽射線</strong><span>點選各組播放</span></div>'+
-  '<div class="tankCrew">'+jobs+'</div>'+rayConfig()+
-  '<div class="rayRounds" role="group" aria-label="播放各組太陽射線">'+buttons+'</div>'+
-  '<div class="tankDetails"><b>'+rayWhen[q.n]+'　'+q.label+'</b><p>'+targets+'</p></div>'+note+
-  '<div class="raySource">'+rayNote()+' '+link(url,name+' ↗')+'</div></section>'
+ return '<section class="rayPanel"><div class="tankTitle"><strong>太陽射線　'+rayWhen[q.n]+'</strong></div>'+
+  '<div class="tankDetails"><b>'+q.label+'</b><p>第一擊 '+roles[q.first]+'　→　第二擊 '+roles[q.second]+'</p></div></section>'
 }
-function playRound(n){
+function playAxis([p,n]){
+ const id=p==='5'?rayIds[n]:gunIds[n],at=p==='5'?solarHits[id][0]-5:gunShares[n]-3
  setPlaying(false);preserveBranch()
- const pose=timeMap(rayIds[n],solarHits[rayIds[n]][0]-5,true)
- enter(partAt(rayIds[n],pose))
+ const pose=timeMap(id,at,true)
+ enter(partAt(id,pose))
  t=frame*pose
  rebuild();setPlaying(true);revealField()
 }
@@ -442,7 +424,7 @@ function openRoster(){
  const choices=(names,selected,zero=0)=>names.map((name,i)=>'<option value="'+(i+zero)+'"'+(selected===i+zero?' selected':'')+'>'+name+'</option>').join('')
  $('#modaltitle').textContent='隊伍組成'
  $('#modalbody').innerHTML='<form id="rosterForm">'+
-  '<p>雙坦職業只影響 P5 太陽射線的無敵與仇恨順序。</p>'+
+  '<p>雙坦職業決定 P5 太陽射線和 P6 波動砲的無敵軸，三套攻略共通。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-roster-pair="shared" data-slot="'+i+'">'+choices(tankNames,job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
   '<fieldset><legend>P2 MT 打 M 或 F</legend><select id="maleSelect" aria-label="P2 MT 打 M 或 F">'+choices(['MT 打 M，ST 打 F','ST 打 M，MT 打 F'],maleChoice)+'</select><div class="rosterStatus">只交換兩坦，其他人不變。H1、D1、D3 打 M，H2、D2、D4 打 F。各攻略沒有統一規定，進場前先行確認。</div></fieldset>'+
   '<details><summary>其他隊員職業 <small>選填</small></summary><p>職業設定會儲存在這台裝置，站位與分工維持原設定。</p><div class="rosterGrid">'+rosterOther.map((name,i)=>'<label>'+roles[i+2]+'<select data-other-slot="'+i+'">'+choices(['未指定',...rosterList(i)],rosterList(i).indexOf(name),-1)+'</select></label>').join('')+'</div></details>'+
@@ -451,9 +433,8 @@ function openRoster(){
  const slots=Array.from(form.querySelectorAll('[data-roster-pair]'))
  const readPair=()=>slots.map(el=>+el.value)
  let previous=jobPair.slice()
- const selection=()=>pairCode(readPair())===pairCode(jobPair)?rayChoice():''
  function notes(){
-  $('#crewNote').textContent='太陽射線　'+raySummary(readPair(),selection())
+  $('#crewNote').innerHTML=axisRows(readPair(),false)
  }
  form.onchange=e=>{
   if(!e.target.hasAttribute('data-roster-pair'))return
@@ -464,7 +445,7 @@ function openRoster(){
  }
  form.onsubmit=e=>{
   e.preventDefault()
-  setParty(readPair().join(''),selection())
+  setParty(readPair().join(''))
   saveParty()
   maleChoice=+$('#maleSelect').value
   try{localStorage.setItem(maleKey,maleCodes[maleChoice])}catch{}
@@ -483,6 +464,7 @@ function topNote(i,text){
   if(item.id==='ray'&&i===1)return roles[r.second]+' 接第二擊，'+(r.swap?'原一仇保持距離。':'同一坦的無敵仍須有效。')+'第二擊沒有讀條。'
   return (item.id==='ray'?'':text)+solarAdvice(item.id)
  }
+ if(gunIds.includes(item.id)&&i===3)return text+gunAdvice(item.id)
  if(item.id==='limit'&&!i)return text+'由 '+roles[maleTank()]+' 負責 M。'
  if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
  if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
@@ -569,10 +551,7 @@ function configure(x,id,b){
  else if(x.tvLayout!=null)tvMirror=!!+x.tvLayout
  else if(x.priority!=null)jpMonitorOrder=x.priority
  else if(x.shoulder!=null)tvLeft^=1<<Number(x.shoulder)
- else if(x.rounds!=null&&rayChoices().includes(x.rounds)){
-  chosenRounds=x.rounds
-  saveParty()
- }else if(x.resetTv!=null){changeTVs(b);return false}
+ else if(x.resetTv!=null){changeTVs(b);return false}
  else return false
  tvFocus=-1
  return true
@@ -676,7 +655,7 @@ function topSources(){
  ${link(gmtUrl,'作者附錄 B　GMT')}${gmtClips.map(([nm,u])=>link(u,'Twitch　'+nm)).join('')}
  <p>作者另收錄八個職責的通關片。未能讀取這八支原片，亦無法確認來自同一場。</p>
  ${povCodes.map((c,i)=>link('https://www.youtube.com/live/'+c,roles[i]+' ↗')).join('')}
- <h3>P5 太陽射線與無敵分配</h3><p>六種職業搭配共用同一套排軸資料。切換攻略會保留雙坦職業與無敵輪次。實戰有不同排法，請先核對前段擊殺時間與後續冷卻。</p>${Object.values(raySources).map(([href,s])=>link(href,s)).join('')}${link('https://www.bilibili.com/video/BV1bm4y117cr/?p=1','暗槍・忍者視角')}${link('https://www.bilibili.com/video/BV1Yr421g74J/?t=558','暗槍・賢者視角')}${link('https://www.bilibili.com/video/BV15N411z7bf/?t=570','騎暗・騎士視角')}${link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=10','騎暗・第二組換坦')}${link('https://github.com/alkalicell/xiv-atlas/blob/main/sites/top/POSITIONS.md#p5-四組太陽射線','各組合的實戰核對表')}
+ <h3>P5 太陽射線與無敵分配</h3><p>六種職業搭配共用同一套排軸資料。每種搭配固定一條無敵軸，涵蓋 P5 四組太陽射線和 P6 兩次波動砲分攤。沒有開無敵的射線換坦，換坦先後為示例。</p>${raySources.map(([href,s])=>link(href,s)).join('')}${link('https://www.bilibili.com/video/BV15N411z7bf/?t=570','騎暗・騎士視角')}${link('https://github.com/alkalicell/xiv-atlas/blob/main/sites/top/POSITIONS.md#p5-四組太陽射線','各組合的實戰核對表')}
  <h3>P2 擊破雙體</h3><p>${p2GuardHint}</p>${link(doc(2,'limit'),'Tuufless・協作程式LB')}${link(nicoUrl+'?from=255','實戰示例・宇宙記憶後轉火')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=242','另一場次・提早轉火')}
  <h3>Δ 一傳・日野主流</h3><p>以巨集的「ハロワ散開」為準。圖中依點名安排無世界的藍線兩人接近傳，職位隨點名改變。</p>${link('https://fuucdayo.com/wp-content/uploads/2024/06/p5delta7.jpg','ふうc・一傳站位圖')}${link('https://www.bilibili.com/video/BV1PvkdY1E9r/?p=5&t=605','日服實戰・近世界兩跳')}
  <h3>Hello, World・起手八方</h3><p>以下是各圖解的八方示例。先在王圈內散開，等塔出現再按本輪狀態分路。</p>
@@ -712,7 +691,7 @@ function topSources(){
 }
 // Buttons inside the panels above.
 function click(b,x){
- if(x.rayRound!=null){playRound(+x.rayRound);return true}
+ if(x.axis!=null){playAxis(x.axis);return true}
  if(x.tvsnap!=null||x.isolate!=null){adjustTV(b);return true}
  if(x.holdSigns!=null){
   const pose={arms:.294,sworld:.93,oworld:.84,olast:.67}[item.id]
@@ -748,7 +727,7 @@ function ready(){
  })
 }
 const topHelp=()=>playerHelp({
- ways:'同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名與無敵輪次可在各招式說明內調整。',
+ ways:'同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名可在招式說明內調整。無敵軸依隊伍組成的雙坦職業自動決定。',
  jumps:'截線、地火、飛彈與傳遞的時點',examples:'點名、轉向和塔位',
  signs:[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']],
  marks:'角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。',
@@ -773,7 +752,7 @@ const site={
  readCases(init){if(/^[0-5]$/.test(init.get('fan')))setVariant('panto',+init.get('fan'))},
  caseState:()=>[rotation,weapon,stackCase,omegaCode,sigmaCross,sigmaM,sigmaTip,bowCase],
  caseRows,onVariant,configure,
- settings:'[data-rounds],[data-shoulder],[data-reset-tv]',
+ settings:'[data-shoulder],[data-reset-tv]',
  onEnter(){tvFocus=-1},
  // the guide column
  guideFrom:{pull:'loop'},
@@ -783,7 +762,7 @@ const site={
  panel,
  briefRows:it=>it.id==='tv'&&crossTV(method)&&tvCrossRows,
  signGuide:(id,full)=>signGuideHTML(id,method,full),
- moreNotes:()=>item.id==='panto'?sprintNotes():'',
+ moreNotes:()=>item.id==='panto'?sprintNotes():section().id==='ray'?axisNotes():'',
  methodGroups:topMethods,
  patternDifferences,guideStyle,
  guideTime(){
@@ -801,7 +780,7 @@ const site={
  shotsOf:ownShots,
  // the player
  moments,
- timelineState:()=>[crossTV(method),rayChoice(),omegaCode],
+ timelineState:()=>[crossTV(method),jobPair.join(''),omegaCode],
  skip,
  actions:{skipCut,partySetup:openRoster},
  click,teamClick,ready,

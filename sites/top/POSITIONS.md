@@ -75,20 +75,16 @@
 
 ### P5 四組太陽射線
 
-每一格的箭頭表示同一組第一擊、第二擊的目標。無敵時兩擊都由同一人承受。職業欄的先後與 MT、ST 無關。交換 MT、ST 後，動畫與網頁一圖流會同步換成該職業所在的職位。下表列出網站預設示例，沒有足夠樣本推算野團使用比例。
+每種雙坦搭配固定一條無敵軸，三套攻略共通，由站長指定（2027-01-01）。箭頭表示同一組第一擊、第二擊的目標，換坦先後按一仇延續示範。無敵時兩擊都由同一人承受。一擋、二擋是 P6 兩次波動砲分攤，沒開無敵的坦克開大減傷。職業欄的先後與 MT、ST 無關，交換後動畫與一圖流同步換成該職業所在的職位。程式見 arena.js 的 invulnAxis。
 
-| 雙坦 | Δ 前 | Σ 前 | Ω 前 | 盲信前 | 核對來源 |
-|---|---|---|---|---|---|
-| 戰騎 | 騎無敵 | 騎 → 戰 | 戰無敵 | 戰 → 騎 | [職業表](https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_delta/)與[戰士冷卻說明](https://note.com/lucky_godwit669/n/n535c2e52ae7e)。兩組換坦先後按一仇延續示範。 |
-| 戰暗 | 戰 → 暗 | 暗無敵 | 戰無敵 | 戰 → 暗 | [Seto Laurant](https://jp.finalfantasyxiv.com/lodestone/character/38362597/blog/5312163/)記錄戰士等第二組第二擊落下後才挑釁。 |
-| 戰槍 | 戰 → 槍 | 槍無敵 | 戰無敵 | 戰 → 槍 | [戰士視角](https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=537)與[絕槍戰士筆記](https://jp.finalfantasyxiv.com/lodestone/character/30283229/blog/5221743/)。 |
-| 騎暗 | 騎無敵 | 暗無敵 | 暗 → 騎 | 騎 → 暗 | [騎士筆記](https://note.com/holy_arnica7721/n/n601e31067391)與[騎士 MT 字幕實戰](https://www.bilibili.com/video/BV15N411z7bf/?t=570)。 |
-| 騎槍 | 騎無敵 | 槍無敵 | 槍 → 騎 | 騎 → 槍 | [じおじお](https://note.com/jiojio1020/n/n315a268bdf1e)與[ばにもな](https://note.com/vani_mona/n/n5450968bd4a4)確認無敵輪次。後兩組換坦先後按一仇延續示範。 |
-| 暗槍 | 暗 → 槍 | 槍無敵 | 暗無敵 | 暗 → 槍 | [Haine Estelle](https://jp.finalfantasyxiv.com/lodestone/character/29354207/blog/5174745/)、[日服野團](https://www.bilibili.com/video/BV1bm4y117cr/?p=1)、[絕槍視角](https://www.nicovideo.jp/watch/sm42940584?from=553)與[賢者視角](https://www.bilibili.com/video/BV1Yr421g74J/?t=558)。 |
-
-- [戰槍交接](https://www.bilibili.com/video/BV1Jm4y1J7Bq/?t=621)中，絕槍戰士在約 622.8 秒開超火流星。第二組後的兩次普攻仍鎖定絕槍，約 634.27 秒才轉仇恨給戰士。戰士約在 714.6 和 717.8 秒以死鬥吃第三組。
-- 騎暗也有第 1、3 組無敵的實例。[莫古力開場](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=42)騎士單吃，[第二組](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=2&t=10)騎士換暗騎，[第三組](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=12)暗騎單吃，[第四組](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=3&t=1158)暗騎換騎士。[日服白魔視角](https://www.bilibili.com/video/BV18z42187cz/?t=393)也能看到相同安排。另一場騎士 MT 則在影片 09:32、10:54 依次用神聖領域、行屍走肉，12:20、13:43 換坦。
-- [莫古力的分配表](https://www.bilibili.com/video/BV1vz4y1B7xP/?p=1&t=54)將後續的擋槍與宇宙龍炎一起排入冷卻。不同隊伍可因擊殺時間、無敵冷卻或後續的安排而調整。網站的無敵輪次選項包含實戰與配軸範例。P6 的極限技及擋槍分工獨立處理。
+| 雙坦 | 開場 | 二運前 | 三運前 | 盲信前 | P6 一擋 | P6 二擋 |
+|---|---|---|---|---|---|---|
+| 戰騎 | 騎 神聖領域 | 騎 → 戰 | 戰 死鬥 | 戰 → 騎 | 騎 神聖領域 | 戰 死鬥 |
+| 戰槍 | 槍 超火流星 | 槍 → 戰 | 戰 死鬥 | 戰 → 槍 | 槍 超火流星 | 戰 死鬥 |
+| 戰暗 | 戰 → 暗 | 暗 行屍走肉 | 戰 死鬥 | 戰 → 暗 | 暗 行屍走肉 | 戰 死鬥 |
+| 騎暗 | 騎 神聖領域 | 暗 行屍走肉 | 暗 → 騎 | 騎 → 暗 | 騎 神聖領域 | 暗 行屍走肉 |
+| 暗槍 | 槍 超火流星 | 暗 行屍走肉 | 暗 → 槍 | 槍 → 暗 | 槍 超火流星 | 暗 行屍走肉 |
+| 騎槍 | 騎 神聖領域 | 槍 超火流星 | 槍 → 騎 | 騎 → 槍 | 騎 神聖領域 | 槍 超火流星 |
 
 ## P6
 
