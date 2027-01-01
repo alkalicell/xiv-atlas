@@ -113,7 +113,7 @@ for(const [id,names] of Object.entries(stepNames)){
  const it=data.find(x=>x.id===id)
  assert(it&&names.length<=it.steps.length,id)
 }
-// Beside the map every guide and pattern has words: short rules, and a text for each step.
+// Beside the map every guide and pattern has words: short rules, and a note where the title of a step is not enough.
 for(const it of data)for(const k of [0,1,2])for(const v of (it.variants||['']).keys()){
  for(const [steps,label,value] of brief[it.id]){
   const text=briefText(value,k,v)
@@ -122,7 +122,7 @@ for(const it of data)for(const k of [0,1,2])for(const v of (it.variants||['']).k
  }
  for(const n of it.steps.keys()){
   const note=briefText(it.steps[n][1],k),own=stepWords[it.id]?.[n],text=own?own(k,v,note):note
-  assert(typeof text==='string'&&(text||it.id==='pull')&&!/undefined|NaN/.test(text)&&text.length<190,it.id+' step '+n+' '+text)
+  assert(typeof text==='string'&&!/undefined|NaN|^<br>|<br>$/.test(text)&&text.length<120,it.id+' step '+n+' '+text)
  }
 }
 assert.equal(positionShots('kyrios').length,1)
