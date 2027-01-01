@@ -1,10 +1,12 @@
 // Status ID → [name, icon, what it means].
 const statuses={
  4166:['連鎖爆印',214234,'倒數結束或本人倒下時，自己和最近的一人各炸一個半徑 10 的圓。'],
- 1051:['獵物',215026,'倒數結束時炸半徑 6，要四人分攤。獵物倒下會觸發死爆印，全滅。'],
+ 1051:['獵物',215026,'遊戲裡不顯示秒數。最後炸半徑 6，要四人分攤。獵物倒下會觸發死爆印，全滅。'],
  4157:['無盡光之鎖',214227,'10 秒後變成無盡光之束縛。'],
  4158:['無盡光之束縛',214228,'和連線的人太近就會斷線，全滅。'],
  4159:['強光之兆',214229,'倒數結束時炸半徑 5，要四人分攤，每人加一層過量光。'],
+ 2253:['光之鎖',215239,'7 秒後變成光之束縛。'],
+ 2255:['光之束縛',215240,'和連線的人太近或太遠就會斷線，全滅。'],
  2257:['過量光',217091,'累積到五層就全滅。'],
  2455:['延遲詠唱：黑暗大火焰',215984,'倒數結束時以自己為中心炸半徑 8。'],
  2454:['延遲詠唱：黑暗神聖',215983,'倒數結束時炸半徑 6，要五人分攤。'],
@@ -13,6 +15,7 @@ const statuses={
  2461:['延遲詠唱：黑暗大水花',215306,'倒數結束時炸半徑 6，要四人分攤。'],
  2456:['延遲詠唱：暗影之眼',215986,'倒數結束時，看著這個人的人會中死亡宣告。'],
  2464:['延遲詠唱：回返',215313,'倒數結束時記下當時的位置，變成回返。'],
+ 4208:['延遲詠唱：回返',215313,'倒數結束時記下當時的位置，變成回返。'],
  2452:['回返',215304,'倒數結束時被拉回記下的位置，面向不變。'],
  2463:['延遲詠唱：黑暗大勁風',215308,'倒數結束時炸半徑 15，把旁邊的人推開 30 公尺。'],
  4174:['延遲詠唱：寂滅',215341,'倒數結束時造成全體傷害，每有一份就多打一次。'],
@@ -32,9 +35,10 @@ const statuses={
  3323:['暗屬性耐性大幅降低',215485,'受到的暗屬性傷害大幅增加。']
 }
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
-const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
+// The picture of 過量光 has the number of layers on it.
+const statusSrc=(id,count=1)=>'reference/'+(statuses[id][1]+(stackStatus.includes(+id)?count-1:0))+'.png'
 
-const phaseStates=[[4166,1051],[4157,4158,4159,2257],[2455,2454,2462,2460,2461,2456,2464,2452],[2257,4158,2461,3263,3264,2462,2463,2454,2460,4174,2464,2452],[]]
+const phaseStates=[[4166,1051],[4157,4158,4159,2257],[2455,2454,2462,2460,2461,2456,2464,2452],[2257,2253,2255,2461,3263,3264,2462,2463,2454,2460,4174,4208,2452],[]]
 function statusEntry(id){
  const [name,icon,text]=statuses[id]
  return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`

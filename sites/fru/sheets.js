@@ -53,7 +53,7 @@ const sheetRows=[
  ['finale',[0,1,2,3,4],'',['第 2 輪地火',146.4],['第 2 輪覆樂園',173.4]]
 ]
 // Status icons under a sheet's pictures.
-const sheetStatus={cyclone:[4166],utopia:[4166],halos:[1051],towers:[4166],rampant:[4157,4159,2257],relativity:[2455,2462,2454,2460,2461,2456],apocalypse:[2461],darklit:[4158,2461],crystallize:[3263,3264,2462,2463,2460,2461,2454]}
+const sheetStatus={cyclone:[4166],utopia:[4166],halos:[1051],towers:[4166],rampant:[4157,4158,4159,2257],relativity:[2455,2462,2454,2464,2452,2460,2461,2456],apocalypse:[2461],darklit:[2253,2255,2461],crystallize:[3263,3264,2462,2463,2460,2461,2454,4208,2452]}
 // The original guides, and where the pictures come from.
 const sheetSources=[
  [['Lily Doll 巨集','https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5500375/'],['ぬけまる P4','https://youtu.be/nX2kfaMnCiU'],['ぬけまる P5','https://youtu.be/nzpOdfOyUNo']],

@@ -16,6 +16,9 @@ const deadly=name=>[name,99,'','即死級']
 // The boss glows red or blue while he casts.
 const redGlow='#ff5a3c',blueGlow='#5b8dff'
 const glow=(s,key,from,to,color)=>s.art(from,to,now=>{const p=px(foeAt(s,key,now).at);return circle(p,30+1.6*Math.sin(now*5),color,5,'none',.85)+circle(p,36+1.6*Math.sin(now*5),color,2,'none',.4)})
+// A status and its seconds. It is worn between the first two times. `got` is when
+// the game gives it and the seconds it then shows, both read off logs.
+const timed=(s,from,to,ids,icon,got,still=false,layers)=>s.mark(from,to,ids,icon,layers).timer(...got,ids,icon,still)
 // This fight has no table of auto-attacks yet.
 const addAutos=()=>{}
 // Phase 1. Seats of the Japanese guide, in the order of the roles.
@@ -58,6 +61,7 @@ scenes.cyclone=(k,v)=>{
  s.foe('王',{r:5,face:0,color:'#ff8f6b'})
  cyclone(s,k,v,14.6)
  s.hit({t:24.4,kind:'bust',on:0,area:['c',2],ids:[0],ok:[0],lead:3,d:hurt('連鎖爆印銘刻','T')})
+ timed(s,24.6,27,0,4166,[24.6,16])
  s.pill(19.4,24.4,'MT 死刑，ST 接手',0,'sky').say(20.9,24.4,'MT 開減傷')
  return s
 }
@@ -70,7 +74,7 @@ scenes.utopia=(k,v)=>{
  const mmw=isMmw(k),s=script(mmw?mmwSearch:searchSeats)
  s.foe('王',{r:5,face:0,color:'#ff8f6b',to:36.2}).foe('回',{label:'王',r:5,face:0,color:'#ff8f6b',from:48.9})
  glow(s,'王',31.2,36.2,v?redGlow:blueGlow)
- s.mark(27,40.6,0,4166)
+ timed(s,27,40.6,0,4166,[24.6,16])
  for(const n of seq(8)){
   const a=n*45,up=raised.includes(a)
   s.foe('影'+a,{label:'影',r:5,at:imageAt(a),face:a+180,color:'#8fa2b8',from:37,to:up?40.6:52,dim:.7})
@@ -182,7 +186,7 @@ scenes.towers=(k,v)=>{
  s.foe('王',{r:5,face:0,color:'#ff8f6b'})
  glow(s,'王',134.8,143.1,v?redGlow:blueGlow)
  s.hit({t:129.9,kind:'bust',on:1,area:['c',2],ids:[1],ok:[1],lead:3,d:hurt('連鎖爆印銘刻','T')})
- s.mark(129.9,145.6,1,4166)
+ timed(s,129.9,145.6,1,4166,[129.6,16])
  const crews=[[2],[3,4,5],[7,6]],spots=mmw?[[[-12.7,-10]],[[-16.4,0],[-14.4,-1.3],[-14.4,1.3]],[[-12.7,9.9],[-10.7,9.9]]]:[[[-13,-9.5]],[[-16.4,0],[-14.7,-1.2],[-14.7,1.5]],[[-13.4,9.9],[-11.3,8.9]]]
  const tanks=x=>mmw?{0:[x,-7.1],1:[x,6.5]}:{0:[x,-7.6],1:[x,6.6]}
  crews.forEach((ids,n)=>s.hit({t:145.1,kind:'tower',at:towerSpots[n],area:['c',4],lead:10.5,need:ids.length,ids,d:n?null:hurt('爆炸')}))
@@ -368,7 +372,8 @@ scenes.rampant=(k,v)=>{
  s.foe('王',{r:6,face:0,color:ice,to:136})
  s.hit({t:132.7,kind:'raid',d:hurt('光之失控')})
  chain.forEach((i,n)=>s.link(133.7,152.7,i,chain[(n+1)%6],'chain'))
- s.mark(133.7,143.6,chain,4157).mark(143.6,152.7,chain,4158).mark(133.7,149.8,way.heavy,4159).mark(133.7,147,[0,2],'blue')
+ timed(s,133.7,143.7,chain,4157,[133.7,10]);timed(s,143.7,152.7,chain,4158,[143.7,9]);timed(s,133.7,149.8,way.heavy,4159,[133.7,16])
+ s.mark(133.7,147,[0,2],'blue')
  s.move(134.6,140,placesOf(chain,way.towers))
  for(const i of [0,2])puddles[i].forEach((p,n)=>s.move(n?hammerAt(n-1)+.05:134.6,n?hammerAt(n)-.05:137,{[i]:p}))
  for(let n=0;n<5;n++)s.hit({t:hammerAt(n),on:[0,2],ok:[0,2],area:['c',6],lead:n?1.5:3,color:'#ff8fd0',stay:hammerFade(n)-hammerAt(n),grace:1.6,stain:'#7fc4ff',d:hurt('光流侵蝕')})
@@ -396,7 +401,8 @@ scenes.rampant=(k,v)=>{
  // H1 goes home round a puddle in MMW's way.
  const [bend,seat]=mmw?[[0,10],[-11.7,0]]:[[-10.6,5],[-7.6,0]],half=155.35+gapOf(way.next[1],bend)/runSpeed
  s.move(155.35,half,{2:bend}).move(half,half+gapOf(bend,seat)/runSpeed,{2:seat})
- s.mark(155.4,158.8,centreFour,2257)
+ // The stack at 149.8 was the last thing to renew their two layers.
+ timed(s,155.4,158.8,centreFour,2257,[149.8,36],false,2)
  s.pill(133.7,144,'連線六人踩塔',4157,'').pill(133.7,147,'放圈 '+namesList([0,2]),0,'sky').pill(144,149.8,'兩組分攤 '+namesList(way.heavy),4159,'yellow')
  s.say(126.4,133.7,mmw?'八方站好':'坦補在北、輸出在南，圍成一圈').say(133.7,144,mmw?'從 MT 順時針數放圈的人，去自己的塔':'順時針數連線的人，去自己的塔').say(144,149.9,mmw?'去正西和正東集合':'去北偏東和南偏西集合').say(149.9,152.3,'原地等第一批爆炸').say(152.3,155.3,'走進去躲第二批').say(155.3,158.9,'兩層的四人進中央塔')
  return s
@@ -476,12 +482,21 @@ scenes.relativity=(k,v)=>{
   s.art(first-4.6,first,now=>{const p=px(glassAt(a));return arrow(p,way)})
   for(let n=0;n<10;n++)s.hit({t:first+n,from:[glassAt(a)],b:a+way*(15*n-67.5),area:['rect',34,5],lead:n?.95:3,ok:n?[]:[+i],color:'#ffb45c',quiet:n>0||+i!==[5,3,7][turn],d:n||+i!==[5,3,7][turn]?null:hurt('罪熔毀','','沙漏旁一人')})
  }
- // Debuffs: the fire or the ice first, then what waits for the rewind.
- for(const [t,ids,holy] of waves)s.mark(33.2,t,ids,2455).mark(33.2,t,holy,2454)
- s.mark(33.2,54.3,cold,2462).timer(33.2,21,cold,2462,true)
- waves.forEach(([,ids,holy],n)=>s.timer(33.2,11+10*n,ids,2455,true).timer(33.2,11+10*n,holy,2454,true))
- s.mark(64.4,76.2,[1,3,4,6],2460).mark(64.4,76.2,7,2461).mark(64.4,76.2,[0,2,5],2456)
- s.timer(33.2,43,[1,3,4,6],2460,true).timer(33.2,43,7,2461,true).timer(33.2,43,[0,2,5],2456,true)
+ // Debuffs: everyone has two or three at a time, too many for the crowd in the
+ // middle. There only the next one to go off is shown, elsewhere the rewind too.
+ waves.forEach(([t,ids,holy],n)=>{for(const [who,icon] of [[holy,2454],[ids,2455]])timed(s,33.2,t,who,icon,[33.2,11+10*n],true)})
+ timed(s,33.2,54.3,cold,2462,[33.2,21],true)
+ const free=(out,now)=>all.filter(i=>out.includes(i)||i!==cold&&!waves.some(([t,ids,holy])=>t>now&&(holy===i||ids.includes(i))))
+ const rewind=[[44.3,49.4,all],[49.4,54.3,free(mid,50)],[54.3,59.4,all],[59.4,64.4,free(long,60)],[64.4,70.5,mid],[70.5,73.2,all]]
+ for(const i of all){
+  const late=[0,2,5].includes(i),wait=late?26:16,set=33.2+wait,icon=i===7?2461:late?2456:2460
+  for(const [from,to,ids] of rewind)if(ids.includes(i)){
+   if(from<set)s.mark(from,Math.min(to,set),i,2464)
+   if(to>set)s.mark(Math.max(from,set),to,i,2452)
+  }
+  s.timer(33.2,wait,i,2464,true).timer(set,40-wait,i,2452)
+  s.mark(64.4,70.5,i,icon).mark(73.2,76.2,i,icon).timer(33.2,43,i,icon)
+ }
  s.move(37,40,of(all,6))
  const fires=(go,[t,ids,holy])=>{
   const rest=all.filter(i=>!ids.includes(i))
@@ -546,9 +561,9 @@ scenes.apocalypse=k=>{
  // `side` is south for the Japanese example and north for MMW.
  const land=[0,9.4*way.side],edge=[0,17.6*way.side],nudge=way.side*.5
  s.foe('巫',{r:6,face:0,color:oracle}).fly('巫',126,126.4,way.apart[2],0).fly('巫',129.4,129.6,O,0).fly('巫',145.6,146,land,way.side>0?180:0)
- waters.forEach((ids,n)=>s.mark(105.9,[124.8,143.7,152.8][n],ids,2461).timer(114.8,[10,29,38][n],ids,2461,true))
- s.move(109,113.6,way.swap)
- s.move(118.5,121.5,groupsOf(...way.pool))
+ waters.forEach((ids,n)=>timed(s,114.8,[124.8,143.7,152.8][n],ids,2461,[114.8,[10,29,38][n]],true))
+ s.move(115.1,119.3,way.swap)
+ s.move(119.5,121.5,groupsOf(...way.pool))
  // The lights: the middle and two opposite ones first, then on round the floor.
  s.art(121.4,135.2,now=>{
   const spots=[O,...seq(4).flatMap(n=>now>121.4+1.6*n?lightAt(n):[])],lit=ramp(now,121.4,122)
@@ -577,8 +592,8 @@ scenes.apocalypse=k=>{
  s.move(149.8,152.5,groupsOf([6*way.side,.9*way.side],[-6*way.side,.9*way.side]))
  pool(2,152.8,3)
  s.hit({t:158.2,kind:'raid',lead:5,d:hurt('脈衝星震波')})
- s.pill(105.9,121.4,mmw?'H2、D2 對調':'H1、D1 對調',2461,'sky').pill(121.4,138,'東西先亮，順時針轉',0,'yellow').pill(162,172,'讀完前打到 20% 以下',0,'red')
- s.say(97.5,106,mmw?'坦補在西、輸出在東，排成方形':'坦補北偏西、輸出南偏東，排成方形').say(106,117,'同組秒數相同就換一人').say(117,124.9,'分攤第一次水，記住亮光').say(124.9,126.4,'散開躲跳躍').say(126.4,138,mmw?'MT、D1 垂直，其他人順著再走一格':'最先亮的方位，逆著轉向退 45°').say(138,143.8,'回場中，兩組分攤第二次水').say(143.8,146.1,roles[bait]+' 到場邊引導').say(146.1,149,'靠近王的背後，往場中擊退').say(149,153,'王的左後和右後分攤').say(153,158.3,'全體攻擊')
+ s.pill(114.8,121.4,mmw?'H2、D2 對調':'H1、D1 對調',2461,'sky').pill(121.4,138,'東西先亮，順時針轉',0,'yellow').pill(162,172,'讀完前打到 20% 以下',0,'red')
+ s.say(97.5,114.8,mmw?'坦補在西、輸出在東，排成方形':'坦補北偏西、輸出南偏東，排成方形').say(114.8,119.4,'同組秒數相同就換一人').say(119.4,124.9,'分攤第一次水，記住亮光').say(124.9,126.4,'散開躲跳躍').say(126.4,138,mmw?'MT、D1 垂直，其他人順著再走一格':'最先亮的方位，逆著轉向退 45°').say(138,143.8,'回場中，兩組分攤第二次水').say(143.8,146.1,roles[bait]+' 到場邊引導').say(146.1,149,'靠近王的背後，往場中擊退').say(149,153,'王的左後和右後分攤').say(153,158.3,'全體攻擊')
  return s
 }
 // Phase 4. The Usurper is 濕 and the Oracle 巫. The crystal in the north must
@@ -622,8 +637,8 @@ scenes.darklit=(k,v)=>{
  s.foe('巫',{r:7,at:[5,0],face:90,color:oracle}).fly('巫',28,28.2,[0,5],180)
  s.move(28.4,32,way.rows)
  s.hit({t:34.1,kind:'raid',lead:5,d:hurt('光與暗的龍詩')})
- for(const [a,b] of darkLinks(w,e,p,q)[v])s.link(34.9,57.2,a,b)
- s.mark(34.9,57.2,linked,4158).mark(34.9,53.3,[0,2],2461)
+ for(const [a,b] of darkLinks(w,e,p,q)[v])s.link(34.9,55.9,a,b)
+ timed(s,34.9,41.9,linked,2253,[34.9,7]);timed(s,41.9,55.9,linked,2255,[41.9,14]);timed(s,34.3,53.3,[0,2],2461,[34.3,19])
  // Two of the linked four change places when the shape is not crossed.
  const moved=[w,e,p,q].filter((i,n)=>seats[n]!==i),place=i=>way.rows[linked[seats.indexOf(i)]]
  if(moved.length)s.move(35.2,38.3,Object.fromEntries(moved.map(i=>[i,place(i)])))
@@ -652,7 +667,7 @@ scenes.darklit=(k,v)=>{
  if(!mmw)s.move(57.1,59.4,{0:[-11.7,-14.7],1:[-14.5,-.4]})
  s.hit({t:60.2,kind:'bust',on:close,area:['c',8],ids:[close],ok:[close],lead:2.9,d:hurt('真夜舞蹈','T','第二下打最近的人')})
  lapse(s,63.6)
- s.pill(34.9,41.4,caseText(v,mmw),4158,v?'red':'sky').pill(34.9,53.3,'水　MT H1',2461,'sky').pill(48.8,53.4,'東側翅膀，去西側',0,'red')
+ s.pill(34.9,41.4,caseText(v,mmw),2253,v?'red':'sky').pill(34.9,53.3,'水　MT H1',2461,'sky').pill(48.8,53.4,'東側翅膀，去西側',0,'red')
  if(way.early[v])s.link(38.6,41.2,nw,sw,'swap')
  s.say(28,34.2,mmw?'MT ST H1 H2 在北，D1 D2 D3 D4 在南':'H1 H2 MT ST 在北，D1 D2 D3 D4 在南').say(34.9,38.4,v?'連線的兩人對調':'線已經交叉，不用換').say(38.4,41.4,way.early[v]?'兩份水都在北，MT 和 D2 對調':mmw?'水已經分在南北':'兩份水都在北，先記住').say(41.4,46.3,'連線踩塔，其他人引導扇形').say(46.3,48.8,'原本的方位往外散開').say(48.8,53.4,late?'MT 和 D4 對調，南北各自分攤':'安全半場，南北各自分攤').say(53.4,57,'MT 到場邊引導').say(57,60.3,mmw?'MT 再吃第二下':'ST 進目標圈吃第二下').say(60.3,64.5,'回場中，全體攻擊')
  return s
@@ -698,6 +713,8 @@ scenes.crystallize=(k,v)=>{
  // West and east of the drawing for the first case.
  const [iceW,iceE]=way.ice,[aeroW,aeroE]=[1,5]
  const near=v?iceE:iceW,far=v?iceW:iceE,crowd=v?aeroW:aeroE,lone=v?aeroE:aeroW,eruption=2,blues=[4,6,7]
+ // Who of the blue ones takes which white circle, and when.
+ const picks=[eruption,4,7,6],takes=[122,122.75,123.4,124.3]
  crystalFoe(s)
  s.foe('濕',{r:6.1,at:[-5,0],face:mmw?90:270,color:usurper,to:98.5}).foe('巫',{r:7,at:[5,0],face:270,color:oracle,to:116}).fly('巫',98.6,99,O,180)
  s.hit({t:95.5,kind:'raid',lead:10,d:hurt('時間結晶')})
@@ -710,11 +727,13 @@ scenes.crystallize=(k,v)=>{
   s.hit({t,at:angles.map(lampAt),area:['c',12],lead:3,color:'#ff9d5c',d:deadly('巨漩渦')})
  }
  lapse(s,101.6)
- s.mark(98.5,110.5,[near,far],3263).mark(98.5,114.9,[crowd,lone],3263).mark(98.5,125,[eruption,...blues],3264)
- s.mark(98.5,110.5,[near,far,6],2462).mark(98.5,110.5,[crowd,lone],2463).mark(98.5,110.5,eruption,2460).mark(98.5,108.5,4,2461).mark(98.5,113.5,7,2454)
- // The claws have 17 seconds with the ice and 40 with the wind, and go early on a dragon head.
- s.timer(98.5,17,[near,far],3263,true).timer(98.5,40,[crowd,lone],3263,true)
- s.timer(98.5,12,[near,far,6],2462,true).timer(98.5,12,[crowd,lone],2463,true).timer(98.5,12,eruption,2460,true).timer(98.5,10,4,2461,true).timer(98.5,15,7,2454,true)
+ // A claw or a fang goes as soon as its head or its circle is taken, long before
+ // its time is up. The rewind is shown after that.
+ timed(s,96.5,110.7,[near,far],3263,[96.5,17],true);timed(s,96.5,114.9,[crowd,lone],3263,[96.5,40],true)
+ picks.forEach((i,n)=>timed(s,96.5,takes[n],i,3264,[96.5,40]))
+ for(const i of all)timed(s,picks.includes(i)?takes[picks.indexOf(i)]:115,129.5,i,4208,[96.5,33])
+ for(const [ids,icon,seconds] of [[4,2461,12],[[near,far,6],2462,14],[[crowd,lone],2463,14],[eruption,2460,14],[7,2454,17]])timed(s,96.5,96.5+seconds,ids,icon,[96.5,seconds],true)
+ timed(s,129.5,136.5,all,2452,[129.5,7])
  // Places
  s.move(102.2,105.4,{[near]:f(way.near),[far]:f(way.far),[eruption]:f(way.eruption),[crowd]:f(way.aero),[lone]:f([-way.aero[0],way.aero[1]]),...sameSpot(blues,f(way.blue))})
  s.hit({t:108.5,kind:'stack',on:4,area:['c',6],lead:3.4,need:4,color:'#6fb7ff',d:hurt('黑暗大水花','','四人分攤')})
@@ -746,7 +765,7 @@ scenes.crystallize=(k,v)=>{
  const north=[near,far,eruption,...blues],top=mmw?[-.9,-14.8]:[-1.3,-16],low=[-2.2,17.2]
  s.move(mmw?114.15:113.6,117.1,{[far]:top}).move(113.7,116.7,sameSpot([near,eruption,...blues],top)).move(115,116.8,sameSpot([crowd,lone],low))
  // White circles, left where the heads were struck.
- const circles=[[Math.abs(way.far[0]),way.far[1]],way.bump,[-way.bump[0],way.bump[1]],[way.near[0],way.near[1]]],takes=[122,122.75,123.4,124.3],picks=[eruption,4,7,6]
+ const circles=[[Math.abs(way.far[0]),way.far[1]],way.bump,[-way.bump[0],way.bump[1]],[way.near[0],way.near[1]]]
  circles.forEach((p,n)=>s.art(n===0||n===3?110.8:115,takes[n],now=>{const [x,y]=px(p);return circle([x,y],15+1.2*Math.sin(now*5),'#fff',2.4,'#eaf6ff',.5)+txt([x,y],n+1,'#fff',14)}))
  // The waves: four from the east, then four from the north.
  for(let n=0;n<4;n++)s.hit({t:116.9+2.1*n,from:[[15-10*n,20]],area:['rect',40,10],lead:n?2:3,color:'#ffe9a8',d:n?null:deadly('光之巨浪')})
@@ -774,7 +793,7 @@ scenes.crystallize=(k,v)=>{
  if(mmw)s.move(138.6,139.3,once,true)
  s.hit({t:143.2,kind:'push',from:[[0,-17]],lead:4,d:hurt('神聖之翼','','擊退 20，前四人易傷')})
  s.move(143.2,143.9,shift(once,[0,20]),true)
- s.pill(98.5,113.6,'紅冰　'+namesList([iceW,iceE])+'　紅風　'+namesList([aeroW,aeroE]),3263,'red').pill(98.5,125,'藍　暗炎 H1、水 D1、神聖 D4、冰 D3',3264,'blue').pill(116.9,129.4,'巨浪先東後北',0,'yellow').pill(129.4,136.4,'剩 5 秒開減傷',2464,'sky').pill(136.4,143.2,'先東後北',0,'yellow')
+ s.pill(98.5,113.6,'紅冰　'+namesList([iceW,iceE])+'　紅風　'+namesList([aeroW,aeroE]),3263,'red').pill(98.5,125,'藍　暗炎 H1、水 D1、神聖 D4、冰 D3',3264,'blue').pill(116.9,129.4,'巨浪先東後北',0,'yellow').pill(129.4,136.4,'剩 5 秒開減傷',2452,'sky').pill(136.4,143.2,'先東後北',0,'yellow')
  s.say(85.5,95.6,'全體攻擊').say(98.5,102,'看狀態和紫線').say(102,108.6,'紅冰東西、紅風南邊斜角、藍色看紫線').say(108.6,111,'紅冰等龍頭，藍色貼著紅風對準對角').say(111,113.6,'紫線北端五人分攤').say(113.6,116.9,'紅風撞龍頭，其他人到正北').say(116.9,119.1,'等第二條巨浪落下').say(119.1,125.3,'藍色踩白圈，穿過巨浪').say(125.3,127.5,'往北穿過第二組').say(127.5,129.5,mmw?'面朝東北，MT 組左、ST 組右':'面朝正北，坦克左右前，其他人在後').say(129.5,133.1,'散開，離碎片遠一點').say(133.1,137,'原地等回返').say(137,139,mmw?'吃第一下，被推到西側':'全員防擊退，擋第一下').say(139,144,'吃第二下')
  return s
 }
