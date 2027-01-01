@@ -344,10 +344,10 @@ function wordedDifferences(part){
  const {it}=part
  const plain=text=>unmarked(text).replace(/（.*?）/g,'')
  const differ=values=>new Set(values.map(plain)).size>1
- const said=ownSteps.has(it.id)?[]:seq(part.to-part.from).map(n=>[stepTitle(it,part.from+n),guides.map((_,k)=>orders(stepNote(it,part.from+n,k)))])
+ const said=ownSteps.has(it.id)?[]:seq(part.to-part.from).map(n=>[stepTitle(it,part.from+n),guides.map((_,k)=>orders(stepNote(it,part.from+n,k))),part.from+n])
  let rows=[...briefRows(part).map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]),...said].filter(([,values])=>differ(values))
  if(!rows.length&&part.to-part.from===it.steps.length)rows=it.rows.map(([label,...values])=>[label,site.rowWords?.(it.id,values)||values]).filter(([,values])=>values.length>1&&differ(values))
- return positionShots(it.id).length?rows.filter(([label])=>site.wordsBeside?.[it.id]?.includes(label)):rows
+ return positionShots(it.id).length?rows.filter(([label,,n])=>site.wordsBeside?.[it.id]?.some(own=>own===label||own===n)):rows
 }
 // One table for the whole section, then its pictures.
 // Positions that several mechanics of a phase repeat can have a fold of their own.
