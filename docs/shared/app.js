@@ -247,12 +247,47 @@ function briefBlocks(){
  const todo=listed.filter(row=>!row.rule),starts=[...new Set(todo.map(row=>row.at[0]))].sort((a,b)=>a-b)
  return [(site.signGuide?.(guideParts()[0].it.id)||'')+list(listed.filter(row=>row.rule)),starts.map(n=>'<li>'+list(todo.filter(row=>row.at[0]===n))+'</li>').join('')]
 }
-function markBrief(step){
- for(const row of $$(':is(#copy,#todo) [data-steps]')){
+function markBrief(step,area=':is(#copy,#todo)'){
+ for(const row of $$(area+' [data-steps]')){
   if(row.dataset.steps.split(' ').includes(String(step)))row.setAttribute('aria-current','step')
   else row.removeAttribute('aria-current')
  }
 }
+// Only the step that plays shows its text, until the reader opens them all. The choice
+// holds for every mechanic and every fight.
+const openStepsKey='xiv-atlas-open-steps'
+let allSteps=false
+try{allSteps=localStorage.getItem(openStepsKey)==='1'}catch{}
+const stepsSwitch=()=>'<button type="button" class="axisLink stepsSwitch" data-act="allSteps" aria-controls="todoSteps" aria-expanded="'+allSteps+'">'+(allSteps?'全部收合':'全部展開')+'</button>'
+function showAllSteps(){
+ allSteps=!allSteps
+ try{localStorage.setItem(openStepsKey,allSteps?'1':'0')}catch{}
+ const button=$('#todo .stepsSwitch')
+ button.textContent=allSteps?'全部收合':'全部展開'
+ button.setAttribute('aria-expanded',allSteps)
+ holdSteps()
+}
+// The list keeps the height of its longest step, so that what stands below it stays in
+// place while the steps change.
+function holdSteps(){
+ const list=$('#todoSteps')
+ $('#todo').classList.toggle('oneStep',!allSteps)
+ if(!list)return
+ list.style.minHeight=''
+ if(allSteps)return
+ const now=[...$$('#todo [aria-current=step]')]
+ const heights=guideSteps().map((_,n)=>{markBrief(n,'#todo');return list.getBoundingClientRect().height})
+ for(const row of $$('#todo [data-steps]'))row.toggleAttribute('aria-current',false)
+ for(const row of now)row.setAttribute('aria-current','step')
+ list.style.minHeight=Math.max(...heights)+'px'
+}
+let stepsWidth=0
+new ResizeObserver(([{contentRect:{width}}])=>{
+ if(Math.abs(width-stepsWidth)<1)return
+ stepsWidth=width
+ holdSteps()
+}).observe($('#todo'))
+document.fonts?.ready.then(holdSteps)
 // One tab per guide that differs anywhere in the mechanic. A difference stays in
 // sight in the patterns and steps where the guides agree.
 // Keep the source preference for the next mechanic and for recording links.
@@ -314,7 +349,8 @@ function refresh(){
   const plan=guideParts().some(p=>site.axisLink?.(p.it.id,p))?'<button type="button" class="axisLink" data-act="axisPlan" aria-haspopup="dialog" aria-controls="modal">查看無敵軸</button>':''
   $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位${plan}</h3>${rules}`
   $('#copy').classList.toggle('bare',!rules)
-  $('#todo').innerHTML=steps&&`<h3>${icon('list')}處理步驟${rules?'':plan}</h3><ol>${steps}</ol>`
+  $('#todo').innerHTML=steps&&`<h3>${icon('list')}處理步驟<span class="headButtons">${rules?'':plan}${guideSteps().length>1?stepsSwitch():''}</span></h3><ol id="todoSteps">${steps}</ol>`
+  holdSteps()
   $('#about').innerHTML=noteFold('about','target','機制說明',`<p>${withStatusIcons(section().intro,section().id)}</p>`)+(site.moreNotes?.()||'')
  })
  // Comparison pictures are keyed to the choice being made, not to each
@@ -907,6 +943,7 @@ function action(a){
  $('#fullscreen').innerHTML=icon(full?'close':'zoom');$('#fullscreen').title=full?'收合戰術圖':'放大戰術圖';$('#fullscreen').setAttribute('aria-label',$('#fullscreen').title)
  $$('.wrap.head,#phases,.flow,#info,#compare,#browse,footer').forEach(e=>e.inert=full);break
  case 'close':modal.close();break
+ case 'allSteps':showAllSteps();break
  case 'axisPlan':site.actions.partySetup();$('#crewNote').scrollIntoView({block:'nearest'});break
  default:if(site.actions?.[a])site.actions[a]();else openModal(a)
  }

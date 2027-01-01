@@ -334,6 +334,7 @@ th,td{padding:12px}#transport{gap:16px}
 #todo li:not(:last-child)::after{content:"";position:absolute;left:10px;top:34px;bottom:-4px;width:2px;background:#22384f}
 #todo li:last-child{padding-bottom:0}
 #todo li:has([aria-current=step])::before{background:var(--cyan);color:#06202a}
+.oneStep .stepNote:not([aria-current])>span,.oneStep .briefList>:not(.stepNote,[aria-current]){display:none!important}
 #todo .briefList>*{grid-template-columns:6em minmax(0,1fr)}
 #todo .briefList>.stepNote{grid-template-columns:minmax(0,1fr);gap:2px}
 #todo .stepNote b{color:#e9f4ff;font-weight:650}#todo .stepNote span{color:#c2d2e4}
@@ -1419,6 +1420,8 @@ body>header h1{transform-origin:left center}
 }
 /* A plan of cooldowns, one line for each moment. */
 .axisLink{margin-left:auto;padding:5px 11px;min-height:32px;border:1px solid #38516b;border-radius:8px;background:#132237;color:#9ed9eb;font-size:.84rem;font-weight:500;letter-spacing:0;white-space:nowrap}
+.headButtons{display:flex;gap:7px;margin-left:auto}
+.stepsSwitch{position:relative}.stepsSwitch::after{content:"";position:absolute;inset:-7px -6px}
 .axisLink:hover{background:#1b334d;border-color:#4e839e}
 #copy.bare:has(+#p2panel:not(:empty))~#todo .axisLink{display:none}
 .invulnAxis{display:grid;gap:4px;margin:6px 0;font-size:.92rem}
