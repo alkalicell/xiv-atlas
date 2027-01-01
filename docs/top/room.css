@@ -7,14 +7,14 @@
 #board #stage[data-group="agun"]{--room:98px}
 #board #stage[data-group="exa"]{--room:98px}
 #board #stage[data-group="arrow"]{--room:98px}
-#board #stage[data-group="memory"]{--room:36px}
-#board #stage[data-group="olast"]{--room:134px}
-#board #stage[data-group="oworld"]{--room:134px}
-#board #stage[data-group="omega"]{--room:134px}
+#board #stage[data-group="memory"]{--room:35px}
+#board #stage[data-group="olast"]{--room:126px}
+#board #stage[data-group="oworld"]{--room:133px}
+#board #stage[data-group="omega"]{--room:64px}
 #board #stage[data-group="sworld"]{--room:130px}
-#board #stage[data-group="sigma"]{--room:130px}
+#board #stage[data-group="sigma"]{--room:98px}
 #board #stage[data-group="dworld"]{--room:138px}
-#board #stage[data-group="delta"]{--room:138px}
+#board #stage[data-group="delta"]{--room:124px}
 #board #stage[data-group="ray"]{--room:64px}
 #board #stage[data-group="blue"]{--room:98px}
 #board #stage[data-group="tv"]{--room:117px}
@@ -22,37 +22,37 @@
 #board #stage[data-group="arms"]{--room:66px}
 #board #stage[data-group="limit"]{--room:92px}
 #board #stage[data-group="party"]{--room:66px}
-#board #stage[data-group="fire"]{--room:66px}
+#board #stage[data-group="fire"]{--room:29px}
 #board #stage[data-group="kyrios"]{--room:122px}
-#board #stage[data-group="panto"]{--room:101px}
-#board #stage[data-group="pull"]{--room:41px}
+#board #stage[data-group="panto"]{--room:100px}
+#board #stage[data-group="pull"]{--room:39px}
 #board #stage[data-group="all"]{--room:138px}
 html[data-skills=zh] #board #stage[data-group="magic"]{--room:86px}
 html[data-skills=zh] #board #stage[data-group="meteor"]{--room:98px}
-html[data-skills=zh] #board #stage[data-group="dive"]{--room:97px}
-html[data-skills=zh] #board #stage[data-group="agun"]{--room:95px}
-html[data-skills=zh] #board #stage[data-group="exa"]{--room:95px}
-html[data-skills=zh] #board #stage[data-group="arrow"]{--room:97px}
-html[data-skills=zh] #board #stage[data-group="memory"]{--room:2px}
-html[data-skills=zh] #board #stage[data-group="olast"]{--room:113px}
-html[data-skills=zh] #board #stage[data-group="oworld"]{--room:113px}
-html[data-skills=zh] #board #stage[data-group="omega"]{--room:113px}
+html[data-skills=zh] #board #stage[data-group="dive"]{--room:96px}
+html[data-skills=zh] #board #stage[data-group="agun"]{--room:94px}
+html[data-skills=zh] #board #stage[data-group="exa"]{--room:94px}
+html[data-skills=zh] #board #stage[data-group="arrow"]{--room:96px}
+html[data-skills=zh] #board #stage[data-group="memory"]{--room:3px}
+html[data-skills=zh] #board #stage[data-group="olast"]{--room:119px}
+html[data-skills=zh] #board #stage[data-group="oworld"]{--room:104px}
+html[data-skills=zh] #board #stage[data-group="omega"]{--room:55px}
 html[data-skills=zh] #board #stage[data-group="sworld"]{--room:128px}
-html[data-skills=zh] #board #stage[data-group="sigma"]{--room:128px}
-html[data-skills=zh] #board #stage[data-group="dworld"]{--room:126px}
-html[data-skills=zh] #board #stage[data-group="delta"]{--room:126px}
+html[data-skills=zh] #board #stage[data-group="sigma"]{--room:95px}
+html[data-skills=zh] #board #stage[data-group="dworld"]{--room:134px}
+html[data-skills=zh] #board #stage[data-group="delta"]{--room:116px}
 html[data-skills=zh] #board #stage[data-group="ray"]{--room:55px}
-html[data-skills=zh] #board #stage[data-group="blue"]{--room:92px}
+html[data-skills=zh] #board #stage[data-group="blue"]{--room:91px}
 html[data-skills=zh] #board #stage[data-group="tv"]{--room:98px}
 html[data-skills=zh] #board #stage[data-group="hw"]{--room:122px}
 html[data-skills=zh] #board #stage[data-group="arms"]{--room:66px}
 html[data-skills=zh] #board #stage[data-group="limit"]{--room:91px}
 html[data-skills=zh] #board #stage[data-group="party"]{--room:58px}
-html[data-skills=zh] #board #stage[data-group="fire"]{--room:58px}
-html[data-skills=zh] #board #stage[data-group="kyrios"]{--room:95px}
-html[data-skills=zh] #board #stage[data-group="panto"]{--room:97px}
+html[data-skills=zh] #board #stage[data-group="fire"]{--room:21px}
+html[data-skills=zh] #board #stage[data-group="kyrios"]{--room:93px}
+html[data-skills=zh] #board #stage[data-group="panto"]{--room:95px}
 html[data-skills=zh] #board #stage[data-group="pull"]{--room:23px}
-html[data-skills=zh] #board #stage[data-group="all"]{--room:128px}
+html[data-skills=zh] #board #stage[data-group="all"]{--room:134px}
 #board.withDamage #stage[data-group="magic"]{--room:87px}
 #board.withDamage #stage[data-group="meteor"]{--room:99px}
 #board.withDamage #stage[data-group="dive"]{--room:99px}
@@ -60,25 +60,25 @@ html[data-skills=zh] #board #stage[data-group="all"]{--room:128px}
 #board.withDamage #stage[data-group="exa"]{--room:117px}
 #board.withDamage #stage[data-group="arrow"]{--room:99px}
 #board.withDamage #stage[data-group="memory"]{--room:67px}
-#board.withDamage #stage[data-group="olast"]{--room:166px}
+#board.withDamage #stage[data-group="olast"]{--room:147px}
 #board.withDamage #stage[data-group="oworld"]{--room:166px}
-#board.withDamage #stage[data-group="omega"]{--room:166px}
+#board.withDamage #stage[data-group="omega"]{--room:97px}
 #board.withDamage #stage[data-group="sworld"]{--room:166px}
-#board.withDamage #stage[data-group="sigma"]{--room:166px}
-#board.withDamage #stage[data-group="dworld"]{--room:183px}
-#board.withDamage #stage[data-group="delta"]{--room:183px}
-#board.withDamage #stage[data-group="ray"]{--room:92px}
+#board.withDamage #stage[data-group="sigma"]{--room:99px}
+#board.withDamage #stage[data-group="dworld"]{--room:175px}
+#board.withDamage #stage[data-group="delta"]{--room:178px}
+#board.withDamage #stage[data-group="ray"]{--room:91px}
 #board.withDamage #stage[data-group="blue"]{--room:99px}
 #board.withDamage #stage[data-group="tv"]{--room:154px}
-#board.withDamage #stage[data-group="hw"]{--room:211px}
+#board.withDamage #stage[data-group="hw"]{--room:210px}
 #board.withDamage #stage[data-group="arms"]{--room:117px}
 #board.withDamage #stage[data-group="limit"]{--room:111px}
-#board.withDamage #stage[data-group="party"]{--room:99px}
+#board.withDamage #stage[data-group="party"]{--room:86px}
 #board.withDamage #stage[data-group="fire"]{--room:99px}
-#board.withDamage #stage[data-group="kyrios"]{--room:162px}
-#board.withDamage #stage[data-group="panto"]{--room:120px}
-#board.withDamage #stage[data-group="pull"]{--room:101px}
-#board.withDamage #stage[data-group="all"]{--room:211px}
+#board.withDamage #stage[data-group="kyrios"]{--room:126px}
+#board.withDamage #stage[data-group="panto"]{--room:118px}
+#board.withDamage #stage[data-group="pull"]{--room:100px}
+#board.withDamage #stage[data-group="all"]{--room:210px}
 html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:87px}
 html[data-skills=zh] #board.withDamage #stage[data-group="meteor"]{--room:99px}
 html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:99px}
@@ -86,25 +86,25 @@ html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:99px}
 html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:99px}
 html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:99px}
 html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:67px}
-html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:135px}
+html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:129px}
 html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:135px}
-html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:135px}
+html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:97px}
 html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:132px}
-html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:132px}
-html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:165px}
-html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:165px}
-html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:92px}
+html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:99px}
+html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:175px}
+html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:147px}
+html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:91px}
 html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:99px}
 html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:118px}
-html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:211px}
+html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:210px}
 html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:117px}
-html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:111px}
-html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:99px}
+html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:99px}
+html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:86px}
 html[data-skills=zh] #board.withDamage #stage[data-group="fire"]{--room:99px}
 html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:126px}
-html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:101px}
-html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:101px}
-html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:211px}
+html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:100px}
+html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:99px}
+html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:210px}
 @container(max-width:610px){
  #board #stage[data-group="magic"]{--room:78px}
  #board #stage[data-group="meteor"]{--room:90px}
@@ -113,103 +113,103 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:211px}
  #board #stage[data-group="exa"]{--room:90px}
  #board #stage[data-group="arrow"]{--room:90px}
  #board #stage[data-group="memory"]{--room:52px}
- #board #stage[data-group="olast"]{--room:123px}
+ #board #stage[data-group="olast"]{--room:117px}
  #board #stage[data-group="oworld"]{--room:123px}
- #board #stage[data-group="omega"]{--room:123px}
+ #board #stage[data-group="omega"]{--room:60px}
  #board #stage[data-group="sworld"]{--room:119px}
- #board #stage[data-group="sigma"]{--room:119px}
- #board #stage[data-group="dworld"]{--room:154px}
- #board #stage[data-group="delta"]{--room:154px}
+ #board #stage[data-group="sigma"]{--room:90px}
+ #board #stage[data-group="dworld"]{--room:138px}
+ #board #stage[data-group="delta"]{--room:140px}
  #board #stage[data-group="ray"]{--room:60px}
  #board #stage[data-group="blue"]{--room:90px}
  #board #stage[data-group="tv"]{--room:123px}
- #board #stage[data-group="hw"]{--room:148px}
+ #board #stage[data-group="hw"]{--room:131px}
  #board #stage[data-group="arms"]{--room:97px}
  #board #stage[data-group="limit"]{--room:90px}
  #board #stage[data-group="party"]{--room:67px}
- #board #stage[data-group="fire"]{--room:67px}
+ #board #stage[data-group="fire"]{--room:54px}
  #board #stage[data-group="kyrios"]{--room:113px}
  #board #stage[data-group="panto"]{--room:109px}
  #board #stage[data-group="pull"]{--room:69px}
- #board #stage[data-group="all"]{--room:154px}
+ #board #stage[data-group="all"]{--room:140px}
  html[data-skills=zh] #board #stage[data-group="magic"]{--room:78px}
  html[data-skills=zh] #board #stage[data-group="meteor"]{--room:90px}
  html[data-skills=zh] #board #stage[data-group="dive"]{--room:90px}
  html[data-skills=zh] #board #stage[data-group="agun"]{--room:90px}
  html[data-skills=zh] #board #stage[data-group="exa"]{--room:90px}
  html[data-skills=zh] #board #stage[data-group="arrow"]{--room:90px}
- html[data-skills=zh] #board #stage[data-group="memory"]{--room:34px}
- html[data-skills=zh] #board #stage[data-group="olast"]{--room:116px}
+ html[data-skills=zh] #board #stage[data-group="memory"]{--room:35px}
+ html[data-skills=zh] #board #stage[data-group="olast"]{--room:117px}
  html[data-skills=zh] #board #stage[data-group="oworld"]{--room:116px}
- html[data-skills=zh] #board #stage[data-group="omega"]{--room:116px}
+ html[data-skills=zh] #board #stage[data-group="omega"]{--room:59px}
  html[data-skills=zh] #board #stage[data-group="sworld"]{--room:119px}
- html[data-skills=zh] #board #stage[data-group="sigma"]{--room:119px}
- html[data-skills=zh] #board #stage[data-group="dworld"]{--room:124px}
- html[data-skills=zh] #board #stage[data-group="delta"]{--room:124px}
+ html[data-skills=zh] #board #stage[data-group="sigma"]{--room:90px}
+ html[data-skills=zh] #board #stage[data-group="dworld"]{--room:125px}
+ html[data-skills=zh] #board #stage[data-group="delta"]{--room:118px}
  html[data-skills=zh] #board #stage[data-group="ray"]{--room:59px}
  html[data-skills=zh] #board #stage[data-group="blue"]{--room:90px}
  html[data-skills=zh] #board #stage[data-group="tv"]{--room:106px}
  html[data-skills=zh] #board #stage[data-group="hw"]{--room:123px}
- html[data-skills=zh] #board #stage[data-group="arms"]{--room:75px}
+ html[data-skills=zh] #board #stage[data-group="arms"]{--room:76px}
  html[data-skills=zh] #board #stage[data-group="limit"]{--room:88px}
- html[data-skills=zh] #board #stage[data-group="party"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="fire"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="kyrios"]{--room:106px}
+ html[data-skills=zh] #board #stage[data-group="party"]{--room:61px}
+ html[data-skills=zh] #board #stage[data-group="fire"]{--room:54px}
+ html[data-skills=zh] #board #stage[data-group="kyrios"]{--room:105px}
  html[data-skills=zh] #board #stage[data-group="panto"]{--room:92px}
- html[data-skills=zh] #board #stage[data-group="pull"]{--room:54px}
- html[data-skills=zh] #board #stage[data-group="all"]{--room:124px}
- #board.withDamage #stage[data-group="magic"]{--room:109px}
- #board.withDamage #stage[data-group="meteor"]{--room:121px}
- #board.withDamage #stage[data-group="dive"]{--room:104px}
- #board.withDamage #stage[data-group="agun"]{--room:104px}
- #board.withDamage #stage[data-group="exa"]{--room:109px}
- #board.withDamage #stage[data-group="arrow"]{--room:104px}
- #board.withDamage #stage[data-group="memory"]{--room:63px}
- #board.withDamage #stage[data-group="olast"]{--room:190px}
- #board.withDamage #stage[data-group="oworld"]{--room:190px}
- #board.withDamage #stage[data-group="omega"]{--room:190px}
- #board.withDamage #stage[data-group="sworld"]{--room:184px}
- #board.withDamage #stage[data-group="sigma"]{--room:184px}
- #board.withDamage #stage[data-group="dworld"]{--room:220px}
- #board.withDamage #stage[data-group="delta"]{--room:220px}
- #board.withDamage #stage[data-group="ray"]{--room:82px}
- #board.withDamage #stage[data-group="blue"]{--room:121px}
- #board.withDamage #stage[data-group="tv"]{--room:173px}
- #board.withDamage #stage[data-group="hw"]{--room:196px}
- #board.withDamage #stage[data-group="arms"]{--room:169px}
- #board.withDamage #stage[data-group="limit"]{--room:121px}
- #board.withDamage #stage[data-group="party"]{--room:123px}
- #board.withDamage #stage[data-group="fire"]{--room:123px}
- #board.withDamage #stage[data-group="kyrios"]{--room:145px}
- #board.withDamage #stage[data-group="panto"]{--room:130px}
- #board.withDamage #stage[data-group="pull"]{--room:125px}
+ html[data-skills=zh] #board #stage[data-group="pull"]{--room:55px}
+ html[data-skills=zh] #board #stage[data-group="all"]{--room:125px}
+ #board.withDamage #stage[data-group="magic"]{--room:111px}
+ #board.withDamage #stage[data-group="meteor"]{--room:123px}
+ #board.withDamage #stage[data-group="dive"]{--room:106px}
+ #board.withDamage #stage[data-group="agun"]{--room:106px}
+ #board.withDamage #stage[data-group="exa"]{--room:123px}
+ #board.withDamage #stage[data-group="arrow"]{--room:106px}
+ #board.withDamage #stage[data-group="memory"]{--room:77px}
+ #board.withDamage #stage[data-group="olast"]{--room:167px}
+ #board.withDamage #stage[data-group="oworld"]{--room:173px}
+ #board.withDamage #stage[data-group="omega"]{--room:106px}
+ #board.withDamage #stage[data-group="sworld"]{--room:169px}
+ #board.withDamage #stage[data-group="sigma"]{--room:123px}
+ #board.withDamage #stage[data-group="dworld"]{--room:191px}
+ #board.withDamage #stage[data-group="delta"]{--room:197px}
+ #board.withDamage #stage[data-group="ray"]{--room:84px}
+ #board.withDamage #stage[data-group="blue"]{--room:123px}
+ #board.withDamage #stage[data-group="tv"]{--room:157px}
+ #board.withDamage #stage[data-group="hw"]{--room:220px}
+ #board.withDamage #stage[data-group="arms"]{--room:123px}
+ #board.withDamage #stage[data-group="limit"]{--room:123px}
+ #board.withDamage #stage[data-group="party"]{--room:83px}
+ #board.withDamage #stage[data-group="fire"]{--room:90px}
+ #board.withDamage #stage[data-group="kyrios"]{--room:147px}
+ #board.withDamage #stage[data-group="panto"]{--room:142px}
+ #board.withDamage #stage[data-group="pull"]{--room:97px}
  #board.withDamage #stage[data-group="all"]{--room:220px}
- html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:93px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:94px}
  html[data-skills=zh] #board.withDamage #stage[data-group="meteor"]{--room:111px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:104px}
- html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:104px}
- html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:109px}
- html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:104px}
- html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:63px}
- html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:184px}
- html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:184px}
- html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:184px}
- html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:184px}
- html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:184px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:197px}
- html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:197px}
- html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:82px}
- html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:88px}
- html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:139px}
- html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:196px}
- html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:169px}
- html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:121px}
- html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:123px}
- html[data-skills=zh] #board.withDamage #stage[data-group="fire"]{--room:123px}
- html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:145px}
- html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:113px}
- html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:125px}
- html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:197px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:106px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:90px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:123px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:106px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:60px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:167px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:169px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:100px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:153px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:106px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:174px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:176px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:84px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:90px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:140px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:193px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:106px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:123px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:83px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="fire"]{--room:90px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:147px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:109px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:92px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:193px}
 }
 @container(max-width:410px){
  #board #stage[data-group="magic"]{--room:79px}
@@ -219,25 +219,25 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:211px}
  #board #stage[data-group="exa"]{--room:108px}
  #board #stage[data-group="arrow"]{--room:91px}
  #board #stage[data-group="memory"]{--room:61px}
- #board #stage[data-group="olast"]{--room:162px}
- #board #stage[data-group="oworld"]{--room:162px}
- #board #stage[data-group="omega"]{--room:162px}
+ #board #stage[data-group="olast"]{--room:148px}
+ #board #stage[data-group="oworld"]{--room:161px}
+ #board #stage[data-group="omega"]{--room:66px}
  #board #stage[data-group="sworld"]{--room:156px}
- #board #stage[data-group="sigma"]{--room:156px}
- #board #stage[data-group="dworld"]{--room:176px}
- #board #stage[data-group="delta"]{--room:176px}
+ #board #stage[data-group="sigma"]{--room:108px}
+ #board #stage[data-group="dworld"]{--room:161px}
+ #board #stage[data-group="delta"]{--room:159px}
  #board #stage[data-group="ray"]{--room:61px}
  #board #stage[data-group="blue"]{--room:91px}
  #board #stage[data-group="tv"]{--room:157px}
  #board #stage[data-group="hw"]{--room:172px}
- #board #stage[data-group="arms"]{--room:106px}
+ #board #stage[data-group="arms"]{--room:107px}
  #board #stage[data-group="limit"]{--room:91px}
  #board #stage[data-group="party"]{--room:78px}
- #board #stage[data-group="fire"]{--room:78px}
+ #board #stage[data-group="fire"]{--room:73px}
  #board #stage[data-group="kyrios"]{--room:115px}
  #board #stage[data-group="panto"]{--room:110px}
  #board #stage[data-group="pull"]{--room:85px}
- #board #stage[data-group="all"]{--room:176px}
+ #board #stage[data-group="all"]{--room:172px}
  html[data-skills=zh] #board #stage[data-group="magic"]{--room:79px}
  html[data-skills=zh] #board #stage[data-group="meteor"]{--room:91px}
  html[data-skills=zh] #board #stage[data-group="dive"]{--room:91px}
@@ -245,181 +245,181 @@ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:211px}
  html[data-skills=zh] #board #stage[data-group="exa"]{--room:91px}
  html[data-skills=zh] #board #stage[data-group="arrow"]{--room:91px}
  html[data-skills=zh] #board #stage[data-group="memory"]{--room:51px}
- html[data-skills=zh] #board #stage[data-group="olast"]{--room:155px}
+ html[data-skills=zh] #board #stage[data-group="olast"]{--room:137px}
  html[data-skills=zh] #board #stage[data-group="oworld"]{--room:155px}
- html[data-skills=zh] #board #stage[data-group="omega"]{--room:155px}
+ html[data-skills=zh] #board #stage[data-group="omega"]{--room:66px}
  html[data-skills=zh] #board #stage[data-group="sworld"]{--room:156px}
- html[data-skills=zh] #board #stage[data-group="sigma"]{--room:156px}
+ html[data-skills=zh] #board #stage[data-group="sigma"]{--room:91px}
  html[data-skills=zh] #board #stage[data-group="dworld"]{--room:161px}
- html[data-skills=zh] #board #stage[data-group="delta"]{--room:161px}
+ html[data-skills=zh] #board #stage[data-group="delta"]{--room:142px}
  html[data-skills=zh] #board #stage[data-group="ray"]{--room:61px}
  html[data-skills=zh] #board #stage[data-group="blue"]{--room:91px}
  html[data-skills=zh] #board #stage[data-group="tv"]{--room:124px}
- html[data-skills=zh] #board #stage[data-group="hw"]{--room:137px}
+ html[data-skills=zh] #board #stage[data-group="hw"]{--room:136px}
  html[data-skills=zh] #board #stage[data-group="arms"]{--room:104px}
  html[data-skills=zh] #board #stage[data-group="limit"]{--room:91px}
- html[data-skills=zh] #board #stage[data-group="party"]{--room:74px}
- html[data-skills=zh] #board #stage[data-group="fire"]{--room:74px}
+ html[data-skills=zh] #board #stage[data-group="party"]{--room:66px}
+ html[data-skills=zh] #board #stage[data-group="fire"]{--room:73px}
  html[data-skills=zh] #board #stage[data-group="kyrios"]{--room:114px}
  html[data-skills=zh] #board #stage[data-group="panto"]{--room:93px}
- html[data-skills=zh] #board #stage[data-group="pull"]{--room:74px}
+ html[data-skills=zh] #board #stage[data-group="pull"]{--room:75px}
  html[data-skills=zh] #board #stage[data-group="all"]{--room:161px}
- #board.withDamage #stage[data-group="magic"]{--room:111px}
- #board.withDamage #stage[data-group="meteor"]{--room:145px}
- #board.withDamage #stage[data-group="dive"]{--room:122px}
- #board.withDamage #stage[data-group="agun"]{--room:122px}
- #board.withDamage #stage[data-group="exa"]{--room:127px}
- #board.withDamage #stage[data-group="arrow"]{--room:122px}
- #board.withDamage #stage[data-group="memory"]{--room:81px}
- #board.withDamage #stage[data-group="olast"]{--room:207px}
- #board.withDamage #stage[data-group="oworld"]{--room:207px}
- #board.withDamage #stage[data-group="omega"]{--room:207px}
- #board.withDamage #stage[data-group="sworld"]{--room:203px}
- #board.withDamage #stage[data-group="sigma"]{--room:203px}
- #board.withDamage #stage[data-group="dworld"]{--room:237px}
- #board.withDamage #stage[data-group="delta"]{--room:237px}
- #board.withDamage #stage[data-group="ray"]{--room:83px}
- #board.withDamage #stage[data-group="blue"]{--room:122px}
- #board.withDamage #stage[data-group="tv"]{--room:174px}
- #board.withDamage #stage[data-group="hw"]{--room:214px}
- #board.withDamage #stage[data-group="arms"]{--room:187px}
- #board.withDamage #stage[data-group="limit"]{--room:122px}
- #board.withDamage #stage[data-group="party"]{--room:124px}
+ #board.withDamage #stage[data-group="magic"]{--room:112px}
+ #board.withDamage #stage[data-group="meteor"]{--room:124px}
+ #board.withDamage #stage[data-group="dive"]{--room:124px}
+ #board.withDamage #stage[data-group="agun"]{--room:124px}
+ #board.withDamage #stage[data-group="exa"]{--room:141px}
+ #board.withDamage #stage[data-group="arrow"]{--room:124px}
+ #board.withDamage #stage[data-group="memory"]{--room:78px}
+ #board.withDamage #stage[data-group="olast"]{--room:198px}
+ #board.withDamage #stage[data-group="oworld"]{--room:212px}
+ #board.withDamage #stage[data-group="omega"]{--room:118px}
+ #board.withDamage #stage[data-group="sworld"]{--room:206px}
+ #board.withDamage #stage[data-group="sigma"]{--room:141px}
+ #board.withDamage #stage[data-group="dworld"]{--room:223px}
+ #board.withDamage #stage[data-group="delta"]{--room:209px}
+ #board.withDamage #stage[data-group="ray"]{--room:85px}
+ #board.withDamage #stage[data-group="blue"]{--room:124px}
+ #board.withDamage #stage[data-group="tv"]{--room:190px}
+ #board.withDamage #stage[data-group="hw"]{--room:288px}
+ #board.withDamage #stage[data-group="arms"]{--room:141px}
+ #board.withDamage #stage[data-group="limit"]{--room:124px}
+ #board.withDamage #stage[data-group="party"]{--room:95px}
  #board.withDamage #stage[data-group="fire"]{--room:124px}
- #board.withDamage #stage[data-group="kyrios"]{--room:162px}
- #board.withDamage #stage[data-group="panto"]{--room:148px}
- #board.withDamage #stage[data-group="pull"]{--room:126px}
- #board.withDamage #stage[data-group="all"]{--room:237px}
- html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:110px}
- html[data-skills=zh] #board.withDamage #stage[data-group="meteor"]{--room:145px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:122px}
- html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:122px}
- html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:127px}
- html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:122px}
- html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:64px}
- html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:201px}
- html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:201px}
- html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:201px}
- html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:187px}
- html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:187px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:236px}
- html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:236px}
- html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:83px}
- html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:122px}
- html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:174px}
- html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:214px}
- html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:171px}
- html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:122px}
- html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:124px}
+ #board.withDamage #stage[data-group="kyrios"]{--room:164px}
+ #board.withDamage #stage[data-group="panto"]{--room:143px}
+ #board.withDamage #stage[data-group="pull"]{--room:127px}
+ #board.withDamage #stage[data-group="all"]{--room:288px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:112px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="meteor"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:78px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:187px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:206px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:118px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:206px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:223px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:192px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:85px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:158px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:265px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:141px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:124px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:83px}
  html[data-skills=zh] #board.withDamage #stage[data-group="fire"]{--room:124px}
- html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:146px}
- html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:131px}
- html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:126px}
- html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:236px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:148px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:127px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:127px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:265px}
 }
 @container(max-width:345px){
  #board #stage[data-group="magic"]{--room:97px}
  #board #stage[data-group="meteor"]{--room:113px}
- #board #stage[data-group="dive"]{--room:109px}
+ #board #stage[data-group="dive"]{--room:92px}
  #board #stage[data-group="agun"]{--room:109px}
  #board #stage[data-group="exa"]{--room:125px}
- #board #stage[data-group="arrow"]{--room:109px}
+ #board #stage[data-group="arrow"]{--room:92px}
  #board #stage[data-group="memory"]{--room:62px}
- #board #stage[data-group="olast"]{--room:179px}
+ #board #stage[data-group="olast"]{--room:172px}
  #board #stage[data-group="oworld"]{--room:179px}
- #board #stage[data-group="omega"]{--room:179px}
+ #board #stage[data-group="omega"]{--room:90px}
  #board #stage[data-group="sworld"]{--room:156px}
- #board #stage[data-group="sigma"]{--room:156px}
- #board #stage[data-group="dworld"]{--room:197px}
+ #board #stage[data-group="sigma"]{--room:109px}
+ #board #stage[data-group="dworld"]{--room:174px}
  #board #stage[data-group="delta"]{--room:197px}
  #board #stage[data-group="ray"]{--room:74px}
- #board #stage[data-group="blue"]{--room:109px}
- #board #stage[data-group="tv"]{--room:191px}
- #board #stage[data-group="hw"]{--room:189px}
+ #board #stage[data-group="blue"]{--room:92px}
+ #board #stage[data-group="tv"]{--room:174px}
+ #board #stage[data-group="hw"]{--room:183px}
  #board #stage[data-group="arms"]{--room:125px}
- #board #stage[data-group="limit"]{--room:109px}
- #board #stage[data-group="party"]{--room:86px}
- #board #stage[data-group="fire"]{--room:86px}
+ #board #stage[data-group="limit"]{--room:92px}
+ #board #stage[data-group="party"]{--room:83px}
+ #board #stage[data-group="fire"]{--room:85px}
  #board #stage[data-group="kyrios"]{--room:116px}
  #board #stage[data-group="panto"]{--room:145px}
  #board #stage[data-group="pull"]{--room:108px}
  #board #stage[data-group="all"]{--room:197px}
- html[data-skills=zh] #board #stage[data-group="magic"]{--room:97px}
+ html[data-skills=zh] #board #stage[data-group="magic"]{--room:80px}
  html[data-skills=zh] #board #stage[data-group="meteor"]{--room:113px}
  html[data-skills=zh] #board #stage[data-group="dive"]{--room:92px}
  html[data-skills=zh] #board #stage[data-group="agun"]{--room:92px}
  html[data-skills=zh] #board #stage[data-group="exa"]{--room:109px}
  html[data-skills=zh] #board #stage[data-group="arrow"]{--room:92px}
  html[data-skills=zh] #board #stage[data-group="memory"]{--room:60px}
- html[data-skills=zh] #board #stage[data-group="olast"]{--room:163px}
+ html[data-skills=zh] #board #stage[data-group="olast"]{--room:172px}
  html[data-skills=zh] #board #stage[data-group="oworld"]{--room:163px}
- html[data-skills=zh] #board #stage[data-group="omega"]{--room:163px}
+ html[data-skills=zh] #board #stage[data-group="omega"]{--room:90px}
  html[data-skills=zh] #board #stage[data-group="sworld"]{--room:157px}
- html[data-skills=zh] #board #stage[data-group="sigma"]{--room:157px}
- html[data-skills=zh] #board #stage[data-group="dworld"]{--room:176px}
+ html[data-skills=zh] #board #stage[data-group="sigma"]{--room:109px}
+ html[data-skills=zh] #board #stage[data-group="dworld"]{--room:158px}
  html[data-skills=zh] #board #stage[data-group="delta"]{--room:176px}
  html[data-skills=zh] #board #stage[data-group="ray"]{--room:74px}
  html[data-skills=zh] #board #stage[data-group="blue"]{--room:92px}
  html[data-skills=zh] #board #stage[data-group="tv"]{--room:142px}
- html[data-skills=zh] #board #stage[data-group="hw"]{--room:173px}
+ html[data-skills=zh] #board #stage[data-group="hw"]{--room:172px}
  html[data-skills=zh] #board #stage[data-group="arms"]{--room:109px}
  html[data-skills=zh] #board #stage[data-group="limit"]{--room:92px}
- html[data-skills=zh] #board #stage[data-group="party"]{--room:86px}
- html[data-skills=zh] #board #stage[data-group="fire"]{--room:86px}
+ html[data-skills=zh] #board #stage[data-group="party"]{--room:83px}
+ html[data-skills=zh] #board #stage[data-group="fire"]{--room:85px}
  html[data-skills=zh] #board #stage[data-group="kyrios"]{--room:116px}
  html[data-skills=zh] #board #stage[data-group="panto"]{--room:111px}
- html[data-skills=zh] #board #stage[data-group="pull"]{--room:86px}
+ html[data-skills=zh] #board #stage[data-group="pull"]{--room:87px}
  html[data-skills=zh] #board #stage[data-group="all"]{--room:176px}
- #board.withDamage #stage[data-group="magic"]{--room:128px}
- #board.withDamage #stage[data-group="meteor"]{--room:146px}
- #board.withDamage #stage[data-group="dive"]{--room:123px}
- #board.withDamage #stage[data-group="agun"]{--room:140px}
- #board.withDamage #stage[data-group="exa"]{--room:145px}
- #board.withDamage #stage[data-group="arrow"]{--room:123px}
- #board.withDamage #stage[data-group="memory"]{--room:82px}
- #board.withDamage #stage[data-group="olast"]{--room:246px}
- #board.withDamage #stage[data-group="oworld"]{--room:246px}
- #board.withDamage #stage[data-group="omega"]{--room:246px}
- #board.withDamage #stage[data-group="sworld"]{--room:240px}
- #board.withDamage #stage[data-group="sigma"]{--room:240px}
- #board.withDamage #stage[data-group="dworld"]{--room:285px}
- #board.withDamage #stage[data-group="delta"]{--room:285px}
- #board.withDamage #stage[data-group="ray"]{--room:100px}
- #board.withDamage #stage[data-group="blue"]{--room:123px}
- #board.withDamage #stage[data-group="tv"]{--room:203px}
- #board.withDamage #stage[data-group="hw"]{--room:265px}
- #board.withDamage #stage[data-group="arms"]{--room:205px}
- #board.withDamage #stage[data-group="limit"]{--room:140px}
- #board.withDamage #stage[data-group="party"]{--room:149px}
- #board.withDamage #stage[data-group="fire"]{--room:149px}
- #board.withDamage #stage[data-group="kyrios"]{--room:197px}
- #board.withDamage #stage[data-group="panto"]{--room:165px}
- #board.withDamage #stage[data-group="pull"]{--room:161px}
- #board.withDamage #stage[data-group="all"]{--room:285px}
- html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:112px}
- html[data-skills=zh] #board.withDamage #stage[data-group="meteor"]{--room:146px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:123px}
- html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:123px}
- html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:128px}
- html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:123px}
- html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:82px}
- html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:208px}
- html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:208px}
- html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:208px}
- html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:204px}
- html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:204px}
- html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:248px}
- html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:248px}
- html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:100px}
- html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:123px}
- html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:187px}
- html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:248px}
- html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:205px}
- html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:140px}
- html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:149px}
- html[data-skills=zh] #board.withDamage #stage[data-group="fire"]{--room:149px}
- html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:197px}
- html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:149px}
- html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:144px}
- html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:248px}
+ #board.withDamage #stage[data-group="magic"]{--room:130px}
+ #board.withDamage #stage[data-group="meteor"]{--room:180px}
+ #board.withDamage #stage[data-group="dive"]{--room:125px}
+ #board.withDamage #stage[data-group="agun"]{--room:142px}
+ #board.withDamage #stage[data-group="exa"]{--room:192px}
+ #board.withDamage #stage[data-group="arrow"]{--room:125px}
+ #board.withDamage #stage[data-group="memory"]{--room:95px}
+ #board.withDamage #stage[data-group="olast"]{--room:221px}
+ #board.withDamage #stage[data-group="oworld"]{--room:238px}
+ #board.withDamage #stage[data-group="omega"]{--room:169px}
+ #board.withDamage #stage[data-group="sworld"]{--room:206px}
+ #board.withDamage #stage[data-group="sigma"]{--room:142px}
+ #board.withDamage #stage[data-group="dworld"]{--room:274px}
+ #board.withDamage #stage[data-group="delta"]{--room:296px}
+ #board.withDamage #stage[data-group="ray"]{--room:102px}
+ #board.withDamage #stage[data-group="blue"]{--room:125px}
+ #board.withDamage #stage[data-group="tv"]{--room:240px}
+ #board.withDamage #stage[data-group="hw"]{--room:361px}
+ #board.withDamage #stage[data-group="arms"]{--room:158px}
+ #board.withDamage #stage[data-group="limit"]{--room:142px}
+ #board.withDamage #stage[data-group="party"]{--room:99px}
+ #board.withDamage #stage[data-group="fire"]{--room:125px}
+ #board.withDamage #stage[data-group="kyrios"]{--room:199px}
+ #board.withDamage #stage[data-group="panto"]{--room:211px}
+ #board.withDamage #stage[data-group="pull"]{--room:176px}
+ #board.withDamage #stage[data-group="all"]{--room:361px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="magic"]{--room:113px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="meteor"]{--room:180px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dive"]{--room:125px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="agun"]{--room:125px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="exa"]{--room:175px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="arrow"]{--room:125px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="memory"]{--room:95px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="olast"]{--room:221px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="oworld"]{--room:221px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="omega"]{--room:169px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="sworld"]{--room:206px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="sigma"]{--room:142px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="dworld"]{--room:257px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="delta"]{--room:263px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="ray"]{--room:102px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="blue"]{--room:125px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="tv"]{--room:208px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="hw"]{--room:328px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="arms"]{--room:142px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="limit"]{--room:142px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="party"]{--room:99px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="fire"]{--room:125px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="kyrios"]{--room:199px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="panto"]{--room:177px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="pull"]{--room:161px}
+ html[data-skills=zh] #board.withDamage #stage[data-group="all"]{--room:328px}
 }
