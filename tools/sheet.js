@@ -30,7 +30,7 @@ function sheetPage({k,defs,order,sources,flow,credit,script=''}){
  <span id="pairCount" role="status"></span>
 </div></div></div>
 <script src="../shared/topbar.js"></script>
-<main class="wrap"><header><small>${site.project}</small><h1>${site.name}${site.state?`<small class="siteState">${site.state}</small>`:''}</h1><nav class="switcher" aria-label="切換攻略">${guideFiles.map((file,n)=>'<a href="'+file+'.html" '+(n===k?'aria-current="page"':'')+'>'+guides[n]+'</a>').join('')}</nav><p>${order}</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button>${sources}</header>${flow}<p class="credit">${credit}</p><footer>${title}　/　非官方繁中圖解　<a href="#top">回頁首 ↑</a></footer></main>
+<main class="wrap"><header><small>${site.project}</small><h1>${site.name}${site.state?`<small class="siteState">${site.state}</small>`:''}</h1><nav class="switcher" aria-label="切換攻略">${guideFiles.map((file,n)=>'<a href="'+file+'.html" '+(n===k?'aria-current="page"':'')+'>'+guides[n]+'</a>').join('')}</nav><p>${order}</p><p>灰底為共通步驟。選「比較差別」可並排查看兩套攻略的不同站位。點站位圖可回到動畫。</p><button id="zoom" aria-pressed="false">放大站位圖</button>${sources}</header>${flow}<p class="credit">${credit}</p><footer><p class="rights">${site.rights}</p><a href="#top">回頁首 ↑</a></footer></main>
 <script>
 ${script}const zoom=document.getElementById('zoom')
 zoom.onclick=()=>{const big=document.body.classList.toggle('big');zoom.setAttribute('aria-pressed',big);zoom.textContent=big?'恢復雙欄':'放大站位圖'}

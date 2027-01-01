@@ -30,7 +30,8 @@ h3{gap:14px;font-size:1.28rem}h3 span{font-weight:500;font-size:.95rem;color:#98
 .frames svg{display:block;width:100%;height:auto}
 .frames strong{display:block;font-size:1.05rem;line-height:1.5}
 li::marker{color:var(--ac)}ul{padding-left:1.25em;margin:3px 0 2px;color:#d2dfef}li{margin:4px 0}
-footer{font-size:.92rem;padding:25px 0 40px;color:#a4b5cd}
+footer{font-size:.92rem;padding:25px 0 40px;color:#a4b5cd;gap:12px}
+.rights{margin:0;line-height:1.6}.rights span{display:inline-block}footer a{white-space:nowrap}
 /* With room, one picture stands beside its notes and three share a line. */
 @media(min-width:801px){
  body:not(.big) article:has(.frames a:only-child):has(ul){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto 1fr;column-gap:24px}
@@ -48,7 +49,7 @@ h1{font-size:1.57rem}header{padding:18px 3px 12px}header p{font-size:.94rem}.swi
 article{padding:16px 11px;contain-intrinsic-height:auto 436px}h3{font-size:1.1rem;gap:10px}h2{font-size:1.1rem;padding:10px 12px;scroll-margin-top:98px}
 .frames{gap:1px;margin-top:7px}.frames strong{font-size:clamp(.78rem,3vw,1rem);min-height:2.75em;display:flex;align-items:center;justify-content:center}.big .frames strong{font-size:1rem}
 li{font-size:.94rem;margin:6px 0}footer{font-size:.87rem}}
-@media(max-width:365px){.links b{font-size:.72rem;letter-spacing:-.5px}.links{font-size:.82rem}.wrap{padding:0 8px}}
+@media(max-width:365px){.links b{font-size:.72rem;letter-spacing:-.5px}.links{font-size:.82rem}.wrap{padding:0 8px}footer{font-size:.74rem;gap:8px}}
 @media print{.top,header a,header button,header .switcher{display:none}article{content-visibility:visible;break-inside:avoid}h2{break-after:avoid}body{print-color-adjust:exact}}
 .effectStrip{display:flex;align-items:center;justify-content:center;gap:7px 20px;flex-wrap:wrap;font-size:.94rem;margin:9px 0 15px;padding:7px 12px;background:#091423;color:#ecf3ff;border-radius:8px}
 .effectStrip span{display:inline-flex;align-items:center;gap:6px;line-height:1.4}
