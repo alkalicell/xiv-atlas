@@ -34,6 +34,19 @@ function boltAura(p,now,size=1){
  const arcs=[0,1,2].map(n=>{const a=n*120+beat*37;return '<path d="M'+[0,14,28,42,56,70].map((d,m)=>pt(a+d,m%2?27:22.5).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="#bcd0ff" stroke-width="2.2"/>'}).join('')
  return g(p,'<g data-aura="bolt" transform="scale('+size+')" stroke-linejoin="round" stroke-linecap="round">'+circle(O,27,'#4a5cff',12,'none',.5,'filter="url(#glow)"')+bolts+arcs+circle(O,20,'#9db8ff',2.4)+'</g>')
 }
+// One wing, seen from above: `side` is -1 for the left hand of somebody facing `face`
+// and 1 for the right. A lit wing is spread wide and glows, the other one is folded.
+// `kind` is one of the colours below or a list of its own: feather, edge, middle line.
+const wingInk={light:['#fff3c4','#ffc93c','#fff'],dark:['#9a55ff','#3c1173','#f0dcff'],ice:['#e6faff','#45b6ff','#fff']}
+function wingAura(p,face,side,kind,now,lit=true){
+ const [fill,edge,core]=wingInk[kind]||kind,beat=lit?1+.05*Math.sin(now*6):.62
+ const feathers=[[38,34],[60,42],[82,43],[104,37],[126,28]].map(([a,len],n)=>{
+  const w=6.6-n*.35,tip=17+len*beat
+  return '<path transform="rotate('+side*a+')" d="M'+-w*.55+' -15 C'+-w*1.5+' '+-(17+len*.45)+' '+-w*.9+' '+-(tip-6)+' 0 '+-tip+' C'+w*.9+' '+-(tip-6)+' '+w*1.5+' '+-(17+len*.45)+' '+w*.55+' -15Z" fill="'+fill+'" stroke="'+edge+'" stroke-width="2.4"/>'+(lit?'<path transform="rotate('+side*a+')" d="M0 -20 L0 '+-(tip-9)+'" stroke="'+core+'" stroke-width="1.7" stroke-linecap="round"/>':'')
+ }).reverse().join('')
+ const halo=lit?'<path d="M'+pt(side*25,24)+' L'+pt(side*40,52)+' A52 52 0 0 '+(side>0?1:0)+' '+pt(side*125,46)+' L'+pt(side*140,24)+'Z" fill="'+edge+'" opacity="'+(.5+.15*Math.sin(now*6)).toFixed(2)+'" filter="url(#glow)"/>':''
+ return g(p,'<g data-aura="wing" opacity="'+(lit?1:.5)+'">'+halo+feathers+'</g>',face)
+}
 // A boss who is defeated: the token shrinks and fades, a ring opens and specks rise.
 // Only for bosses who are really brought down. Those who leave, give up or change
 // just go. `token` is what was drawn there, `age` the seconds since the kill.
