@@ -672,7 +672,7 @@ const lapse=(s,t,lead=3)=>s.hit({t,kind:'raid',lead,d:hurt('忘卻的此岸')})
 scenes.fragment=k=>{
  const mmw=isMmw(k),s=script(all.map(()=>[0,0]))
  crystalFoe(s,8.4)
- s.foe('濕',{r:6.1,at:[0,-12],face:180,color:usurper}).foe('巫',{r:7,at:[5,0],face:90,color:oracle,from:25.4})
+ s.foe('濕',{r:6.1,at:[0,-9],face:180,color:usurper}).foe('巫',{r:7,at:[5,0],face:90,color:oracle,from:25.4})
  const near=mmw?[0,1]:all,rest=all.filter(i=>!near.includes(i)),spots=[[7.1,-7.1],...(rest.length?[[-7.1,-7.1]]:[])]
  s.move(9,11.5,{...sameSpot(near,spots[0]),...sameSpot(rest,spots[1])})
  s.move(20.2,21.95,{...allTo([0,3]),0:[0,1]})
@@ -839,7 +839,7 @@ scenes.crystallize=(k,v)=>{
  // The waves: four from the east, then four from the north.
  for(let n=0;n<4;n++)s.hit({t:116.9+2.1*n,from:[[15-10*n,20]],area:['rect',40,10],lead:n?2:3,color:'#ffe9a8',d:n?null:deadly('光之巨浪')})
  for(let n=0;n<4;n++)s.hit({t:123.2+2.1*n,from:[[-20,-15+10*n]],b:90,area:['rect',40,10],lead:n?2:3,color:'#ffe9a8',d:n?null:deadly('光之巨浪')})
- s.foe('東',{label:'濕',at:[19.5,0],color:usurper,from:115,to:121,dim:.8}).foe('北',{label:'濕',at:[4,-19.4],color:usurper,from:121.4,to:128,dim:.8})
+ s.foe('東',{label:'濕',at:[22.4,0],color:usurper,from:115,to:117.9,dim:.8}).foe('北',{label:'濕',at:[0,-22.4],color:usurper,from:121.4,to:124.2,dim:.8})
  const hold=[.9,1.9]
  s.move(119.1,121.9,{[picks[0]]:circles[0],[near]:hold,[far]:hold,[crowd]:hold,[lone]:hold}).move(119.1,121.15,{[picks[2]]:[1,-1.6],[picks[3]]:[1,-1.6]})
  s.move(119.1,122.7,{[picks[1]]:circles[1]})
