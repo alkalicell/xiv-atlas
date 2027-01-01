@@ -1,3 +1,8 @@
+// A status that counts down in the game: its icon, and the seconds the game puts
+// on it. `end` is for one that is taken off early. Every mechanic it reaches into
+// has the same line, so `t` may lie before the mechanic. The seconds are those of
+// public kills, see POSITIONS.md. What has no countdown there uses `mark` alone.
+const lasting=(s,t,seconds,ids,status,end=t+seconds)=>s.mark(t,end,ids,status).timer(t,seconds,ids,status)
 // Phase 1. The two knights and Charibert.
 const at8=(...p)=>p
 const crowd=(p,except={})=>all.map(i=>except[i]||p)
@@ -45,7 +50,7 @@ scenes.open=k=>{
  s.move(18.4,taken,{[tied]:[0,1.9]}).move(taken+.3,21.6,{[tied]:[0,-4.8]})
  // The bash knocks him off his feet for six seconds. The stack is done before
  // that, and the other tank goes north first.
- s.mark(23.2,29.2,tied,3165)
+ lasting(s,23.2,6,tied,3165)
  s.move(28.4,30.2,{[other]:bothNorth()[other]}).move(29.3,30.3,{[tied]:bothNorth()[tied]})
  s.hit({t:23.2,from:'戰',area:['d',6,40],lead:5,d:['無維空間',99,'','即死級']})
  // The knight charges at him, eight yalms wide.
@@ -75,7 +80,7 @@ scenes.slash=k=>{
  }
  beam(44.8,one,two,back>0?180:0)
  // Both shapes raise magic damage taken, just short of the second round.
- s.mark(44.8,48.8,all,2941).mark(51.8,55.8,all,2941)
+ lasting(s,44.8,4,all,2941);lasting(s,51.8,4,all,2941)
  s.move(45.3,50,{...line(two,sides[1]),...Object.fromEntries(one.map(i=>[i,[0,-4.5*back]]))})
  beam(51.8,two,one,back>0?0:180)
  showTears(s,k,44.8,51.8,n=>k===2?n>3:n<4);showTears(s,k,51.8)
@@ -156,7 +161,7 @@ scenes.symbols=k=>{
  s.move(85.9,86.6,angles.map(a=>pol(a,19.2)),true)
  s.move(86.7,87.2,angles.map(a=>pol(a,a%90?21:20)))
  s.hit({t:88.5,kind:'spread',on:all,area:['c',10],lead:1.8,d:['天火',45]})
- s.mark(88.5,91.5,all,2902)
+ lasting(s,88.5,3,all,2902)
  s.team(88.8,92.3,[2,3,4,5,6,7],southStack)
  s.move(88.8,92.4,{[his]:pol(angles[his]+180,6.3)}).move(93.2,94.8,{[his]:bothNorth()[his]})
  s.move(92.1,96,{[hers]:past(pol(angles[hers],14),[0,-3],6.3)})
@@ -202,7 +207,8 @@ function vaultWings(k,start,rescue=false){
   const t=hit(n)
   s.move(n?t-4.2:start+2,n?t-1.2:start+3.5,{[pair[0]]:plus(boss,[2.2,1.8]),[pair[1]]:plus(boss,[-2.2,1.8])})
   s.hit({t,kind:'spread',from:'法',toward:pair,area:['cone',30,18],lead:2.6,ok:pair,ids:pair,each:1,d:['光翼閃',42]})
-  s.mark(t,t+5,pair,2661).mark(t,t+18,pair,2278)
+  // The mark comes a moment after the cone and turns into the mine at zero.
+  lasting(s,t+.4,5,pair,2661);lasting(s,t,18,pair,2278)
   const drop=plus(prison,mines[n])
   s.move(t+.4,t+3.4,{[pair[0]]:plus(drop,[.4,0]),[pair[1]]:plus(drop,[-.4,0])})
   s.hit({t:t+7.7,at:drop,area:['c',3],lead:2.5,color:'#fff1a8',d:n?null:['蒼天刻印',80,'','地雷，兩顆']})
@@ -253,7 +259,7 @@ scenes.lance=(k,v)=>{
  s.move(25.6,30.6,{...slot(near,axis),...slot(far,axis+180)})
  dragoons.forEach((a,n)=>s.hit({t:33.1,from:[pol(a,23)],b:a+180,area:['rect',52,16],lead:5.9,d:n?null:['螺旋刺',99,'','即死級']}))
  s.hit({t:33.3,kind:'spread',on:all,area:['c',5],lead:4,d:['百雷',44]})
- s.mark(33.3,36.3,all,2998)
+ lasting(s,33.3,3,all,2998)
  for(let n=0;n<5;n++)s.hit({t:33.1+1.9*n,from:'斧',area:n?['d',6*n,6*n+6]:['c',6],lead:n?1.9:5,d:n?null:['沉重衝擊',99,'','即死級']})
  // Everyone lines up between the rings, steps over the one that has just gone
  // off, and waits at the middle to draw the cones.
@@ -287,13 +293,13 @@ scenes.lance=(k,v)=>{
  s.art(40.3,49.3,()=>holes.map(p=>g(px(p),circle(O,13,'#b57bff',2,'#0b0416',.95)+circle(O,7,'#e9d3ff',1,'none',.7))).join(''))
  s.hit({t:49.3,at:holes,area:['c',9],lead:5,color:'#8d5bd8',d:['空間破碎',99,'','即死級']})
  s.hit({t:49.3,kind:'spread',on:blueOnes,area:['c',24],lead:5,color:'#4d8dff',d:['穿天',58,'','被別人的圈打中即死']})
- s.mark(49.3,52.3,blueOnes,2941).mark(49.3,55,blueOnes,2940)
+ lasting(s,49.3,3,blueOnes,2941);lasting(s,49.3,6,blueOnes,2940)
  s.hit({t:49.6,kind:'stack',at:stackAt,area:['c',8],lead:4.5,need:5,ids:[0,1,...trio],d:['邪龍魔炎',52,'','五人分攤後每人']})
  for(const [n,key] of ['騎1','騎2'].entries()){
   // The charge is eight yalms wide and stops short of the tank, who falls.
   const from=post(n),end=tankEnd(n),far=gapOf(from,end),stop=mid(from,end,1-4.6/far),b=bearing(from,end)
   s.hit({t:49.6,kind:'bust',from:[from],b,area:['rect',far+.3,8],ids:[n],ok:[n],lead:2,d:n?null:['聖盾猛擊',48,'T','擊倒 6 秒']})
-  s.mark(49.6,55,n,3165)
+  lasting(s,49.6,6,n,3165)
   s.fly(key,49.6,50.2,stop,b)
   for(let j=0;j<6;j++)s.hit({t:52.6+j*.46,kind:'bust',from:[stop],b,area:['cone',90,16],lead:j?.3:2.2,ids:[n],ok:[n],quiet:j>0,d:n||j?null:['聖光劍舞',28,'T','連砍 6 次，每刀']})
  }
@@ -304,16 +310,19 @@ scenes.lance=(k,v)=>{
  s.say(24.5,33.1,'各組去安全區散開').say(33.1,38.2,'踩進剛炸過的圈').say(38.2,40.2,'往旁邊閃扇形').say(40.2,49.3,'騎神那側是北').say(49.6,53,'一人一座塔')
  return s
 }
+// Who takes the buster, and the debuff he carries into the next mechanic.
+const heelTank=k=>k?0:1,heelMark=(s,k)=>lasting(s,71.8,15,heelTank(k),3130)
 scenes.heel=k=>{
  // The tanks are on the ground until 55.6.
  const s=script(crowd([0,4.6],{0:stay,1:stay})),solo=k===0
- s.mark(55,55.6,[0,1],3165).move(55.6,58.8,{0:[-2,-5.6],1:[2,-5.6]})
- const first=k===0?1:0,second=k===0?1:1
+ lasting(s,49.6,6,[0,1],3165);lasting(s,49.3,6,[4,7,3],2940)
+ s.move(55.6,58.8,{0:[-2,-5.6],1:[2,-5.6]})
+ const first=heelTank(k),second=1
  thordan(s,{at:O}).aim('王',-1e9,'0').aim('王',62.6,String(first)).aim('王',71.2,String(second))
  s.hit({t:60.7,kind:'raid',d:['古代大地槌',72]})
  s.move(62.6,64.4,{[first]:[0,-6.4],[1-first]:[4.2,-2]})
  s.hit({t:71,kind:'bust',on:first,area:['c',2],ids:[first],ok:[first],lead:3.6,d:['天踵',230,'T']})
- s.mark(71,79,first,3130)
+ heelMark(s,k)
  if(!solo)s.move(71.4,73,{1:[0,-6.4],0:[4.4,1]})
  mightHits(s,[74.1,75.7,77.4],second,0)
  if(solo)s.move(71.4,73,{0:[4.4,1.6]})
@@ -322,13 +331,17 @@ scenes.heel=k=>{
  s.say(55,60.7,'團減與護盾').say(66.9,71,solo?'ST 開無敵':'吃完換坦').say(71.4,78,'三連斬')
  return s
 }
-// Zephirin stands south-east. Sword 1 is on H2 and sword 2 on D3 here.
+// Zephirin stands south-east. Sword 1 is on H2 and sword 2 on D3 here. The two
+// teams take his four leaps in turn, and each leap leaves its debuff for two seconds.
+const swordTeams=k=>k===1?[teamST,teamMT]:[swap(swap(teamMT,2,3),6,7),swap(swap(teamST,2,3),6,7)]
+const leapMark=(s,k,n)=>lasting(s,[102.6,104.4,106.2,108][n],2,swordTeams(k)[n%2],2940)
 scenes.staff=(k,v)=>{
  const s=script(crowd([-6,0],Object.fromEntries(teamST.map(i=>[i,[6,0]]))))
  const cw=v?-1:1,opposite=315,behind=135
  thordan(s,{at:O,to:91.8}).aim('王',-1e9,'1').aim('王',88.4,null)
  s.foe('主',{label:'王',at:pol(opposite,25),face:135,color:'#e3a6ff',from:95,to:104}).foe('眼',{at:pol(45,40),face:225,color:'#ff5468',from:95,to:104})
- const swords=k===1?[teamST,teamMT]:[swap(swap(teamMT,2,3),6,7),swap(swap(teamST,2,3),6,7)]
+ const swords=swordTeams(k)
+ heelMark(s,k)
  s.mark(93.9,105.5,3,'1',gold).mark(93.9,107.3,6,'2','#ff8d6a')
  s.foe('黑',{at:pol(behind,15),face:315,color:'#c7a6ff',from:94,to:109})
  s.foe('騎1',{label:'騎',at:[-5,0],face:v?180:0,color:'#9fc0ff',from:94,to:109,nose:true}).foe('騎2',{label:'騎',at:[5,0],face:v?0:180,color:'#9fc0ff',from:94,to:109,nose:true})
@@ -353,7 +366,7 @@ scenes.staff=(k,v)=>{
   s.foes['黑'].keys.pop()
   s.foes['黑'].keys.push([t-.35,t,mid(placeAt(s,target,t),O,.22),0])
   s.hit({t,kind:'stack',on:target,area:['c',6],lead:n?1.7:4,need:4,ids,d:n?null:['神聖裂斬',36,'','四人分攤後每人，跳越遠越輕']})
-  s.mark(t,t+2,ids,2940)
+  leapMark(s,k,n)
  })
  s.hit({t:102.2,kind:'gaze',from:['主','眼'],lead:5})
  s.pill(93.9,105.5,'1 刀 H2',0,'yellow').pill(93.9,107.3,'2 刀 D3',0,'red').pill(97,102.2,'背對騎神與龍眼',0,'violet')
@@ -377,11 +390,11 @@ scenes.comet=(k,v)=>{
  thordan(s,{at:O,face:180,from:109.2,to:113})
  s.foe('主',{label:'王',at:[0,-25],face:180,color:'#e3a6ff',from:113})
  s.move(109.2,113.6,line(base)).move(114,118.4,line(sectors))
- s.mark(112.4,135.4,comets,562)
+ leapMark(s,k,3);lasting(s,112.4,23,comets,562)
  s.foe('法',{at:O,color:'#ffb27a',from:112,to:122}).foe('戰',{at:O,color:'#ff8a5c',from:126.8,to:136,r:4})
  s.hit({t:119.8,at:[45,135,225,315].map(a=>pol(a,12)),area:['c',7],lead:4,stay:12.5,grace:.4,stain:'#ff6a3a',d:['蒼天火刑',99,'','火圈留在原地']})
  s.hit({t:119.8,at:O,area:['d',15,40],lead:4,color:'#ff9b52'})
- s.mark(120.2,123.2,all,2903)
+ lasting(s,120.2,3,all,2903)
  s.hit({t:120.2,kind:'stack',on:sectors.map(p=>p[0]),area:['c',7],lead:4,stay:12.5,grace:1.9,stain:'#58c8ff',need:2,d:['嚴冬風暴',44,'','兩人分攤後每人，冰圈留在原地']})
  const taken={},runners=comets,prefer=(n)=>{
   const list=cometTowers.outer[n]
@@ -482,7 +495,7 @@ scenes.dive=(k,v)=>{
  nidhogg(s,{from:0}).aim('邪',-1e9,180).aim('邪',3,'0').aim('邪',15.4,0).aim('邪',60,'0')
  s.hit({t:2.3,kind:'raid',d:['滅絕之詩',95]})
  s.move(2.5,5,crowd([0,8.6],{0:[0,-9.4]}))
- // Numbers come up, then the arrows.
+ // Numbers come up, then the arrows. The numbers have no countdown, the arrows do.
  // Rows are staggered so that nobody's tag or debuffs cover a neighbour.
  const wait=k===2?[[-7,4.6],[7,4.6],[0,11.6]]:k===1?[[-4.6,-6.2],[4.6,-6.2],[0,-10.6]]:[[-4.2,-13.6],[4.2,-13.6],[0,-9]]
  s.move(16.2,20.6,{...places(ones,spots),...places(twos,[[-8.2,k?-10.6:-9],[8.2,k?-10.6:-9]]),...places(threes,wait)})
@@ -494,10 +507,10 @@ scenes.dive=(k,v)=>{
   s.mark(15.6,ends[n],ids,icon)
   ids.forEach((i,j)=>s.tag(15.6,65.2,i,sides[j]+(n+1)))
  })
- ;[ones,threes].forEach((ids,n)=>[west,east,2755].forEach((icon,j)=>s.mark(20.6,ends[n?2:0],ids[j],icon)))
- s.mark(20.6,ends[1],twos,2755)
+ ;[ones,threes].forEach((ids,n)=>[west,east,2755].forEach((icon,j)=>lasting(s,21.2,n?30:9,ids[j],icon,ends[n?2:0])))
+ lasting(s,21.2,19,twos,2755,ends[1])
  // Fire resistance: twelve seconds after a jump or a tower. It is why the towers rotate.
- const burnt=(t,ids,soaked)=>s.mark(t,t+12,ids,2902).mark(t,t+(soaked?7:3),ids,2940)
+ const burnt=(t,ids,soaked)=>{lasting(s,t,12,ids,2902);lasting(s,t,soaked?7:3,ids,2940)}
  const jump=(t,ids,at)=>{
   s.hit({t,kind:'spread',on:ids,area:['c',5],lead:4,color:'#c58bff',d:t>31?null:['黑暗高跳',46,'','擊退範圍內的其他人']})
   // Arrow towers land on the far side: west and east trade places.
@@ -544,9 +557,11 @@ scenes.dive=(k,v)=>{
 const corners=[[-8,-8],[8,-8],[8,8],[-8,8]]
 const cornerPairs=[[0,6],[1,7],[5,3],[4,2]]
 const outside=(n,x=11)=>corners[n].map(c=>Math.sign(c)*x),insideOf=(n,x=6)=>corners[n].map(c=>Math.sign(c)*x)
+const lastTowers=s=>{lasting(s,77.1,12,all,2902);lasting(s,77.1,7,all,2940)}
 scenes.fourtower=(k,v)=>{
  const need=v?[3,2,1,2]:[1,3,1,3]
  const s=script(crowd([0,-9],{0:turn([-8.75,0],-28),1:turn([8.75,0],28),2:turn([0,8.75],-28)}))
+ lasting(s,57.9,12,[0,1,2],2902)
  nidhogg(s).aim('邪',-1e9,'0').aim('邪',66.8,'7').aim('邪',70.8,'0')
  cornerPairs.forEach(([near,far],n)=>s.move(65.9,69.7,{[near]:outside(n,9.8),[far]:outside(n,11.6)}))
  s.hit({t:70.7,from:'邪',toward:7,lock:67,lead:3.6,area:['cone',90,13],d:['騰龍槍',99,'','90° 扇形']})
@@ -560,6 +575,7 @@ scenes.fourtower=(k,v)=>{
  })
  s.hit({t:77.1,kind:'tower',at:[corners[0]],need:need[0],area:['c',5],lead:5,d:['黑暗龍炎衝',56]})
  for(const n of [1,2,3])s.hit({t:77.1,kind:'tower',at:[corners[n]],need:need[n],area:['c',5],lead:5})
+ lastTowers(s)
  const label=['西北','東北','東南','西南']
  s.pill(72,77,need.map((n,i)=>label[i]+' '+n).join('　'),0,'yellow')
  s.say(65.2,70.6,'兩人一組，躲開騰龍槍').say(72,77,'只要一人的塔，近戰離開補位')
@@ -588,6 +604,7 @@ scenes.soul=k=>{
  s.hit({t:84.2,kind:'bust',on:1,area:['c',5],ids:k===2?both:[1],ok:k===2?both:[1],lead:4.4})
  // MT holds him north, the party goes to both sides. Nobody is south for the last lance.
  s.team(85,87.8,[2,4,6],[-8.8,.8]).team(85,87.8,[1,3,5,7],[8.8,.8]).move(85,87.4,{0:[0,-9.2]})
+ lastTowers(s)
  s.pill(77.4,84.1,'全員 火屬性耐性大幅降低、物理受傷加重',2902).pill(84.1,89.1,'全員 火屬性耐性大幅降低',2902)
  s.hit({t:108.7,from:'邪',b:180,area:['cone',90,13],lead:3.5})
  s.pill(77.4,84,k===2?'MT、ST 都到王腳下':'MT 王腳下　ST 分身腳下',0,'red')
@@ -604,7 +621,7 @@ function bind(s,red,trades,from,to){
  for(const [t,a,b] of trades){
   for(const i of [a,b])close(i,t)
   ;[own[a],own[b]]=[own[b],own[a]];since[a]=since[b]=t
-  s.mark(t,t+3,[a,b],2777)
+  lasting(s,t,3,[a,b],2777)
  }
  all.forEach(i=>close(i,to))
  return own
@@ -616,6 +633,9 @@ const orb=(s,at,from,pop,steps,color)=>s.art(from,pop,now=>{
 // Mirage dives: four corners around the blue eye, north-west first and clockwise.
 const mirageAt=[[-14.8,-5.3],[-5.6,-5.3],[-5.6,5.8],[-14.6,5.6]]
 const mirageOuter=[[0,1,3,2],[0,1,2,3],[4,7,6,5]]
+// Who breaks the two yellow orbs, and who the four blue ones. Both burn.
+const orbTeams=k=>k===2?[[0,1,2,3],[4,5,7,6]]:[[4,5,6,7],[0,2,1,3]]
+const burntByOrbs=(s,k)=>orbTeams(k).forEach((ids,n)=>lasting(s,n?32.6:26.8,12,ids,2902))
 scenes.eyes=k=>{
  const s=script(crowd([0,10]))
  eyes(s)
@@ -624,16 +644,17 @@ scenes.eyes=k=>{
  s.link(0,3,'友',3,'white').link(0,3,'冰','阿','white')
  s.hit({t:10.2,kind:'raid',d:['苦悶怒嚎',58,'','之後流血 6 秒']})
  s.pill(3,10.2,'全員 盟友的思念、巫女的思念',0,'sky').pill(11.7,17.7,'全員 出血',2951)
+ lasting(s,11.7,6,all,2951)
  const col=k===2?{4:-6,0:-2,2:2,5:6,7:-6,1:-2,3:2,6:6}:{0:-6,4:-2,5:2,2:6,1:-6,6:-2,7:2,3:6}
  const home=i=>[[0,2,4,5].includes(i)?-5:5,col[i]]
  s.move(3.3,6.6,Object.fromEntries(all.map(i=>[i,home(i)])))
- const reds=k===2?[0,1,2,3]:[4,5,6,7],wrong=k===2?[2,7]:[1,5]
+ const [reds,blue]=orbTeams(k),wrong=k===2?[2,7]:[1,5]
  const start=all.filter(i=>reds.includes(i)!==wrong.includes(i)),swapAt=21.4
  // The two with the wrong colour meet in the middle.
  // Whoever breaks a yellow orb goes straight there, the other returns.
  s.move(19.9,21.2,{[wrong[0]]:[-.5,0],[wrong[1]]:[.5,0]})
  wrong.filter(i=>!reds.includes(i)).forEach(i=>s.move(21.8,23.2,{[i]:home(i)}))
- const yellow=k===2?[[0,2],[1,3]]:[[4,5],[6,7]],blue=k===2?[4,5,7,6]:[0,2,1,3]
+ const yellow=k===2?[[0,2],[1,3]]:[[4,5],[6,7]]
  const spots=[[-10,-7],[-10,7],[10,-7],[10,7]],far=[[-17,0],[17,0]],beside=[[-14.5,0],[14.5,0]]
  yellow.forEach((ids,n)=>ids.forEach((i,j)=>s.move(wrong.includes(i)?21.8:23,26.2,{[i]:plus(beside[n],[0,j?1.4:-1.4])})))
  far.forEach(p=>orb(s,p,19.4,26.8,3.05,'#e8b92f'));spots.forEach(p=>orb(s,p,19.4,32.6,6.05,'#3d73ff'))
@@ -645,7 +666,7 @@ scenes.eyes=k=>{
  const trades=[[swapAt,...wrong],...meet.map(([a,b])=>[29.1,a,b])]
  bind(s,start,trades,19.4,38.4)
  s.move(29.4,31.6,places(blue,spots.map((p,n)=>[p[0]+side(n)*1.5,p[1]*.74])))
- s.mark(26.8,38.4,reds,2902).mark(32.6,38.4,blue,2902)
+ burntByOrbs(s,k)
  s.hit({t:32.6,kind:'spread',at:spots,area:['c',6],lead:3,color:'#5b9dff',d:['耀星',58]})
  // Then everyone gathers around the blue eye.
  const outer=mirageOuter[k]
@@ -659,6 +680,7 @@ scenes.mirage=k=>{
  const outer=mirageOuter[k],inner=all.filter(i=>!outer.includes(i))
  const s=script(all.map(i=>outer.includes(i)?at[outer.indexOf(i)]:hub))
  eyes(s)
+ burntByOrbs(s,k)
  const hits=[45.5,50.7,55.8,60.9],targets=[[0,2],[1,3],[0,1],[2,3]]
  // Who goes to which corner after each dive.
  const seat=outer.slice(),trades=[]
@@ -667,7 +689,7 @@ scenes.mirage=k=>{
  hits.forEach((t,n)=>{
   const [a,b]=targets[n],down=[seat[a],seat[b]]
   s.hit({t,kind:'spread',on:down,area:['c',4],lead:2.6,color:'#ff7fb0',d:n?null:['幻象衝',56]})
-  s.mark(t,Math.min(t+13,78),down,3131)
+  lasting(s,t,13,down,3131)
   if(!n)firstHit=down
   if(n===3)return
   const fresh=relief[n]||firstHit
@@ -707,12 +729,12 @@ scenes.wrath=(k,v)=>{
  s.link(34.6,40.8,'騎1',tied[1],'volt').link(34.6,40.8,'騎2',tied[0],'volt')
  const row=[61,74,88,105,122]
  s.move(34.8,39.6,{[blue]:pol(297,19.4),[tied[0]]:pol(205,19.6),[tied[1]]:pol(155,19.6),...places(order,row.map(a=>pol(a,17.9)))})
- s.mark(39.4,54.4,thunder,2833)
+ lasting(s,39.4,15,thunder,2833)
  s.hit({t:40.8,from:'白',b:180,area:['rect',60,10],lead:5,d:['旋風衝',99,'','即死級']})
  s.hit({t:40.8,kind:'spread',from:'騎1',toward:tied[1],area:['rect',50,16],lead:5,color:'#ffe45c',d:['螺旋槍',56,'','離得越遠越輕']})
  s.hit({t:40.8,kind:'spread',from:'騎2',toward:tied[0],area:['rect',50,16],lead:5,color:'#ffe45c'})
  s.hit({t:40.8,kind:'spread',on:blue,area:['c',24],lead:5,color:'#4d8dff',d:['穿天',58,'','被別人的圈打中即死']})
- s.mark(40.8,52.8,[blue,...tied],2941).mark(40.8,43.8,blue,2940)
+ lasting(s,40.8,12,[blue,...tied],2941);lasting(s,40.8,3,blue,2940);lasting(s,47.1,3,all,2940)
  // Four of the eight, picked at random, leave a twister. It is gone when the cones land.
  s.hit({t:40.8,kind:'spread',on:[blue,tied[1],order[1],order[4]],area:['c',2],lead:1.4,stay:6.2,grace:.75,stain:'#2fd58c',color:'#2fd58c',d:['旋風',99,'','隨機四人腳下，踩到會被擊飛']})
  s.foe('戰',{at:warrior,color:'#ff8a5c',from:36,to:55.4}).foe('法',{at:mage,color:'#ffb27a',from:36,to:55.4})
@@ -752,7 +774,7 @@ function heelPart(s,quaga,heel,cuts){
  s.hit({t:quaga,kind:'raid',d:['古代大地槌',72]})
  s.move(heel-9,heel-6,{0:[0,-6.4],1:[4.2,-2]})
  s.hit({t:heel,kind:'bust',on:0,area:['c',2],ids:[0],ok:[0],lead:3.6,d:['天踵',230,'T']})
- s.mark(heel,heel+(heel>100?14:13.6),0,3130)
+ lasting(s,heel+.9,15,0,3130)
  s.move(heel+.2,heel+1.8,{1:[0,-6.4],0:[4.4,1]}).aim('王',heel+.2,'1')
  mightHits(s,cuts,1,0)
  s.pill(heel-5,heel,'MT 吃天踵',0,'yellow').pill(heel,cuts[2]+.4,'ST 挑釁，或 MT 無敵吃完',0,'sky')
@@ -771,11 +793,12 @@ scenes.death=(k,v)=>{
  const spin=v?90:0,diver=v?0:180,king=v?180:315,eye=v?0:135,R=(x,y)=>turn([x,y],spin),row=lines5(k)
  const dooms=[1,4,5,7].map(n=>row[n]),clean=[0,2,3,6].map(n=>row[n])
  const s=script(crowd([0,4.6],{0:[0,-6]}))
+ lasting(s,72.5,15,0,3130)
  thordan(s,{at:O,to:92.3}).aim('王',-1e9,'0')
  s.foe('主',{label:'王',at:pol(king+spin,25),face:king+180+spin,color:'#e3a6ff',from:97,to:121}).foe('眼',{at:pol(eye+spin,40),face:eye+180+spin,color:'#ff5468',from:97,to:121})
  s.foe('斧',{at:R(0,-9),face:180+spin,color:'#ffb27a',from:93.8,to:112.4})
  s.move(93.9,96.3,Object.fromEntries(row.map((i,n)=>[i,R(-10.5+3*n,.6)])))
- s.mark(97,122.8,dooms,2976)
+ lasting(s,97,26,dooms,2976,122.8)
  s.move(97.2,98,{...Object.fromEntries(dooms.map(i=>[i,R(-10.5+3*row.indexOf(i),-2.6)])),...Object.fromEntries(clean.map(i=>[i,R(-10.5+3*row.indexOf(i),3.6)]))})
  const N=[R(-12.9,-15.1),R(12.9,-15.1)],S=[R(-12.9,15.1),R(12.9,15.1)],far=[R(-20.1,0),R(20.1,0)],near=[R(-13.2,0),R(13.2,0)]
  const top=k===0?clean:dooms,low=k===0?dooms:clean
@@ -789,6 +812,7 @@ scenes.death=(k,v)=>{
  for(let n=0;n<5;n++)s.hit({t:[104.3,106.3,108.1,110,111.9][n],from:'斧',area:n?['d',6*n,6*n+6]:['c',6],lead:n?1.9:5,d:n?null:['沉重衝擊',99,'','即死級']})
  s.hit({t:106.3,kind:'spread',on:all,area:['c',5],lead:4,d:['百雷',44]})
  s.hit({t:106.2,kind:'spread',on:[top[1],dooms[3],low[2],clean[0]],area:['c',2],lead:1.2,stay:6.2,grace:1.1,color:'#2fd58c',stain:'#2fd58c'})
+ lasting(s,106.3,3,all,2998)
  s.pill(106.3,109.3,'全員 雷屬性耐性大幅降低',2998)
  const wings=[far[0],far[1],...(k===0?N:S)].map((p,n)=>n>1?p.map(x=>x*.98):p)
  s.art(106.3,124.4,now=>wings.map(p=>circle(px(p),4*unit,'#ffffff',now<116.9?1.6:2.6,'#dfe9ff',now<116.9?.14:.42)).join(''))
@@ -818,6 +842,7 @@ scenes.death=(k,v)=>{
  s.move(120.1,120.4,all.map(i=>at(i,19.9)))
  s.pill(118.2,120.1,'全員 烈焰鏈',769).pill(121.9,123.7,'全員 火屬性耐性大幅降低',2902)
  s.hit({t:121.9,kind:'spread',on:all,area:['c',10],lead:1.8,d:['天火',45]})
+ lasting(s,121.9,3,all,2902)
  s.move(122,122.7,{[dooms[1]]:wings[2],[dooms[2]]:wings[3]})
  s.pill(97,122.8,'死亡宣告 '+dooms.map(i=>roles[i]).join(' '),2976,'violet').pill(114.3,118.2,'○ 死宣　× 無職',0,'sky').pill(114.3,119.5,'背對騎神與龍眼',0,'red')
  s.say(93.8,97,'面向戰士排一列').say(97.1,106.3,'死宣與無職各去四個位置').say(106.4,110,'離開旋風，進場中').say(110,114.2,'兩側死宣站遠一點').say(114.3,119.5,'照圖形圍好').say(119.6,121.9,'拉斷鎖鏈').say(122,123.7,'死宣踩白圈')
@@ -833,6 +858,7 @@ scenes.meteors=k=>{
   s.foe('隕'+a,{label:'隕',at:pol(a,14),r:3,color:'#ff9a3d',from:123.8,to:near?129.5:131+1.6*order.indexOf(a)})
  })
  const mage=7
+ lasting(s,121.9,3,all,2902)
  s.move(124,131,Object.fromEntries(team.map(([i,a,r])=>[i,pol(a,r)])))
  s.move(131,133.4,{4:pol(left,10),5:pol(right,10)}).move(134.6,137.4,{4:pol(lb+180,11),5:pol(lb+180,11),6:pol(lb+180,10),2:pol(lb+180,9)})
  s.art(127.2,129.5,now=>g(px(pol(lb,15)),circle(O,8*unit*Math.min(1,(now-127.2)/1.2),'#ffd27a',3,'#ff8a3c',.4)))
@@ -856,9 +882,17 @@ function passVow(s,go,t,holder,next,at,away){
  s.move(go,t-.4,Object.fromEntries(all.map(i=>[i,i===holder?plus(at,[-.7,0]):i===next?plus(at,[.7,0]):away?away(i):i<2?[i?7.4:-9,i?5.6:0]:clear(i)])))
  s.hit({t,kind:'stack',at,area:['c',5],lead:3.4,need:2,ids:[holder,next],color:'#c77bff',d:['滅殺的誓言',36,'','剛好兩人分攤']})
 }
-// Those who have already carried it keep the atonement.
-const vowPill=(s,from,to,holder,next,done=[])=>s.mark(from,to,holder,2896).mark(from,to,done,2897).pill(from,to,'毒 '+roles[holder]+' → '+roles[next],2896,'violet')
 const vowPath=k=>k===1?[7,0,1,4,5]:[7,0,1,4,6]
+// Everyone on the path has the vow for 34 seconds. At zero it goes to the next
+// one, and the atonement stays for 100 seconds. The fight ends before the last.
+const vowTimes=[43,77,111.1,145.2,179.2],fightEnd=201.8
+const vows=(s,k)=>vowPath(k).forEach((i,n)=>{
+ lasting(s,vowTimes[n],34,i,2896,Math.min(vowTimes[n]+34,fightEnd))
+ if(vowTimes[n+1])lasting(s,vowTimes[n+1],100,i,2897,Math.min(vowTimes[n+1]+100,fightEnd))
+})
+const vowPill=(s,k,from,to,n)=>{vows(s,k);return s.pill(from,to,'毒 '+roles[vowPath(k)[n]]+' → '+roles[vowPath(k)[n+1]],2896,'violet')}
+// Each of the three pairs is hit by both breaths.
+const bothBreaths=s=>{for(const status of [2902,2903])lasting(s,35.8,3,all.slice(2),status)}
 const breathPose=(s,t,ends)=>{
  s.hit({t:t-.1,at:O,area:['d',20,35],lead:6.6,color:'#bfe6ff',d:['暴雪環',99,'','即死級']})
 }
@@ -891,6 +925,7 @@ scenes.breath1=(k,v)=>{
  breathPose(s,35.8)
  s.hit({t:35.8,kind:'spread',from:'邪',toward:fire,area:['cone',20,60],lead:4.6,need:2,color:'#ff7a45',d:['烈焰吐息',58,'','越近越痛，被冰打中才會抵銷']})
  s.hit({t:35.8,kind:'spread',from:'聖',toward:ice,area:['cone',20,60],lead:4.6,need:2,color:'#5b9dff',d:['冰寒吐息',58,'','越近越痛，被火打中才會抵銷']})
+ bothBreaths(s)
  s.pill(28.7,35.8,'一冰一火疊好',0,'sky').pill(35.8,36.4,'非坦六人 火、冰屬性耐性大幅降低',2902)
  s.say(17.3,28.6,'MT 組打邪龍，ST 組打聖龍').say(28.7,30.4,'看隊友的線是不是同色').say(30.4,33,roles[moverA]+' 和 '+roles[moverB]+' 交換').say(33,35.8,'站穩，別擋到別組')
  return s
@@ -902,10 +937,11 @@ scenes.akhafah=k=>{
  const vow=vowPath(k)
  s.move(36.5,41,{2:[-1.6,1.4],3:[1.6,1.4],4:[-9,-9],5:[9,-9],6:[-10,9],7:[10,9]})
  s.hit({t:43,kind:'spread',on:vow[0],area:['c',5],lead:2.6,color:'#c77bff',d:['滅殺的誓言',30,'','之後每 3 秒 3000，補量大減']})
- vowPill(s,43,55,vow[0],vow[1])
+ vowPill(s,k,43,55,0)
+ bothBreaths(s);lasting(s,36.5,10,all.slice(2),2940);lasting(s,54.3,3,all,2941)
  s.move(43.6,47,teamSpots([0,-7],[0,7]))
  s.hit({t:54.3,kind:'stack',on:[2,3],area:['c',4],lead:6,need:4,d:['無盡輪迴',68,'','四人分攤後每人']})
- s.pill(36.4,38.8,'非坦六人 火、冰屬性耐性大幅降低',2902).mark(36.5,46.5,all.slice(2),2940).pill(46.1,54.3,'兩龍血量差 3% 以內',0,'yellow').pill(54.3,55,'全員 魔法受傷加重',2941)
+ s.pill(36.4,38.8,'非坦六人 火、冰屬性耐性大幅降低',2902).pill(46.1,54.3,'兩龍血量差 3% 以內',0,'yellow').pill(54.3,55,'全員 魔法受傷加重',2941)
  s.say(36.4,43,'輸出離開場中，各自散開').say(43.4,46.2,'記住下一棒').say(46.3,54.3,'MT 組北、ST 組南分攤')
  return s
 }
@@ -924,8 +960,9 @@ scenes.wings1=(k,v)=>{
  wingHit(s,68.2,false)
  s.hit({t:68.5,from:'邪外',b:180,area:['rect',80,22],lead:6,color:'#c77bff',d:['邪炎俯衝',99,'','即死級']})
  plumes(s,68.3)
- vowPill(s,55,77,vow[0],vow[1])
- s.pill(55,57.3,'全員 魔法受傷加重',2941).mark(77,77.8,vow[0],2897).mark(77,77.8,vow[1],2896)
+ vowPill(s,k,55,77,0)
+ lasting(s,54.3,3,all,2941)
+ s.pill(55,57.3,'全員 魔法受傷加重',2941)
  passVow(s,69,77,vow[0],vow[1],O)
  s.pill(59.9,68.4,far?'抬頭　坦克遠、人群近':'低頭　坦克近、人群遠',0,'yellow')
  s.say(55,59.8,'先集火聖龍').say(59.9,68.5,'找四分之一安全區').say(69,77,'帶毒的人和 MT 到場中')
@@ -936,13 +973,12 @@ scenes.wroth=(k,v)=>{
  dragons(s,{},{to:83.3})
  s.foe('聖外',{...hraeStyle,r:0,at:[11,-34],face:180,from:84.6,to:93.8,nose:true}).foe('聖2',{...hraeStyle,at:hraeAt,face:270,from:99.1})
  const violet=[0,5,6,2],white=[1,7],plain=[4,3]
- s.mark(82.6,107.1,violet,2758).mark(82.6,107.1,white,2759)
+ lasting(s,84,23,violet,2758,107.1);lasting(s,84,23,white,2759,107.1)
  // Moogle: chain and ignore of one number pair up. Tuufless: the automarker
  // gives one pair both chains and the other both ignores, edge players first.
  const solo=k===2?[6,5,2,0]:violet,signs=k===2?{1:'b1',3:'b2',7:'s1',4:'s2'}:{1:'b1',7:'b2',4:'s1',3:'s2'}
  if(k){solo.forEach((i,n)=>s.mark(86.4,107.1,i,'sign-a'+(n+1)));Object.entries(signs).forEach(([i,n])=>s.mark(86.4,107.1,+i,'sign-'+n))}
- vowPill(s,77.8,111.1,vow[1],vow[2],[vow[0]])
- s.mark(111.1,111.8,vow[2],2896).mark(111.1,111.8,[vow[0],vow[1]],2897)
+ vowPill(s,k,77.8,111.1,1)
  // Three sets of orbs: the middle, a corner, then the corner across from it.
  // Every set takes three rows and three columns six yalms apart.
  const orbs=[[0,0,86.6,96.6],[13,-13,88.9,98.6],[-13,13,92,101.6]],trio=[[[-6,-6],[6,0],[0,6]],[[-6,-6],[0,0],[6,6]],[[6,0],[0,-6],[-6,6]]]
@@ -970,17 +1006,17 @@ scenes.wroth=(k,v)=>{
  else s.hit({t:106.2,from:[[-22,-14.5],[-22,14.5]],b:90,area:['rect',50,21],lead:5.6,d:[wing,99,'','即死級']})
  s.hit({t:107.1,kind:'spread',on:violet,area:['c',5],lead:4,color:'#c77bff',d:['復仇之炎',52,'','打到別人會擊飛並降低傷害']})
  s.hit({t:107.1,kind:'stack',on:white,area:['c',4],lead:4,need:2,ids:[...white,...plain],d:['同歸於盡之炎',52,'','兩人分攤後每人']})
- s.mark(107.1,110.1,[...white,...plain],2902)
+ lasting(s,107.1,3,[...white,...plain],2902)
  passVow(s,107.2,111.1,vow[1],vow[2],O,i=>v||Math.abs(put[i][0])>7.6?null:[put[i][0],-8.4])
- s.pill(82.6,107.1,'紫：分散　白＋無：分攤',2758,'red')
+ s.pill(84,107.1,'紫：分散　白＋無：分攤',2758,'red')
  s.say(77.8,87.5,'看自己的減益').say(87.5,93.2,'去離第二組火球最遠的角落').say(93.2,98.1,'沿場邊跑四次分攤').say(98.2,101.7,'回場中，等第三組火球').say(101.7,107.1,v?'中間危險，去沒火圈那側':'兩側危險，站中線').say(107.2,111,'MT 傳給 ST')
  return s
 }
 scenes.wings2=(k,v)=>{
  const s=script(asLeft),vow=vowPath(k)
  dragons(s)
- vowPill(s,111.8,145.2,vow[2],vow[3],vow.slice(0,2))
- s.mark(145.2,145.8,vow[3],2896).mark(145.2,145.8,vow.slice(0,3),2897)
+ vowPill(s,k,111.8,145.2,2)
+ lasting(s,123.5,3,all,2941)
  s.move(112.2,115.6,teamSpots([0,-7],[0,7]))
  s.hit({t:123.5,kind:'stack',on:[2,3],area:['c',4],lead:6,need:4,d:['無盡輪迴',68,'','四人分攤後每人']})
  const y=v?-14.4:2.1,outerX=v?19.4:-19.4,innerX=v?3.4:-3.4,party=v?-14.4:17.6
@@ -997,11 +1033,19 @@ scenes.wings2=(k,v)=>{
 }
 const breathSpots=k=>k===2?{4:[-13.4,-11.4],5:[-8.4,-17.9],2:[0,-19.2],3:[8.4,-17.9],7:[13.4,-11.4],6:[0,18.8]}:
  Object.fromEntries([[2,[0,-19.3]],[k?6:7,[8.4,-17.8]],[k?4:5,[4,-8.8]],[k?5:4,[-4,8.8]],[k?7:6,[-8.4,17.8]],[3,[0,19.3]]])
+// The second breath: three burn, three freeze. Eleven seconds later it gets worse,
+// until the dive of the other colour ends it.
+const secondBreath=(s,fire,ice)=>{
+ for(const [ids,raised,low,worse] of [[fire,2898,2902,960],[ice,2899,2903,1254]]){
+  lasting(s,156.1,11,ids,raised);lasting(s,156.1,3,ids,low);lasting(s,167.1,30,ids,worse,169.4)
+ }
+ lasting(s,156.7,10,all.slice(2),2940)
+}
 const chilled=k=>k===2?[4,5,2]:k===1?[3,6,5]:[3,7,4]
 scenes.breath2=(k,v)=>{
- const vow=vowPath(k),s=script(asLeft)
+ const s=script(asLeft)
  dragons(s)
- vowPill(s,145.8,161.2,vow[3],vow[4],vow.slice(0,3))
+ vowPill(s,k,145.8,161.2,3)
  const ice=chilled(k),fire=all.slice(2).filter(i=>!ice.includes(i))
  s.move(146.2,150.2,breathSpots(k))
  fire.forEach(i=>s.link(149,156.1,'邪',i,'fire'));ice.forEach(i=>s.link(149,156.1,'聖',i,'blue'))
@@ -1009,7 +1053,7 @@ scenes.breath2=(k,v)=>{
  breathPose(s,156.1)
  s.hit({t:156.1,kind:'spread',from:'邪',toward:fire,area:['cone',20,60],lead:4.6,color:'#ff7a45',d:['烈焰吐息',58,'','每人只吃自己的線']})
  s.hit({t:156.1,kind:'spread',from:'聖',toward:ice,area:['cone',20,60],lead:4.6,color:'#5b9dff',d:['冰寒吐息',58]})
- s.mark(156.1,161.2,fire,2898).mark(156.1,161.2,ice,2899).mark(156.1,159.1,fire,2902).mark(156.1,159.1,ice,2903)
+ secondBreath(s,fire,ice)
  s.pill(156.7,161.2,'非坦六人 物理受傷加重',2940)
  s.team(156.4,161,all.slice(2),[0,-14]).move(156.4,161,{0:[-4.5,-14],1:[4.5,-14]})
  s.say(145.8,150.4,'去自己的固定位置').say(150.4,156.1,'線不能互相蓋到').say(156.2,161.2,'記住顏色，往北側移動')
@@ -1020,14 +1064,13 @@ scenes.cauterize=(k,v)=>{
  dragons(s,{to:161.2},{to:161.2})
  const ice=chilled(k),fire=all.slice(2).filter(i=>!ice.includes(i)),side=v?1:-1
  s.foe('邪外',{...nidStyle,r:0,at:[11*side,-34],face:180,from:162.4,to:169,nose:true}).foe('聖外',{...hraeStyle,r:0,at:[-11*side,-34],face:180,from:162.4,to:169,nose:true})
- s.mark(161.2,167.1,fire,2898).mark(161.2,167.1,ice,2899).mark(167.1,169.4,fire,960).mark(167.1,169.4,ice,1254)
- vowPill(s,161.2,179.2,vow[3],vow[4])
- s.mark(161.2,177,vow[0],2897).mark(161.2,201.8,vow.slice(1,3),2897).mark(179.2,201.8,vow[4],2896).mark(179.2,201.8,vow[3],2897)
+ secondBreath(s,fire,ice)
+ vowPill(s,k,161.2,179.2,3)
  s.pill(161.2,166.7,'非坦六人 物理受傷加重',2940)
  const west=side<0?[0]:[1],back=(ids,x)=>Object.fromEntries(ids.map((i,n)=>[i,[x+[-2.6,2.6,0][n],n===2?-10.4:-13]]))
  s.move(163.2,166,{0:[-11,-19.6],1:[11,-19.6],...back(ice,11*side),...back(fire,-11*side)})
  const nidTank=side<0?0:1
- s.mark(169.4,196.4,nidTank,2945).mark(169.4,196.4,1-nidTank,2946)
+ lasting(s,169.4,27,nidTank,2945);lasting(s,169.4,27,1-nidTank,2946)
  s.hit({t:168.6,kind:'stack',from:'邪外',b:180,area:['rect',80,22],lead:5,need:4,ids:[nidTank,...ice],color:'#ff7a45',d:['邪炎俯衝',95,'','最前面的人傷害最高']})
  s.hit({t:168.6,kind:'stack',from:'聖外',b:180,area:['rect',80,22],lead:5,need:4,ids:[1-nidTank,...fire],color:'#8fc8ff',d:['聖力俯衝',95]})
  s.move(169.2,172.6,crowd([0,-20]))
@@ -1070,21 +1113,18 @@ const waits=(k,n)=>{
 }
 const under=n=>[0,swingSouth[n]?-.6:.6]
 const after=(k,n)=>{const at=waits(k,n);return all.map(i=>i===baitOrder(k,n)[1]?under(n):at[i])}
-// The debuffs of every swing so far, a second one of a pair renews the first.
+// The debuffs of every swing so far. They come a moment after the swing, and a
+// second swing of a pair starts the seconds of the same debuff anew.
 function bladeMarks(s,k,id){
- const from=timing[id][0][1],to=timing[id].at(-1)[1],runs={}
- swings.forEach((pair,n)=>pair.forEach((t,m)=>{
-  const bait=baitOrder(k,n)[m]
-  for(const [i,id,long] of [[n%2,3136,37],[1-n%2,3135,37],[bait,3136,37],[bait,3135,37],[bait,2940,60]]){
-   const list=runs[i+' '+id]??=[],last=list.at(-1)
-   if(last&&last[1]>=t)last[1]=t+long
-   else list.push([t,t+long])
+ const from=timing[id][0][1],to=timing[id].at(-1)[1]
+ swings.forEach((pair,n)=>pair.forEach((hit,m)=>{
+  const bait=baitOrder(k,n)[m],t=hit+.3
+  for(const [i,status,long] of [[n%2,3136,37],[1-n%2,3135,37],[bait,3136,37],[bait,3135,37],[bait,2940,60]]){
+   if(t>=to||t+long<=from)continue
+   const own=s.marks.find(o=>o.i===i&&o.icon===status&&o.to>=t)
+   if(own){own.to=t+long;s.timer(t,long,i,status)}else lasting(s,t,long,i,status)
   }
  }))
- for(const [key,list] of Object.entries(runs)){
-  const [i,status]=key.split(' ').map(Number)
-  for(const [a,b] of list)if(a<to&&b>from)s.mark(a,b,i,status)
- }
 }
 // The sword colour picks the ring, just after the first hit of the mechanic.
 function ascalon(s,t,fire){
@@ -1152,7 +1192,8 @@ scenes.alt=k=>{
  const s=script(crowd([0,9.6]))
  s.foe('左眼',{label:'眼',at:[10,0],color:'#ff7a5c',to:9}).foe('右眼',{label:'眼',at:[-10,0],color:'#7fb8ff',to:9})
  king(s,0,{from:9.4,at:[0,-12]}).aim('王',9.4,180).aim('王',18.4,'0').fly('王',18.6,20.4,O)
- s.hit({t:0,kind:'raid',d:['衝擊波',42,'','之後每跳約 1.4 萬']}).mark(.3,9.3,all,2951)
+ s.hit({t:0,kind:'raid',d:['衝擊波',42,'','之後每跳約 1.4 萬']})
+ lasting(s,.3,9,all,2951)
  // MT lets him come in, then runs through him to turn him to A.
  const at=waits(k,0)
  s.move(18.8,22.6,{1:at[1]}).move(20.6,23.4,{0:at[0]})
