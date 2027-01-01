@@ -32,7 +32,7 @@ P5 癲狂交響曲只畫 CCHH，灰九寫在優先順序裡並註明進隊先確
 | `docs/dmu/guide.js` | 攻略、判定時間和說明。MMW 那一格可以是清單，依序是各解法的文字 |
 | `docs/dmu/ways.js` | MMW 各機制有哪些解法、哪些機制共用同一個選擇 |
 | `docs/dmu/scenes.js` | 每個機制的走位、連線、範圍與判定 |
-| `docs/dmu/brief.js` | 右側「優先級與站位」的內容，修改攻略時兩邊都要更新 |
+| `docs/dmu/brief.js` | 右側「優先級與站位」和「處理步驟」的內容，修改攻略時兩邊都要更新 |
 | `docs/dmu/shots.js` | 攻略比較表與一圖流「比較差別」的定格時間 |
 | `docs/dmu/effects.js` | 狀態圖示與承傷對象 |
 | `docs/dmu/floor.js` | 場地底圖與場標 |
