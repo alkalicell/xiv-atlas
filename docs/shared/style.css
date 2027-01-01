@@ -90,6 +90,12 @@ th .mark{margin-right:8px}td+td,th+th,th+td{border-left:1px solid #253247}
 td.selected,th.selected{background:#12344755;color:#c8f6ff}
 td[colspan]{text-align:center}
 footer{padding:22px 2px 30px;font-size:.83rem;color:#899ab4}
+/* The line about rights breaks between its two halves. It takes a row of its own where the
+   buttons leave it no room. */
+.rights{margin:0;text-align:center;line-height:1.6}
+.rights span{display:inline-block}
+@media(min-width:1231px){footer :is(.footerNav,.guideLinks){flex:1 0 0}footer .guideLinks{justify-content:flex-end}}
+@media(max-width:1230px){footer{flex-wrap:wrap}footer .rights{order:1;width:100%}}
 dialog{margin:auto;padding:0;width:min(720px,92vw);color:inherit;max-height:86dvh;overflow:auto;box-shadow:0 30px 80px #0008}
 dialog::backdrop{background:#040712cf;backdrop-filter:blur(5px)}
 .dialogtop{padding:18px 23px;position:sticky;top:0;background:#141e30;z-index:1;border-bottom:1px solid var(--seam)}
@@ -177,7 +183,6 @@ th,td{padding:12px}#transport{gap:16px}
 
  .tools>button{width:40px}
  .footerNav{gap:12px}
- footer span{display:none}
  #workspace{gap:12px}
  #methods button{min-height:45px}
 }
