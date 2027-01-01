@@ -92,6 +92,11 @@ const lies=(s,from,to,who,real)=>real?s:s.art(from,to,now=>{
  const [x,y]=px(foeAt(s,who,now).at).map(n=>Math.max(-220,Math.min(220,n)))
  return orbArt([x+(x>60?-33:33),y+5+1.5*Math.sin(now*3)],false,28)
 },'over')
+// His wings, seen from above: those in `lit` glow, -1 is his left.
+const wings=(s,from,to,lit)=>s.art(from,to,now=>{
+ const {at,face}=foeAt(s,'王',now)
+ return [-1,1].map(side=>wingAura(px(at),face,side,['#f1e8ff','#8f5bff','#ffffff'],now,lit.includes(side))).join('')
+},'over')
 // The statue: a ball of light on the side that is struck, purple on its left and
 // yellow on its right, and an eye, purple to look away from, yellow with a question
 // mark to look at.
@@ -604,10 +609,11 @@ scenes.trine=(k,v)=>{
  // Each batch of triangles appears about a second after the one before.
  C.waves.forEach((names,n)=>s.art(153.2+n*1.6,165.2+n*2,()=>names.map(name=>{
   const c=trineSpots[name],o=[(c[0][0]+c[1][0]+c[2][0])/3,(c[0][1]+c[1][1]+c[2][1])/3]
-  return '<path d="M'+c.map(p=>px(p).map(x=>x.toFixed(1)).join(' ')).join('L')+'Z" fill="#ffd84d" fill-opacity=".2" stroke="#ffe48a" stroke-width="1.8"/>'+circle(px(o),10,'#0a1220',1.6,'#ffe48a')+txt(px(o),String(n+1),'#ffe48a',13)
+  return '<path d="M'+c.map(p=>px(p).map(x=>x.toFixed(1)).join(' ')).join('L')+'Z" fill="#ffd84d" fill-opacity=".2" stroke="#ffe48a" stroke-width="1.8"/>'+circle(px(o),10,'#ffe48a',1.6,'#0a1220')+txt(px(o),String(n+1),'#ffe48a',13)
  }).join('')))
  C.waves.forEach((names,n)=>s.hit({t:165.2+2*n,at:names.flatMap(name=>trineSpots[name]),area:['c',6],lead:n?1.8:2.6,color:'#ffc23d',d:n?null:deadly('異三角')}))
- s.art(154.4,159.4,now=>{const p=px([-side*5.4,-1.2]),c='#ffffff';return circle(p,12+1.4*Math.sin(now*6),'#fff',1.4,c,.75)},'over')
+ // The wing that glows is struck. Both glow before the two tank hits.
+ wings(s,154.4,159.4,[-side]);wings(s,165.5,169.5,[-1,1])
  s.hit({t:159.4,from:O,b:side>0?270:90,area:['cone',180,40],lead:4,color:'#c58bff',d:deadly('破壞之翼')})
  s.move(154.6,157.6,allTo([side*2.6,1]))
  s.move(159.5,162,allTo([0,1.6]))
