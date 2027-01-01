@@ -216,7 +216,7 @@ function vaultWings(k,start,rescue=false){
  const s=script(crowd(home))
  s.art(-1e9,start+33,()=>'<path fill-rule="evenodd" d="M-260 -260H260V260H-260Z M'+px(plus(prison,[-prisonReach,0]))+' a'+prisonReach*unit+' '+prisonReach*unit+' 0 1 0 '+2*prisonReach*unit+' 0 a'+prisonReach*unit+' '+prisonReach*unit+' 0 1 0 '+-2*prisonReach*unit+' 0Z" fill="#1a0b32" fill-opacity=".72"/>'+circle(px(prison),prisonReach*unit,'#c77bff',3.4,'none',.95)+circle(px(prison),prisonReach*unit-4,'#f1dcff',1,'none',.7))
  // In phase 1 both knights have just been beaten. He comes back with the prison.
- s.foe('戰',{at:prison,color:'#ff8a5c',dim:.75,from:rescue?-1e9:start+.4}).foe('法',{r:4,at:boss,color:'#ffb27a',face:0,from:start+.4})
+ s.foe('戰',{at:prison,face:90,color:'#ff8a5c',dim:.75,from:rescue?-1e9:start+.4}).foe('法',{r:4,at:boss,color:'#ffb27a',face:90,from:start+.4})
  const order=wingOrder(k),mines=mineSpots(k),hit=n=>start+15.9+5*n
  notice(s,start+.5,start+33,'空間牢獄',all,2662,'violet')
  // Haurchefant stands in the very middle of the hall and covers the party. The
@@ -362,7 +362,7 @@ scenes.staff=(k,v)=>{
  const s=script(crowd([-6,0],Object.fromEntries(teamST.map(i=>[i,[6,0]]))))
  const cw=v?-1:1,opposite=315,behind=135
  thordan(s,{at:O,to:91.8}).aim('王',-1e9,'1').aim('王',88.4,null)
- s.foe('主',{label:'王',at:pol(opposite,25),face:135,color:'#e3a6ff',from:95,to:104}).foe('眼',{at:pol(45,40),face:225,color:'#ff5468',from:95,to:104})
+ s.foe('主',{label:'王',at:pol(opposite,25),face:135,color:'#e3a6ff',from:95,to:108.4}).foe('眼',{at:pol(45,40),face:225,color:'#ff5468',from:95,to:104})
  const swords=swordTeams(k)
  heelMark(s,k)
  s.mark(93.9,105.5,3,'1',gold).mark(93.9,107.3,6,'2','#ff8d6a')
@@ -410,11 +410,10 @@ scenes.comet=(k,v)=>{
  if(k===1)for(const pair of sectors)if(!comets.includes(pair[0]))pair.reverse()
  const s=script(asLeft)
  const line=pairs=>Object.fromEntries(pairs.flatMap((ids,n)=>ids.map(i=>[i,pol(90*n,11)])))
- thordan(s,{at:O,face:180,from:109.2,to:113})
- s.foe('主',{label:'王',at:[0,-25],face:180,color:'#e3a6ff',from:113})
+ // No log shows where Thordan is from 108.2 until he comes back at 142.3, so he is not drawn.
  s.move(109.2,113.6,line(base)).move(114,118.4,line(sectors))
  leapMark(s,k,3);lasting(s,112.4,23,comets,562)
- s.foe('法',{at:O,color:'#ffb27a',from:112,to:122}).foe('戰',{at:O,color:'#ff8a5c',from:126.8,to:136,r:4})
+ s.foe('法',{at:[0,-6],color:'#ffb27a',from:112,to:122}).foe('戰',{at:O,color:'#ff8a5c',from:126.8,to:136,r:4})
  s.hit({t:119.8,at:[45,135,225,315].map(a=>pol(a,12)),area:['c',7],lead:4,stay:12.5,grace:.4,stain:'#ff6a3a',d:['蒼天火刑',99,'','火圈留在原地']})
  s.hit({t:119.8,at:O,area:['d',15,40],lead:4,color:'#ff9b52'})
  lasting(s,120.2,3,all,2903)
@@ -765,7 +764,7 @@ scenes.wrath=(k,v)=>{
  lasting(s,40.8,12,[blue,...tied],2941);lasting(s,40.8,3,blue,2940);lasting(s,47.1,3,all,2940)
  // Four of the eight, picked at random, leave a twister. It is gone when the cones land.
  s.hit({t:40.8,kind:'spread',on:[blue,tied[1],order[1],order[4]],area:['c',2],lead:1.4,stay:6.2,grace:.75,stain:'#2fd58c',color:'#2fd58c',d:['旋風',99,'','隨機四人腳下，踩到會被擊飛']})
- s.foe('戰',{at:warrior,color:'#ff8a5c',from:36,to:55.4}).foe('法',{at:mage,color:'#ffb27a',from:36,to:55.4})
+ s.foe('戰',{at:warrior,face:bearing(warrior,O),color:'#ff8a5c',from:36,to:55.4}).foe('法',{at:mage,face:bearing(mage,O),color:'#ffb27a',from:36,to:55.4})
  // Everyone fans out: west side turns clockwise, the marked one runs to the mage.
  const west=[317,272,227],eastAt=[44,77,108,139],rest=order.filter(i=>i!==dive)
  s.mark(40.8,54,dive,'green')
@@ -841,6 +840,8 @@ scenes.death=(k,v)=>{
   s.foe(key,{label,at:pol(a,23),face:a+180,color,from:97,to:107})
   s.hit({t:106.1,from:[pol(a,23)],b:a+180,area:['rect',long,wide],lead:5,d:[name,99,'','即死級']})
  })
+ // The other white dragon lays the four white circles from the edge.
+ s.foe('潔',{label:'龍',at:pol(diver+spin-90,23),face:diver+spin+90,color:'#e8f4ff',from:97,to:107,nose:true})
  for(let n=0;n<5;n++)s.hit({t:[104.3,106.3,108.1,110,111.9][n],from:'斧',area:n?['d',6*n,6*n+6]:['c',6],lead:n?1.9:5,d:n?null:['沉重衝擊',99,'','即死級']})
  s.hit({t:106.3,kind:'spread',on:all,area:['c',5],lead:4,d:['百雷',44]})
  s.hit({t:106.2,kind:'spread',on:[top[1],dooms[3],low[2],clean[0]],area:['c',2],lead:1.2,stay:6.2,grace:1.1,color:'#2fd58c',stain:'#2fd58c'})
@@ -852,10 +853,13 @@ scenes.death=(k,v)=>{
  s.move(106.5,107.9,{[clean[0]]:R(-20,4.2),[clean[3]]:R(20,4.2)})
  s.move(108.25,109.9,{[clean[0]]:R(-12.4,3),[clean[3]]:R(12.4,3)})
  s.move(106.5,107.6,{[low[1]]:R(-9.4,14.6),[low[2]]:R(9.4,14.6)}).move(108.15,109.9,{[low[1]]:R(-4.6,7.2),[low[2]]:R(4.6,7.2)})
- s.foe('戰',{r:4,at:O,color:'#ff8a5c',from:112.6}).foe('法',{at:R(9,0),color:'#ffb27a',from:109.5})
+ s.foe('戰',{r:4,at:O,color:'#ff8a5c',from:112.6}).foe('法',{at:R(9,0),face:270+spin,color:'#ffb27a',from:109.5})
  // Doom 1 and 4 stay wide and take the circles.
  const y=k===0?1:-1
- s.move(110.2,113.2,{[dooms[0]]:R(-7.4,0),[dooms[3]]:R(7.4,0),[dooms[1]]:R(-2.6,-3.2*y),[dooms[2]]:R(2.6,-3.2*y),...places(clean,[-4.8,-1.6,1.6,4.8].map(x=>R(x,3.6*y)))})
+ const inner={[dooms[0]]:R(-7.4,0),[dooms[3]]:R(7.4,0),[dooms[1]]:R(-2.6,-3.2*y),[dooms[2]]:R(2.6,-3.2*y),...places(clean,[-4.8,-1.6,1.6,4.8].map(x=>R(x,3.6*y)))}
+ // The ring behind them has gone off: nobody waits for the last two.
+ const early=[dooms[0],dooms[3],top[1],top[2]],walk=(from,to,who)=>s.move(from,to,Object.fromEntries(who.map(i=>[i,inner[i]])))
+ walk(108.3,111.3,early);walk(110,112.4,all.filter(i=>!early.includes(i)))
  const shapes={[dooms[0]]:'○',[dooms[3]]:'○',[clean[0]]:'×',[clean[2]]:'×',[dooms[1]]:k===0?'△':'□',[dooms[2]]:k===0?'□':'△'}
  shapes[clean[1]]='△';shapes[clean[3]]='□'
  for(const i of all)s.mark(114.3,121.9,i,shapes[i])
@@ -1253,7 +1257,7 @@ function gigaflare(s,k,t,fire,first,clock,back){
 scenes.alt=k=>{
  // He appears north of the middle and only comes in once the raid damage is done.
  const s=script(crowd([0,9.6]))
- s.foe('左眼',{label:'眼',at:[10,0],color:'#ff7a5c',to:9}).foe('右眼',{label:'眼',at:[-10,0],color:'#7fb8ff',to:9})
+ s.foe('左眼',{label:'眼',at:[10,0],face:270,color:'#ff7a5c',to:9}).foe('右眼',{label:'眼',at:[-10,0],face:90,color:'#7fb8ff',to:9})
  king(s,0,{from:9.4,at:[0,-12]}).aim('王',9.4,180).aim('王',18.4,'0').fly('王',18.6,20.4,O)
  s.hit({t:0,kind:'raid',d:['衝擊波',42,'','之後每跳約 1.4 萬']})
  lasting(s,.3,9,all,2951)
