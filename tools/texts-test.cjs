@@ -55,6 +55,8 @@ const sized=s=>bare(s).replace(/ (x|y|width|font-size|stroke-width|textLength)=(
 const plain=pages(found.sources),edit=pages(numbered)
 assert.equal(Object.keys(plain).length,1+plain['index.html'].match(/data-pick-guide/g).length)
 for(const [name,html] of Object.entries(plain)){
+ // The numbers stay inside the strings, so every script of an edited page still runs.
+ for(const [,kind,code] of edit[name].matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))if(!/src=|json/.test(kind))new vm.Script(code,{filename:id+'/'+name})
  assert(rounded(html)===rounded(fs.readFileSync(path.join(texts.root,'docs',id,name),'utf8')),id+'/'+name+' is out of date, run npm run build')
  const a=sized(html),b=sized(edit[name])
  if(a!==b){let i=0;while(a[i]===b[i])i++;assert.fail(name+' changes when numbered: '+a.slice(i-80,i+80)+' >>> '+b.slice(i-80,i+80))}

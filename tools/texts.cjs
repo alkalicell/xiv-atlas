@@ -210,6 +210,9 @@ function reserved(tokensByFile,scenes){
  return {skip:(token,text,lines)=>own.has(token)||!lines&&([...text].length<2||names.has(text)||[...endings].some(end=>text.endsWith(end)))}
 }
 
+// A sheet carries a script of its own inside a template. Its lines are code, and a
+// number behind one of them would stop the whole script.
+const codeLine=/[A-Za-z_$]\w*\(|=>|\.\w+=/
 // How to read a file: with tags, as a script, or not at all.
 const isScript=f=>/\.c?js$/.test(f)
 function indexOf(files,sources,scenes){
@@ -219,7 +222,7 @@ function indexOf(files,sources,scenes){
   const src=sources[file],add=p=>texts.push({file,...p})
   if(file.endsWith('.html'))pieces(src,[[0,src.length]],true).forEach(add)
   else for(const list of tokens[file])for(const token of list)if(token.t==='str'){
-   const list=pieces(src,token.parts,false)
+   const list=pieces(src,token.parts,false).filter(p=>token.quote!=='`'||!codeLine.test(p.text))
    list.forEach((p,i)=>{if(!skip(token,p.text.trim(),p.breaks||list[i+1]?.breaks))add({...p,quote:token.quote})})
   }
  }
