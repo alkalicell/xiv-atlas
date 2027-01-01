@@ -36,6 +36,55 @@ function chooseWay(id,n){
  for(const part of waysOf(id))chosen[part]=n
  written.clear()
 }
+// The jobs of the two tanks. They decide who is invulnerable when, see invuln.js.
+const partyKey='dancing-mad-party'
+const isCrew=code=>typeof code==='string'&&/^[0-3]{2}$/.test(code)&&code[0]!==code[1]
+function setParty(code){
+ if(!isCrew(code))return
+ jobPair=code.split('').map(Number)
+ written.clear()
+}
+function saveParty(){
+ try{localStorage.setItem(partyKey,JSON.stringify({jobs:jobPair.join(''),chosen:true}))}catch{}
+}
+// The sheet edits a draft. Only its button applies it.
+function openRoster(){
+ const resume=playing
+ setPlaying(false)
+ const choices=selected=>tankNames.map((name,i)=>'<option value="'+i+'"'+(selected===i?' selected':'')+'>'+name+'</option>').join('')
+ $('#modaltitle').textContent='隊伍組成'
+ $('#modalbody').innerHTML='<form id="rosterForm">'+
+  '<p>雙坦職業決定無敵軸，兩套攻略共通。</p>'+
+  '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-slot="'+i+'">'+choices(job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
+  '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
+ const form=$('#rosterForm'),slots=Array.from(form.querySelectorAll('[data-slot]')),readPair=()=>slots.map(el=>+el.value)
+ const notes=()=>{$('#crewNote').innerHTML=axisRows(readPair(),false)}
+ let previous=jobPair.slice()
+ form.onchange=e=>{
+  const i=+e.target.dataset.slot
+  if(slots[i].value===slots[1-i].value)slots[1-i].value=previous[i]
+  previous=readPair()
+  notes()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  setParty(readPair().join(''))
+  saveParty()
+  refresh();sync();modal.close()
+ }
+ notes()
+ modal.addEventListener('close',()=>{if(resume&&!modal.open)setPlaying(true)},{once:true})
+ modal.showModal()
+ modal.scrollTop=0
+}
+function playAxis(id){
+ const at=invulnMoments[id][3]-5
+ setPlaying(false);preserveBranch()
+ const pose=timeMap(id,at,true)
+ enter(partAt(id,pose))
+ t=frame*pose
+ rebuild();setPlaying(true);revealField()
+}
 const site={
  store:'dancing-mad',
  sheets:['ふうc 圖解　／　ヤーン速報','中國大陸　／　MMW 攻略文件'],
@@ -49,9 +98,13 @@ const site={
   return true
  },
  onVariant(id,v){for(const part of casesOf(id))branches.set(part,v)},
- stepTitle:(it,i)=>wayText(it.steps[i][0],it.id,method),
- caseState:()=>[JSON.stringify(chosen)],
- timelineState:()=>[JSON.stringify(chosen)],
+ stepTitle:(it,i)=>it.id==='ruin'&&i===1&&invulnTank('ruin')===0?'MT 連吃兩下':wayText(it.steps[i][0],it.id,method),
+ caseState:()=>[JSON.stringify(chosen),jobPair.join('')],
+ timelineState:()=>[JSON.stringify(chosen),jobPair.join('')],
+ briefRows:it=>[...invulnRows(it.id),...brief[it.id].filter(([,label])=>!(it.id==='ruin'&&label==='第二下'&&invulnTank('ruin')!==undefined))],
+ actions:{partySetup:openRoster},
+ click(b,x){if(x.axis!=null){playAxis(x.axis);return true}},
+ sheetQuery:()=>'jobs='+jobPair.join(''),
  rowWords:(id,values)=>values.length>1&&guides.map((_,k)=>wayText(values,id,k)),
  shotName:(id,ids)=>[...new Set(ids.map(k=>editionName(id,k)))].join(' · '),
  // Pressing a picture of another method also chooses it.
@@ -61,9 +114,12 @@ const site={
  },
  query(){
   const own=Object.entries(chosen).filter(([,n])=>n).map(([id,n])=>id+'.'+n)
-  return own.length?['way='+own.join('_')]:[]
+  return [...own.length?['way='+own.join('_')]:[],'jobs='+jobPair.join('')]
  },
  readLink(init){
+  let saved=null
+  try{saved=JSON.parse(localStorage.getItem(partyKey))}catch{}
+  setParty([init.get('jobs'),saved?.jobs].find(isCrew))
   for(const [id,n] of (init.get('way')||'').split('_').map(x=>x.split('.')))if(ways[id]?.[n])for(const part of waysOf(id))chosen[part]=+n
  },
  sources:sourcesBody,

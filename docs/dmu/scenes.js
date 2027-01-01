@@ -10,6 +10,13 @@ const flipX=([x,y])=>[-x,y],flipY=([x,y])=>[x,-y],halfTurn=([x,y])=>[-x,-y]
 const hurt=(name,role='',note='')=>[name,0,role,note]
 const deadly=name=>[name,99,'','即死級']
 const addAutos=()=>{}
+// The name of the skill next to the tank who is invulnerable, around these hits. In
+// P3 it stands beside them, since the cast bar of the boss is above.
+const immune=(s,who,first,last=first,[dx,dy]=[0,-38])=>s.art(first-3,last+.6,now=>{
+ if(!showInvuln)return ''
+ const [x,y]=drawnAt(s,who,now)
+ return '<g data-invuln="'+who+'">'+tag([x+dx,y+dy],roles[who]+' '+skillOf(who),gold)+'</g>'
+},'over')
 // How far a push carries someone standing at `p`.
 const pushed=(p,from,far)=>{const d=gapOf(from,p);return plus(p,[(p[0]-from[0])/d*far,(p[1]-from[1])/d*far])}
 // A walk that keeps clear of circles on the floor, given as [x, y, radius]. The
@@ -81,6 +88,12 @@ scenes.ruin=()=>{
  kefka(s)
  const cone={from:'王',area:['cone',120,40],lead:4.5}
  s.hit({t:15.6,kind:'bust',...cone,toward:0,ids:[0],ok:[0],d:hurt('惡狠狠大毀滅 第 1 下','T')})
+ if(invulnTank('ruin')===0){
+  s.hit({t:18.7,kind:'bust',...cone,lead:3,toward:0,ids:[0],ok:[0],d:hurt('惡狠狠大毀滅 第 2 下','T')})
+  immune(s,0,15.6,18.7)
+  s.pill(10.6,18.7,'MT 開'+skillOf(0)+'，連吃兩下',0,'sky')
+  return s.say(0,10.6,'其他人在王的南側集合').say(10.6,15.6,'MT 開無敵').say(15.6,18.8,'ST 挑釁，第二下也打 MT').say(18.8,25,'準備分左右')
+ }
  s.move(15.7,17.6,{0:[7.4,-3.2]}).move(15.7,18.2,{1:[0,-6.5]})
  s.hit({t:18.7,kind:'bust',...cone,lead:3,toward:1,ids:[1],ok:[1],d:hurt('惡狠狠大毀滅 第 2 下','T')})
  s.pill(10.6,15.6,'MT 死刑，120° 扇形',0,'sky').pill(15.7,18.7,'換 ST 吃第二下',0,'sky')
@@ -132,9 +145,9 @@ scenes.image1=(k,v)=>{
  s.say(25,29.3,'坦補在西，輸出在東').say(29.3,32.4,swapped?'坦補去東側等推，輸出去西側':'被連的四人往北站').say(32.4,35.1,'看冰和火的真假').say(35.1,38.4,v?'進安全區，四人疊好':'進安全區分散').say(38.4,42.6,'回場中排成一排').say(42.6,46.1,'沒被打到的照順序補塔').say(46.1,49.8,'四人一組分攤陷阱').say(49.8,53.8,'去最近的安全區').say(53.8,57,'補血，準備全體攻擊')
  return s
 }
-function hyperdrive(s,at,first){
+function hyperdrive(s,at,first,who=0){
  s.hit({t:at,kind:'raid',d:hurt('制裁之光')})
- first.forEach((t,n)=>s.hit({t,kind:'bust',on:0,area:['c',5],ids:[0],ok:[0],lead:n?1.8:2.6,d:n?null:hurt('超驅動','T','連續三下')}))
+ first.forEach((t,n)=>s.hit({t,kind:'bust',on:who,area:['c',5],ids:[who],ok:[who],lead:n?1.8:2.6,d:n?null:hurt('超驅動','T','連續三下')}))
  return s
 }
 const tankAlone=[[-.1,-6.5],[-3.1,3.4],[2.9,3.4],[4.2,4.8],[-.1,3.4],[-1.4,5.4],[1.4,6.4],[-3.4,6]]
@@ -147,11 +160,11 @@ scenes.hyper=()=>{
  return s
 }
 scenes.hyper2=()=>{
- const s=kefka(script(tankAlone))
+ const who=invulnTank('hyper2'),s=kefka(script(who?[tankAlone[1],tankAlone[0],...tankAlone.slice(2)]:tankAlone))
  holdsTrap(s,125,142,2)
- hyperdrive(s,132.4,[135.6,137.7,139.7])
- s.pill(132.5,139.8,'MT 連吃三下',0,'sky')
- s.say(125,132.4,'全體攻擊，開減傷').say(132.4,139.8,'MT 在北，其他人離他 5 公尺以上').say(139.8,142,'準備看箭頭')
+ hyperdrive(s,132.4,[135.6,137.7,139.7],who);immune(s,who,135.6,139.7)
+ s.pill(132.5,139.8,roles[who]+' 開'+skillOf(who)+'，連吃三下',0,'sky')
+ s.say(125,132.4,'全體攻擊，開減傷').say(132.4,139.8,roles[who]+' 在北，其他人離他 5 公尺以上').say(139.8,142,'準備看箭頭')
  return s
 }
 // Graven Image 2. Gravitas leaves a circle of 5 where each of its players stood.
@@ -180,6 +193,8 @@ const gatherings={
  }
 }
 scenes.image2=(k,v)=>{
+ // The tank who is invulnerable takes both cones. Otherwise each takes one.
+ const alone=invulnTank('image2'),tank=alone??0,other=1-tank,next=alone??1
  const way=isMmw(k)?['four','corners','jp'][wayOf('image2',k)]:'jp',plan=gatherings[way]
  const s=graven(kefka(script(plan.wait)),['頭','手']),first=v?support:dealers
  const heads=[first,all.filter(i=>!first.includes(i))]
@@ -206,11 +221,15 @@ scenes.image2=(k,v)=>{
  }
  const side=v?1:-1,safe=([x,y])=>[-side*x,y]
  orbs(s,82.1,87.3,[['冰',1]]);iceFan(s,87.1)
- round(0,80.1,82.7,87.2,91.2,blocks=>walkRound(s,91.3,96.6,{0:[.1,-8.4],1:safe([2.6,2.9]),2:safe([4.8,1.2]),3:safe([5.6,2.8]),4:safe([8.9,-.7]),5:safe([8.2,1.4]),6:safe([10.4,-.2]),7:safe([9.8,1.9])},blocks))
+ round(0,80.1,82.7,87.2,91.2,blocks=>walkRound(s,91.3,96.6,{[tank]:[.1,-8.4],[other]:safe([2.6,2.9]),2:safe([4.8,1.2]),3:safe([5.6,2.8]),4:safe([8.9,-.7]),5:safe([8.2,1.4]),6:safe([10.4,-.2]),7:safe([9.8,1.9])},blocks))
  const cone={from:'王',area:['cone',120,40]}
- s.hit({t:97.1,kind:'bust',...cone,toward:0,ids:[0],ok:[0],lead:4.5,d:hurt('惡狠狠大毀滅 第 1 下','T')})
- s.move(97.2,99.6,{0:safe([6.3,-1.9])}).move(97.2,99.6,{1:safe([.9,-7])})
- s.hit({t:100.2,kind:'bust',...cone,toward:1,ids:[1],ok:[1],lead:3,d:hurt('惡狠狠大毀滅 第 2 下','T')})
+ s.hit({t:97.1,kind:'bust',...cone,toward:tank,ids:[tank],ok:[tank],lead:4.5,d:hurt('惡狠狠大毀滅 第 1 下','T')})
+ if(alone===undefined)s.move(97.2,99.6,{0:safe([6.3,-1.9])}).move(97.2,99.6,{1:safe([.9,-7])})
+ else{
+  s.move(97.2,99.6,{[tank]:safe([.9,-7])})
+  immune(s,tank,97.1,100.2);s.pill(92.6,100.2,roles[tank]+' 開'+skillOf(tank)+'，連吃兩下',0,'sky')
+ }
+ s.hit({t:100.2,kind:'bust',...cone,toward:next,ids:[next],ok:[next],lead:3,d:hurt('惡狠狠大毀滅 第 2 下','T')})
  half(101.1,side)
  round(1,101.4,101.5,105.8,109.8,blocks=>walkRound(s,109.9,114,Object.fromEntries(all.map(i=>[i,safe([[-3.4,-1.6],[-2.6,1.4],[-4.2,-.2],[-3.4,2.8],[-1.6,-.2],[-1.8,2.4],[-4.6,1.6],[-2.6,-3]][i])])),blocks))
  half(114.4,-side)
@@ -243,7 +262,7 @@ scenes.image2=(k,v)=>{
  const who=n=>heads[n]===support?'坦補':'輸出'
  s.pill(80.1,91.2,who(0)+'放重力彈，'+who(1)+'放岩石彈',0,'yellow').pill(101.4,109.8,who(1)+'放重力彈，'+who(0)+'放岩石彈',0,'yellow').pill(114.5,118.2,'帶陷阱的貼近紫圈',trap,'')
  const where=way==='jp'?['八人在南側疊好','八人在北側疊好']:way==='four'?['MT 組在北、ST 組在南，各四人疊好','往場中靠一步，各四人疊好']:['去最近的安全斜角，兩人一組','往場中靠一步，兩人一組']
- s.say(72,80.1,way==='jp'?'全員到王的南側':way==='four'?'MT 組在北，ST 組在南':'兩人一組站四方').say(80.1,82.6,'看連的是頭還是手').say(82.6,87.3,where[0]).say(87.3,91.3,'連手的去放岩石彈，其他人回場中').say(91.3,97.2,'神像哪邊發光，就去另一邊').say(97.2,101.2,'ST 接第二下').say(101.2,105.9,where[1]).say(105.9,109.9,'連手的去放岩石彈，其他人回場中').say(109.9,114.5,'再躲一次半場').say(114.5,118.2,way==='jp'?'坦補在西，輸出在東':'坦補在北，輸出在南').say(118.2,121,'進紫圈踩掉').say(121,125,way==='jp'?'補滿血量':'把剩下的紫圈也踩掉')
+ s.say(72,80.1,way==='jp'?'全員到王的南側':way==='four'?'MT 組在北，ST 組在南':'兩人一組站四方').say(80.1,82.6,'看連的是頭還是手').say(82.6,87.3,where[0]).say(87.3,91.3,'連手的去放岩石彈，其他人回場中').say(91.3,97.2,'神像哪邊發光，就去另一邊').say(97.2,101.2,alone===undefined?'ST 接第二下':roles[other]+' 挑釁，第二下也打 '+roles[tank]).say(101.2,105.9,where[1]).say(105.9,109.9,'連手的去放岩石彈，其他人回場中').say(109.9,114.5,'再躲一次半場').say(114.5,118.2,way==='jp'?'坦補在西，輸出在東':'坦補在北，輸出在南').say(118.2,121,'進紫圈踩掉').say(121,125,way==='jp'?'補滿血量':'把剩下的紫圈也踩掉')
  return s
 }
 // Graven Image 3. Arrows are written by the side they point to: 上下左右. A place
@@ -632,7 +651,8 @@ scenes.crystals=(k,v)=>{
  const standBy=own?86.2:83.4
  s.move(standBy,89.8,{...pause,0:alone}).fly('艾',84,88.5,own?[3.8,3.8]:night?m([2.7,2.7]):away)
  shocked(s,91.3,[0,0])
- for(const [n,t] of [91.3,94.3].entries())s.hit({t,kind:'bust',on:0,ids:[0],ok:[0],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','連續兩下，開無敵')})
+ for(const [n,t] of [91.3,94.3].entries())s.hit({t,kind:'bust',on:0,ids:[0],ok:[0],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','連續兩下，開'+skillOf(0))})
+ immune(s,0,91.3,94.3,night&&!v?[-20,-44]:night||own?[0,38]:[104,0])
  // The cuts start with the sides in the first pattern. Everyone waits where the
  // second cut goes and steps over.
  const sides=!v
@@ -662,7 +682,7 @@ scenes.crystals=(k,v)=>{
  burst(s,109,1,way,v)
  // D3 stands on the far side here and has to leave early for the next one.
  if(way==='clock')s.move(110.2,114,{6:[-.5,-.8]})
- s.pill(62.9,82.1,one+'先，'+two+'後，再來是風',0,'yellow').pill(100.1,106.9,sides?'緯度：先左右，再前後':'經度：先前後，再左右',0,'yellow')
+ s.pill(86.5,94.4,'MT 開'+skillOf(0)+'，連吃兩下',0,'sky').pill(62.9,82.1,one+'先，'+two+'後，再來是風',0,'yellow').pill(100.1,106.9,sides?'緯度：先左右，再前後':'經度：先前後，再左右',0,'yellow')
  const side=own?'兩個'+one+'去'+one+'水晶，兩個'+two+'在場中等':night?'兩個帶火的在場中散開，其他人去火水晶場邊':way==='jp'?'卡奧斯在風水晶，D3 D4 站水水晶兩側':'卡奧斯在風水晶，補師站水水晶兩側'
  s.say(34,43.5,'分兩組站到自己的王旁邊').say(43.5,63,'全體攻擊前補滿').say(63,75.2,side).say(75.2,82.3,'MT 放完雷電就回來').say(82.3,86.5,own?'被推開的人解掉風，其他人兩兩分攤':'站好不動').say(86.5,94.5,'MT 單獨吃兩下').say(94.5,107,'看先後，走一步躲兩下').say(107,114,own?'換兩個'+two+'去'+two+'水晶':'回到同樣的位置')
  return s
@@ -842,7 +862,8 @@ scenes.holes1=(k,v)=>{
  // One tank takes both hits next to the boss, the others keep away.
  const far=v?[-6,5.6]:[-5.4,-5.8]
  s.move(205.6,208.2,{...sameSpot(all.filter(i=>i!==1),far),1:v?[-.4,-3.1]:[4.1,.7]})
- for(const [n,t] of [208.5,211.5].entries())s.hit({t,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','ST 連吃兩下，開無敵')})
+ for(const [n,t] of [208.5,211.5].entries())s.hit({t,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','ST 連吃兩下，開'+skillOf(1))})
+ immune(s,1,208.5,211.5,v?[88,0]:[50,38]);s.pill(205.6,211.6,'ST 開'+skillOf(1)+'，連吃兩下',0,'sky')
  shocked(s,208.5,[1,1])
  return s.say(191.1,198.4,way==='twice'?'攻擊 2 接第一條':'攻擊 1 接第一條').say(198.4,205.5,way==='twice'?'攻擊 1 一人接兩條':'攻擊 1 和 2 各接一條').say(205.5,212,'ST 單獨吃，其他人離開 5 公尺')
 }
@@ -1126,14 +1147,14 @@ function orchestra(s,k,go,t,holy,carrier){
  s.hit({t:t+3.2,kind:'spread',on:rest.filter(i=>!holy.includes(i)),area:['c',5],lead:2.6,color:'#e9ecff',d:hurt('神聖','','點離王最近的三人')})
  s.move(t+3.4,t+6.4,{[carrier]:[0,-18.9],[other]:[0,-9.1],...sameSpot(rest,[0,12.5])})
  s.hit({t:t+6.7,kind:'bust',on:carrier,ids:[carrier],ok:[0,1],area:['c',25],lead:3.2,color:flame,d:hurt('核爆擴散','T','半徑 25')})
- s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',5],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃要開無敵')})
- s.pill(t+.6,t+6.6,roles[carrier]+'（一仇）：核爆，帶去 A 場邊',5350,'red').pill(t+.6,t+6.6,roles[other]+'（二仇）：神聖，挑釁後開無敵',5351,'sky')
+ s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',5],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃，開'+skillOf(other))});immune(s,other,t+6.7)
+ s.pill(t+.6,t+6.6,roles[carrier]+'（一仇）：核爆，帶去 A 場邊',5350,'red').pill(t+.6,t+6.6,roles[other]+'（二仇）：神聖，挑釁後開'+skillOf(other),5351,'sky')
  counts(s,t+.6,t+6.6,carrier,5350,6);counts(s,t+.6,t+6.6,other,5351,6)
  return s.say(t-6,t,'八方站好').say(t,t+3.3,'沒被點到的三人貼著目標圈，被點到的離開').say(t+3.3,t+6.8,'其他人去 C')
 }
 scenes.orchestra=k=>{
  const s=kefka(script([]))
- orchestra(s,k,22.4,31.9,[3,4,5],1)
+ orchestra(s,k,22.4,31.9,[3,4,5],1-invulnTank('orchestra'))
  s.move(38.9,42.2,forceSpots);forces(s,[43.2,46.3])
  return s.say(38.7,47,'回到三個職能的位置')
 }
@@ -1196,7 +1217,7 @@ scenes.apoc=(k,v)=>{
 }
 scenes.orchestra2=k=>{
  const s=kefka(script([]))
- orchestra(s,k,115.3,123.9,[2,4,5],0)
+ orchestra(s,k,115.3,123.9,[2,4,5],1-invulnTank('orchestra2'))
  s.move(130.9,134.2,forceSpots);forces(s,[135.2,138.3,141.4])
  return s.say(130.8,142,'回到三個職能的位置')
 }
