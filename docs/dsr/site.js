@@ -50,6 +50,7 @@ const site={
  store:'dragonsong',
  sheets:['ゼロ式基準　／　腦死冰火線','中國大陸　／　繁中整理','Elemental　／　繁中整理'],
  caseNames,wordsBeside,moments,
+ renamed:{round2:'exa7b',round3:'exa7c'},
  // Guides with the same words stay apart where they can share the towers differently.
  methodGroups:()=>splitRound(item.id)?guides.map((_,k)=>[k]):null,
  guideStyle:()=>splitParts[item.id]&&['分攤','way',[0,1],splitNames,splitOf(item.id,method)],

@@ -31,7 +31,8 @@ try{preferredGuide=guideIndex(localStorage.getItem(guideKey))}catch{}
 const initialGuide=guideIndex(init.get('g'))??preferredGuide??0
 // The section on screen is known from the part being played. A walkthrough can
 // be shared by two sections, so its ID alone does not tell.
-const linked=init.get('m'),linkStep=Math.max(1,+init.get('step')||1)-1
+// A mechanic that was split keeps the links to its old name.
+const linked=site.renamed?.[init.get('m')]||init.get('m'),linkStep=Math.max(1,+init.get('step')||1)-1
 let part=(init.has('step')?null:blocksOfFight.find(b=>b.id===linked)?.parts[0])||partAt(linked,linkStep)||allParts[0]
 let item=part.it,method=initialGuide
 const validVariant=(it,v)=>/^[0-9]$/.test(v)&&it.variants?.[+v]!=null
