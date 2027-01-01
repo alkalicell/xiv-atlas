@@ -1,0 +1,2 @@
+# Every checkout has LF, also on Windows: the tests compare built pages with the files.
+* text=auto eol=lf
