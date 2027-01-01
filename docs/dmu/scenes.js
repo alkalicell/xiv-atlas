@@ -53,10 +53,59 @@ function walkRound(s,go,by,to,blocks){
 // its hand on the right.
 const graven=(s,parts=['像'])=>{for(const part of parts)s.foe('神'+part,{label:part,at:{像:[0,-21.3],頭:[-4.4,-21.3],手:[4.4,-21.3]}[part],face:180,color:'#c9a0ff'});return s}
 const kefka=(s,o={})=>s.foe('王',{r:6,face:0,color:'#ff9bd0',...o})
-// Real magic comes with a blue orb, false magic with a red one that has a
-// question mark. They are listed in the lower left corner of the picture: the upper
-// one holds the title and the hits, and the bosses at the edge cast next to it.
-const orbs=(s,from,to,list)=>s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,184+(n-list.length+1)*36,32,32)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
+// What the boss himself shows, after pictures of the fight: two rings turn around
+// him, each with two orbs. The colour of a ring is the element. A blue orb says that
+// it is real, a red one with a question mark that it is false.
+const ringInk={火:['#ff9a2e','#fff0b0'],冰:['#8fe9ff','#f4feff'],雷:['#9a4dff','#e6c9ff']}
+const orbArt=(p,real,size=24)=>circle(p,size*.56,real?'#7cc4ff':'#ff4a3d',5,'none',.45,'filter="url(#glow)"')+sprite('assets/orb-'+(real?'true':'false')+'.png',p[0]-size/2,p[1]-size/2,size,size)
+// A stroke that swells from nothing up to the orb at its end.
+function swoosh(r,start,turn,width){
+ const out=[],back=[]
+ for(let n=0;n<=18;n++){
+  const u=n/18,a=(start+turn*u)*Math.PI/180,w=width*Math.sin(Math.PI*Math.min(.86,u*.86+.02))
+  out.push([Math.cos(a)*(r+w/2),Math.sin(a)*(r+w/2)]);back.unshift([Math.cos(a)*(r-w/2),Math.sin(a)*(r-w/2)])
+ }
+ return 'M'+out.concat(back).map(q=>q.map(x=>x.toFixed(1)).join(' ')).join('L')+'Z'
+}
+// Small flames, shards or sparks along the ring, so that its element shows without colour.
+const ringBits={
+ 火:(r,a,w)=>'<path transform="rotate('+a+') translate('+(r+3)+' 0)" d="M-1 7Q'+(5+w*.5)+' 5 '+(5+w)+' -7Q'+(2+w*.3)+' -2 -1 -4Z"/>',
+ 冰:(r,a)=>'<path transform="rotate('+a+') translate('+(r+4)+' 0)" d="M0 -3L8 0L0 3L-3 0Z"/>',
+ 雷:(r,a,w)=>'<path transform="rotate('+a+') translate('+r+' 0)" d="M-4 -8L'+(4+w)+' -2L'+(-3-w)+' 2L4 8" fill="none" stroke-width="1.8"/>'
+}
+function magicRing(p,name,real,r,now,way){
+ const [ink,light]=ringInk[name],spin=now*46*way,bits=seq(10).map(n=>ringBits[name](r,n*36+(name==='冰'?0:7*Math.sin(now*5+n*2)),2*Math.sin(now*9+n*2.3))).join('')
+ const arcs=w=>swoosh(r,10,158,w)+swoosh(r,190,158,w)
+ return g(p,circle(O,r,ink,7,'none',.3,'filter="url(#glow)"')+circle(O,r,ink,1.6,'none',.75)+
+  '<g transform="rotate('+spin.toFixed(1)+')'+(way<0?' scale(1 -1)':'')+'"><path d="'+arcs(9)+'" fill="'+ink+'"/><path d="'+arcs(4)+'" fill="'+light+'"/><g fill="'+light+'" stroke="'+light+'" stroke-width=".6" stroke-linejoin="round" opacity=".9">'+bits+'</g></g>')+
+  [168,348].map(a=>orbArt(plus(p,[Math.cos((spin+a*way)*Math.PI/180)*r,Math.sin((spin+a*way)*Math.PI/180)*r]),real)).join('')
+}
+// The list in the lower left corner gives the names to the rings. The upper one holds
+// the title and the hits.
+const orbs=(s,from,to,list)=>{
+ const rings=list.filter(([name])=>ringInk[name])
+ if(rings.length)s.art(from,to,now=>rings.map(([name,real],n)=>magicRing(px(foeAt(s,'王',now).at),name,real,rings.length>1?[54,37][n]:46,now,n?-1:1)).join(''))
+ return s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,184+(n-list.length+1)*36,32,32)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
+}
+// Chaos and the newborn one carry the red orb while they cast something false.
+const lies=(s,from,to,who,real)=>real?s:s.art(from,to,now=>{
+ const [x,y]=px(foeAt(s,who,now).at).map(n=>Math.max(-220,Math.min(220,n)))
+ return orbArt([x+(x>60?-33:33),y+5+1.5*Math.sin(now*3)],false,28)
+},'over')
+// The statue: a ball of light on the side that is struck, purple on its left and
+// yellow on its right, and an eye, purple to look away from, yellow with a question
+// mark to look at.
+function statueBall(p,purple,now){
+ const [ink,light]=purple?['#5b3dff','#cdb8ff']:['#ffb400','#fff3a0'],r=23+1.5*Math.sin(now*6)
+ return g(p,circle(O,r+5,ink,10,ink,.5,'filter="url(#glow)"')+circle(O,r,light,1.6,ink,.95)+circle([0,0],r*.62,'none',0,light,.6,'filter="url(#glow)"')+circle(O,r*.34,'none',0,'#fff',.95)+
+  '<g fill="none" stroke="'+light+'" stroke-width="1.8" stroke-linejoin="round">'+seq(5).map(n=>'<path transform="rotate('+(n*72+now*50).toFixed(1)+')" d="M'+(r*.4).toFixed(1)+' 0L'+(r*.68).toFixed(1)+' -4L'+(r*.8).toFixed(1)+' 3L'+(r*1.22).toFixed(1)+' -2"/>').join('')+'</g>')
+}
+function statueEye(p,away,now){
+ const [ink,light,core]=away?['#8a2be2','#e7c8ff','#fff']:['#ffc21f','#fff2b0','#ffdf6a'],beat=1+.04*Math.sin(now*5)
+ const lid='M-46 0Q-20 -25 0 -25Q20 -25 46 0Q20 25 0 25Q-20 25 -46 0Z'
+ return g(p,'<g transform="scale('+beat.toFixed(3)+')"><path d="'+lid+'" fill="'+ink+'" stroke="'+ink+'" stroke-width="9" opacity=".55" filter="url(#glow)"/><path d="'+lid+'" fill="'+(away?'#3a0d63':'#a86400')+'" stroke="'+light+'" stroke-width="2"/>'+
+  circle(O,18,light,1.6,ink)+(away?circle(O,10,'none',0,core,.95)+circle(O,14,light,1.2,'none',.8):'<text y="12" font-size="36" font-family="Georgia, serif" font-weight="700" fill="#e0322c" stroke="#fff2b0" stroke-width="2.4" paint-order="stroke" text-anchor="middle">?</text>')+'</g>')
+}
 const ice='#8fd8ff',volt='#b98cff',flame='#ff8a4c'
 // The ice takes two of the four quarters, here the north-east and south-west.
 const iceFan=(s,t)=>s.hit({t,from:O,b:[45,225],area:['cone',90,40],lead:4.2,color:ice,d:deadly('擴大大冰封')})
@@ -218,7 +267,7 @@ scenes.image2=(k,v)=>{
  }
  // The glowing side of the statue shows the half that is hit.
  const half=(t,side)=>{
-  s.art(t-5.2,t,now=>{const p=px([side*7.5,-20]),c=side<0?'#b45cff':'#ffd84d';return circle(p,13+1.4*Math.sin(now*6),'#fff',1.4,c,.85)+circle(p,21,c,2,'none',.5)},'over')
+  s.art(t-5.2,t,now=>statueBall(px([side*9,-20]),side<0,now),'over')
   s.pill(t-5.2,t,side<0?'左側發光，去右半場':'右側發光，去左半場',0,'yellow')
   s.hit({t,from:O,b:side<0?270:90,area:['cone',180,40],lead:3,color:side<0?'#b45cff':'#ffd84d',d:deadly(side<0?'重力波':'撲殺的神氣')})
  }
@@ -356,6 +405,7 @@ scenes.last1=(k,v)=>{
  else s.move(181.6,186,goal)
  orbs(s,181.3,187.2,[['火',!v],['雷',1]])
  stripes(s,186.3,band)
+ s.art(181.3,186.3,now=>statueEye(px([v?-5:5,-19.6]),!v,now),'over')
  s.hit({t:186.3,kind:'gaze',from:v?'神頭':'神手',lead:5,d:v?null:hurt('懶惰的神氣')})
  if(v)s.hit({t:187.1,kind:'stack',on:[2,5],area:['c',6],lead:3.4,need:4,color:gold,d:hurt('呼啦啦大火焰','','四人分攤')})
  else s.hit({t:187.1,kind:'spread',on:all,area:['c',5],lead:3.4,color:flame,d:hurt('呼啦啦大火焰')})
@@ -1033,6 +1083,7 @@ scenes.cross=(k,v)=>{
    orbs(s,a+9.9,a+19,[[element[n][0],element[n][1]],...a<1?[[names[n],C.cross[n]]]:[[names[n],C.cross[n]]]])
    s.hit({t:a+19,kind:'raid',lead:5,color:n?waterInk:fireInk,d:hurt(element[n][0])})
   }
+  if(n<2){lies(s,a+5,a+13.9,'新',C.cross[n]);lies(s,a+10,a+19,'卡',element[n][1])}
   s.hit({t:a+13.9,kind:'raid',lead:5,color:'#8fb4ff',d:hurt('大十字')})
  }
  for(const n of [0,1])for(const [ids,icon,ends] of carried(C,n))counts(s,crossAt[n],46,ids,icon,Math.round(ends-crossAt[n]))
