@@ -31,6 +31,7 @@ function sourcesBody(){
  <h3>Tuufless　日服 Elemental 英語圈</h3>
  ${link(doc(item.p),'本階段逐步圖解 ↗')}${link(guideUrl[2],'完整巨集與地標 ↗')}${link('https://ffxiv.tuufless.com/elemental/dsr/mitigation/','減傷範例 ↗')}
  <p>以 Elemental 公開解法為準。Mana 版的處理不同，沒有收錄。</p>
+ <h3>死亡輪迴劍 1-1-6</h3><p>採「116+直穿式攻略」（土豆 fzt，2023.5.9）的站位和無敵順序。文件建議第一輪用 3-3-2，第二、三輪才用 1-1-6。公開的通關紀錄裡，國服三份和北美一份都是這樣，日服三份全用 3-3-2。Tuufless 原文是 3-3-2，本站第二、三輪預設 1-1-6。</p>
  <h3>核對用的資料</h3>
  ${link('https://fuucdayo.com/battle/3414/','ふうc 圖解 ↗')}${link('https://forum.gamer.com.tw/C.php?bsn=17608&snA=22571','巴哈姆特討論串 ↗')}${link('https://docs.google.com/document/d/1FH0xTnmol0Wy0WSsEBME0BKs2lUShaWKKgcCXAXmS7w/edit','Tuufless 繁中翻譯文件 ↗')}
  <h3>時間軸與判定</h3><p>動畫的秒數採公開戰鬥時間軸。範圍、距離與判定次序參照機制紀錄。各階段以轉階事件重新計時，省略因隊伍輸出而變動的等待。沒有公開數據的走動路線為教學示意。</p>
@@ -39,10 +40,37 @@ function sourcesBody(){
  <h3>場地與圖示</h3><p>P2、P3、P4、P5、P6、P7 的地板取自 Tuufless 攻略圖，P1 與拯救奧爾什方取自莫古力影片，去除圖上的站位後作為底圖。場標、職能方框、狀態與頭標採遊戲圖示。分攤與擊退使用 RaidPlan 圖示，倒錐採 Tabler。</p>${link('credits.txt','素材來源及授權 ↗')}
  <p>FINAL FANTASY XIV © SQUARE ENIX。圖解素材 © 各攻略作者。</p>`
 }
+// Another way to share the towers, for the guide that is shown. The scripts are
+// written again, since the skill after the towers starts where they end.
+function chooseSplit(id,k,way){
+ chosenSplit[splitRound(id)][k]=way
+ written.clear()
+}
 const site={
  store:'dragonsong',
  sheets:['ゼロ式基準　／　腦死冰火線','中國大陸　／　繁中整理','Elemental　／　繁中整理'],
  caseNames,wordsBeside,moments,
+ // Guides with the same words stay apart where they can share the towers differently.
+ methodGroups:()=>splitRound(item.id)?guides.map((_,k)=>[k]):null,
+ guideStyle:()=>splitParts[item.id]&&['分攤','way',[0,1],splitNames,splitOf(item.id,method)],
+ configure(x){
+  if(x.way==null)return false
+  chooseSplit(item.id,method,+x.way)
+  showField(item.id)
+  return true
+ },
+ stepTitle:(it,i)=>wayText(it.steps[i][0],it.id,method),
+ caseState:()=>[JSON.stringify(chosenSplit)],
+ timelineState:()=>[JSON.stringify(chosenSplit)],
+ rowWords:(id,values)=>values.length>1&&guides.map((_,k)=>wayText(values,id,k)),
+ // A link names a round, and a guide in one of its two ways.
+ query(){
+  const own=Object.keys(splitParts).flatMap(id=>guides.flatMap((_,k)=>chosenSplit[id][k]===splitUsual[id][k]?[]:[id+'.'+(k+3*chosenSplit[id][k])]))
+  return own.length?['way='+own.join('_')]:[]
+ },
+ readLink(init){
+  for(const [id,n] of (init.get('way')||'').split('_').map(x=>x.split('.')))if(splitParts[id]&&/^[0-5]$/.test(n))chooseSplit(id,n%3,Math.floor(n/3))
+ },
  sources:sourcesBody,
  help:()=>playerHelp({
   jumps:'各次判定',examples:'點名、方向和塔位',

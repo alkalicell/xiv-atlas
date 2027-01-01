@@ -8,7 +8,7 @@ module.exports={
  // engine, sheets and checks.
  scenes:true,
  // In this order. The build and the tests run those before the page's own.
- engine:['../shared/base','../shared/draw','guide','../shared/timeline','../shared/stage','floor','../shared/field','scenes','effects','../shared/status','brief','shots'],
+ engine:['../shared/base','../shared/draw','guide','ways','../shared/timeline','../shared/stage','floor','../shared/field','scenes','effects','../shared/status','brief','shots'],
  page:['site','../shared/app','skills','../shared/names'],
  damageLead:'護盾只抵一次。',
  damageNote:'每人約承傷已按分攤人數換算。減傷技能按剩餘傷害相乘。',
