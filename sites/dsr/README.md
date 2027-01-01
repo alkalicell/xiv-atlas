@@ -16,7 +16,7 @@ P1 至 P7 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 | `docs/dsr/scenes.js` | 每個機制的腳本：誰在幾秒走到哪裡、判定範圍、連線與點名 |
 | `docs/dsr/floor.js` | 場地、場標與底圖 |
 | `docs/dsr/effects.js` | 狀態表、右上角提示、承傷對象與減傷門檻 |
-| `docs/dsr/brief.js` | 精簡版的列對應哪個步驟 |
+| `docs/dsr/brief.js` | 右側「優先級與站位」的列對應哪個步驟 |
 | `docs/dsr/shots.js` | 比較表與「比較差別」共用的定格時間 |
 | `docs/dsr/site.js` | 只有 DSR 有的說明 |
 | `sites/dsr/sheets.js` | 一圖流的列與圖下文字 |

@@ -7,7 +7,6 @@ for(const it of data){
  const {id}=it,[begin,end]=[timing[id][0][1],timing[id].at(-1)[1]]
  if(rowSteps[id]?.length!==it.rows.length)fail(id+': rowSteps does not match the rows')
  for(const at of rowSteps[id]||[])for(const n of at||[])if(!it.steps[n])fail(id+': row points at step '+n)
- for(const label of leadRows[id]||[])if(!it.rows.some(row=>row[0]===label))fail(id+': no row '+label)
  for(const [,...texts] of it.rows)if(![1,guides.length].includes(texts.length))fail(id+': a row needs one text, or one for each guide')
  for(const [title,note] of it.steps)for(const text of [title,note].flat(2))if(typeof text!=='string'||!text)fail(id+': empty step')
  for(const [label,time,v,texts] of positionShots(id)){

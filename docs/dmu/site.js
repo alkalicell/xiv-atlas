@@ -50,7 +50,6 @@ const site={
  },
  onVariant(id,v){for(const part of casesOf(id))branches.set(part,v)},
  stepTitle:(it,i)=>wayText(it.steps[i][0],it.id,method),
- stepNote:i=>wayText(item.steps[i][1],item.id,method),
  caseState:()=>[JSON.stringify(chosen)],
  timelineState:()=>[JSON.stringify(chosen)],
  rowWords:(id,values)=>values.length>1&&guides.map((_,k)=>wayText(values,id,k)),

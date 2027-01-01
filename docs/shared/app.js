@@ -33,7 +33,7 @@ const initialGuide=guideIndex(init.get('g'))??preferredGuide??0
 // be shared by two sections, so its ID alone does not tell.
 const linked=init.get('m'),linkStep=Math.max(1,+init.get('step')||1)-1
 let part=(init.has('step')?null:blocksOfFight.find(b=>b.id===linked)?.parts[0])||partAt(linked,linkStep)||allParts[0]
-let item=part.it,mode=Number(init.get('mode'))===1?1:0,method=initialGuide
+let item=part.it,method=initialGuide
 const validVariant=(it,v)=>/^[0-9]$/.test(v)&&it.variants?.[+v]!=null
 let variant=validVariant(item,init.get('v'))?+init.get('v'):0,step=0,t=0,playing=false,speed=1.5,repeat=false,last=0,raf,full=false
 const gameTime=()=>localTime(item.id,t/frame)
@@ -48,7 +48,7 @@ function sync(){
  if(scrubbing)return
  const presets=data.filter(it=>it.variants&&!site.ownCases?.includes(it.id)&&branch(it)).map(it=>it.id)
  const query=[
-  'm='+item.id,'g='+method,'v='+variant,'mode='+mode,'step='+(step+1),
+  'm='+item.id,'g='+method,'v='+variant,'step='+(step+1),
   marathon?'play=all':autoNext?'play=next':'',
   t<0?'pre='+(-t).toFixed(4):'',
   t-step*frame>.001&&t-step*frame<frame?'at='+Number((t/frame-step).toFixed(7)):'',
@@ -156,10 +156,6 @@ function rebuild(){
  refresh()
 }
 const stepTitle=(it,i)=>site.stepTitle?.(it,i)||it.steps[i][0]
-function stepNote(i){
- const text=pick(item.steps[i][1])
- return site.stepNote?.(i,text)??text
-}
 // Follow the selected navigation tab. Its controls stay mounted as the
 // playhead crosses substeps, including the joined PT and Sigma runs.
 // A site can lay out the settings of a mechanic itself. Otherwise every
@@ -209,22 +205,11 @@ function explain(draw){
  try{draw()}finally{[item,step,variant]=shown}
 }
 function writeExample(){
- if(site.panel)site.panel()
- else $('#p2panel').innerHTML=lineUp()
+ site.panel?.()
  arrangeCases()
 }
-// The full guide opens with who goes first and everyone's own place. The texts
-// come from the concise guide.
-function lineUp(){
- if(mode)return ''
- return (leadRows[item.id]||[]).map(label=>{
-  let text=briefText(brief[item.id].find(row=>unmarked(row[1])===unmarked(label))[2],method)
-  if(follow>=0)text=text.replaceAll(roles[follow],'<span class="tracked">$&</span>')
-  return '<div class="lineUp"><b>'+label+'</b><p>'+text+'</p></div>'
- }).join('')
-}
 const briefRows=({it,from,to})=>(site.briefRows?.(it)||brief[it.id]).filter(([steps])=>!steps||steps.some(n=>n>=from&&n<to))
-// Priority and positions only. A row that belongs to a step jumps to it.
+// Who goes first and where to stand. A row that belongs to a step jumps to it.
 function briefPanel(){
  const listed=[]
  let first=0
@@ -307,10 +292,10 @@ function changeMethod(k,force=false){
 }
 function refresh(){
  renderMethods()
- $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
- $('#copy').className=mode?'brief':''
- $('#strategyCard').classList.toggle('concise',!!mode)
- explain(()=>{$('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${site.signGuide?.(guideParts()[0].it.id,true)||''}<h3>${icon('target')}機制說明</h3><p>${withStatusIcons(section().intro,section().id)}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${site.moreNotes?.()||''}`})
+ explain(()=>{
+  $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`
+  $('#about').innerHTML=`<h3>${icon('target')}機制說明</h3><p>${withStatusIcons(section().intro,section().id)}</p>${site.moreNotes?.()||''}`
+ })
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true
@@ -620,10 +605,7 @@ function writeSteps(){
  site.onStep?.()
  explain(()=>{
   const all=guideSteps(),now=Math.max(0,all.findIndex(([p,n])=>p===part&&n===step))
-  const words=text=>site.words?.(item.id,text)??text
-  $('#currentStep').innerHTML=`<b>${now+1} / ${all.length}</b><div><strong>${words(stepTitle(item,step))}</strong><p>${words(stepNote(step))}</p></div>`
-  if(mode)markBrief(now)
-  else $('#steps').innerHTML=all.map(([p,n],i)=>`<button class="step" data-step="${i}" ${i===now?'aria-current="step"':''}><b>${i+1}</b><span>${words(stepTitle(p.it,n))}${i===now?`<em>${words(stepNote(step))}</em>`:''}</span></button>`).join('')
+  markBrief(now)
  })
  $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+oneLine(stepTitle(item,step)))
  sync()
@@ -845,7 +827,7 @@ function selectRole(i){
 const link=(url,s)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${s}</a>`
 // The help is alike for every fight. A site adds what its own pictures show.
 function playerHelp({ways='',jumps,examples,signs,marks,legend,areas,extra='',terms='',more}){
- return `<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。${ways}點選步驟跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在${countWord}套攻略中追蹤同一人。再次點選可取消。</p>
+ return `<h3>怎麼使用這張圖</h3><p>先挑階段和機制。按播放鍵右邊的「機制變化」，選擇會改變走位的情境。${ways}點選「優先級與站位」的項目跳到該次判定，相同的處理方式合併顯示，切換解法時會從頭播放。空白鍵播放或暫停，鍵盤左右鍵逐步切換。手機可在圖上左右滑動換步。點選圖中的隊員，即可在${countWord}套攻略中追蹤同一人。再次點選可取消。</p>
  <p>「預設攻略」會儲存在此瀏覽器，開新機制時自動套用。分享連結優先顯示指定攻略。</p><p>「自動連播」有兩種播法。「以當下進度往下播放」會接著目前的進度播到後面的機制，「P1-P${phases.length}完整播放」從頭播放全戰，可切換攻略或跳到指定階段。選「關閉自動連播」會保留當前進度，播完本機制就停止。放大戰術圖時，自動連播${damageDefaults?'與傷害量':''}的按鈕在播放列。單段的分隔線標示步驟，完整播放時則標出各機制與階段。拖曳時間軸或點選階段會停在選定位置。點時間旁的判定名稱，可從清單直接跳到${jumps}。${examples}是範例，距離與時間以遊戲內判定為準。比較表按實際站位合併相同的示例，點選小圖可在主圖檢視。</p>
  <h3>機制標記</h3><div class="symbolNotes">${signs.map(([key,name,hint])=>'<div><svg viewBox="-50 -50 100 100" aria-hidden="true">'+ffSign(key,O,92)+'</svg><div><b>'+name+'</b><small>'+hint+'</small></div></div>').join('')}</div><p>${marks}</p>
  <h3>玩家狀態表</h3>${statusTabs(item.p)}
@@ -916,7 +898,6 @@ document.addEventListener('click',e=>{
  if(x.m){choose(blocksOfFight.find(b=>b.id===x.m));if(modal.open){modal.close();window.scrollTo(0,0)}}
  if(x.g!=null){changeMethod(+x.g);revealField();return}
  if(x.side!=null){inspectFormation(x);return}
- if(x.mode!=null){mode=+x.mode;refresh()}
  if(x.step!=null)showStep(...guideSteps()[+x.step])
  if(x.neighbor){choose(blocksOfFight.find(b=>b.id===x.neighbor));$('#workspace').scrollIntoView({block:'start'})}
  if(x.effect)openModal('status',Number(x.effect))

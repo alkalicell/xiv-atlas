@@ -24,7 +24,7 @@ P1 至 P6 八人走位、日野主流／莫古力／Tuufless 對照與一圖流�
 | 檔案 | 內容 |
 | --- | --- |
 | `docs/top/guide.js` | 攻略、判定時間和說明 |
-| `docs/top/brief.js` | 精簡版的優先級與站位，修改攻略時兩邊都要更新 |
+| `docs/top/brief.js` | 右側「優先級與站位」的內容，修改攻略時兩邊都要更新 |
 | `docs/top/arena.js` | 每位隊員的座標、線與場地判定 |
 | `docs/top/floor.js` | 場地底圖與地板花紋 |
 | `docs/top/effects.js` | 減益與斷線提示，並以 `damageRows` 和 `damageBook` 產生承傷對象與減傷門檻 |

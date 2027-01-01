@@ -151,7 +151,7 @@ function pieces(src,parts,html){
 
 const lookups=/^(includes|indexOf|lastIndexOf|split|replace|replaceAll|startsWith|endsWith|match|get|has|set|delete|querySelector|querySelectorAll|getElementById|closest|matches|getItem|setItem|Error|RegExp)$/
 // Tables whose words the code looks up elsewhere by their exact wording.
-const tables=['hwCycle','leadRows','wordsBeside','splitRaids','deltaTVHits'],sceneTables=[...tables,'rowSteps','enemyWindows']
+const tables=['hwCycle','wordsBeside','splitRaids','deltaTVHits'],sceneTables=[...tables,'rowSteps','enemyWindows']
 // Where each such table starts and ends in a list of tokens.
 function tableSpans(list,tables){
  return list.flatMap((token,i)=>{

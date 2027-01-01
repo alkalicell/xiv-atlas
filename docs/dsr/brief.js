@@ -1,4 +1,4 @@
-// The concise guide lists priorities and positions only. The rows are the ones
+// The page lists priorities and positions beside the map. The rows are the ones
 // under each mechanic in guide.js. This says which steps each row belongs to:
 // clicking the row goes to the first of them. null always applies.
 const rowSteps={
@@ -40,9 +40,3 @@ const rowSteps={
 }
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?texts:texts[0]])]))
 const briefText=(value,k)=>Array.isArray(value)?value[k]:value
-// The full guide opens with these rows: who goes first and everyone's own
-// place. The steps below them do not list them again.
-const leadRows={open:['坦克分工'],dash:['打斷順序'],symbols:['北列（西 → 東）','中列（西 → 東）','南列（西 → 東）','○ 的左右'],wings:['引導順序'],lance:['安全區','散開'],staff:['跳斬分組'],
- comet:['基本站位','外塔優先','內塔優先'],dive:['箭頭'],fourtower:['起始分組','補位順序'],eyes:['藍眼（西）','紅眼（東）','藍球位置'],mirage:['藍眼四角'],rescue:['引導順序'],
- wrath:['藍點','連線','無職順序（北 → 南）'],death:['整列順序（西 → 東）'],meteors:['LB','分工'],breath1:['站位','負責交換'],akhafah:['第一棒之後','傳遞地點'],wings1:['坦克左右'],
- wroth:['分攤（白＋無）','分散（紫）','順位'],wings2:['坦克左右'],breath2:['站位','坦克單吃'],exa7:['地火後接刀'],akh7:['分組','輪迴後接刀'],giga:['火光後接刀'],round2:['接刀順序'],round3:['接刀順序','第一組','第二組']}

@@ -1838,13 +1838,6 @@ const solarSlots=id=>{
  const rear=[0,67]
  return all.map(i=>swap&&i<2?[i?71:-71,-98]:!swap&&i===first?[0,-82]:rear)
 }
-function solarAdvice(id){
- const {previous,first,second,skill,swap,prepare,handoff}=solarRound(id)
- const a=roles[first],b=roles[second]
- const pre=prepare?'本組讀條前，'+roles[previous]+' 已把一仇交給 '+a+'。':a+' 以一仇起手。'
- const post=handoff<0?'':'兩擊結束後、下一組讀條前，由 '+roles[handoff]+' 挑釁接手。'
- return pre+(swap?b+' 在讀條中挑釁，'+a+' 退避。兩坦分開開減傷，'+a+' 接第一擊，約 3 秒後 '+b+' 接第二擊。':a+' 在正北用'+skill+'覆蓋兩擊。'+roles[1-first]+' 留在王背後和人群一起，兩擊之間不挑釁。')+post
-}
 // P6: who takes each Wave Cannon stack invulnerable. The other tank mitigates.
 const gunIds=['exa','agun'],gunShares=[144.3,178.2],gunWhen=['一擋','二擋']
 const gunRounds=(jobs=jobPair)=>invulnOrder(jobs).map((job,n)=>({n,job,tank:jobs.indexOf(job),skill:invuln[job]}))

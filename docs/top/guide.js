@@ -271,7 +271,8 @@ const p5Assignments=(()=>{
   ]
  }
 })()
-function signGuideHTML(id,k,detail=false){
+// The page leaves out each book's how and source.
+function signGuideHTML(id,k){
  const book=p5Assignments[id]?.[k]
  if(!book)return ''
  const esc=str=>str.replaceAll('&','&amp;').replaceAll('>','&gt;').replaceAll('<','&lt;').replaceAll('&lt;br&gt;','<br>')
@@ -279,7 +280,6 @@ function signGuideHTML(id,k,detail=false){
  const position=([keys,text])=>'<span class="signSlot"><span class="signKeys">'+(keys?keys.split(' ').map(badge).join(''):'無標')+'</span><span>'+text+'</span></span>'
  return '<span class="signGuide" data-round="'+id+'"><span class="signLabel">頭標順位'+(k===2?'・常用示例':'')+'</span>'+
   book.rules.map(line=>'<span class="signRule">'+esc(line)+'</span>').join('')+
-  (detail?'<span class="signHow">'+esc(book.how)+' <a href="'+esc(book.source)+'" target="_blank" rel="noreferrer">原文 ↗</a></span>':'')+
   '<span class="signLabel">站點・'+book.axis+'</span><span class="signSlots">'+book.places.map(position).join('')+'</span></span>'
 }
 add(5,'sworld','Σ 背環雷射與二傳','背環雷射 · 超能脈衝',

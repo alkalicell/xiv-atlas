@@ -1,4 +1,4 @@
-// The concise guide. Who goes first and where to stand, nothing else.
+// The rows beside the map. Who goes first and where to stand, nothing else.
 // Each row is [steps, label, text]. A row without steps always applies. Text is
 // shared, listed per guide, or worked out from the guide and the pattern.
 const seats='西列北到南 MT、D3、H1、D1。東列 ST、D4、H2、D2。'

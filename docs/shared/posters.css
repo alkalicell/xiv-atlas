@@ -67,7 +67,7 @@ article{scroll-margin-top:128px}
 .skillSwitch button[aria-pressed=true]{border-color:#2c6178;background:#16394d;color:#91efff}
 .skillSwitch button:hover{background:#20445a;color:white}
 .skillSwitch button:focus-visible{outline:2px solid #86ecff;outline-offset:1px}
-html:not([data-skills=zh]) :is(h2,h3,.step,td,.castNames,#currentStep,#hud,#p2panel){overflow-wrap:anywhere}
+html:not([data-skills=zh]) :is(h2,h3,td,.castNames,#hud,#p2panel){overflow-wrap:anywhere}
 @media print{.skillSwitch{display:none}}
 
 
@@ -260,10 +260,10 @@ body{padding-top:var(--bar-full)}
 .links #foldTop{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;margin:0;border:1px solid #38516b;border-radius:9px;background:#132237;color:#d7edfd}
 #foldTop .ico{width:18px;height:18px}
 /* The way back to the list of fights, the same as in the player. */
-.toHome{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 14px 0 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#eaf6ff;font-size:1rem;font-weight:650;line-height:1;text-decoration:none;white-space:nowrap}
-.toHome:hover{border-color:#4e839e;background:#1b334d;color:#fff}
+.toHome{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:42px;border:1px solid #38516b;border-radius:9px;background:#132237}
+.toHome:hover{border-color:#4e839e;background:#1b334d}
 .toHome:focus-visible{outline:2px solid #86ecff;outline-offset:2px}
-.toHome .ico{width:21px;height:21px;color:#55e2fa}
+.toHome .ico{width:25px;height:25px;color:#55e2fa}
 .toHome:after{content:"";position:absolute;inset:-5px -4px}
 /* In the short row the phase links slide up between these two. */
 .top :is(#foldTop,.toHome){position:relative;z-index:1}
@@ -281,15 +281,14 @@ body{padding-top:var(--bar-full)}
 @media(prefers-reduced-motion:reduce){.barReady,.barReady .top,.barReady .top :is(.tabs,.links>*,#comparison,#foldTop .ico){transition:none}}
 @media print{body{padding-top:0}}
 @media(max-width:860px){
- .toHome{flex-direction:column;gap:2px;width:42px;height:38px;padding:0;font-size:.64rem}
- .toHome .ico{width:19px;height:19px}
+ .toHome{width:44px;height:40px}
  .barFolded .toHome{transform:translateY(var(--lift,0px)) scale(.92)}
  .barFolded .tabs{padding-inline:46px}
 }
 @media(max-width:700px){
  .links{grid-template-columns:auto 1fr auto auto}
  .links #foldTop{grid-area:1/4}
- .links b{margin-left:51px}
+ .links b{margin-left:53px}
  .toHome{grid-area:1/1;justify-self:start}
 }
 /* Lily's monitors: one of three versions, chosen on the picture itself. */

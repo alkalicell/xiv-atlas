@@ -30,7 +30,7 @@ function buildRows(k){
  }
  const link=(g,id,time,v)=>{
   const pose=timeMap(id,time,true),step=Math.floor(pose)
-  return './#m='+id+'&g='+(guides[g]?g:k)+'&v='+v+'&mode=0&step='+(step+1)+'&at='+Number((pose-step).toFixed(7))+(guides[g]?'':'&way='+id+'.'+(g-guides.length))
+  return './#m='+id+'&g='+(guides[g]?g:k)+'&v='+v+'&step='+(step+1)+'&at='+Number((pose-step).toFixed(7))+(guides[g]?'':'&way='+id+'.'+(g-guides.length))
  }
  // A row can show another method of this guide only. It has no counterpart in the
  // other guides and does not count.

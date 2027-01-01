@@ -61,7 +61,6 @@ const raySources=[
  ['https://note.com/jiojio1020/n/n315a268bdf1e','騎槍・減傷筆記'],
  ['https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_delta/','職業與冷卻對照表']
 ]
-const axisNotes=()=>'<h3 class="how">'+icon('zap')+'無敵軸</h3>'+axisRows()+'<p>照隊伍組成的雙坦職業顯示，點選可播放。</p>'
 function rayPanel(id){
  const q=solarRound(id)
  return '<section class="rayPanel"><div class="tankTitle"><strong>太陽射線　'+rayWhen[q.n]+'</strong></div>'+
@@ -78,14 +77,16 @@ function playAxis([p,n]){
 const psDistance=()=>item.id==='party'?!variant:!!variant
 const crossTitles=['站十字，確認要不要換位','照王的電視偏開']
 const tvShows=(id,s)=>id==='tv'||(id==='dworld'||id==='oworld')&&s<2
-function tvPicker(delta){
- const ids=delta?[tvBlue]:tvOwners
- const sides=ids.map(who=>'<button type="button" data-shoulder="'+who+'">'+roles[who]+' '+(tvSide(who)===3453?'左':'右')+'側 ⇄</button>').join('')
- const options=ids.map(who=>{
-  const list=all.filter(i=>(!delta||i<4)&&(who===i||!ids.includes(i)))
-  return `<label><span>${roles[who]}</span><select data-replace-tv="${who}" aria-label="將 ${roles[who]} 的小電視交給">${list.map(i=>`<option value="${i}"${who===i?' selected':''}>${roles[i]}</option>`).join('')}</select></label>`
- }).join('')
- return `<details class="tvPick"><summary>小電視點名與左右側</summary><div>${options}<button data-reset-tv>重設</button></div><div>${sides}</div></details>`
+// Who has a monitor, and which shoulder it is on.
+function tvSelect(who){
+ const options=all.filter(i=>item.p===5?i<4:who===i||!tvOwners.includes(i))
+ return `<select data-replace-tv="${who}" aria-label="將 ${roles[who]} 的小電視交給">${options.map(i=>`<option value="${i}"${who===i?' selected':''}>${roles[i]}</option>`).join('')}</select>`
+}
+const tvTurn=(who,name='')=>'<button type="button" data-shoulder="'+who+'">'+name+(tvSide(who)===3453?'左':'右')+'側 ⇄</button>'
+const tvReset='<button type="button" data-reset-tv>重設</button>'
+function tvPicker(){
+ const owners=tvOwners.map(who=>'<label><span>'+roles[who]+'</span>'+tvSelect(who)+'</label>').join('')
+ return '<details class="tvPick"><summary>小電視點名與左右側</summary><div>'+owners+tvReset+'</div><div>'+tvOwners.map(who=>tvTurn(who,roles[who]+' ')).join('')+'</div></details>'
 }
 function changeTVs(button){
  const reset=button.dataset.resetTv!=null,delta=item.p===5
@@ -100,29 +101,25 @@ function changeTVs(button){
  tvFocus=-1
  refresh()
  const picker=$('#p2panel .tvPick')
- if(picker){
-  picker.open=true
-  picker.querySelector(reset?'[data-reset-tv]':'[data-replace-tv="'+next+'"]')?.focus({preventScroll:true})
- }
+ if(picker)picker.open=true
+ $(reset?'[data-reset-tv]':'[data-replace-tv="'+next+'"]')?.focus({preventScroll:true})
 }
 function tvPanel(id){
  const rows=tvPlan(id,method,variant)
- const omega=id==='oworld',delta=id==='dworld'
- const manual=delta?(tvBlue===2?'H1 同時中盾，單獨站在走廊邊緣，往南照。其餘三名藍線分攤。':roles[tvBlue]+' 的小電視朝南。H1 中盾離開，另三名藍線分攤。'):omega?'兩位兩層者站到電視側。這輪沒有人帶小電視。':crossTV(method)?'':'金色數字是小電視順位，白色數字是無標順位。'
+ const omega=id==='oworld'
  const body=rows.map(({owner,aim,face,status,targets},j)=>{
   const me=owner===follow&&follow>=0,main=owner===-1,name=main?'王電視':roles[owner],side=status===3452?'右':'左'
   const label=main?name:name+' '+side+'側小電視'
   const receiver=targets.map(i=>roles[i]).join('、')
   const hint='聚焦'+label+'，照'+tvDirection(aim)+'，命中'+receiver
-  const direction=main&&delta?'—':tvDirection(face)
+  const direction=tvDirection(face)
   const target=targets.map(i=>`<span class="${follow===i?'tracked':''}">${roles[i]}</span>`).join(' ')
   const sideKey='<span class="tvFixed">'+(main?'王電視':side+'側')+'</span>'
   return `<div class="tvLine${me?' tvMine':''}">${sideKey}<button data-isolate="${j}" aria-pressed="${tvFocus===j}" aria-label="${hint}" title="${hint}"><b>${main?'王':name}</b><span>${direction}</span><strong>${tvDirection(aim)}</strong><span>${target}</span></button></div>`
  }).join('')
  return `<div class="tvControl"><div class="tvTitle"><b>定位後的照向</b><button data-tvsnap>看判定</button><button data-isolate="-1" aria-pressed="${tvFocus<0}">全部</button></div>
  <div class="tvHead"><span>${omega?'來源':'小電視'}</span><div><span>角色</span><span>面向</span><span>照向</span><span>命中兩人</span></div></div>${body}
- <p class="why">${omega?'':`<strong>白箭頭</strong>指角色正面，`}<strong class="aqua">藍色電視</strong>朝照射方向。${manual}</p>
- ${!omega?'<p class="tvTip why">點表中角色查看單面範圍。</p>'+tvPicker(delta):' '}</div>`
+ ${omega?'':tvPicker()}</div>`
 }
 function adjustTV(button){
  const x=button.dataset,id=item.id
@@ -151,7 +148,7 @@ function markPanel(){
  // 莫古力's own marks in the transition are in its steps and on the map.
  if(hasTiles(id)||id==='arms'&&k===1)return ''
  const pick=(i,content,note,style='')=>`<button type="button" class="markPick ${style}" data-trace="${i}" aria-pressed="${i===follow}" title="追蹤 ${roles[i]}"><span>${content}<b>${roles[i]}</b></span><small>${note}</small></button>`
- let body='',note='',label=''
+ let body='',label=''
  const plan=orderMarks(id,k,variant)
  if(!plan.length)return ''
  const sigma=id==='sworld',arms=id==='arms',last=id==='olast'
@@ -161,31 +158,7 @@ function markPanel(){
   const desc=arms?(effect===3425?'紫':effect===3426?'白':'無')+'・'+note:effect?(effect===3442?'近':'遠')+'・'+note:note
   return pick(i,(number?statusImage(numbers[number-1]):'')+icon,desc)
  }).join('')
- if(arms){
-  note='從左往右數，紫圈、白圈、無點名分開排。第 1 個白圈配第 1 個無點名，第 2 個也一樣。'
- }else if(id==='oworld'&&k===1){
-  note='本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。'
- }
- return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${arms?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div>${note?'<p class="why">'+note+'</p>':''}</section>`
-}
-// The full guide opens with who goes first, or with everyone's own place. The
-// text comes from the concise guide, which lists it below.
-const leadRows={
- loop:['優先級'],panto:['優先級'],party:['排隊'],arms:['優先級'],tv:['優先級'],
- hw:['八方','起手站位'],kyrios:['西經南到東','六人站位','由西經南到東'],blue:['站位','左右列站位','由北到南'],rings:['站位','左右列站位','由北到南'],
- exa:['北起順時針','八方站位','北起順時針'],agun:['北起順時針','八方站位','北起順時針'],meteor:['北起順時針','八方站位','北起順時針']
-}
-function topLineUp(){
- const id=item.id
- if(mode||!leadRows[id]||id==='party'&&step>1||id==='hw'&&step)return ''
- const [label,name='排隊優先順序',way='']=leadRows[id]
- const cross=id==='tv'&&crossTV(method)
- const value=(cross?tvCrossRows:brief[id]).find(row=>row[1]===(cross?'起手站位':label))[2]
- let text=id==='arms'&&method===1?'不排隊，看自己的狀態原地標記。':briefText(value,method,variant).replaceAll('→','&gt;')
- if(value===seats)text='西列 MT、D3、H1、D1<br>東列 ST、D4、H2、D2'
- if(follow>=0)text=text.replace(roles[follow],'<span class="tracked">$&</span>')
- const note=id==='tv'?(cross?'':method===2?'由北到南':'場標 4 往 3'):way
- return '<div class="lineUp"><b>'+(cross?'起手站位':name)+(id==='tv'&&!method?'・'+jpMonitorWays[jpMonitorOrder]:'')+'</b>'+(note?'<small>'+note+'</small>':'')+'<p>'+text+'</p></div>'
+ return `<section class="markPlan"><div class="markTitle"><b>${label}</b><button type="button" class="holdSigns" data-hold-signs>${arms?"看排位":"看分標"}</button></div><small class="markHint">本例分配・點職位追蹤</small><div class="markGrid" aria-label="本例分配，點職位追蹤">${body}</div></section>`
 }
 function populateExample(){
  renderExample()
@@ -199,117 +172,37 @@ function populateExample(){
   const {marked,free}=tvProfile(method,variant)
   const note=fixedTV(method)?'<p><b>固定式</b>　小電視 2、3 固定西側，無點名 2、3 固定東側。'+(variant?'王照西側小電視，1 照東側無點名。':'王照東側無點名，1 照西側小電視。')+'</p>':''
   const list=team=>team.map((i,j)=>'<span class="'+(follow===i?'tracked':'')+'">'+(j+1)+' '+roles[i]+'</span>').join('　')
-  p.insertAdjacentHTML('afterbegin','<div class="markPlan">'+note+(mode?'':'<p>小電視和無點名各自從頭數。'+(method===1?'不用手標。':'')+'</p>')+'<p><b>小電視</b>　'+list(marked)+'</p><p><b>無點名</b>　'+list(free)+'</p></div>')
+  p.insertAdjacentHTML('afterbegin','<div class="markPlan">'+note+'<p><b>小電視</b>　'+list(marked)+'</p><p><b>無點名</b>　'+list(free)+'</p></div>')
  }
- p.insertAdjacentHTML('afterbegin',topLineUp()+(item.id==='sworld'?sigmaChoices():'')+markPanel())
+ p.insertAdjacentHTML('afterbegin',(item.id==='sworld'?sigmaChoices():'')+markPanel())
 }
 
+// Nothing here repeats the map. Only assignments and tank settings get a panel.
 function renderExample(){
- const el=$('#p2panel')
- const active=item.id
+ const el=$('#p2panel'),active=item.id
  if(rayAtStep(active,step)){el.innerHTML=rayPanel(active);return}
- if(active==='olast'&&step===3){el.innerHTML='';return}
- const tv=tvShows(active,step)?tvPanel(active):''
- if(tv&&active!=='oworld'){el.innerHTML=tv;return}
- if(active==='dive'){
-  el.innerHTML='<p class="why"><b>近戰 LB3</b>　這是輸出安排。莫古力和 Tuufless 建議兩人輪流施放，Lily Doll 巨集未指定。示例依莫古力影片，實際看量表與隊伍分工。</p><div class="hwRef">'+link('https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t=812','莫古力 13:32 ↗')+'　'+link(doc(6,'dive')+'#unlimited-wave-cannon--cosmo-dive','Tuufless 原文 ↗')+'</div>'
-  return
- }
- if(active==='fire'){
-  el.innerHTML=firewallTeams().map((ids,j)=>'<p class="why"><b>'+(j?'東側打 F':'西側打 M')+'</b>　'+ids.map(i=>roles[i]).join('、')+'</p>').join('')+
-   '<p class="why">兩坦目標可在隊伍組成調整，其他人不變。<br>雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
-  return
- }
- if(['hw','memory','magic'].includes(active)||hasTiles(active)){
-  // The steps say it all.
-  el.innerHTML=''
-  return
- }
- if(active==='omega'){
-  const r=omegaActive()
-  const explain=(a,n)=>'<p><b>第'+(n?'二':'一')+'組</b>　'+a.summary+'</p>'
-  el.innerHTML=r.rounds.map(explain).join('')+'<p><b>'+r.shift+' 90°</b>　'+r.rounds.map(x=>x.note).join(' → ')+'</p>'
-  return
- }
- if(active==='sigma'){
-  if(step===0){
-   el.innerHTML='<p class="why"><b>雙手為南，M 為北</b>　'+(method===1?'全員先去北側，面朝北排成兩橫排，同圖形前後對齊。':method===0?'到北側 M 面前排兩列，同圖形左右對齊。':'留在兩臂之間，面北排兩列，同圖形左右對齊。')+'</p><p class="why"><b>'+(method===1?'左 → 右':'上 → 下')+'</b>　○　×　△　□</p><p class="why">等鋼鐵點名，再和同圖搭檔確認單標或雙標。</p>'
-   return
-  }
-  const team=sigmaSpots(method),origin='A1B2C3D4'
-  const list=[[2,3],[0,1],[4,5],[6,7]].map(([a,b],j)=>{
-   const to=i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+' '+rankIcon(waySrc(origin[team.indexOf(i)]),origin[team.indexOf(i)])+'</span>'
-   return '<div><b style="color:'+symbolColor[psSymbols[j]]+'">'+psSymbols[j]+'</b> '+(j%2?'單標':'雙標')+to(a)+to(b)+'</div>'
-  }).join('')
-  el.innerHTML='<p class="why"><b>以 '+sigmaSpot(sigmaM)+' 的 M 為北</b>　'+(method===1?'從左往右':'從上往下')+'看 ○ × △ □。雙標單獨數，單標也單獨數。頭頂紅色倒錐是砲標。</p><div class="markPairList">'+list+'</div><p class="why">本例 ○ 是第一對雙標，△ 是第二對。× 是第一對單標，□ 是第二對。記自己腳下的地標，下一步用來找塔。</p>'
-  return
- }
- if(active==='stower'){
-  if(!step){el.innerHTML='<p class="why"><b>先記腳下地標</b>　等塔出現，再確認塔型和落點。</p>';return}
-  const sign='A1B2C3D4',team=sigmaSpots(method)
-  const labels=sigmaTowers(method,variant).map(([a,str])=>{
-   const dir=sigmaDirs[a/22.5]
-   const ids=[...str].map(c=>team[sign.indexOf(c)])
-   return '<div class="'+(ids.includes(follow)?'me':'')+'"><span>'+dir+'</span><b>'+[...str].map(c=>rankIcon(waySrc(c),c)).join('')+'</b>'+ids.map(i=>roles[i]).join('、')+'</div>'
-  })
-  const rule=method===2?'以塔尖為北，用散開時實際站的地標認塔。':'順時針移 22.5°，跳過正外側的塔，選最近的一座。等距選雙人塔。'
-  el.innerHTML='<p class="why"><b>塔尖 '+sigmaSpot(sigmaTip)+'・'+(sigmaM===sigmaTip?'朝 M':'背向 M')+'</b>　'+rule+'</p><div class="towerList">'+labels.join('')+'</div>'
-  return
- }
- if(['dworld','sworld','oworld','olast'].includes(active)){
-  const s={dworld:3,sworld:2,oworld:1,olast:1}[active]
-  const pic=scenePose(active,s,method,variant,.67)
-  const nearTip=active==='dworld'&&!method&&(step===2||step===3)?'<p><b>本例近傳</b>　H1 在 C 偏 3 號側，H2 在 C 偏 2 號側貼邊。</p>':''
-  const chain=(label,far)=>worldHops(pic.P,pic.badges.indexOf(label),far).map(i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+'</span>').join(' → ')
-  el.innerHTML=tv+(active==='dworld'&&step===2?'<p class="why"><b>蟲砲 210°</b>　從蟲看向北方，左右各打 105°，眼睛兩旁都在範圍內。先走到斜邊外，再接世界。</p>':'')+nearTip+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p><p class="why">以本例站位計算，每跳從剛受擊者重新判斷距離。'+(['oworld','olast'].includes(active)?jumpOrder:'')+'各圖沿用之前累積的層數。</p>'
-  return
- }
- if(active==='limit'&&step===6){
-  el.innerHTML='<p class="why"><b>'+p2Order+'</b></p>'
-  return
- }
- if(!['knock','party','limit'].includes(active)){el.innerHTML='';return}
- const knock=active==='knock',far=psDistance()
- const plan=partyPlan(method,far),{rows,post}=plan
- const cols=(teams)=>teams.map((ids,j)=>`<div><strong>${j?'右':'左'}</strong>${ids.map(i=>`<span class="${i===follow?'me':''}">${roles[i]}<b style="color:${symbolColor[psSymbols[psDeal[i]]]}">${psSymbols[psDeal[i]]}</b></span>`).join('')}</div>`).join('')
- let summary='',list=''
- if(knock){
-  summary=`<b>分攤示例</b>　${psNames(plan.targets)}。${swapHint(plan)}。`
-  if(step>0&&step<4)summary=`<b>以中間的 M 為北</b>　左組往西，右組往${far?'東':'南'}。${swapHint(plan)}。`
-  if(step<4)list=`<div class="psCols"><small>${!step?'眼砲時的站位　由上往下讀':'換組後的分攤名單'}</small>${cols(!step?rows:post)}</div>`
- }else if(active==='party'){
-  if(step<2&&method===1)summary='<b>橫排示例</b>　ST 和 D2 同為 □。ST 順位較高去左組，D2 去右組。'
-  if(step<2&&method!==1)summary='<b>兩列示例</b>　左列 H1、MT 同為 ○，右列 ST、D2 同為 □。MT 去右組，D2 去左組。'
-  if(step>=3){
-   summary=`<b>大眼作北</b>　${far?'遠線，頭尾靠直線外緣，中兩排貼場邊。搭檔相距至少 35。':method===1?'近線（中線），保持 20～26。':'中線，保持 20～26。'}`
-   list=`<div class="psCols"><small>靠眼 → 遠離眼</small>${cols(rows)}</div>`
-  }
- }else if(step<=2){
-  const {angles}=limitPlan(method,variant)
-  summary=`<b>${method===1?'A 側':'真南'}引弓</b>　MT 接${compassWord(angles[0])}，ST 接${compassWord(angles[1])}。${method===1?'不論順逆時針，MT 都拉到 A，ST 都拉到 C。':'取線後順時針轉到場邊。'}<br>${bowNote(method,variant)}`
- }
- if(active==='limit'){
-  if(step===3||step===4)summary='<b>盾連擊S</b>　面向盾，'+(method===2?'本例':'')+'MT 左、ST 右。'+roles[shieldTank]+' 中盾，沿目標圈外側繞行。'+roles[1-shieldTank]+' 直接走到人群靠盾 M 側，和六人分攤能量投射。'
- }
- el.innerHTML=(summary?'<p>'+summary+'</p>':'')+list
+ if(active==='tv'){el.innerHTML=tvPanel(active);return}
+ const s={sworld:2,oworld:1,olast:1}[active]
+ if(!s||active==='olast'&&step===3){el.innerHTML='';return}
+ const pic=scenePose(active,s,method,variant,.67)
+ const chain=(label,far)=>worldHops(pic.P,pic.badges.indexOf(label),far).map(i=>'<span class="'+(i===follow?'tracked':'')+'">'+roles[i]+'</span>').join(' → ')
+ el.innerHTML=(tvShows(active,step)?tvPanel(active):'')+'<p><b>近世界</b>　'+chain('近',false)+'</p><p><b>遠世界</b>　'+chain('遠',true)+'</p>'
 }
 
 function sigmaChoices(){
- const labels=['刀腳','普通腿・十字']
  const pos=sigmaJobs(method,variant)
  const actor=job=>roles[worldOrder('sworld',method)[pos.indexOf(job)]]
  const route=variant?['東北','西北','東','西']:['西北','東北','西','東']
  const lane=(job,label)=>'<span class="'+(actor(job)===roles[follow]?'tracked':'')+'">'+actor(job)+' '+label+'</span>'
  const hands=lane('advance',route[0])+'、'+lane('back',route[1])
  const sides=method===2?lane('north','北外')+'、'+lane('south','南外')+'。'+lane('outside',route[3]+'外')+'、'+lane('second','往南四格'):lane('chase',route[2]+'外')+'、'+lane('outside',route[3]+'外')+'。'+lane('next','南外')+'、'+lane('last','南外')
- return '<p class="why"><b>'+labels[sigmaCross]+'</b>　'+(sigmaCross?'十字消失後再從斜外側起跑。':'尾砲轉開後進中線，避開左右兩側。')+'</p>'+
- '<p><b>引手</b>　'+hands+'。'+(method===0?'攻擊 1、2 固定左右。':'一人沿轉向走一個場標，另一人往反方向。')+'</p>'+
+ return '<p><b>引手</b>　'+hands+'。'+(method===0?'攻擊 1、2 固定左右。':'一人沿轉向走一個場標，另一人往反方向。')+'</p>'+
  '<p><b>外圈</b>　'+sides+'。</p><p><b>內圈</b>　'+lane('inner',route[3]+'內')+'、'+lane('centre','南內')+'。</p>'
 }
 
 function sprintNotes(){
  const who=run=>all.filter(i=>pantoRunner[i]===run).map(i=>roles[i]).join('、')
- return '<h3 class="how">'+icon('zap')+'疾跑走位</h3>'+
+ return '<h3>'+icon('zap')+'疾跑走位</h3>'+
  '<p><b>近戰職業若想不丟GCD，可考慮使用疾跑。</b>（動畫示範 '+who('early')+'） <br>離隊前先預開疾跑，飛彈剩約 2 秒時，先在王腳下靠自己隊伍一側放黃圈（這是為了避免圈露到對面。）接著跑到前方放飛彈，約 2 秒後在人群外側放下一圈，再回人群。</p>'+
  '<p><b>詠唱職業同時也可考慮疾跑。</b>（動畫示範 '+who('late')+'）<br>離隊前先預開疾跑，飛彈剩約 2.4 秒、腳下的黃圈一出現後，直線往前方的飛彈位衝，把下一個黃圈和飛彈都放在前面，中途不停留。<br>以上走位屬於進階方法請酌量參考。</p>'
 }
@@ -458,36 +351,6 @@ function openRoster(){
  modal.showModal()
  modal.scrollTop=0
 }
-function topNote(i,text){
- if(rayAtStep(item.id,i)&&!(item.id==='ray'&&i===2)){
-  const r=solarRound(item.id)
-  if(item.id==='ray'&&i===1)return roles[r.second]+' 接第二擊，'+(r.swap?'原一仇保持距離。':'同一坦的無敵仍須有效。')+'第二擊沒有讀條。'
-  return (item.id==='ray'?'':text)+solarAdvice(item.id)
- }
- if(gunIds.includes(item.id)&&i===3)return text+gunAdvice(item.id)
- if(item.id==='limit'&&!i)return text+'由 '+roles[maleTank()]+' 負責 M。'
- if(item.id==='limit'&&i===3)return text.replace('圖例為 MT','圖例為 '+roles[shieldTank])
- if(item.id==='sigma')return (i===0?'以 M 為相對北方，畫面上方固定是 A。'+p5Assignments.sworld[method].rules[0]+'。':'')+text
- if(item.id==='panto'&&!i)return text+' '
- if(item.id==='tv'&&crossTV(method)&&i<3)return [
-  '坦補站北與東，輸出站西與南，坦克近戰在內圈。各看自己這組四人，把全隊調整成橫軸兩台、直軸一台。搭檔是 MT 和 ST、H1 和 H2、D1 和 D2、D3 和 D4，每組最多換一對。只有一台且在直軸，和搭檔換到橫軸。兩台在同一軸，由 MT 和 ST 或 D1 和 D2 換。三台而直軸有兩台，由無點名和搭檔換。',
-  '直軸四人往王照的反方向偏，小電視那位走得比其他三人更外側。橫軸無點名不動，小電視往自己要照的方向走一步。',
-  '直軸小電視照王的反方向。橫軸西側照北、東側照南。同一側有兩台時，外側不變，內側照相反方向。面向王或背對王，就能照準北或南。'
- ][i]
- if(item.id==='tv'&&method===1&&tvMirror){
-  if(i===1)return '鏡像換邊式跟著王的電視對調兩側。小電視 2、3 在安全側，無點名 2、3 在王照側。無點名 1、4 在目標圈上，5 貼場邊，三人都略偏安全側。2 靠場中，3 在最遠近戰距離。'
-  if(i===2)return '小電視 1 站安全側北方，往外照小電視 2、3。2 照北，3 照南。王照無點名 2、3。'
- }
- if(item.id==='party'){
-  if(i===2)return text+' 本圖為 '+weaponTypes[weapon]+'。'+weaponAdvice[weapon]
-  if(i===3){
-   const right=psDistance()?(method===2?'遠線右列只交換 ○ 和 □，排成 □ × △ ○。':'遠線右列整列反轉，排成 □ △ × ○。'):'中線兩列相同。'
-   return text+' 左列固定 ○ × △ □。'+right+(psDistance()?'頭尾兩排貼近眼砲兩側，第二、三排往場邊拉。同圖兩人相距至少 35。':'同圖兩人保持 20～26 單位。')
-  }
- }
- if(item.id==='knock'&&i===2)return text+(psDistance()?' 本例左組往 A，右組往 C。':' 本例左組往 A，右組往 D。')
- return text
-}
 function caseRows(block,{row,options,variantRow}){
  const turnRow=(name,turn,current)=>row(name,'<select data-turn="'+turn+'" aria-label="'+name+'">'+
   [...sigmaMarks].map((m,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+m+' '+sigmaDir(i)+'</option>').join('')+'</select>')
@@ -505,6 +368,9 @@ function caseRows(block,{row,options,variantRow}){
   break
  case 'tv':
   html=variantRow('tv','王電視')
+  break
+ case 'delta':
+  html=row('小電視','<div class="caseBtns">'+tvSelect(tvBlue)+tvTurn(tvBlue)+tvReset+'</div>')
   break
  case 'sigma':
   html=variantRow('stower','線距與塔')+turnRow('前段 M','male',sigmaM)+turnRow('塔尖','tip',sigmaTip)
@@ -750,19 +616,18 @@ const site={
   return [['knock',lbFrom],['party',1-lbFrom],['sigma',sigmaOrigin],['stower',sigmaOrigin]]
  },
  readCases(init){if(/^[0-5]$/.test(init.get('fan')))setVariant('panto',+init.get('fan'))},
- caseState:()=>[rotation,weapon,stackCase,omegaCode,sigmaCross,sigmaM,sigmaTip,bowCase],
+ caseState:()=>[rotation,weapon,stackCase,omegaCode,sigmaCross,sigmaM,sigmaTip,bowCase,tvBlue,tvLeft],
  caseRows,onVariant,configure,
  settings:'[data-shoulder],[data-reset-tv]',
  onEnter(){tvFocus=-1},
  // the guide column
  guideFrom:{pull:'loop'},
  stepTitle:(it,i)=>it.id==='tv'&&crossTV(method)&&crossTitles[i],
- stepNote:topNote,
  words:(id,text)=>hasTiles(id)?numberTiles(text):text,
  panel,
  briefRows:it=>it.id==='tv'&&crossTV(method)&&tvCrossRows,
- signGuide:(id,full)=>signGuideHTML(id,method,full),
- moreNotes:()=>item.id==='panto'?sprintNotes():section().id==='ray'?axisNotes():'',
+ signGuide:id=>signGuideHTML(id,method),
+ moreNotes:()=>item.id==='panto'?sprintNotes():'',
  methodGroups:topMethods,
  patternDifferences,guideStyle,
  guideTime(){

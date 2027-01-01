@@ -113,7 +113,7 @@ for(const [id,names] of Object.entries(stepNames)){
  const it=data.find(x=>x.id===id)
  assert(it&&names.length<=it.steps.length,id)
 }
-// The concise guide covers every mechanic, guide and pattern in short lines.
+// The rows beside the map cover every mechanic, guide and pattern in short lines.
 for(const it of data)for(const k of [0,1,2])for(const v of (it.variants||['']).keys()){
  assert(brief[it.id].length||p5Assignments[it.id]||it.id==='pull',it.id)
  for(const [steps,label,value] of brief[it.id]){
@@ -1135,7 +1135,7 @@ for(const k of [0,1,2]){
   return drawPartyMembers(pic,pic.P,true)
  }
  for(const id of ['sworld','oworld','olast']){
-  const text=signGuideHTML(id,k,true)
+  const text=signGuideHTML(id,k)
   assert(text.indexOf('頭標順位')<text.indexOf('站點・'))
   for(const {key} of orderMarks(id,k,0))if(key)assert(text.includes(signFile(key)))
  }

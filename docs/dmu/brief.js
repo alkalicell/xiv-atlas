@@ -1,4 +1,4 @@
-// The concise guide lists priorities and positions only. The rows are the ones
+// The page lists priorities and positions beside the map. The rows are the ones
 // under each mechanic in guide.js. This says which steps each row belongs to:
 // clicking the row goes to the first of them. null always applies.
 const rowSteps={
@@ -38,6 +38,3 @@ const rowSteps={
 }
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:texts[0]])]))
 const briefText=(value,k)=>typeof value==='string'?value:wayText(value.texts,value.id,k)
-// The full guide opens with these rows: who goes first and everyone's own
-// place. The steps below them do not list them again.
-const leadRows={image1:['左右','波動砲'],image2:['重力彈','岩石彈'],image3:['同向','異向','混亂・睡眠'],last1:['分散','分攤'],forsaken1:['分組','左右'],forsaken3:['第 8 輪'],trine:['坦克','其他人'],crystals:['決戰'],holes1:['第 1 次','第 2 次'],stomp:['第二圈','踩塔'],orchestra:['八方'],celestriad:['開場有減益','開場沒減益']}

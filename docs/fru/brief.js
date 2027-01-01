@@ -1,4 +1,4 @@
-// The concise guide lists priorities and positions only. The rows are the ones
+// The page lists priorities and positions beside the map. The rows are the ones
 // under each mechanic in guide.js. This says which steps each row belongs to:
 // clicking the row goes to the first of them. null always applies.
 const rowSteps={
@@ -33,6 +33,3 @@ const rowSteps={
 }
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?texts:texts[0]])]))
 const briefText=(value,k)=>Array.isArray(value)?value[k]:value
-// The full guide opens with these rows: who goes first and everyone's own
-// place. The steps below them do not list them again.
-const leadRows={cyclone:['基本散開'],utopia:['找分身'],halos:['分組'],faith:['排隊','單數線','雙數線','沒線的人'],towers:['固定的塔','補位'],dust:['基本散開'],holy:['兩組位置'],mirror:['坦近','補遠'],rampant:['圍圈','踩塔'],banish2:['兩兩分攤'],crystal:['光水晶','暗水晶'],relativity:['坦補短火或冰','坦補中火','坦補長火','輸出短火','輸出中火','輸出長火或冰','同樣的兩人'],halo:['位置'],apocalypse:['分組','秒數重複時'],fragment:['集合'],darklit:['排隊'],morn:['第一次'],crystallize:['紅組順序','紅冰','紅風'],morn2:['第二次'],blade:['分攤'],wings:['MT','ST','補師','D1 D2','D3 D4'],strikes:['分排','擋的順序']}

@@ -10,7 +10,7 @@ svg.ico{width:1.2rem;height:1.2rem;flex-shrink:0;vertical-align:middle;stroke-wi
 h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.36}a{color:var(--cyan);text-underline-offset:4px}
 .wrap{width:93%;max-width:1480px;margin:0 auto}
 header{background:#0c1220ed;border-bottom:1px solid #243148}
-.head,.tools,.brand,.mode,.flow,footer,.dialogtop,.ctop{display:flex;align-items:center}
+.head,.tools,.brand,.flow,footer,.dialogtop,.ctop{display:flex;align-items:center}
 .head,.flow,footer,.dialogtop,.ctop{justify-content:space-between}
 .head{height:74px}
 .brand{gap:14px}
@@ -18,11 +18,9 @@ h1{font-size:1.48rem;font-weight:750;letter-spacing:.09em}
 .brand div div{color:#9db4ce;font-size:.65rem;font-weight:600;letter-spacing:.13em;line-height:1.5}
 .tools{gap:25px;color:#b7c5d9;font-size:.91rem}
 .tools>button{min-height:40px}
-.mode,#variants{background:#080e1a;border:1px solid #2b394e;border-radius:9px;padding:4px;gap:3px}
-.mode{position:relative;margin-left:14px}.mode:before{content:"";position:absolute;left:-20px;width:1px;height:24px;background:var(--seam)}
-.mode button,#variants button{border-radius:6px;padding:5px 15px;gap:7px}
-.mode button[aria-pressed=true],#variants button[aria-pressed=true]{background:#163348;box-shadow:inset 0 0 0 1px #265670;color:var(--cyan)}
-.mode svg.ico{width:17px}
+#variants{background:#080e1a;border:1px solid #2b394e;border-radius:9px;padding:4px;gap:3px}
+#variants button{border-radius:6px;padding:5px 15px;gap:7px}
+#variants button[aria-pressed=true]{background:#163348;box-shadow:inset 0 0 0 1px #265670;color:var(--cyan)}
 #phases{display:grid;grid-template-columns:repeat(var(--phases),1fr);margin:20px 0 8px;gap:8px}
 .phase{display:flex;gap:10px;line-height:1.35;min-height:54px;border:1px solid #2c394d;border-radius:9px;color:#beccdf;background:#101929}
 .phase b{color:#899fbc;font:650 .94rem/1.3 ui-monospace,monospace}
@@ -75,19 +73,11 @@ svg:has([data-eye],[data-curse]){overflow:visible}
 #methods button[aria-pressed=true],#methods button:hover{background:#133144;border-color:#3ac9e5;color:var(--cyan)}
 .mark{display:inline-flex;align-items:center;color:var(--symbol);vertical-align:middle}
 .mark svg{width:21px;height:21px}
-#copy{flex:1;display:flex;flex-direction:column}
-#copy h3,.ctop h2,.dialogtop h2{display:flex;gap:10px;align-items:center;font-size:1.1rem;font-weight:700;letter-spacing:.04em}
-#copy h3 .ico,.ctop h2 .ico{color:var(--cyan);width:21px;height:21px}
-#copy h3{margin:20px 0 10px}
-#copy>p{color:#c0cbde;line-height:1.8;font-size:1rem}
-#copy .how{margin:19px 0 10px;padding-top:18px;border-top:1px solid var(--seam)}
-#steps{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:2px}
-.step{position:relative;border-radius:9px;border:1px solid transparent;display:flex;padding:9px 11px;align-items:flex-start;text-align:left;justify-content:flex-start;gap:13px;color:#bac8db;line-height:1.6;font-size:1rem;font-weight:500;isolation:isolate;width:100%}
-.step b{display:flex;border-radius:50%;align-items:center;justify-content:center;flex:none;width:25px;height:25px;color:#a4b4cc;background:#1e2c42;border:1px solid #37465d;font-size:.84rem}
-.step[aria-current=step]{background:#122f41;border-color:#215163;color:#74e9ff;font-weight:650;padding-block:12px}
-.step[aria-current=step] b{color:#08212b;background:var(--cyan);border-color:var(--cyan)}
-.step:not([aria-current=step]):hover{background:#192639}
-.step em{display:block;font-size:.94rem;font-style:normal;line-height:1.7;margin-top:4px;color:#c2d7e7;font-weight:400}
+:is(#copy,#about){display:flex;flex-direction:column}
+:is(#copy,#about) h3,.ctop h2,.dialogtop h2{display:flex;gap:10px;align-items:center;font-size:1.1rem;font-weight:700;letter-spacing:.04em}
+:is(#copy,#about) h3 .ico,.ctop h2 .ico{color:var(--cyan);width:21px;height:21px}
+:is(#copy,#about) h3{margin:20px 0 10px}
+#about>p{color:#c0cbde;line-height:1.8;font-size:1rem}
 #compare{margin-top:21px}
 .ctop{padding:19px var(--pad)}
 .ctop span{font-size:.88rem;color:#96aac4}
@@ -115,26 +105,23 @@ body.lock{overflow:hidden}
 #board.big{position:fixed;inset:0;border:none;border-radius:0;z-index:10}
 .big #stage{min-height:0}.big #field{max-height:100%}.big #drawing{bottom:10%}
 .big #transport{padding-inline:6%}
-@media(min-width:1021px){#info{min-height:clamp(515px,39vw,640px)}#info:has(.brief){min-height:0}}
 @media(max-width:1150px){
 .wrap{width:95%}#workspace{gap:15px;grid-template-columns:minmax(0,1.35fr) minmax(365px,1fr)}
 #phases{gap:6px}.phase{gap:6px}.stageTitle h2{font-size:1.22rem}
 #transport{gap:10px;padding-inline:14px}#methods{gap:6px}#methods button{gap:6px}
 #drawing{inset:7% 4px 3%}
-#strategyCard{padding:17px}#copy h3{margin-top:16px}
+#strategyCard{padding:17px}:is(#copy,#about) h3{margin-top:16px}
 }
 @media(max-width:940px){
 .wrap{width:94%}.tools{gap:14px}.tools>button{width:35px}.tools>button span{display:none}
-.mode{margin-left:6px}.mode:before{left:-11px}
 #workspace{grid-template-columns:1fr}#phases{grid-template-columns:repeat(var(--phase-row),1fr);margin:16px 0 8px}
 .phase{min-height:44px}
 .phase span{font-size:.94rem}.phase b{font-size:.93rem}
 #stage{min-height:clamp(400px,62vw,515px)}
-#drawing{inset:1% 0}#strategyCard{padding:21px}#steps{gap:5px}
+#drawing{inset:1% 0}#strategyCard{padding:21px}
 th,td{padding:12px}#transport{gap:16px}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
-#currentStep{display:none}
 
 
 .ctop button,.footerNav{font-size:.88rem;color:#9ed9eb}
@@ -192,12 +179,6 @@ th,td{padding:12px}#transport{gap:16px}
  .footerNav{gap:12px}
  footer span{display:none}
  #workspace{gap:12px}
- #currentStep{display:flex;gap:12px;align-items:start;padding:13px 14px;background:#122d3e;color:#d7f7ff;border-radius:8px;margin-top:12px}
- #currentStep b{color:var(--cyan);white-space:nowrap}
- #currentStep p{font-size:.94rem;margin:4px 0 0;color:#c5d7e7;line-height:1.65}
- #copy .step em{display:none}
- #steps{display:grid;grid-template-columns:1fr 1fr}
- .step{height:100%;align-items:center}
  #methods button{min-height:45px}
 }
 @media(max-width:680px){
@@ -207,7 +188,6 @@ th,td{padding:12px}#transport{gap:16px}
  h1{font-size:1.04rem;letter-spacing:.025em}
  .brand div div{font-size:.53rem;letter-spacing:.036em;white-space:nowrap}
  .tools{gap:2px}.tools>button{width:34px}.tools .ico{width:17px}
- .mode{padding:2px;gap:1px;margin-left:2px}.mode button{padding:7px;font-size:.8rem}.mode:before,.mode .ico{display:none}
  #phases{grid-template-columns:repeat(var(--phases),minmax(0,1fr));margin:10px 0 2px;gap:5px}
  .phase{min-height:42px;border-radius:7px;padding:0;gap:0}
  .phase b{font:650 .94rem Arial}.phase span{display:none}
@@ -232,11 +212,7 @@ th,td{padding:12px}#transport{gap:16px}
  #time::-webkit-slider-thumb{height:16px;width:16px}
  #strategyCard{padding:10px}
  #methods{gap:5px}#methods button{font-size:.87rem;min-height:42px;padding:7px 2px}
- #currentStep{font-size:.94rem;gap:10px;padding:11px 12px;margin-top:9px}
- #copy{padding-inline:3px}#copy>p{font-size:.96rem}#copy h3,.ctop h2{font-size:1rem}
- #copy .how{margin-top:13px;padding-top:13px}
- #steps{display:flex;gap:3px}
- .step,.step[aria-current=step]{padding:9px 7px;font-size:.92rem;gap:10px}
+ :is(#copy,#about){padding-inline:3px}#about>p{font-size:.96rem}:is(#copy,#about) h3,.ctop h2{font-size:1rem}
  .ctop{padding:14px}.ctop span{font-size:.75rem;max-width:53%;text-align:right}
 
  .ctop button{min-height:33px}
@@ -265,7 +241,7 @@ th,td{padding:12px}#transport{gap:16px}
 }
 @media(max-width:370px){
  .wrap{width:calc(100% - 16px)}.brand div div{display:none}h1{font-size:.94rem}
- .tools>button{width:31px}.mode button{padding:7px 5px}
+ .tools>button{width:31px}
 .statusIndex{gap:3px}#mechs button span{display:none}
  .stageTitle h2{font-size:.93rem}
 }
@@ -281,8 +257,7 @@ th,td{padding:12px}#transport{gap:16px}
 #browse button:last-child{justify-items:end;text-align:right}
 #browse button:hover{border-color:var(--cyan)}
 #browse small{font-size:.81rem;font-weight:500;color:#97aac3}
-#copy>p,.step em,td,.statusEntry p{font-size:1rem}
-.step em{line-height:1.65}
+#about>p,td,.statusEntry p{font-size:1rem}
 @media(max-width:680px){
  #browse button{font-size:.88rem;padding:9px 11px}
  #browse{gap:6px}
@@ -291,13 +266,11 @@ th,td{padding:12px}#transport{gap:16px}
  #drawing{bottom:40px}
  #field{max-height:100%}
  #time{height:22px;background:linear-gradient(90deg,var(--cyan) var(--played),#34445b var(--played)) center / 100% 4px no-repeat}
- .mode button,#methods button,.ctop button{font-size:.875rem}
+ #methods button,.ctop button{font-size:.875rem}
  .brand div div{display:none}
  #transport span{font-size:.76rem}
- #currentStep p{font-size:1rem}
 }
-@media(max-width:370px){.mode button{font-size:.82rem}}
-@media(max-width:340px){h1{font-size:.87rem}.mode button{padding-inline:4px}}
+@media(max-width:340px){h1{font-size:.87rem}}
 @media(max-height:550px) and (orientation:landscape){#board.big #stage{min-height:0}#board.big #drawing{inset:0 17%}}
 .weaponstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px var(--pad)}
 .weaponstrip button{border:1px solid #2c394d;border-radius:8px;display:grid;padding:9px;gap:5px;background:#0c1524;color:#b8cade}
@@ -333,13 +306,6 @@ th,td{padding:12px}#transport{gap:16px}
 .caseBtns button{border-radius:6px;border:1px solid var(--seam);background:#19263c;font-size:.88rem;min-height:40px;padding:4px 0;letter-spacing:0}
 .caseBtns button[aria-pressed=true]{border-color:#41bbd5;color:#7ae8f9;background:#16364a}
 .caseBtns button:hover{border-color:#70cbda}
-.psCols{display:grid;gap:3px;margin-top:9px;border-top:1px solid #28384b;padding-top:8px}
-.psCols small{font-size:.8rem;color:#a2b4cd;margin-bottom:1px}
-.psCols div{display:grid;grid-template-columns:2em repeat(4,1fr);align-items:center}
-.psCols span{display:flex;justify-content:center;align-items:center;gap:.27em;color:#dce6f4;font-variant-numeric:tabular-nums}
-.psCols span.me{outline:1px solid var(--cyan);border-radius:6px}
-.psCols span b{font-family:Arial,sans-serif;font-size:1.23em;line-height:1}
-.psCols strong{color:var(--cyan)}.psCols div+div strong{color:#ffd065}
 @media(max-width:540px){
  #p2panel:not(:empty){margin-top:9px;padding:10px 11px;font-size:.9rem}
  .caseBtns button{font-size:clamp(.7rem,3.3vw,.9rem);min-height:42px}
@@ -351,11 +317,6 @@ th,td{padding:12px}#transport{gap:16px}
 .briefList button:hover{border-color:#34617c}
 .briefList [aria-current=step]{background:#122f41;border-color:#2b7288}.briefList [aria-current=step] b{color:var(--cyan)}
 .signGuide:not([hidden])+.briefList{margin-top:12px}
-/* Concise puts the rules first and drops every explanation below them. */
-.concise .why,.concise .hwRef,.concise .raySource,.concise #currentStep{display:none!important}
-.concise #p2panel{order:1}
-/* The short version keeps assignments and tank settings, not a worked example. */
-.concise #p2panel:not(:has(.rayPanel,.markPlan)){display:none}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}
 #modalbody .posterList{display:grid;gap:12px;margin:18px 0 5px}
@@ -365,9 +326,6 @@ th,td{padding:12px}#transport{gap:16px}
 .posterLink i{grid-column:2;grid-row:1/3;font-size:1.35rem;font-style:normal;color:var(--cyan)}
 @media(max-width:680px){#posters{font-size:.85rem;gap:5px;padding-inline:5px}#posters .ico{display:none}}
 
-.towerList{display:grid;gap:3px;margin-top:8px;border-top:1px solid #28384b;padding-top:7px}
-.towerList div{display:grid;grid-template-columns:minmax(5em,26%) 1fr 1.5fr;align-items:center;padding:2px 6px}
-.towerList span{color:#aac1d9}.towerList b{color:#ffd065}.towerList .me{outline:1px solid var(--cyan);border-radius:5px}
 .effectIcon{display:inline-block;width:24px;height:32px;object-fit:contain;flex:none;vertical-align:middle}
 #hud .effectIcon{width:21px;height:28px;margin:-3px 0}
 #hud img:not(.effectIcon){max-width:42px;object-fit:fill}
@@ -427,7 +385,7 @@ th,td{padding:12px}#transport{gap:16px}
 .tvMine [data-isolate] b,.tvLine button:hover,.tvTitle button:hover{color:var(--cyan);border-color:#7bdce4}
 .tvLine button[aria-pressed=true],.tvTitle button[aria-pressed=true]{border-color:#44d2de;background:#12384a;color:#eaffff}
 .tvControl p{font-size:.9rem;line-height:1.6}.tvControl p strong:first-child{color:#fff}.tvControl p .aqua{color:#79eee8!important}
-#p2panel .tvLine+p{margin-top:8px}#p2panel .tvTip{color:#abbed7}
+#p2panel .tvLine+p{margin-top:8px}
 @media(max-width:940px){.tvTitle button,.tvLine button{min-height:43px}}
 @media(max-width:420px),(min-width:941px) and (max-width:1160px){.tvHead,.tvLine{grid-template-columns:4.1em minmax(0,1fr)}.tvLine button,.tvTitle button,.tvLine .tvFixed,.tvHead span{font-size:.82rem}.tvTitle button{padding:4px 7px}}
 @media(max-width:355px){.tvHead,.tvLine{grid-template-columns:3.65em minmax(0,1fr)}.tvLine button,.tvLine .tvFixed,.tvHead span{font-size:.76rem}.tvTitle button{padding:4px 5px}}
@@ -443,8 +401,6 @@ th,td{padding:12px}#transport{gap:16px}
 #team [data-monitor]:hover{opacity:1}
 #p2panel .tvControl+p{border-top:1px solid var(--seam);padding-top:9px;margin-top:9px}
 
-.hwRef{color:#aabfd4;font-size:.86rem;display:flex;align-items:center;justify-content:space-between;gap:.25rem;flex-wrap:wrap;margin-top:5px}
-.hwRef a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px;padding:5px 0}
 
 /* Examples follow the selected method, variant and party member. */
 .markTitle,.markPick span{display:flex;align-items:center;gap:4px;justify-content:center}
@@ -475,16 +431,14 @@ th,td{padding:12px}#transport{gap:16px}
 }
 
 
-.rankOrder,.markPairList>div,.markPairList span,.towerList b{display:flex;align-items:center;gap:4px}
-.markPairList{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:9px 0;font-size:.85rem}
-.markPairList>div,.rankOrder{padding:5px;border-radius:6px;background:#101f32;justify-content:space-evenly}
-.markPairList img,.towerList img{width:21px;height:21px;object-fit:contain;vertical-align:middle}
+.rankOrder{display:flex;align-items:center;gap:4px}
+.rankOrder{padding:5px;border-radius:6px;background:#101f32;justify-content:space-evenly}
 .rankOrder{justify-content:flex-start;margin:4px 0;font-size:.84rem;flex-wrap:wrap}
 .rankOrder b{min-width:4.7em;color:#c4d6ea}
 .rankOrder img{object-fit:contain}
 .rankOrder i{font-style:normal;color:#8da3bd}
 .rankOrder+p{margin-top:6px!important}
-@container (max-width:415px){.rankOrder{gap:2px}.rankOrder img{width:23px;height:23px}.markPairList{grid-template-columns:1fr}}
+@container (max-width:415px){.rankOrder{gap:2px}.rankOrder img{width:23px;height:23px}}
 
 #p2panel .markTitle .holdSigns{padding:4px 10px;font-size:.82rem;color:#94e6f3;background:#152e40;border:1px solid #315569;border-radius:6px;min-height:32px}
 #p2panel .markTitle .holdSigns:hover{border-color:#6be5ef}
@@ -596,9 +550,6 @@ html{scrollbar-gutter:stable}
 .rayRounds :is(small,b,span){display:block;white-space:nowrap}
 .rayRounds small,.rayRounds span{font-size:.79rem;color:#bbd0e6}
 .rayRounds b{margin:4px 0 1px}
-#p2panel .raySource{font-size:.85rem;color:#b4c3d6;line-height:1.55}
-.raySource a{color:var(--rayAccent);text-underline-offset:3px}
-.rayPanel .earlyRay{font-size:.86rem;color:#ffd59e}
 @container(max-width:325px){.rayRounds{grid-template-columns:1fr 1fr}.rayRounds :is(small,b,span){display:inline-block;margin:0 3px}.rayRounds small{display:block}}
 
 .rayAxes.jpAxes{grid-template-columns:1fr 1fr}
@@ -609,7 +560,7 @@ html{scrollbar-gutter:stable}
 .skillSwitch button[aria-pressed=true]{border-color:#2c6178;background:#16394d;color:#91efff}
 .skillSwitch button:hover{background:#20445a;color:white}
 .skillSwitch button:focus-visible{outline:2px solid #86ecff;outline-offset:1px}
-html:not([data-skills=zh]) :is(h2,h3,.step,td,.castNames,#currentStep,#hud,#p2panel){overflow-wrap:anywhere}
+html:not([data-skills=zh]) :is(h2,h3,td,.castNames,#hud,#p2panel){overflow-wrap:anywhere}
 @media print{.skillSwitch{display:none}}
 
 
@@ -621,17 +572,15 @@ html:not([data-skills=zh]) :is(h2,h3,.step,td,.castNames,#currentStep,#hud,#p2pa
  .head>.brand{grid-area:1/1/2/2;margin:0}
  .head h1{font-size:1.01rem}
  .head>.tools{grid-area:1/2/3/3;display:grid;grid-template-columns:auto 34px 34px;justify-items:end;gap:6px 3px}
- .head .mode{grid-column:1/-1;margin:0}
  .head .tools>button{min-height:30px;width:34px}
  .head .tools>button#posters{width:auto;margin:0;font-size:.85rem}
  .head .tools>button{width:34px}
  .head>.skillSwitch{grid-area:2/1/3/2;justify-self:start}
  .head .skillSwitch>span{display:inline;padding:0 4px;font-size:.78rem}
  .head .skillSwitch button{min-width:33px;min-height:32px;padding:6px}
- .head .mode button{min-height:32px}
  #phases{margin-top:7px}
 }
-@media(max-width:354px){.head h1{font-size:.88rem}.head .mode button{font-size:.79rem;padding:6px}.head .skillSwitch>span{display:none}}
+@media(max-width:354px){.head h1{font-size:.88rem}.head .skillSwitch>span{display:none}}
 html[data-skills]:not([data-skills=zh]) #board #stage .stageTitle h2{font-size:clamp(.88rem,3.5cqw,1.16rem);letter-spacing:0;line-height:1.16}
 html[data-skills]:not([data-skills=zh]) #board .rayRounds span{white-space:normal;overflow-wrap:anywhere}
 html[data-skills]:not([data-skills=zh]) .rayRounds span{white-space:normal;overflow-wrap:anywhere}
@@ -648,10 +597,9 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 #damageToggle[aria-pressed=true] i:before{transform:translateX(14px);background:#052136}
 #runBar #autoNext.on,#runBar #damageToggle[aria-pressed=true],#runBar :is(#autoNext,#damageToggle):not(:disabled):hover{color:#94efff}
 @container(max-width:340px){#runBar :is(#autoNext,#damageToggle){gap:5px}}
-@media(min-width:941px) and (max-width:1150px){.head .tools{gap:15px}.head .tools>button{font-size:.87rem}.head .mode button{padding-inline:10px}.head>.skillSwitch>span{display:none}}
-@media(min-width:681px) and (max-width:830px){.head h1{font-size:1.08rem}.head .tools{gap:8px}.head .mode button{padding-inline:8px}.head .tools #posters .ico,.head .mode .ico{display:none}}
+@media(min-width:941px) and (max-width:1150px){.head .tools{gap:15px}.head .tools>button{font-size:.87rem}.head>.skillSwitch>span{display:none}}
+@media(min-width:681px) and (max-width:830px){.head h1{font-size:1.08rem}.head .tools{gap:8px}.head .tools #posters .ico{display:none}}
 @media(max-width:680px){
- .head .mode{justify-self:end}
  .head .tools #posters{padding-inline:2px}
 }
 @media(max-width:380px){.head>.tools{gap:6px 0}.head .skillSwitch>span{display:none}}
@@ -703,11 +651,6 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 
 
 #workspace #info{align-self:start;min-height:0;width:100%}
-#info #copy,#copy #steps{flex:none}
-#copy #steps{justify-content:flex-start;align-content:start;gap:5px}
-#copy #steps .step{min-height:42px;padding-block:9px;line-height:1.48}
-#copy #steps .step em{margin-top:3px;line-height:1.56}
-#copy .how{padding-top:14px;margin:15px 0 8px}
 .omegaSettings .caseRow:has([data-omega="2"]),.omegaSettings .caseRow:has([data-omega="3"]){grid-template-columns:minmax(0,1fr)!important}
 .omegaActions{display:flex;justify-content:flex-end;gap:15px;margin:6px 0 -4px;flex-wrap:wrap}
 .omegaActions button{color:#87daef;border:0;background:none;font-size:.83rem;min-height:33px;padding:5px 0;margin:0;line-height:1.2}
@@ -722,9 +665,6 @@ html[data-skills]:not([data-skills=zh]) #chapters button{overflow-wrap:anywhere;
 body>header .head{gap:12px}
 body>header .head>.brand{margin:0;white-space:nowrap}
 body>header .head>.tools{display:flex;align-items:center;gap:clamp(10px,1.4vw,23px);white-space:nowrap}
-.head .tools>.mode{margin:0;padding:3px}
-.head .tools>.mode:before{display:none}
-.head .tools>.mode button{min-height:34px;padding:5px 12px}
 .head .tools>#partySetup,.head .tools>#posters{width:auto;gap:6px;min-height:40px}
 .head .tools>#partySetup{padding:5px 12px;border:1px solid #38516b;border-radius:9px;color:#d7edfd;background:#132237}
 .head .tools>#partySetup:hover{background:#1b334d;border-color:#4e839e}
@@ -754,13 +694,11 @@ footer .guideLinks svg{width:17px}
 .rosterActions button[type=submit]:hover{background:#b1f3ff}
 @media(max-width:970px){
  body>header .head>.tools{gap:9px}
- .head .tools>.mode button{padding:5px 8px}
  .head .tools>#partySetup{padding-inline:9px}
  .head .tools .skillSwitch>span{display:none}
 }
 @media(max-width:830px){
  body>header .head>.tools .ico{display:none}
- .head .tools>.mode button{font-size:.85rem}
 }
 @media(max-width:700px){
  body>header .head{height:auto;display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;gap:4px 6px;padding:4px 0 8px}
@@ -771,17 +709,15 @@ footer .guideLinks svg{width:17px}
  .head .tools>#posters{grid-area:1/3;justify-self:end;min-height:36px;font-size:.84rem}
  body>header .head .tools>#posters .ico{display:inline;width:16px}
  .head .tools>.skillSwitch{grid-area:2/1}
- .head .tools>.mode{grid-area:2/2;justify-self:center}
  .head .tools>#partySetup{grid-area:2/3;font-size:.84rem;padding:4px 9px}
- .head .tools>.skillSwitch,.head .tools>.mode{padding:2px;gap:1px}
- .head .tools>.skillSwitch button,.head .tools>.mode button{padding:5px 7px;min-height:34px;font-size:.83rem}
+ .head .tools>.skillSwitch{padding:2px;gap:1px}
+ .head .tools>.skillSwitch button{padding:5px 7px;min-height:34px;font-size:.83rem}
  .head .tools>.skillSwitch button{min-width:33px}
  footer .guideLinks{gap:12px}
 }
 @media(min-width:445px) and (max-width:700px){
  .head .tools .skillSwitch>span{display:inline}
  body>header .head .tools>#partySetup .ico{display:inline}
- .head .tools>.mode button{padding-inline:14px}
 }
 @media(max-width:480px){
  footer .footerNav,footer .guideLinks{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -795,7 +731,7 @@ footer .guideLinks svg{width:17px}
 }
 @media(max-width:360px){
  body>header .head{gap:3px}
- .head .tools>.skillSwitch button,.head .tools>.mode button{font-size:.78rem;min-width:29px;padding:6px 4px}
+ .head .tools>.skillSwitch button{font-size:.78rem;min-width:29px;padding:6px 4px}
  .head .tools>#partySetup{padding-inline:7px;font-size:.8rem}
  #rosterForm .rosterExample select{font-size:.78rem}
 }
@@ -835,14 +771,8 @@ footer .guideLinks svg{width:17px}
 .rayPanel .tankDetails>b{display:block;color:var(--rayAccent);margin-bottom:4px}
 .rayPanel .tankMit{color:#d4e5f5}
 .rayPanel .tankCarry{margin-top:10px;border-top:1px solid #2a4056;padding-top:9px;color:#d5e8fa;font-size:.88rem}
-#p2panel .rayPanel .raySource{margin-top:7px;color:#aebfd3;font-size:.82rem}
-.rayPanel .raySource a{display:inline-block}
-#p2panel .rayPanel p.earlyRay{margin-top:6px}
 #casePanel .caseRow:has(.rayAxes){grid-template-columns:minmax(0,1fr);gap:6px}
 #casePanel .rayAxes button{min-height:40px;font-size:.875rem}
-#info:has(.rayPanel) #steps{justify-content:flex-start;gap:4px}
-#info:has(.rayPanel) .step{align-items:flex-start;gap:9px;line-height:1.52}
-#info:has(.rayPanel) .step span{min-width:0;overflow-wrap:anywhere}
 @container (max-width:320px){
  .rayPanel .rayRounds button{grid-template-columns:5.2em 4.25em minmax(0,1fr);gap:4px;padding:8px 7px;font-size:.83rem}
  .rayPanel .rayRounds button small{font-size:.8rem;gap:5px}
@@ -1024,11 +954,11 @@ main.wrap{overflow-anchor:none}
 #stageStep span{display:inline-block;max-width:100%}
 #stageStep .effectIcon{width:18px;height:24px;object-fit:contain;vertical-align:middle;margin:-2px 3px 0 0}
 /* A line with an icon gives up the width of the icon, so that it stays one line. */
-#copy>p{margin-right:-7px}
-#copy .iconLine{letter-spacing:-.03em}
-#copy .iconLine .effectIcon{width:16px;height:21px;margin:-5px 0 -2px}
-@media(max-width:374px){#copy .iconLine{letter-spacing:-.05em}}
-:is(#steps,#currentStep,.briefList) .effectIcon{width:21px;height:28px;margin:-5px 3px -3px 0}
+#about>p{margin-right:-7px}
+#about .iconLine{letter-spacing:-.03em}
+#about .iconLine .effectIcon{width:16px;height:21px;margin:-5px 0 -2px}
+@media(max-width:374px){#about .iconLine{letter-spacing:-.05em}}
+.briefList .effectIcon{width:21px;height:28px;margin:-5px 3px -3px 0}
 /* room.css holds the height for each mechanic: the most its labels ever need,
    so the map stays put while it plays. tools/room.cjs measures it. */
 #board #stage .stageTop{
@@ -1238,13 +1168,10 @@ main.wrap{overflow-anchor:none}
 .formationInfo span{white-space:pre-line}
 
 /* The rule belongs to the guide. The trace buttons underneath are just one pull. */
-#strategyCard:has(.signGuide:not([hidden])) #p2panel{order:1}
 #copy .signGuide:not([hidden]){display:grid;gap:5px;line-height:1.55;color:#deebf9;font-size:.96rem}
 #copy .signLabel{font-weight:700;color:var(--cyan);margin-top:10px}
-#copy.brief .signLabel:first-child{margin-top:0}
+#copy .signLabel:first-child{margin-top:0}
 #copy .signRule{padding-left:10px;border-left:2px solid #34617c}
-#copy .signHow{font-size:.92rem;color:#b5c9df}
-#copy .signHow a{color:var(--cyan);white-space:nowrap}
 #copy .signSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #copy .signSlot{display:flex;align-items:center;background:#101e30;border-radius:6px;padding:5px 6px;gap:6px;font-size:.89rem}
 #copy .signSlot:last-child:nth-child(odd){grid-column:1/-1}
@@ -1436,17 +1363,13 @@ body>header h1{transform-origin:left center}
 #guideStyle button{min-height:36px;padding:4px 6px;border:1px solid #303d54;border-radius:7px;background:#142238;color:#c4cfe1;font-size:.88rem;line-height:1.3}
 #guideStyle button:is([aria-pressed=true],:hover){background:#133144;border-color:#3ac9e5;color:var(--cyan)}
 @media(max-width:940px){#guideStyle button{min-height:40px}}
-#p2panel .lineUp b{color:var(--cyan)}
-#p2panel .lineUp small{margin-left:9px;color:#aac1d8;font-size:.82rem}
-#p2panel .lineUp p{color:#f0f7ff;font-size:1.02rem;font-weight:600;line-height:1.6}
-#p2panel .lineUp:has(+*){border-bottom:1px solid #2a4056;padding-bottom:9px;margin-bottom:10px}
 /* The way back to the list of fights comes first in the bar and stays in the
    short row. On narrow screens its word goes under the picture and the site's
    state under the name, so that both fit beside the other buttons. */
-.toHome{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 14px 0 11px;border:1px solid #38516b;border-radius:9px;background:#132237;color:#eaf6ff;font-size:1rem;font-weight:650;line-height:1;text-decoration:none;white-space:nowrap}
-.toHome:hover{border-color:#4e839e;background:#1b334d;color:#fff}
+.toHome{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:42px;border:1px solid #38516b;border-radius:9px;background:#132237}
+.toHome:hover{border-color:#4e839e;background:#1b334d}
 .toHome:focus-visible{outline:2px solid #86ecff;outline-offset:2px}
-.toHome .ico{width:21px;height:21px;color:#55e2fa}
+.toHome .ico{width:25px;height:25px;color:#55e2fa}
 .toHome:after{content:"";position:absolute;inset:-5px -4px}
 /* What a site.cjs says about how finished the site is, beside its name. */
 .siteState{display:inline-block;margin-left:.6em;padding:0 .5em;border:1px solid #735632;border-radius:5px;color:#ffd6a3;font-size:.7rem;font-weight:600;letter-spacing:.06em;line-height:1.6;vertical-align:.18em;white-space:nowrap}
@@ -1458,14 +1381,13 @@ body>header h1{transform-origin:left center}
  h1 .siteState{display:block;width:max-content;margin:1px 0 0;padding:0 .4em;font-size:.6rem;line-height:1.45}
 }
 @media(max-width:860px){
- .toHome{flex-direction:column;gap:2px;width:42px;height:38px;padding:0;font-size:.64rem}
- .toHome .ico{width:19px;height:19px}
+ .toHome{width:44px;height:40px}
  .barFolded .toHome{transform:translateY(var(--lift,0px)) scale(.92)}
  .barFolded>header h1{transform:translate(-3px,var(--lift,0px)) scale(.8)}
 }
 @media(max-width:700px){
  .toHome{grid-area:1/1;justify-self:start}
- body>header .head>.brand{margin-left:51px}
+ body>header .head>.brand{margin-left:53px}
 }
 @media(max-width:374px){.barFolded>header h1{transform:translate(-5px,var(--lift,0px)) scale(.7)}}
 @media(max-width:354px){

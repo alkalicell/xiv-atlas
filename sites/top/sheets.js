@@ -43,7 +43,7 @@ function build(k){
  let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]
  const tvExample=w=>w===1?tvDefault|sideBit:tvDefault&~sideBit
- const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+wayQuery(way)+'&v='+v+'&mode=0&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&marked=457':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
+ const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+wayQuery(way)+'&v='+v+'&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&marked=457':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
  const phase=p=>{
   if(part===p)return
   part=p
