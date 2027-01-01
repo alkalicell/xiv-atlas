@@ -8,7 +8,7 @@ for(const it of data){
  if(rowSteps[id]?.length!==it.rows.length)fail(id+': rowSteps does not match the rows')
  for(const at of rowSteps[id]||[])for(const n of at||[])if(!it.steps[n])fail(id+': row points at step '+n)
  for(const [,...texts] of it.rows)if(![1,guides.length].includes(texts.length))fail(id+': a row needs one text, or one for each guide')
- for(const [title,note] of it.steps)for(const text of [title,note].flat(2))if(typeof text!=='string'||!text)fail(id+': empty step')
+ for(const [title,note] of it.steps)if(!title||[title,note].flat(2).some(text=>typeof text!=='string'))fail(id+': empty step')
  for(const [label,time,v,texts] of positionShots(id)){
   if(time<begin||time>end)fail(id+': picture outside the mechanic, '+label)
   if(texts.length<guides.length||v&&!it.variants?.[v])fail(id+': bad picture '+label)

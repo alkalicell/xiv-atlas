@@ -34,6 +34,8 @@ const site={
  caseNames,wordsBeside,moments,
  // The parts between ｜ stand next to each other and never break inside.
  words:(_,text)=>text.split('<br>').map(line=>line.includes('　｜　')?line.split('　｜　').map(part=>'<span style="display:inline-block;vertical-align:top;margin-right:1.4em">'+part+'</span>').join(''):line).join('<br>'),
+ // The guides are one tab where the rules and the steps are both the same.
+ methodGroups:()=>groupSame(guides.map((_,k)=>unmarked(JSON.stringify(section().parts.map(({it})=>brief[it.id].map(([,label,value])=>[label,briefText(value,k)])))))).map(g=>g.ids),
  readLink:readJobs,
  query:()=>[jobsQuery()],
  timelineState:()=>jobPair,
