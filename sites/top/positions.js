@@ -175,7 +175,7 @@
    assert.equal(pic.art.includes('data-invulnerable="F"'),guard)
    assert.equal(pic.art.includes('>無敵</text>'),guard||t>=122.3&&t<123)
    assert.equal(pic.casts.includes('data-caster="F" data-cast="雷射驟雨"'),t>=87.4&&t<p2Finish.female)
-   if(t>=111.3&&t<p2Finish.female)assert(pic.art.includes(guard?'>優先擊殺 M</text>':'>擊殺 F</text>'))
+   assert(!pic.art.includes('擊殺'))
   }
   for(const [id,t] of [['limit',116],['limit',121.4],['limit',122.3],['ray',39],['memory',60],['memory',66]]){
    const pic=fightScripts[id].at(t,k)
@@ -186,14 +186,15 @@
    if(t===122.3)assert(hud.includes('擊殺 F'))
    if(t===66)assert(hud.includes('TLB3'))
   }
-  // The final instruction changes on M's kill. Never display estimated HP.
-  for(const [time,mark] of [[121.2,'M'],[122.29,'M'],[122.3,'F'],[p2Finish.female-.01,'F']]){
-   const label=p2Burn(time)
-   assert(label.includes('data-burn="'+mark+'"')&&label.includes(mark==='M'?'優先擊殺 M':'擊殺 F'))
+  // The caption names the target, and it changes on M's kill. Never display estimated HP.
+  for(const [time,mark] of [[111.4,'M'],[121.2,'M'],[122.29,'M'],[122.3,'F'],[p2Finish.female-.01,'F']]){
+   const pic=fightScripts.limit.at(time,k)
+   drawStatus('limit',pic.step,k,0,timeMap('limit',time,true)-pic.step,pic)
+   const label=stageNote.say+stageNote.tail
+   assert.equal(label,p2Kill[mark])
    assert(!/體力|血量|%/.test(label))
    assert(arenaTargets('limit',time,k,0,at('limit',time,k),'',6).rings.includes('data-target-ring="'+mark+'"'))
   }
-  assert.equal(p2Burn(p2Finish.female),'')
   // P3. Individual white stacks, status ownership, every ring, and both sets of fists.
   for(const [j,t] of [14.3,16.4,18.4,20.4,22.4,24.5,26.6,28.7].entries()){
    for(const p of at('arms',t,k))assert(Math.abs(spanOf(p,O)/unit-(3+6*(j%4)))>3)
