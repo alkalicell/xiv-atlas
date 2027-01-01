@@ -31,7 +31,7 @@ function homePage(sources){
  const {groups,...names}=home(),sites=all(sources)
  const card=site=>{
   const open=site.ready!==false,text='<div><b>'+site.name+'</b>'+(open?'':'<span>準備中</span>')+'<small lang="en">'+site.english+'</small>'+(site.state?'<em class="siteState">'+site.state+'</em>':'')+'</div>'
-  return open?'<a class="site" href="'+site.id+'/"><i style="--art:url(\'../'+site.id+'/assets/'+site.art+'\')"></i>'+text+'</a>':'<div class="site soon"><i>'+site.short+'</i>'+text+'</div>'
+  return open?'<a class="site" href="'+site.id+'/"><i style="--art:url(\'../'+site.id+'/assets/'+site.art+'\')"><img src="'+site.id+'/assets/boss.png" alt="" width="192" height="168"></i>'+text+'</a>':'<div class="site soon"><i>'+site.short+'</i>'+text+'</div>'
  }
  return fill(read('tools/home.html'),{...names,groups:groups.map(({title,sites:ids})=>'<section><h2>'+title+'</h2><div class="sites">\n'+ids.map(id=>card(sites.find(s=>s.id===id))).join('\n')+'\n</div></section>').join('\n')})
 }

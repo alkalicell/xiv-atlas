@@ -73,7 +73,7 @@
 | `docs/<站>/brief.js`、`shots.js` | 右側各列對應的步驟、比較用的定格時間 |
 | `docs/<站>/skills.js` | 招式名稱中、英、日對照 |
 | `docs/<站>/site.js` | 只有該站有的說明與操作 |
-| `docs/<站>/assets/`、`credits.txt` | 場地、首領、狀態圖示與來源 |
+| `docs/<站>/assets/`、`credits.txt` | 場地、首領、狀態圖示與來源。`boss.png` 是首頁縮圖上的像素 Boss（64×56），`icon.png` 是分頁圖示 |
 | `docs/<站>/room.css` | 由 `node tools/room.cjs <站>` 產生 |
 | `sites/<站>/sheets.js`、`checks.js` | 一圖流的列、首領特性 |
 | `sites/<站>/POSITIONS.md`、`README.md` | 站位依據、該站說明 |
