@@ -68,7 +68,7 @@
 | `docs/<站>/guide.js` | 攻略名稱與一圖流檔名（`guides`、`guideFiles`）、各攻略的步驟、差異表、判定時間與讀條 |
 | `docs/<站>/scenes.js` | 每個機制的走位、判定、連線與點名 |
 | `docs/<站>/floor.js` | 場地大小、底圖、場標 |
-| `docs/<站>/effects.js` | 狀態表、提示、預設血量（`damageDefaults`） |
+| `docs/<站>/effects.js` | 狀態表、機制說明裡要加圖示的詞（`statusWords`）、提示、預設血量（`damageDefaults`） |
 | `docs/<站>/brief.js`、`shots.js` | 精簡版對應的步驟、比較用的定格時間 |
 | `docs/<站>/skills.js` | 招式名稱中、英、日對照 |
 | `docs/<站>/site.js` | 只有該站有的說明與操作 |

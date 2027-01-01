@@ -11,7 +11,7 @@ for(const site of chosen){
  console.log(site.short+(testing?' checks':' pages'))
  if(testing){
   const stub=`const assert=require('node:assert/strict'),svgStub={},document={querySelector:q=>(svgStub[q]??={})},siteFolder='docs/${site.id}/';let follow=-1\n`
-  const checks=[...site.checks||['checks'],...site.scenes?['../../tools/scene-rules','../../tools/scene-checks']:[]]
+  const checks=['../../tools/status-checks',...site.checks||['checks'],...site.scenes?['../../tools/scene-rules','../../tools/scene-checks']:[]]
   Function('require','process',stub+[...sites.engine(site),...checks.map(name=>path.posix.join('sites',site.id,name+'.js'))].map(sites.read).join('\n'))(require,process)
  }else for(const [name,html] of Object.entries(texts.of(site.id).pages()))fs.writeFileSync(path.join('docs',site.id,name),html)
 }

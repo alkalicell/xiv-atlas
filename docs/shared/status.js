@@ -25,6 +25,35 @@ function statusIcon(id,count=1){
  const title=effectInfo[id][1]+(stackStatus.includes(id)||count>1?' '+count+' 層':'')
  return `<img class="effectIcon" src="${fileAt(statusSrc(id,count))}" width="24" height="32" alt="${title}" title="${title} · #${id}">`
 }
+// The descriptions show the icon of a status in front of its name, once a line.
+// Every full name counts that has one icon only. A site adds other words in
+// `statusWords`, for the whole fight under `all` or for one mechanic under its
+// ID: a status ID, a list of them, or null where the word means something else.
+// The longest word wins. The texts themselves stay plain.
+function statusWordsOf(id){
+ const words={}
+ for(const key of Object.keys(effectInfo)){
+  const name=effectInfo[key][1],same=words[name]
+  words[name]=same===undefined||same&&statusSrc(same)===statusSrc(key)?+key:null
+ }
+ return {...words,...statusWords.all,...statusWords[id]}
+}
+function withStatusIcons(text,id){
+ // The local text editor needs its numbered texts in one piece.
+ if(text!==unmarked(text))return text
+ const words=statusWordsOf(id)
+ const match=RegExp(Object.keys(words).sort((a,b)=>b.length-a.length).map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')
+ return text.split('<br>').map(line=>{
+  const shown=new Set()
+  const drawn=line.replace(match,word=>{
+   const icons=[words[word]??[]].flat().filter(key=>!shown.has(statusSrc(key)))
+   icons.forEach(key=>shown.add(statusSrc(key)))
+   // The word joiner keeps an icon on the line of its name.
+   return icons.map(key=>`<img class="effectIcon" src="${fileAt(statusSrc(key))}" width="24" height="32" alt="" title="${effectInfo[key][1]}">\u2060`).join('')+word
+  })
+  return shown.size?'<span class="iconLine">'+drawn+'</span>':line
+ }).join('<br>')
+}
 function statusTabs(phase){
  return '<div class="statusIndex" role="group" aria-label="各階段玩家狀態表">'+phases.map((_,n)=>n+1).map(i=>'<button data-library="'+i+'" aria-pressed="'+(i===phase)+'">P'+i+'</button>').join('')+'</div>'
 }
