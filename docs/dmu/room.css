@@ -9,8 +9,8 @@
 #board #stage[data-group="flood"]{--room:59px}
 #board #stage[data-group="repeater"]{--room:0px}
 #board #stage[data-group="release"]{--room:78px}
-#board #stage[data-group="water2"]{--room:56px}
-#board #stage[data-group="water1"]{--room:49px}
+#board #stage[data-group="water2"]{--room:75px}
+#board #stage[data-group="water1"]{--room:63px}
 #board #stage[data-group="naught"]{--room:24px}
 #board #stage[data-group="cross"]{--room:46px}
 #board #stage[data-group="stomp"]{--room:84px}
@@ -42,9 +42,9 @@ html[data-skills=zh] #board #stage[data-group="celestriad"]{--room:0px}
 html[data-skills=zh] #board #stage[data-group="orchestra"]{--room:92px}
 html[data-skills=zh] #board #stage[data-group="flood"]{--room:40px}
 html[data-skills=zh] #board #stage[data-group="repeater"]{--room:0px}
-html[data-skills=zh] #board #stage[data-group="release"]{--room:40px}
-html[data-skills=zh] #board #stage[data-group="water2"]{--room:39px}
-html[data-skills=zh] #board #stage[data-group="water1"]{--room:38px}
+html[data-skills=zh] #board #stage[data-group="release"]{--room:45px}
+html[data-skills=zh] #board #stage[data-group="water2"]{--room:58px}
+html[data-skills=zh] #board #stage[data-group="water1"]{--room:57px}
 html[data-skills=zh] #board #stage[data-group="naught"]{--room:0px}
 html[data-skills=zh] #board #stage[data-group="cross"]{--room:8px}
 html[data-skills=zh] #board #stage[data-group="stomp"]{--room:77px}
@@ -112,7 +112,7 @@ html[data-skills=zh] #board #stage[data-group="all"]{--room:119px}
  html[data-skills=zh] #board #stage[data-group="flood"]{--room:58px}
  html[data-skills=zh] #board #stage[data-group="repeater"]{--room:5px}
  html[data-skills=zh] #board #stage[data-group="release"]{--room:73px}
- html[data-skills=zh] #board #stage[data-group="water2"]{--room:74px}
+ html[data-skills=zh] #board #stage[data-group="water2"]{--room:84px}
  html[data-skills=zh] #board #stage[data-group="water1"]{--room:74px}
  html[data-skills=zh] #board #stage[data-group="naught"]{--room:30px}
  html[data-skills=zh] #board #stage[data-group="cross"]{--room:44px}
@@ -218,7 +218,7 @@ html[data-skills=zh] #board #stage[data-group="all"]{--room:119px}
  #board #stage[data-group="flood"]{--room:73px}
  #board #stage[data-group="repeater"]{--room:66px}
  #board #stage[data-group="release"]{--room:151px}
- #board #stage[data-group="water2"]{--room:139px}
+ #board #stage[data-group="water2"]{--room:173px}
  #board #stage[data-group="water1"]{--room:138px}
  #board #stage[data-group="naught"]{--room:73px}
  #board #stage[data-group="cross"]{--room:73px}
@@ -251,8 +251,8 @@ html[data-skills=zh] #board #stage[data-group="all"]{--room:119px}
  html[data-skills=zh] #board #stage[data-group="orchestra"]{--room:170px}
  html[data-skills=zh] #board #stage[data-group="flood"]{--room:73px}
  html[data-skills=zh] #board #stage[data-group="repeater"]{--room:56px}
- html[data-skills=zh] #board #stage[data-group="release"]{--room:124px}
- html[data-skills=zh] #board #stage[data-group="water2"]{--room:138px}
+ html[data-skills=zh] #board #stage[data-group="release"]{--room:127px}
+ html[data-skills=zh] #board #stage[data-group="water2"]{--room:155px}
  html[data-skills=zh] #board #stage[data-group="water1"]{--room:138px}
  html[data-skills=zh] #board #stage[data-group="naught"]{--room:70px}
  html[data-skills=zh] #board #stage[data-group="cross"]{--room:73px}
