@@ -3,12 +3,15 @@ const fs=require('node:fs')
 const fail=text=>problems.push(text)
 const pairsIn=texts=>texts.flatMap((x,b)=>x===undefined?[]:[...Array(b).keys()].filter(a=>texts[a]!==undefined).map(a=>[a,b]))
 const nameOf=k=>guides[k]||'method '+k
+for(const id of [...ownSteps,...Object.keys(stepWords)])if(!data.some(it=>it.id===id))fail('brief.js: no mechanic '+id)
+for(const id of ownSteps)if(!brief[id]?.some(([at])=>at&&!at.rule))fail(id+': in ownSteps without a row for a step')
 for(const it of data){
  const {id}=it,[begin,end]=[timing[id][0][1],timing[id].at(-1)[1]]
  if(rowSteps[id]?.length!==it.rows.length)fail(id+': rowSteps does not match the rows')
  for(const at of rowSteps[id]||[])for(const n of at||[])if(!it.steps[n])fail(id+': row points at step '+n)
  for(const [,...texts] of it.rows)if(![1,guides.length].includes(texts.length))fail(id+': a row needs one text, or one for each guide')
- for(const [title,note] of it.steps)for(const text of [title,note].flat(2))if(typeof text!=='string'||!text)fail(id+': empty step')
+ for(const [title,note] of it.steps)for(const text of [title,note].flat(2))if(typeof text!=='string')fail(id+': a step without words')
+ for(const [title] of it.steps)if([title].flat(2).some(text=>!text))fail(id+': a step without a title')
  for(const [label,time,v,texts] of positionShots(id)){
   if(time<begin||time>end)fail(id+': picture outside the mechanic, '+label)
   if(texts.length<guides.length||v&&!it.variants?.[v])fail(id+': bad picture '+label)

@@ -1,3 +1,8 @@
+// 「處理步驟」 lists every step of guide.js with its title and text. stepWords says a
+// step in other words: {mechanic:{step:text}}, one text, one for each guide, or a
+// function. '' leaves the title alone. A mechanic in ownSteps lists its [n] rows instead.
+const stepWords={}
+const ownSteps=new Set()
 // The page lists two blocks beside the map, from the rows in guide.js: who stands
 // where and in which order, then what to do, in the order of the fight. This says
 // where each row belongs and which steps it jumps to:

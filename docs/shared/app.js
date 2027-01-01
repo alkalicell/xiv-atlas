@@ -157,6 +157,14 @@ function rebuild(){
  refresh()
 }
 const stepTitle=(it,i)=>site.stepTitle?.(it,i)||it.steps[i][0]
+// What to do in a step, as guide.js says it. stepWords in a site's brief.js can say it
+// in other words, or work it out from the guide and the pattern. An empty text leaves
+// the title alone.
+function stepNote(it,i,k=method){
+ const text=(own=>Array.isArray(own)?typeof wayText==='function'?wayText(own,it.id,k):own[k]:own)
+ const note=text(it.steps[i][1]),own=stepWords[it.id]?.[i]
+ return typeof own==='function'?own(k,branch(it),note):own===undefined?note:text(own)
+}
 // Follow the selected navigation tab. Its controls stay mounted as the
 // playhead crosses substeps, including the joined PT and Sigma runs.
 // A site can lay out the settings of a mechanic itself. Otherwise every
@@ -210,16 +218,19 @@ function writeExample(){
  arrangeCases()
 }
 const briefRows=({it,from,to})=>(site.briefRows?.(it)||brief[it.id]).filter(([steps])=>!steps||steps.some(n=>n>=from&&n<to))
-// The rows in two blocks: who goes first and where to stand, then what to do, in the
-// order of the steps. A row that belongs to a step jumps to it.
+// The order of players is written with >. What follows in time keeps its arrow.
+const orders=text=>text.replace(/(?:(?:MT|ST|[HD]\d) → ){3,}/g,order=>order.replaceAll('→','&gt;'))
+// The rows in two blocks: who goes first and where to stand, then what to do. That
+// block lists every step with its title and text, and the rows of a step below it.
+// The mechanics in ownSteps list their rows in place of the steps. Each jumps to its step.
 function briefBlocks(){
  const listed=[]
  let first=0
  for(const p of guideParts()){
+  const words=text=>site.words?.(p.it.id,text)??text
+  if(!ownSteps.has(p.it.id))for(let n=p.from;n<p.to;n++)listed.push({label:words(stepTitle(p.it,n)),text:words(orders(stepNote(p.it,n))),at:[n-p.from+first],step:true})
   for(const [steps,label,value] of briefRows(p)){
-   // An order of players is written with >. What follows in time keeps its arrow.
-   const own=briefText(value,method,branch(p.it)),written=steps&&!steps.rule?own.replace(/(?:(?:MT|ST|[HD]\d) → ){3,}/g,order=>order.replaceAll('→','&gt;')):own.replaceAll('→','&gt;')
-   const text=site.words?.(p.it.id,written)??written
+   const own=briefText(value,method,branch(p.it)),text=words(steps&&!steps.rule?orders(own):own.replaceAll('→','&gt;'))
    const at=steps?.filter(n=>n>=p.from&&n<p.to).map(n=>n-p.from+first)
    // A rule that holds in both halves of a section is listed once.
    const same=listed.find(row=>unmarked(row.label+row.text)===unmarked(label+text))
@@ -228,9 +239,9 @@ function briefBlocks(){
   }
   first+=p.to-p.from
  }
- const list=rows=>rows.length?'<div class="briefList">'+rows.map(({label,text,at})=>{
+ const list=rows=>rows.length?'<div class="briefList">'+rows.map(({label,text,at,step})=>{
   const tag=at?'button':'div'
-  return '<'+tag+(at?' data-step="'+at[0]+'" data-steps="'+at.join(' ')+'"':'')+'><b>'+label+'</b><span>'+text+'</span></'+tag+'>'
+  return '<'+tag+(at?' data-step="'+at[0]+'" data-steps="'+at.join(' ')+'"':'')+(step?' class="stepNote"':'')+'><b>'+label+'</b>'+(text&&'<span>'+text+'</span>')+'</'+tag+'>'
  }).join('')+'</div>':''
  // Rows that start at the same step share a number.
  const todo=listed.filter(row=>!row.rule),starts=[...new Set(todo.map(row=>row.at[0]))].sort((a,b)=>a-b)
@@ -333,8 +344,8 @@ function wordedDifferences(part){
  const {it}=part
  const plain=text=>unmarked(text).replace(/（.*?）/g,'')
  const differ=values=>new Set(values.map(plain)).size>1
- let rows=briefRows(part)
-  .map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]).filter(([,values])=>differ(values))
+ const said=ownSteps.has(it.id)?[]:seq(part.to-part.from).map(n=>[stepTitle(it,part.from+n),guides.map((_,k)=>orders(stepNote(it,part.from+n,k)))])
+ let rows=[...briefRows(part).map(([,label,value])=>[label,guides.map((_,k)=>briefText(value,k,branch(it)).replaceAll('→','&gt;'))]),...said].filter(([,values])=>differ(values))
  if(!rows.length&&part.to-part.from===it.steps.length)rows=it.rows.map(([label,...values])=>[label,site.rowWords?.(it.id,values)||values]).filter(([,values])=>values.length>1&&differ(values))
  return positionShots(it.id).length?rows.filter(([label])=>site.wordsBeside?.[it.id]?.includes(label)):rows
 }

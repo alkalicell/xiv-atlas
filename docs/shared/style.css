@@ -335,6 +335,8 @@ th,td{padding:12px}#transport{gap:16px}
 #todo li:last-child{padding-bottom:0}
 #todo li:has([aria-current=step])::before{background:var(--cyan);color:#06202a}
 #todo .briefList>*{grid-template-columns:6em minmax(0,1fr)}
+#todo .briefList>.stepNote{grid-template-columns:minmax(0,1fr);gap:2px}
+#todo .stepNote b{color:#e9f4ff;font-weight:650}#todo .stepNote span{color:#c2d2e4}
 @media(max-width:600px){#todo .briefList>*{grid-template-columns:minmax(0,1fr);gap:1px}}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}

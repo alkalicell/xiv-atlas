@@ -4,6 +4,19 @@
 // first. Text is shared, listed per guide, or worked out from the guide and the pattern.
 // said() takes the words of a step as they are in guide.js.
 const said=(id,n)=>data.find(it=>it.id===id).steps[n][1]
+// 「處理步驟」 lists every step of guide.js with its title and text. stepWords says a
+// step in other words: {mechanic:{step:text}}, one text, one for each guide, or a
+// function. '' leaves the title alone. A mechanic in ownSteps lists its [n] rows instead.
+const stepWords={
+ limit:{0:(k,v,text)=>text+'由 '+roles[maleTank()]+' 負責 M。'},
+ party:{2:(k,v,text)=>text+'本圖為 '+weaponTypes[weapon]+'。'+weaponAdvice[weapon]},
+ // The cross has rows of its own.
+ tv:{
+  0:(k,v,text)=>crossTV(k)?'':text,
+  1:(k,v,text)=>crossTV(k)?'':k===1&&tvMirror?'鏡像換邊式跟著王的電視對調兩側。小電視 2、3 在安全側，無點名 2、3 在王照側。無點名 1、4 在目標圈上，5 貼場邊，三人都略偏安全側。2 靠場中，3 在最遠近戰距離。':text,
+  2:(k,v,text)=>crossTV(k)?'':k===1&&tvMirror?'小電視 1 站安全側北方，往外照小電視 2、3。2 照北，3 照南。王照無點名 2、3。':text}
+}
+const ownSteps=new Set()
 const seats='西列北到南 MT、D3、H1、D1。東列 ST、D4、H2、D2。'
 const seatSwap='兩標同側，較南的點名者和對面的 D1 或 D2 互換。分居兩側不換。'
 const autoSpots='MT 北側，ST 退到 2 號標點稍外側，六人西南內側。'
