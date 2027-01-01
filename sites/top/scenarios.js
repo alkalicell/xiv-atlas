@@ -391,6 +391,8 @@ for(let k=0;k<3;k++){
    }
   }
  }
+ // Without a saved pair MT is a Warrior and ST a Paladin.
+ if(k===0)assert.equal(invulnPlan(defaultJobs).filter(r=>r.skill).map(r=>'P'+r.p+r.when+r.who+r.skill).join(' '),'P5開場ST神聖領域 P5三運前MT死鬥 P6一擋ST神聖領域 P6二擋MT死鬥')
  for(let a=0;a<4;a++)for(let z=0;z<4;z++)if(a!==z){
   jobPair=[a,z]
   const defaults={'01':'11 10 00 01','02':'02 22 00 02','03':'33 30 00 03','12':'11 22 21 12','13':'11 33 31 13','23':'33 22 23 32'}

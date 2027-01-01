@@ -29,7 +29,7 @@ function readLink(init){
  let savedCrew=null
  try{savedCrew=JSON.parse(localStorage.getItem(partyKey))}catch{}
  const linkCrew=[init.get('jobs'),legacyJobs].find(isCrew)
- setParty(linkCrew||savedCrew?.jobs)
+ setParty(linkCrew||chosenJobs(savedCrew))
 }
 // Everything a link needs to show the same picture again.
 const linkQuery=()=>[
@@ -45,8 +45,11 @@ const linkQuery=()=>[
  ]
 const partyKey='omega-party-v2'
 const isCrew=code=>typeof code==='string'&&/^[0-3]{2}$/.test(code)&&code[0]!==code[1]
+// The sheets used to store their default, 13, on every visit. Only a pair that
+// carries `chosen`, or that differs from it, was picked by the reader.
+const chosenJobs=saved=>saved&&(saved.chosen||saved.jobs!=='13')?saved.jobs:''
 function saveParty(){
- try{localStorage.setItem(partyKey,JSON.stringify({jobs:jobPair.join('')}))}catch{}
+ try{localStorage.setItem(partyKey,JSON.stringify({jobs:jobPair.join(''),chosen:true}))}catch{}
 }
 function setParty(code){
  if(!isCrew(code))return

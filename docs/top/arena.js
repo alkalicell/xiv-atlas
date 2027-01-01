@@ -102,7 +102,8 @@ const twoCols=(x=92,dy=68)=>[-x,x].flatMap(a=>seq(4).map(i=>[a,(i-1.5)*dy]))
 const weaponTypes=['M 盾・F 刀腳','M 盾・F 杖','M 劍・F 杖','M 劍・F 刀腳']
 const weaponAdvice=['進入 M 的盾圈，站在 F 正前方的窄道。','進入 M 的盾圈，避開 F 的十字。M 左右兩側各有一塊安全區。','離開 M 的劍圈並避開交叉直線，在側面大空區集合。','離開 M 的劍圈，沿著兩分身之間的窄通道往 F 靠。']
 const tankNames=['戰士','騎士','暗黑騎士','絕槍戰士']
-let jobPair=[1,3]
+const defaultJobs=[0,1]
+let jobPair=defaultJobs.slice()
 // Who opens P6 with the tank limit break. Only the macro names a tank.
 const tankLabel=k=>[roles[1],'雙坦議定','依職業順位'][k]
 let weapon=0,shieldTank=0

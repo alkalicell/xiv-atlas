@@ -37,7 +37,7 @@ const wayMenu='<select class="wayMenu" data-monitor-menu aria-label="日野主�
 const wayQuery=way=>way&&way!=='tdh'?'&priority='+way:''
 function build(k){
  let way=''
- jobPair=[1,3]
+ jobPair=defaultJobs.slice()
  const lily=k===0,title=guides[k],key=guideFiles[k]
  const blocks=[]
  let part=0,defs='',ix=0
@@ -514,7 +514,7 @@ function web({k,defs,blocks,rayRow,capture}){
   })
   plans[pair.join('')]=option
  }
- jobPair=[1,3]
+ jobPair=defaultJobs.slice()
  const select=(id,title,labels)=>'<label>'+title+'<select id="'+id+'" aria-label="'+title+'">'+labels.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>'
  const tankControls=`<section class="tankTools"><div class="tankHead"><b>無敵軸 · 三套共通</b><a href="#${rows[3].id}-${rows[3].ix}">盲信前 ↓</a></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}</div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。</small></section>`
  const planData=JSON.stringify({plans,templates,rows:[...rows,...guns].map(o=>o.id+'-'+o.ix)})
@@ -539,11 +539,11 @@ function web({k,defs,blocks,rayRow,capture}){
   for(let n=0;n<2;n++){
    omegaCode=n?[(m+3)%4,0,0,w,1-axis,0,0].join(''):[m,0,w,0,axis,0,0].join('')
    // Different enmity owners need different flash positions and stacking order.
-   for(jobPair of (n?[[1,3],[3,1]]:[[1,3]])){
+   for(jobPair of (n?[defaultJobs,defaultJobs.slice().reverse()]:[defaultJobs])){
     const tank=n?roles[solarRound('sworld').second]:''
     omegaTemplates['r'+[n,m,w,axis].join('')+tank]=omegaPic('omega',omegaFrame.frames[n])
    }
-   jobPair=[1,3]
+   jobPair=defaultJobs.slice()
   }
  }
  const worldBlocks=blocks.filter(({id,frames})=>id==='oworld'||id==='olast'&&+new URLSearchParams(frames[0].url.split('#')[1]).get('step')<=2)
@@ -582,13 +582,16 @@ function web({k,defs,blocks,rayRow,capture}){
  const legacy=old?raw.slice(1):params.get('jp')==='1'?'23':null
  const valid=s=>typeof s==='string'&&Object.hasOwn(plans,s)
  const linked=[params.get('jobs'),legacy].find(valid)
- let jobs=linked||[saved.jobs,'13'].find(valid)
+ let jobs=linked||[saved.chosen||saved.jobs!=='13'?saved.jobs:'','${defaultJobs.join('')}'].find(valid)
  const el=id=>document.getElementById(id)
  const selectors=[el('mtJob'),el('stJob')],tabs=el('rayLinks')
  function syncParty(q){
   q.delete('jp');q.delete('axis');q.delete('rays')
   q.set('jobs',jobs)
  }
+ // Visiting stores nothing, so a later change of the default reaches everyone
+ // who has not picked a pair.
+ const store=()=>{try{localStorage.setItem(pref,JSON.stringify({jobs,chosen:true}))}catch{}}
  function redraw(){
   const plan=plans[jobs]
   selectors.forEach((sel,i)=>{
@@ -596,7 +599,6 @@ function web({k,defs,blocks,rayRow,capture}){
    for(const opt of sel.options)opt.disabled=opt.value===jobs[1-i]
   })
   document.querySelector('.tankTools').dataset.omegaTank=plan.omegaTank
-  try{localStorage.setItem(pref,JSON.stringify({jobs}))}catch{}
   const page=new URL(location.href)
   syncParty(page.searchParams)
   try{history.replaceState(null,'',page)}catch{}
@@ -641,9 +643,9 @@ function web({k,defs,blocks,rayRow,capture}){
  for(const sel of selectors)sel.onchange=()=>{
   const next=selectors.map(a=>a.value).join('')
   if(valid(next))jobs=next
-  redraw()
+  store();redraw()
  }
- el('reverseJobs').onclick=()=>{jobs=jobs[1]+jobs[0];redraw()}
+ el('reverseJobs').onclick=()=>{jobs=jobs[1]+jobs[0];store();redraw()}
  redraw()
 }
 
