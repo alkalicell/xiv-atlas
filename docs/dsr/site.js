@@ -1,10 +1,10 @@
 // What only this fight has: the names of its patterns, its sources and its help.
 const caseNames={finish:'第一次讀條',lance:'安全區',staff:'騎士方向',comet:'彗星點名',finale:'第一刀',dive:'連旋',fourtower:'塔的位置',wrath:'白龍側',death:'戰士位置',breath1:'發光',wings1:'聖龍的頭',wroth:'邪龍部位',wings2:'組合',breath2:'發光',cauterize:'俯衝位置',exa7:'劍與地火',akh7:'劍色',giga:'爆炸順序',exa7b:'劍與地火',akh7b:'劍色',gigab:'爆炸順序',exa7c:'劍與地火',akh7c:'劍色'}
 const wordsBeside={
- open:['坦克分工','連線'],heel:['天踵'],symbols:['○ 的左右'],wings:['引導順序','引導左右'],
- dive:['箭頭'],soul:['死刑'],lance:['安全區','散開'],staff:['跳斬分組','人數調整'],comet:['換位','外塔優先','內塔優先'],
- mirage:['第一次','第二次','第三次'],wrath:['藍點','連線'],death:['×','△ □'],meteors:['LB','分工'],
- breath1:['負責交換'],wroth:['分攤（白＋無）','分散（紫）','順位'],breath2:['坦克單吃'],akh7:['TLB3','輪迴後接刀'],exa7:['地火後接刀'],giga:['火光後接刀'],exa7b:['地火後接刀'],akh7b:['TLB3','輪迴後接刀'],gigab:['火光後接刀'],exa7c:['地火後接刀'],akh7c:['輪迴後接刀']}
+ open:['坦克分工','連線'],heel:['天踵'],symbols:['○ 的左右'],wings:['引導順序','引導左右','第二組引導，補師放地雷','第三組引導','坦克最後引導'],
+ dive:['箭頭'],soul:['死刑'],lance:['安全區','散開','找北，接連線'],staff:['跳斬分組','人數調整','光球炸完再往前'],comet:['換位','外塔優先','內塔優先'],
+ mirage:['第一次','第二次','第三次'],rescue:['沙里貝爾壓到三成'],wrath:['藍點','連線','帶走火圈，進月環'],death:['×','△ □'],meteors:['LB','分工'],
+ breath1:['負責交換'],wroth:['分攤（白＋無）','分散（紫）','順位'],breath2:['坦克單吃'],cauterize:['最後一次傳毒'],akh7:['TLB3','輪迴後接刀'],exa7:['地火後接刀'],giga:['火光後接刀'],exa7b:['地火後接刀'],akh7b:['TLB3','輪迴後接刀'],gigab:['火光後接刀'],exa7c:['地火後接刀'],akh7c:['輪迴後接刀']}
 const you='https://youtu.be/',moogleAt=(p,s)=>'https://www.bilibili.com/video/BV1cr4y1j7cN/?p='+p+(s?'&t='+s:'')
 const phaseSources=[
  [[['P1 解說（ぬけまる）',you+'0nWgcU9OqGs']],[['P1 影片',moogleAt(1)]]],
