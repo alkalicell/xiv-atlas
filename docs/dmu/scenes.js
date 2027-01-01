@@ -43,8 +43,9 @@ function walkRound(s,go,by,to,blocks){
 const graven=(s,parts=['像'])=>{for(const part of parts)s.foe('神'+part,{label:part,at:{像:[0,-21.3],頭:[-4.4,-21.3],手:[4.4,-21.3]}[part],face:180,color:'#c9a0ff'});return s}
 const kefka=(s,o={})=>s.foe('王',{r:6,face:0,color:'#ff9bd0',...o})
 // Real magic comes with a blue orb, false magic with a red one that has a
-// question mark. They are listed in the corner of the picture.
-const orbs=(s,from,to,list)=>s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,-238+n*36,32,32)+txt([-179+7.5*(name.length-1),-222+n*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
+// question mark. They are listed in the lower left corner of the picture: the upper
+// one holds the title and the hits, and the bosses at the edge cast next to it.
+const orbs=(s,from,to,list)=>s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,184+(n-list.length+1)*36,32,32)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
 const ice='#8fd8ff',volt='#b98cff',flame='#ff8a4c'
 // The ice takes two of the four quarters, here the north-east and south-west.
 const iceFan=(s,t)=>s.hit({t,from:O,b:[45,225],area:['cone',90,40],lead:4.2,color:ice,d:deadly('擴大大冰封')})
@@ -67,7 +68,7 @@ const shocked=(s,t,[a,b])=>{counts(s,t+.1,t+(a===b?3.1:4.06),a,2998,4);counts(s,
 function passTrap(s,t,round){
  const held=trapHolders[round]
  s.hit({t,kind:'stack',on:held,area:['c',6],lead:3,need:4,d:hurt('連環環陷阱','','四人分攤，傳給其中一人')})
- for(const h of held)s.hit({t:t+1.2,kind:'push',from:placeAt(s,h,t),lead:1})
+ for(const h of held)s.hit({t:t+1.2,kind:'push',from:placeAt(s,h,t),lead:1,quiet:true})
  for(const [n,group] of [support,dealers].entries()){
   const from=placeAt(s,held[n],t)
   s.move(t+1.2,t+2,Object.fromEntries(group.filter(i=>i!==held[n]).map(i=>[i,pushed(placeAt(s,i,t),from,14)])),true)
@@ -102,7 +103,7 @@ scenes.image1=(k,v)=>{
  for(const i of linked)s.link(29.3,35.1,'神像',i,'volt')
  const wait=i=>[west(i)?-5.4:5.4,west(i)?-18.5:-16.5]
  s.move(29.9,34.4,Object.fromEntries(linked.map(i=>[i,wait(i)]))).move(29.9,32.6,Object.fromEntries(free.map(i=>[i,[west(i)?-8.5:8.5,0]])))
- s.hit({t:35.1,kind:'push',from:[0,-20],lead:3,d:hurt('波動彈')})
+ s.hit({t:35.1,kind:'push',from:[0,-20],ids:linked,lead:3,d:hurt('波動彈')})
  s.move(35.1,35.9,Object.fromEntries(linked.map(i=>[i,pushed(wait(i),[0,-35],13)])),true)
  const pair=mmw?apart?[[-4.4,-5.1],[5.8,4.6]]:[[-4.4,-4.6],[4.8,4.4]]:[[-4.1,-3.4],[4.2,3.2]]
  const spots=v?all.map(i=>pair[west(i)?0:1]):firstSpread[set]
