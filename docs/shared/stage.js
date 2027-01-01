@@ -394,13 +394,19 @@ function timedRow(s,id,ids,now,still){
  const icons=iconsOf(s,ids,now,still),[side,under]=timerWays[timerWaysOf(s,id).get(s.segments[ids[0]].findLast(seg=>seg.t0<=now))||0]
  return statusRow(under<0?icons.map(m=>m.left?{...m,above:true}:m):icons,undefined,side)
 }
-const tagColor={1:'#ffd84d',2:'#5ce8ff',3:'#ff9ad5'}
+const tagColor={1:'#ffd84d',2:'#5ce8ff',3:'#ff9ad5',一仇:'#ffb199',二仇:'#dfe9f5'}
 const tagsAt=(s,ids,now)=>s.tags.filter(m=>ids.includes(m.i)&&now>=m.from-1e-6&&now<m.to)
 // One tag sits on the corner. A shared tile only says whose numbers are in it.
 const tagShape=(at,w,body,edge,who)=>g(at,'<g data-tag="'+who+'"><rect x="'+-w/2+'" y="-8" width="'+w+'" height="16" rx="4.5" fill="#0a1220" stroke="'+edge+'" stroke-width="1.6"/>'+body+'</g>')
-const tagInk=text=>tagColor[text.at(-1)]||'#fff'
+const tagInk=text=>tagColor[text]||tagColor[text.at(-1)]||'#fff'
 function drawTags(tags,shared=false){
  if(!shared)return tags.map(({i,text})=>tagShape([-20,-19],28,txt(O,text,tagInk(text),12),tagInk(text),i)).join('')
+ // Of the tanks it names the first one on the boss's list.
+ const list=tags.filter(m=>m.text.endsWith('仇')).sort((a,b)=>a.text<b.text?-1:1)[0]
+ if(list){
+  const text=roles[list.i]+' '+list.text,w=50
+  return tagShape([-6-w/2,-19],w,txt(O,text,tagInk(list.text),12),tagInk(list.text),tags.map(m=>m.i).join())
+ }
  const numbers=[...new Set(tags.map(m=>m.text.at(-1)))].sort(),w=16+numbers.length*16
  const body=numbers.map((n,j)=>(j?txt([-w/2+j*16+1,0],'/','#8fa6c4',10):'')+txt([-w/2+9+j*16,0],n,tagColor[n],12.5)).join('')+txt([w/2-10.5,0],'號','#e8f1ff',12)
  return tagShape([-6-w/2,-19],w,body,'#8fa6c4',tags.map(m=>m.i).join())

@@ -45,8 +45,6 @@ li{font-size:.94rem;margin:6px 0}footer{font-size:.87rem}}
 .credit{color:#a9bdd6;font-size:.86rem;margin:24px 0 0}
 @media(max-width:640px){.effectStrip{gap:5px 12px;font-size:.85rem;justify-content:flex-start}.effectStrip span{gap:4px}.effectIcon{width:21px;height:28px}}
 
-.castNames{color:#9cb2ca;font-weight:500;margin:-2px 0 10px;font-size:.87rem;line-height:1.5}
-
 .tankTools{border:1px solid #30465d;background:#101f32;padding:16px;border-radius:12px;margin-bottom:16px}
 .tankTools .tankHead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
 .tankTools .selection{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -67,7 +65,7 @@ article{scroll-margin-top:128px}
 .skillSwitch button[aria-pressed=true]{border-color:#2c6178;background:#16394d;color:#91efff}
 .skillSwitch button:hover{background:#20445a;color:white}
 .skillSwitch button:focus-visible{outline:2px solid #86ecff;outline-offset:1px}
-html:not([data-skills=zh]) :is(h2,h3,td,.castNames,#hud,#p2panel){overflow-wrap:anywhere}
+html:not([data-skills=zh]) :is(h2,h3,td,#hud,#p2panel){overflow-wrap:anywhere}
 @media print{.skillSwitch{display:none}}
 
 

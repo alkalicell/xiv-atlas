@@ -1,9 +1,11 @@
 // Builds the one-page guides of fights written as scripts. A site gives
 // `sheetRows`, `sheetStatus` and `sheetText`. Every picture is a moment of the
-// animation, and the words come from the same steps and rows as the player's
-// guide column.
+// animation. A row writes its own short notes:
+//   [id, {notes:['for every guide', ['for one', 'for the other']]}, heading, ...pictures]
+// An empty text leaves the note out for that guide. A row that lists steps in
+// place of notes takes the words of those steps and of the rows beside the map.
 const placesAt=(id,k,v,time)=>teamAt(sceneOf(id,k,v),time).map(p=>p.map(n=>n.toFixed(1))).join()
-// A row of the concise guide that only repeats the steps is left out. The
+// A row beside the map that only repeats the steps is left out. The
 // measure is the share of its pairs of neighbouring characters found there.
 const pairs=text=>{const c=[...unmarked(text).replace(/<br>|[\s，。、：；｜（）＞→・　]/g,'')];return c.slice(1).map((x,n)=>c[n]+x)}
 const repeats=(row,notes)=>{const own=pairs(row),told=new Set(pairs(notes));return own.filter(x=>told.has(x)).length>=.55*own.length}
@@ -11,6 +13,7 @@ const repeats=(row,notes)=>{const own=pairs(row),told=new Set(pairs(notes));retu
 const guideText=(o,id,k)=>typeof wayText==='function'?wayText(o,id,k):Array.isArray(o)?o[k]:o
 const sheetLines=(id,steps,k,first)=>{
  const it=data.find(a=>a.id===id),note=(o,g)=>guideText(o,id,g)
+ if(steps.notes)return steps.notes.map(o=>note(o,k)).filter(Boolean)
  const told=g=>steps.map(n=>note(it.steps[n][0],g)+note(it.steps[n][1],g)).join('')
  const notes=steps.map(n=>'<b>'+oneLine(note(it.steps[n][0],k))+'</b>　'+note(it.steps[n][1],k))
  const rows=brief[id].filter(([at,,value])=>(at?steps.includes(at[0]):first)&&!guides.every((_,g)=>repeats(briefText(value,g),told(g)))).map(([,label,value])=>'<b>'+label+'</b>　'+briefText(value,k))

@@ -1,10 +1,10 @@
 // What only this fight has: the names of its patterns, its sources and its help.
-const caseNames={finish:'第一次讀條',lance:'安全區',staff:'騎士方向',comet:'彗星點名',finale:'第一刀',dive:'連旋',fourtower:'塔的位置',wrath:'白龍側',death:'戰士位置',breath1:'發光',wings1:'聖龍的頭',wroth:'邪龍部位',wings2:'組合',breath2:'發光',cauterize:'俯衝位置',exa7:'劍與地火',akh7:'劍色',giga:'爆炸順序'}
+const caseNames={finish:'第一次讀條',lance:'安全區',staff:'騎士方向',comet:'彗星點名',finale:'第一刀',dive:'連旋',fourtower:'塔的位置',wrath:'白龍側',death:'戰士位置',breath1:'發光',wings1:'聖龍的頭',wroth:'邪龍部位',wings2:'組合',breath2:'發光',cauterize:'俯衝位置',exa7:'劍與地火',akh7:'劍色',giga:'爆炸順序',exa7b:'劍與地火',akh7b:'劍色',gigab:'爆炸順序',exa7c:'劍與地火',akh7c:'劍色'}
 const wordsBeside={
  open:['坦克分工','連線'],symbols:['○ 的左右'],wings:['引導順序','引導左右','放地雷'],
  dive:['箭頭'],soul:['處理'],lance:['安全區','散開','坦克連線','藍點'],staff:['跳斬分組','人數調整','移動方向'],comet:['換位','外塔優先','內塔優先'],
  mirage:['第一次','第二次'],rescue:['沙里貝爾'],wrath:['藍點','連線','火圈'],death:['×','△ □'],meteors:['LB','分工'],
- breath1:['負責交換'],wroth:['分攤（白＋無）','分散（紫）','順位'],breath2:['坦克單吃'],cauterize:['傳毒'],akh7:['TLB3','輪迴後接刀'],exa7:['地火後接刀'],giga:['火光後接刀'],round2:['接刀順序','TLB3'],round3:['接刀順序']}
+ breath1:['負責交換'],wroth:['分攤（白＋無）','分散（紫）','順位'],breath2:['坦克單吃'],cauterize:['傳毒'],akh7:['TLB3','輪迴後接刀'],exa7:['地火後接刀'],giga:['火光後接刀'],exa7b:['地火後接刀'],akh7b:['TLB3','輪迴後接刀'],gigab:['火光後接刀'],exa7c:['地火後接刀'],akh7c:['輪迴後接刀']}
 const you='https://youtu.be/',moogleAt=(p,s)=>'https://www.bilibili.com/video/BV1cr4y1j7cN/?p='+p+(s?'&t='+s:'')
 const phaseSources=[
  [[['P1 解說（ぬけまる）',you+'0nWgcU9OqGs']],[['P1 影片',moogleAt(1)]]],
@@ -48,7 +48,7 @@ const site={
   jumps:'各次判定',examples:'點名、方向和塔位',
   signs:[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['area-prox','距離衰減','紅環從爆心擴散，僅表示命中瞬間。離中心越遠傷害越低。']],
   marks:'戰術圖右上角列出本步的點名與主要狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。',
-  legend:'圓形代號是敵人，有缺口的外圈是目標圈，缺口為背面，正前方有三角記號。A 北、B 東、C 南、D 西。P3 麻將時左上角的「西1」是一號、負責西側的塔，其他依此類推。數字點的位置三套攻略不同，切換攻略會跟著換，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。',
+  legend:'圓形代號是敵人，有缺口的外圈是目標圈，缺口為背面，正前方有三角記號。A 北、B 東、C 南、D 西。P3 麻將時左上角的「西1」是一號、負責西側的塔，其他依此類推。P7 左上角的「一仇」「二仇」是兩名坦克當下的仇恨順位。數字點的位置三套攻略不同，切換攻略會跟著換，點頁尾的「地標」可檢查空場圖。需要轉向時，示例會標出新的參照方向。',
   areas:'色帶代表作用範圍，金環是塔。五人以上重疊時合併成一格，寫出人數。出局或犧牲的隊員變淡。',
   terms:'無職是沒有被點名的人。',more:groups[1]+'。'
  })
