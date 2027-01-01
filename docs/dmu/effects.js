@@ -10,6 +10,7 @@ const statuses={
  5083:['詠唱危機',218954,'每人 4 層，踩一次塔扣一層。全體攻擊時還有的人會死。'],
  4192:['應戰α',214255,'只能打卡奧斯。第 1 次到屬性開始前解除，第 2 次到其中一王倒下才解除。'],
  4194:['應戰β',214256,'只能打艾克斯迪司。解除的時間和應戰α一樣。'],
+ 5451:['傷害降低',215520,'碰到黑洞就會中，自己打出的傷害降低。'],
  5452:['無之侵蝕',217398,'被黑洞的直線打過一下。再吃一下會變成無之腐蝕。'],
  5453:['無之腐蝕',214413,'被黑洞的直線打過兩下。再吃一下會受到致命傷，要用混沌之土救回。'],
  5350:['順手加個核爆',214408,'6 秒。結束時以自己為中心炸半徑 25，帶去 A 場邊。'],
@@ -48,7 +49,18 @@ function statusEntry(id){
 }
 const numbers=[],stackStatus=[],leadingStatus=[]
 // Words of the descriptions that get a status icon, besides the full names.
-const statusWords={}
+const statusWords={
+ image1:{易傷:2941,陷阱:5078},
+ image2:{陷阱:5078},
+ image3:{唰啦啦傳送:[5079,5080,5081,5082],陷阱:5078},
+ forsaken1:{易傷:2941},
+ vacuum:{逆風:1603},
+ quake:{'1、2 號':null,'1 號':3004,'2 號':3005,'3 號':3006},
+ water2:{水雷:[5545,5544]},
+ repeater:{易傷:2941},
+ orchestra:{易傷:2941},
+ celestriad:{耐性降低:[2902,2903,2998]}
+}
 const libraryIntro=()=>'<p>列出本階段會影響走位的玩家狀態。按編號查閱資料列，編號依序為十進位及十六進位。</p>'
 const libraryEmpty=''
 function floorDetails(){
