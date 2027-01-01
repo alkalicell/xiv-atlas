@@ -1037,6 +1037,11 @@ main.wrap{overflow-anchor:none}
 }
 #stageStep span{display:inline-block;max-width:100%}
 #stageStep .effectIcon{width:18px;height:24px;object-fit:contain;vertical-align:middle;margin:-2px 3px 0 0}
+/* A line with an icon gives up the width of the icon, so that it stays one line. */
+#copy>p{margin-right:-7px}
+#copy .iconLine{letter-spacing:-.03em}
+#copy .iconLine .effectIcon{width:16px;height:21px;margin:-5px 0 -2px}
+@media(max-width:374px){#copy .iconLine{letter-spacing:-.05em}}
 :is(#steps,#currentStep,.briefList) .effectIcon{width:21px;height:28px;margin:-5px 3px -3px 0}
 /* room.css holds the height for each mechanic: the most its labels ever need,
    so the map stays put while it plays. tools/room.cjs measures it. */

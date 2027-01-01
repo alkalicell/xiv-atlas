@@ -37,6 +37,8 @@ function statusEntry(id){
  return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`
 }
 const numbers=[3004,3005,3006],stackStatus=[],leadingStatus=[]
+// Words of the descriptions that get a status icon, besides the full names.
+const statusWords={}
 const libraryIntro=phase=>'<p>列出本階段機制會附加的玩家減益。按編號查閱資料列，編號依序為十進位及十六進位。</p>'+(phase===7?'<p>三劍一體會讓前面的坦克疊暗屬性耐性降低、另一名坦克疊光屬性耐性降低，最近的人兩種各一層並附加物理受傷加重。所以坦克每兩刀換位、其他六人輪流接刀。</p>':'')
 const libraryEmpty=''
 function floorDetails(){

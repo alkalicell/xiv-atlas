@@ -310,7 +310,7 @@ function refresh(){
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mode===mode))
  $('#copy').className=mode?'brief':''
  $('#strategyCard').classList.toggle('concise',!!mode)
- explain(()=>{$('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${site.signGuide?.(guideParts()[0].it.id,true)||''}<h3>${icon('target')}機制說明</h3><p>${section().intro}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${site.moreNotes?.()||''}`})
+ explain(()=>{$('#copy').innerHTML=mode?`<h3>${icon('zap')}優先級與站位</h3>${briefPanel()}`:`${site.signGuide?.(guideParts()[0].it.id,true)||''}<h3>${icon('target')}機制說明</h3><p>${withStatusIcons(section().intro,section().id)}</p><h3 class="how">${icon('route')}處理步驟</h3><div id="steps"></div>${site.moreNotes?.()||''}`})
  // Comparison pictures are keyed to the choice being made, not to each
  // playback step. A changing playhead must not replace the selected view.
  if(scrubbing)comparisonPending=true

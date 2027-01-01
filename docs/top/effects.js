@@ -53,6 +53,8 @@ const effectInfo={
 const variantsOf={3424:[3424,3495,3496,3497],3507:[3507,3508,3509,3510]}
 // Shown with their count, and first in a player's row.
 const stackStatus=[3444],leadingStatus=[3444,3446]
+// Words of the descriptions that get a status icon, besides the full names.
+const statusWords={}
 const libraryIntro=phase=>'<p>列出本階段的主要玩家狀態。按編號查閱資料列，編號依序為十進位及十六進位。狀態名依國服資料表轉為繁體，另附攻略常用簡稱。</p>'+(phase===3?'<p>四種免疫雖能阻止再感染，在遊戲資料中分類為減益。</p>':'')
 const libraryEmpty='<h3>分攤標記與擴散波</h3><p>P4 的分攤用頭頂點名判斷，地板攻擊看擴散順序。這兩種提示沒有對應的個人分組狀態。</p>'
 const numbers=[3004,3005,3006,3451],filters=[3499,3500],world=[3442,3443,3444],monitors=[3452,3453],shine=[3446,3448]
