@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..')
 const read=file=>fs.readFileSync(path.join(root,file),'utf8')
 const run=(source,file)=>{const module={exports:{}};Function('module',source+'\n//# sourceURL='+file)(module);return module.exports}
 const home=()=>run(read('sites/home.cjs'),'sites/home.cjs')
-const load=(id,source=read('sites/'+id+'/site.cjs'))=>({id,...run(source,'sites/'+id+'/site.cjs')})
+const load=(id,source=read('sites/'+id+'/site.cjs'))=>({id,project:home().title,...run(source,'sites/'+id+'/site.cjs')})
 const all=(sources={})=>home().groups.flatMap(g=>g.sites).map(id=>load(id,sources['sites/'+id+'/site.cjs']))
 const published=()=>all().filter(site=>site.ready!==false)
 // 'guide' and '../shared/app' as seen from the pages of a site.
