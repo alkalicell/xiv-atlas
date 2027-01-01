@@ -414,6 +414,7 @@ const rampantWays={
   via:{6:[pol(318,18.4)],7:[pol(132,18.4)]},late:{}}
 }
 const hammerAt=n=>140.7+1.56*n,hammerFade=n=>151.4+1.55*n
+const silverOrb=([x,y])=>circle([x,y],12,'#fff',2,'#aab4c4',.95)+circle([x-3.5,y-3.5],4,'none',0,'#f6faff',.9)
 const towerSix=[0,60,120,180,240,300].map(a=>pol(a,16)),centreFour=[1,3,4,5]
 scenes.rampant=(k,v)=>{
  const way=rampantWays[isMmw(k)?'nine':'star'],mmw=isMmw(k),{chain,sides,puddles}=way,s=script(way.ring)
@@ -433,15 +434,17 @@ scenes.rampant=(k,v)=>{
   else walk(i,hammerAt(4)+.05,149.6,way.late[i]||[way.meet[n]])
  }))
  s.hit({t:149.8,kind:'stack',on:way.heavy,area:['c',5],lead:4,need:4,d:hurt('光爆','','四人分攤，加一層過量光')})
+ // A silver ball comes down on every tower, and lands as it goes off.
+ s.art(139,143.8,now=>towerSix.map(p=>{const [x,y]=px(p);return silverOrb([x,y-70*Math.max(0,143.7-now)/4.7])}).join(''))
  const orbs=(odd,from,cast,t)=>{
   const spots=towerSix.filter((_,n)=>n%2===odd)
-  s.art(from,t,now=>spots.map(p=>circle(px(p),11+Math.sin(now*5),'#fff',2,'#f4fbff',.95)).join(''))
+  s.art(from,t,()=>spots.map(p=>silverOrb(px(p))).join(''))
   s.hit({t,at:spots,area:['c',11],lead:t-cast,d:deadly('爆炸')})
  }
  orbs(0,144.4,147.2,152.2);orbs(1,147.2,150.2,155.2)
  if(!mmw)s.team(152.35,153.4,sides[0],[8.6,-15.8])
  sides.forEach((ids,n)=>s.team(mmw||n?152.35:153.4,154.9,ids,way.next[n]))
- s.hit({t:158.8,kind:'tower',at:O,area:['c',4],lead:3.4,need:4,ids:centreFour,d:hurt('侵蝕光','','加一層過量光')})
+ s.hit({t:158.8,kind:'tower',at:O,area:['c',4],lead:8.7,need:4,ids:centreFour,d:hurt('侵蝕光','','加一層過量光')})
  const middle=placesOf(centreFour,[[-1.3,.5],[1.1,-1],[.9,1],[-.8,-1.2]])
  s.move(155.35,158.5,{...middle,...(mmw?{0:[0,-12.1],6:[-8.2,-8.4]}:{0:[.6,-8.2],6:[-5.4,-5.8],7:[6.7,-5.2]})})
  // The last puddle still covers D4's own place, or MT's.
@@ -791,6 +794,8 @@ scenes.crystallize=(k,v)=>{
  for(const [t,angles,color,style] of lamps){
   for(const a of angles){
    s.foe('漏'+a,{label:'漏',at:lampAt(a),color,from:98.5,to:t+.4})
+   // It stays where it is, used up, until the arena turns back.
+   s.foe('空'+a,{label:'漏',at:lampAt(a),color:'#8a94a8',from:t+.4,to:147,dim:.28})
    if(style)s.link(99.8,105,'漏'+a,'巫',style)
   }
   s.hit({t,at:angles.map(lampAt),area:['c',12],lead:3,color:'#ff9d5c',d:deadly('巨漩渦')})
@@ -888,13 +893,14 @@ scenes.morn2=k=>{
 }
 // Phase 5. Pandora is 潘. Every part repeats later in the phase, so each is a
 // function of the second it starts at.
-const pandora='#e7b8ff',lightInk='#ffe6a0',darkInk='#a873ff'
+const pandora='#e7b8ff',lightInk='#ffe6a0',darkInk='#a873ff',bandLight='#d5e9ff',bandDark='#ff62b4'
 const pandoraFoe=(s,face=180)=>s.foe('潘',{r:7,face,color:pandora})
 // Three pairs of lines: the side each lies on, its distance from the middle and
 // what it sends towards the middle.
 const bladePairs=[[[90,10,1],[45,5,1]],[[0,2.93,0],[315,5,1]],[[270,10,0],[225,15,0]]]
 // Eleven yalms from both lines of a pair, then nine once the second row is over.
 const bladeSteps=[[-1,7.5],[1,6.65],[.4,8.05],[-.4,6.05],[1,6.65],[-1,7.5]]
+const bandArrow=([x,y],way,ink)=>'<path d="M0,-11L9,-1H4V10H-4V-1H-9Z" transform="translate('+x+' '+y+') rotate('+way+')" fill="#1b2233" fill-opacity=".55" stroke="'+ink+'" stroke-width="2"/>'
 function fulgent(s,cast,first,morn,rot){
  const at=p=>turn(p,rot)
  s.hit({t:cast,kind:'raid',lead:6,d:hurt('光塵之劍')})
@@ -908,13 +914,19 @@ function fulgent(s,cast,first,morn,rot){
    const near=d+side*5*n
    if(Math.abs(near)>=20&&near*side>0||first+4*g+2*n>morn+1)break
    const ink=(side<0)===!!light
-   s.hit({t:first+4*g+2*n,from:[at(pol(a,near))],b:a+rot+(side<0?180:0),area:['rect',5,80],lead:n?1.9:g?3.9:4,color:ink?lightInk:darkInk,quiet:n>0,d:n?null:deadly(ink?'光之波動':'暗之波動')})
+   s.hit({t:first+4*g+2*n,from:[at(pol(a,near))],b:a+rot+(side<0?180:0),area:['rect',5,80],lead:n?1.9:g?3.9:4,color:ink?bandLight:bandDark,quiet:n>0,d:n?null:deadly(ink?'光之波動':'暗之波動')})
+  }
+  // The arrows on the first band of a line, pointing the way it goes on.
+  for(const side of [-1,1]){
+   const way=a+rot+(side<0?180:0),t=first+4*g,ink=(side<0)===!!light?bandLight:bandDark,mid=at(pol(a,d+side*2.5)),along=pt(a+rot+90,1)
+   s.art(t-(g?3.9:4),t,()=>[-12,-4,4,12].map(u=>[mid[0]+along[0]*u,mid[1]+along[1]*u]).filter(p=>Math.hypot(...p)<18.5).map(p=>bandArrow(px(p),way,ink)).join(''))
   }
  }))
  const go=[cast+1,first+2.05,first+4.05,first+6.05,first+8.05,first+10.05]
  bladeSteps.forEach((p,n)=>s.move(go[n],go[n]+(n?1.5:3.5),allTo(at(p))))
- // Two groups, five yalms from the middle and to either side of where they were.
- s.move(first+12.1,morn-1.6,{...sameSpot(teamMT,at([-3,4.4])),...sameSpot(teamST,at([3,4.4]))})
+ // Two groups, on the boss's ring and to either side of where they were.
+ // The eastern group waits for the band that passes its place at fourteen.
+ s.move(first+12.1,morn-1.6,sameSpot(teamMT,at([-5,4.9]))).move(first+14.05,morn-.6,sameSpot(teamST,at([5,4.9])))
  s.pill(morn-3.6,morn,'死亡輪迴　左右各 1 人',0,'sky')
  s.hit({t:morn,kind:'stack',on:[0,1],area:['c',4],lead:3.6,need:4,d:hurt('死亡輪迴','','四人分攤')})
 }
