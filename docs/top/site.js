@@ -650,7 +650,7 @@ const site={
  moments,
  timelineState:()=>[crossTV(method),jobPair.join(''),omegaCode],
  skip,
- axisLink:id=>[...rayIds,...gunIds].includes(id),
+ axisLink:(id,{from,to})=>gunIds.includes(id)||rayIds.includes(id)&&seq(to-from).some(n=>rayAtStep(id,from+n)),
  actions:{skipCut,partySetup:openRoster},
  click,teamClick,ready,
  sources:topSources,help:topHelp

@@ -300,7 +300,7 @@ function refresh(){
  explain(()=>{
   const [rules,steps]=briefBlocks()
   // The plan of the whole fight stands in the party settings. Mechanics that need it link there.
-  const plan=guideParts().some(p=>site.axisLink?.(p.it.id))?'<button type="button" class="axisLink" data-act="axisPlan" aria-haspopup="dialog" aria-controls="modal">查看無敵軸</button>':''
+  const plan=guideParts().some(p=>site.axisLink?.(p.it.id,p))?'<button type="button" class="axisLink" data-act="axisPlan" aria-haspopup="dialog" aria-controls="modal">查看無敵軸</button>':''
   $('#copy').innerHTML=`<h3>${icon('zap')}優先級與站位${plan}</h3>${rules}`
   $('#copy').classList.toggle('bare',!rules)
   $('#todo').innerHTML=steps&&`<h3>${icon('list')}處理步驟${rules?'':plan}</h3><ol>${steps}</ol>`
