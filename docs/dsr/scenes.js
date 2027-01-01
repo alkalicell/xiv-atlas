@@ -408,6 +408,8 @@ scenes.staff=(k,v)=>{
 // Eight towers of this example: four sectors, then the two inner ones.
 const cometTowers={outer:[[330],[120],[180,150],[300,240]],inner:[45,315]}
 const cometOut=18.2,cometRun=19.6
+// A comet that has landed stays as a dark boulder until the next big cast.
+const blackRock='<path data-rock="true" transform="scale('+1.44*unit/15+')" d="M-14 3 L-12 -8 L-4 -14 L6 -13 L13 -6 L14 5 L7 13 L-6 14Z" fill="#33383f" stroke="#0a0c10" stroke-width="2" stroke-linejoin="round"/><path d="M-9 -6 L-3 -10 L5 -9 L2 -2 L-6 0Z" fill="#69717c"/><path d="M2 -2 L10 -4 M2 -2 L4 8 M-6 0 L-9 7" stroke="#15181d" stroke-width="1.6" fill="none"/>'
 scenes.comet=(k,v)=>{
  const base=k===1?[[0,4],[3,7],[1,5],[2,6]]:[[0,6],[3,5],[1,7],[2,4]]
  const comets=v?[2,3]:[2,1],sectors=base.map(p=>p.slice())
@@ -481,7 +483,7 @@ scenes.comet=(k,v)=>{
  // No warning on the floor: each pair lands under the runners, and the closer
  // anyone is within twenty yalms, the harder it hits.
  drops.forEach((t,n)=>s.hit({t,kind:'near',on:runners,area:['c',20],lead:0,color:'#ff9a3d',d:n?null:['神聖隕星',30,'','每顆，共七顆，離落點越遠越輕']}))
- for(const t of drops)for(const i of runners){const p=placeAt(s,i,t);s.art(t,138.4,()=>g(px(p),circle(O,1.44*unit,'#ffb066',1.8,'#3a1c0b',.95)+circle([-4,-4],4.5,'none',0,'#ffdf9d',.9)))}
+ for(const t of drops)for(const i of runners){const p=placeAt(s,i,t);s.art(t,141,()=>g(px(p),blackRock))}
  s.cometSpots=runners.flatMap(i=>drops.map(t=>placeAt(s,i,t)))
  s.hit({t:134.8,kind:'push',from:'戰',lead:4})
  const inside=all.filter(i=>taken[i][1]<10)
@@ -660,7 +662,14 @@ scenes.soul=k=>{
 }
 // Phase 4. The blue eye floats west, the red one east.
 const eyeW=[-10,0],eyeE=[10,0]
-const eyes=s=>s.foe('藍',{r:4,at:eyeW,color:'#59b4ff'}).foe('紅',{r:4,at:eyeE,color:'#ff4d6a'}).aim('藍',-1e9,'0').aim('紅',-1e9,'1')
+// Footage: the eyes come after a second and Estinien kneels in the very middle from the
+// moment the blessings are given until both eyes fall, with a dark red stream from each.
+// Kept dark and winding, so that nobody takes them for the red lines of the players.
+const streams=(s,from,to)=>s.art(from,to,now=>[eyeW,eyeE].map((e,n)=>{
+ const [x,y]=px(e),wave=(k,h)=>{const a=h*Math.sin(now*2.4+k+n*2);return '<path d="M'+x+' '+y+'C'+x*.7+' '+(y-a).toFixed(1)+' '+x*.35+' '+(y+a).toFixed(1)+' 0 0" fill="none" stroke-linecap="round"'}
+ return '<g data-tell="stream">'+wave(0,30)+' stroke="#0d0206" stroke-width="15" opacity=".75"/>'+wave(0,30)+' stroke="#5c0a1e" stroke-width="8"/>'+wave(1.6,36)+' stroke="#8f1733" stroke-width="2.6"/>'+wave(3.4,36)+' stroke="#0d0206" stroke-width="3"/></g>'
+}).join(''))
+const eyes=(s,from=-1e9)=>s.foe('藍',{r:4,at:eyeW,color:'#59b4ff',from}).foe('紅',{r:4,at:eyeE,color:'#ff4d6a',from}).aim('藍',-1e9,'0').aim('紅',-1e9,'1')
 // Red and blue lines. Two people who touch trade colours.
 function bind(s,red,trades,from,to){
  let own=all.map(i=>red.includes(i)?'red':'blue'),since=all.map(()=>from)
@@ -689,8 +698,8 @@ const burntByOrbs=(s,k)=>orbTeams(k).forEach((ids,n)=>lasting(s,n?32.6:26.8,12,i
 const claws=(s,from,to)=>s.pill(from,to,'邪龍之爪　4 人',2775,'red').pill(from,to,'邪龍之牙　4 人',2776,'blue')
 scenes.eyes=k=>{
  const s=script(crowd([0,10]))
- eyes(s)
- s.foe('爪',{at:O,color:'#ff9b6b',from:2.9}).foe('友',{at:[-3,2],color:'#7fd6ff',from:0,to:6}).foe('冰',{at:[3,2],color:'#c9efff',from:0,to:6}).foe('阿',{at:[0,12],color:'#9fd8b0',from:0,to:6})
+ eyes(s,1);streams(s,3,1e9)
+ s.foe('爪',{at:O,color:'#ff9b6b',from:2.9}).foe('友',{at:[-3,2],color:'#7fd6ff',from:0,to:3.2}).foe('冰',{at:[3,2],color:'#c9efff',from:0,to:3.2}).foe('阿',{at:[0,12],color:'#9fd8b0',from:0,to:6})
  // Haurchefant ties himself to a player, Ysayle to Alphinaud. Everyone shares both.
  s.link(0,3,'友',3,'white').link(0,3,'冰','阿','white')
  s.hit({t:10.2,kind:'raid',d:['苦悶怒嚎',58,'','之後流血 6 秒']})
@@ -730,7 +739,7 @@ scenes.mirage=k=>{
  const hub=eyeW,at=mirageAt
  const outer=mirageOuter[k],inner=all.filter(i=>!outer.includes(i))
  const s=script(all.map(i=>outer.includes(i)?at[outer.indexOf(i)]:hub))
- eyes(s)
+ eyes(s);streams(s,-1e9,killTime('mirage'));s.foe('爪',{at:O,color:'#ff9b6b',to:killTime('mirage')})
  burntByOrbs(s,k)
  const hits=[45.5,50.7,55.8,60.9],targets=[[0,2],[1,3],[0,1],[2,3]]
  // Who goes to which corner after each dive.
