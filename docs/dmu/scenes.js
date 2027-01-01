@@ -580,9 +580,11 @@ const crystalAt=v=>({火:v?[9.9,9.9]:[-9.9,-9.9],水:v?[-9.9,-9.9]:[9.9,9.9],風
 // Who has water and who has fire. The order in which they run out is that of the list.
 const elements=v=>v?[['火',[2,5]],['水',[1,6]]]:[['水',[3,4]],['火',[1,7]]]
 const twoBosses=(s,chaos,exdeath,o={})=>s.foe('卡',{label:'卡奧斯',r:6,at:chaos,face:180,color:'#ff9a6a',...o}).foe('艾',{label:'艾克斯',r:3.8,at:exdeath,face:180,color:'#8fb4ff',...o})
+// The frames the crystals have in the game.
+const crystalShape={火:'M0 -19L19 14H-19Z',水:'M-14 -14H14V14H-14Z',風:'M0 -19L19 0L0 19L-19 0Z'}
 const drawCrystals=(s,v,from=34,to=133)=>s.art(from,to,()=>Object.entries(crystalAt(v)).map(([name,p])=>{
  const ink={火:fireInk,水:waterInk,風:windInk}[name]
- return g(px(p),'<path d="M0 -19L13 0L0 19L-13 0Z" fill="'+ink+'" fill-opacity=".85" stroke="#fff" stroke-width="1.6"/>'+txt([0,0],name,'#0a1220',14))
+ return g(px(p),'<path d="'+crystalShape[name]+'" fill="'+ink+'" fill-opacity=".85" stroke="#fff" stroke-width="1.6"/>'+txt(name==='火'?[0,4]:O,name,'#0a1220',14))
 }).join(''))
 const around=(p,ids)=>sameSpot(ids,p)
 // The places for one element of 盜火. Those who hold the first one stand at its
@@ -1171,7 +1173,7 @@ function orchestra(s,k,go,t,holy,carrier){
  s.hit({t:t+3.2,kind:'spread',on:rest.filter(i=>!holy.includes(i)),area:['c',5],lead:2.6,color:'#e9ecff',d:hurt('神聖','','點離王最近的三人')})
  s.move(t+3.4,t+6.4,{[carrier]:[0,-18.9],[other]:[0,-9.1],...sameSpot(rest,[0,12.5])})
  s.hit({t:t+6.7,kind:'bust',on:carrier,ids:[carrier],ok:[0,1],area:['c',25],lead:3.2,color:flame,d:hurt('核爆擴散','T','半徑 25')})
- s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',5],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃，開'+skillOf(other))});immune(s,other,t+6.7)
+ s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',6],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃，開'+skillOf(other))});immune(s,other,t+6.7)
  given(s,t+.1,t+3.2,'魔法受傷加重',holy,2941,'red','遠離王')
  given(s,t+.6,t+6.6,'順手加個核爆',[carrier],5350,'red');given(s,t+.6,t+6.6,'順手加個神聖',[other],5351,'sky')
  counts(s,t+.6,t+6.6,carrier,5350,6);counts(s,t+.6,t+6.6,other,5351,6)
