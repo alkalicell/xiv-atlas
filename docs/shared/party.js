@@ -25,11 +25,11 @@ const coverText=(n,jobs=jobPair)=>{
  const on=coversOf(n,jobs)
  return on.length?on.map(i=>roles[i]+' '+skillOf(i,jobs)).join('，'):'兩坦都開減傷'
 }
-// The plan of the whole fight. Each line plays its moment unless it is a preview.
-const axisRows=(jobs=jobPair,play=true)=>'<span class="invulnAxis wide">'+invulnMoments.map(([id,,when],n)=>{
+// The plan of the whole fight, for the party settings. Each line plays its moment.
+const axisRows=(jobs=jobPair)=>'<span class="invulnAxis wide">'+invulnMoments.map(([id,,when],n)=>{
  const on=coversOf(n,jobs),[i]=on,p=data.find(it=>it.id===id).p
  const cells='<b>P'+p+' '+when+'</b><span>'+(on.length===1?roles[i]+' '+tankNames[jobs[i]]:roles[0]+'、'+roles[1])+'</span><strong'+(on.length?'':' class="swap"')+'>'+(on.length===1?skillOf(i,jobs):on.length?'都開無敵':'兩坦減傷')+'</strong>'
- return play?'<button type="button" data-axis="'+n+'">'+cells+'</button>':'<span>'+cells+'</span>'
+ return '<button type="button" data-axis="'+n+'">'+cells+'</button>'
 }).join('')+'</span>'
 // What the page adds: the form, the saved choice and the links.
 const partyKey=()=>site.store+'-party'
@@ -52,11 +52,11 @@ function openParty(intro){
  const resume=playing
  setPlaying(false)
  $('#modaltitle').textContent='隊伍組成'
- $('#modalbody').innerHTML='<form id="rosterForm"><p>'+intro+'</p>'+
+ $('#modalbody').innerHTML='<form id="rosterForm"><p>'+intro+'點一列就跳到那個機制。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-slot="'+i+'">'+tankNames.map((name,j)=>'<option value="'+j+'"'+(j===job?' selected':'')+'>'+name+'</option>').join('')+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
   '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
  const form=$('#rosterForm'),slots=[...form.querySelectorAll('select')],chosen=()=>slots.map(el=>+el.value)
- const show=()=>{$('#crewNote').innerHTML=axisRows(chosen(),false)}
+ const show=()=>{$('#crewNote').innerHTML=axisRows(chosen())}
  let previous=jobPair.slice()
  form.onchange=e=>{
   const i=+e.target.dataset.slot

@@ -320,7 +320,7 @@ function openRoster(){
  const choices=(names,selected,zero=0)=>names.map((name,i)=>'<option value="'+(i+zero)+'"'+(selected===i+zero?' selected':'')+'>'+name+'</option>').join('')
  $('#modaltitle').textContent='隊伍組成'
  $('#modalbody').innerHTML='<form id="rosterForm">'+
-  '<p>雙坦職業決定 P5 太陽射線和 P6 波動砲的無敵軸，三套攻略共通。</p>'+
+  '<p>雙坦職業決定 P5 太陽射線和 P6 波動砲的無敵軸，三套攻略共通。點一列就跳到那個機制。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-roster-pair="shared" data-slot="'+i+'">'+choices(tankNames,job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
   '<fieldset><legend>P2 MT 打 M 或 F</legend><select id="maleSelect" aria-label="P2 MT 打 M 或 F">'+choices(['MT 打 M，ST 打 F','ST 打 M，MT 打 F'],maleChoice)+'</select><div class="rosterStatus">只交換兩坦，其他人不變。H1、D1、D3 打 M，H2、D2、D4 打 F。各攻略沒有統一規定，進場前先行確認。</div></fieldset>'+
   '<details><summary>其他隊員職業 <small>選填</small></summary><p>職業設定會儲存在這台裝置，站位與分工維持原設定。</p><div class="rosterGrid">'+rosterOther.map((name,i)=>'<label>'+roles[i+2]+'<select data-other-slot="'+i+'">'+choices(['未指定',...rosterList(i)],rosterList(i).indexOf(name),-1)+'</select></label>').join('')+'</div></details>'+
@@ -330,7 +330,7 @@ function openRoster(){
  const readPair=()=>slots.map(el=>+el.value)
  let previous=jobPair.slice()
  function notes(){
-  $('#crewNote').innerHTML=axisRows(readPair(),false)
+  $('#crewNote').innerHTML=axisRows(readPair())
  }
  form.onchange=e=>{
   if(!e.target.hasAttribute('data-roster-pair'))return
@@ -650,6 +650,7 @@ const site={
  moments,
  timelineState:()=>[crossTV(method),jobPair.join(''),omegaCode],
  skip,
+ axisLink:(id,{from,to})=>gunIds.includes(id)||rayIds.includes(id)&&seq(to-from).some(n=>rayAtStep(id,from+n)),
  actions:{skipCut,partySetup:openRoster},
  click,teamClick,ready,
  sources:topSources,help:topHelp

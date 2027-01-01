@@ -1416,10 +1416,12 @@ body>header h1{transform-origin:left center}
  .barFolded>header h1{transform:translate(-5px,var(--lift,0px)) scale(.7)}
 }
 /* A plan of cooldowns, one line for each moment. */
+.axisLink{margin-left:auto;padding:5px 11px;min-height:32px;border:1px solid #38516b;border-radius:8px;background:#132237;color:#9ed9eb;font-size:.84rem;font-weight:500;letter-spacing:0;white-space:nowrap}
+.axisLink:hover{background:#1b334d;border-color:#4e839e}
+#copy.bare:has(+#p2panel:not(:empty))~#todo .axisLink{display:none}
 .invulnAxis{display:grid;gap:4px;margin:6px 0;font-size:.92rem}
 .invulnAxis>*{display:grid;grid-template-columns:5.6em minmax(0,1fr) 4.6em;gap:8px;align-items:center;min-height:36px;padding:5px 10px;border:1px solid transparent;border-radius:7px;background:#101e30;font:inherit;line-height:1.4;text-align:left}
 .invulnAxis.wide>*{grid-template-columns:7.2em minmax(0,1fr) 4.6em}
 .invulnAxis b{color:#96aec9;font-weight:600}.invulnAxis span{color:#ecf4fc}
 .invulnAxis strong{color:#ffd88a;font-weight:600;text-align:right}.invulnAxis .swap{color:#9eafc8;font-weight:500}
 .invulnAxis>button:hover{border-color:#34617c}
-.briefList>:has(.invulnAxis){grid-template-columns:minmax(0,1fr);gap:0}

@@ -54,11 +54,11 @@ function openRoster(){
  const choices=selected=>tankNames.map((name,i)=>'<option value="'+i+'"'+(selected===i?' selected':'')+'>'+name+'</option>').join('')
  $('#modaltitle').textContent='隊伍組成'
  $('#modalbody').innerHTML='<form id="rosterForm">'+
-  '<p>雙坦職業決定無敵軸，兩套攻略共通。</p>'+
+  '<p>雙坦職業決定無敵軸，兩套攻略共通。點一列就跳到那個機制。</p>'+
   '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-slot="'+i+'">'+choices(job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
   '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
  const form=$('#rosterForm'),slots=Array.from(form.querySelectorAll('[data-slot]')),readPair=()=>slots.map(el=>+el.value)
- const notes=()=>{$('#crewNote').innerHTML=axisRows(readPair(),false)}
+ const notes=()=>{$('#crewNote').innerHTML=axisRows(readPair())}
  let previous=jobPair.slice()
  form.onchange=e=>{
   const i=+e.target.dataset.slot
@@ -102,6 +102,7 @@ const site={
  caseState:()=>[JSON.stringify(chosen),jobPair.join('')],
  timelineState:()=>[JSON.stringify(chosen),jobPair.join('')],
  briefRows:it=>[...invulnRows(it.id),...brief[it.id].filter(([,label])=>!(it.id==='ruin'&&label==='第二下'&&invulnTank('ruin')!==undefined))],
+ axisLink:id=>invulnTank(id)!==undefined,
  actions:{partySetup:openRoster},
  click(b,x){if(x.axis!=null){playAxis(x.axis);return true}},
  sheetQuery:()=>'jobs='+jobPair.join(''),
