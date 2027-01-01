@@ -1090,10 +1090,11 @@ scenes.water2=(k,v)=>{
  s.hit({t:85.9,at:middle,area:C.fire?['c',6]:['d',6,40],lead:5,color:fireInk,d:deadly('混沌之炎')})
  s.move(C.fire?81.1:86.1,C.fire?85.2:89.5,{...sameSpot(support,[.9*flip,-9.4]),...sameSpot(dealers,[-.9*flip,9.8]),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
  s.hit({t:83.3,kind:'raid',lead:4,color:'#ff9bd0',d:hurt('撲騰騰究極')})
- pressure(s,81,90,round,C)
+ // Whoever has to leave a real fire is on the way by then. Five notices cover too much of a phone.
+ pressure(s,C.fire?83:81,90,round,C)
  iceAt(s,91.2,C.ice.ice);orbs(s,86.2,91.2,[['冰',C.ice.real]])
  carry(s,C,75,92.5);counts(s,75,80.9,all,5547,60,20.9)
- return given(s,75,85.9,'混沌之炎',all,5547,C.fire?'blue':'red',C.fire?'落地就走':'留在原地').say(75,81,'全員在場中疊好放炎').say(81,86.1,C.fire?'立刻離開場中':'等環打完').say(86.1,92.5,'分攤或分散，同時站進安全的扇形')
+ return given(s,75,C.fire?83:85.9,'混沌之炎',all,5547,C.fire?'blue':'red',C.fire?'落地就走':'留在原地').say(75,81,'全員在場中疊好放炎').say(81,86.1,C.fire?'立刻離開場中':'等環打完').say(86.1,92.5,'分攤或分散，同時站進安全的扇形')
 }
 scenes.release=(k,v)=>{
  const C=liarCases[v],round=C.round[1],mmw=isMmw(k),s=kefka(script([])),[a,b]=[...round.howl].sort((x,y)=>x-y),middle=[0,.4],R=C.release
