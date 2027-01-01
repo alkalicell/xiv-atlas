@@ -268,19 +268,44 @@ function showAllSteps(){
  holdSteps()
 }
 // The list keeps the height of its longest step, so that what stands below it stays in
-// place while the steps change.
+// place while the steps change. Beside the enlarged map nothing stands below it.
 function holdSteps(){
  const list=$('#todoSteps')
  $('#todo').classList.toggle('oneStep',!allSteps)
  if(!list)return
  list.style.minHeight=''
- if(allSteps)return
+ if(allSteps||!$('#sideNotes').hidden)return
  const now=[...$$('#todo [aria-current=step]')]
  const heights=guideSteps().map((_,n)=>{markBrief(n,'#todo');return list.getBoundingClientRect().height})
  for(const row of $$('#todo [data-steps]'))row.toggleAttribute('aria-current',false)
  for(const row of now)row.setAttribute('aria-current','step')
  list.style.minHeight=Math.max(...heights)+'px'
 }
+// The enlarged map takes the height of the screen. Where that leaves enough width, the
+// rules and the steps move beside it. The map keeps its size, and the labels at its
+// sides keep the rest. style.css draws the map from the same numbers. A phone on its side
+// has no room for both.
+function placeNotes(){
+ const spare=innerWidth-(innerHeight-117)/1.024
+ const box=$('#sideNotes'),beside=full&&innerHeight>550&&spare>=620
+ $('#board').style.setProperty('--notes',Math.round(Math.min(580,Math.max(330,spare*.46)))+'px')
+ if(beside===!box.hidden)return
+ box.hidden=!beside
+ $('#board').classList.toggle('withNotes',beside)
+ if(beside)box.append($('#copy'),$('#todo'))
+ else{$('#p2panel').before($('#copy'));$('#about').before($('#todo'))}
+ holdSteps()
+ followStep()
+}
+// Scrolls the column beside the map no further than the step that plays needs.
+function followStep(){
+ const box=$('#sideNotes'),row=$('#todo [aria-current=step]')
+ if(box.hidden||!row)return
+ const own=row.getBoundingClientRect(),area=box.getBoundingClientRect(),room=12
+ const by=own.top<area.top+room?own.top-area.top-room:Math.max(0,Math.min(own.bottom-area.bottom+room,own.top-area.top-room))
+ if(by)box.scrollBy({top:by,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+}
+addEventListener('resize',placeNotes)
 let stepsWidth=0
 new ResizeObserver(([{contentRect:{width}}])=>{
  if(Math.abs(width-stepsWidth)<1)return
@@ -676,6 +701,7 @@ function writeSteps(){
   const all=guideSteps(),now=Math.max(0,all.findIndex(([p,n])=>p===part&&n===step))
   markBrief(now)
  })
+ followStep()
  $('#field').setAttribute('aria-label',section().title+'　'+methodName(activeGroup())+'　'+oneLine(stepTitle(item,step)))
  sync()
 }
@@ -939,7 +965,7 @@ function action(a){
  case 'prev':seekStep(step-1);break
  case 'next':seekStep(step+1);break
  case 'repeat':repeat=!repeat;if(repeat&&autoNext){autoNext=false;continuationState();sync()}$('#repeat').setAttribute('aria-pressed',repeat);break
- case 'zoom':full=!full;stageHeading();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full);$('#board').scrollTop=0
+ case 'zoom':full=!full;stageHeading();$('#board').classList.toggle('big',full);document.body.classList.toggle('lock',full);placeNotes();$('#board').scrollTop=0
  $('#fullscreen').innerHTML=icon(full?'close':'zoom');$('#fullscreen').title=full?'收合戰術圖':'放大戰術圖';$('#fullscreen').setAttribute('aria-label',$('#fullscreen').title)
  $$('.wrap.head,#phases,.flow,#info,#compare,#browse,footer').forEach(e=>e.inert=full);break
  case 'close':modal.close();break
