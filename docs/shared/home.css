@@ -1,6 +1,7 @@
 /* The list of fights. Everything else comes from style.css. */
 main.wrap{max-width:1180px;padding:clamp(20px,3.4vw,44px) 0 40px}
 body.atlas .head{max-width:1180px}
+.notice{margin:0 0 clamp(20px,2.6vw,32px);color:#9db4ce;font-size:min(.9rem,3.7vw);line-height:1.7}
 main section+section{margin-top:clamp(24px,3vw,38px)}
 main h2{font-size:1.12rem;letter-spacing:.06em;margin-bottom:14px}
 .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
