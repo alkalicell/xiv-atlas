@@ -397,9 +397,7 @@ for(let k=0;k<3;k++){
   const mapJobs=()=>solarRounds().map(r=>''+jobPair[r.first]+jobPair[r.second]).join(' ')
   chosenRounds=''
   assert.equal(mapJobs(),defaults[pairCode(jobPair)])
-  const lb=[tankCast(k),tankCast(k,true)]
   for(chosenRounds of rayChoices()){
-   assert.deepEqual([tankCast(k),tankCast(k,true)],lb)
    assert.equal(solarRounds().filter(r=>!r.swap).map(r=>r.n+1).join(''),chosenRounds)
    for(const r of solarRounds()){
     if(r.handoff>=0)assert.equal(r.handoff,solarRounds()[r.n+1].first)

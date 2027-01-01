@@ -102,12 +102,9 @@ const twoCols=(x=92,dy=68)=>[-x,x].flatMap(a=>seq(4).map(i=>[a,(i-1.5)*dy]))
 const weaponTypes=['M 盾・F 刀腳','M 盾・F 杖','M 劍・F 杖','M 劍・F 刀腳']
 const weaponAdvice=['進入 M 的盾圈，站在 F 正前方的窄道。','進入 M 的盾圈，避開 F 的十字。M 左右兩側各有一塊安全區。','離開 M 的劍圈並避開交叉直線，在側面大空區集合。','離開 M 的劍圈，沿著兩分身之間的窄通道往 F 靠。']
 const tankNames=['戰士','騎士','暗黑騎士','絕槍戰士']
-let openingChoice=-1,firstMagic=-1,jobPair=[1,3]
-function tankCast(k,late=false){
- if(!k)return late?0:1
- return late?firstMagic:openingChoice
-}
-const tankLabel=k=>tankCast(k)<0?(k===1?'雙坦議定':'依職業順位') : roles[tankCast(k)]
+let jobPair=[1,3]
+// Who opens P6 with the tank limit break. Only the macro names a tank.
+const tankLabel=k=>[roles[1],'雙坦議定','依職業順位'][k]
 let weapon=0,shieldTank=0
 function weapons(which,mini=false){
  const shield=which<2,staff=which===1||which===2
@@ -3481,9 +3478,8 @@ function picture(id,s,k,v,f,still=false){
   const magic=id==='magic',c=magic?[blue,green,f<.48?blue:green,red][s]:s?gold:blue
   if(magic?pulse(266.7)||pulse(282.8):pulse(67.8))fx+=halo(O,20*unit,purple)
   if(magic||s!==1){
-   // With no caster chosen, Magic Number goes MT first, then ST.
-   const cast=tankCast(k,magic),tank=magic?Math.max(0,cast):cast
-   const i=magic?[tank,2,(f<.48?1-tank:3),4][s]:tank
+   // Magic Number shows MT first, then ST.
+   const i=magic?[0,2,f<.48?1:3,4][s]:k?-1:1
    if(i>=0&&(magic||now>=64.25))mark([i],'LB3',gold)
    if(magic||now>=64.25)point(0,(magic?roles[i]:tankLabel(k))+(i<0?' TLB3':' LB3'),c,144)
   }

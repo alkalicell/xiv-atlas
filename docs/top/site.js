@@ -24,8 +24,6 @@ function readLink(init){
  sigmaTip=readMark('tip')<0?sigmaM:readMark('tip')
  if(sigmaTip%4!==sigmaM%4)sigmaM=sigmaTip
  rotation=init.get('spin')==='-1'?-1:1
- if(/^[01]$/.test(init.get('tlb')))openingChoice=+init.get('tlb')
- if(/^[01]$/.test(init.get('first')))firstMagic=+init.get('first')
  // Read jobs from legacy links without carrying over a strategy-specific setting.
  const legacyJobs=/^[012][0-3]{2}$/.test(init.get('axis'))?init.get('axis').slice(-2):init.get('jp')==='1'?'23':''
  let savedCrew=null
@@ -43,7 +41,7 @@ const linkQuery=()=>[
   tvOwners.join('')!=='024'?'marked='+tvOwners.join(''):'',tvBlue!==3?'blueTV='+tvBlue:'',
   tvLeft!==tvDefault?'shoulders='+tvLeft:'',tvFocus>=0&&tvShows(item.id,step)?'screen='+tvFocus:'',
   omegaCode!==omegaKit.base?'omega='+omegaCode:'',
-  ...(tankQuery()+partyQuery()).split('&')
+  ...partyQuery().split('&')
  ]
 const partyKey='omega-party-v2'
 const isCrew=code=>typeof code==='string'&&/^[0-3]{2}$/.test(code)&&code[0]!==code[1]
@@ -55,23 +53,7 @@ function setParty(code,choice){
  jobPair=code.split('').map(Number)
  chosenRounds=rayChoice(jobPair,choice||'')
 }
-function tankQuery(){
- return method?(openingChoice<0?'':'&tlb='+openingChoice)+(firstMagic<0?'':'&first='+firstMagic):''
-}
 function partyQuery(){return '&jobs='+jobPair.join('')+'&rays='+rayChoice()}
-function tankPanel(late){
- const src=link(['https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','https://www.bilibili.com/video/BV1vz4y1B7xP/?p=4&t='+(late?1017:28),'https://ffxiv.tuufless.com/elemental/top/06_alpha_omega/'][method],['Lily Doll 巨集','莫古力 P6 解說','Tuufless P6'][method]+' ↗')
- const first=tankCast(method,true)
- const assignment=method?'<div class="caseBtns casters" data-case="'+(late?'magic':'memory')+'" role="group" aria-label="TLB3 分工">'+
-  [method===1?'雙坦議定':'依職業順位','MT 先開','ST 先開'].map((label,j)=>'<button data-caster="'+(j-1)+'" aria-pressed="'+(j-1===tankCast(method,late))+'">'+label+'</button>').join('')+'</div>':''
- const desc=late?item.rows[1][method+1]:item.rows[0][method+1]
- const order=first===1?['ST','H1','MT','H2']:['MT','H1','ST','H2']
- const path=order.map(name=>'<b>'+name+'</b>').join('<i aria-hidden="true">→</i>')
- return '<section class="lbSchedule"><div class="tankTitle"><strong>LB3</strong>'+src+'</div>'+
-  '<div class="lbPair"><div class="'+(late?'':'lbHere')+'"><span>開場</span><b>'+tankLabel(method)+'</b></div>'+
-  '<div class="'+(late?'lbHere':'')+'"><span>魔數</span><div class="lbPath">'+path+'</div></div></div>'+
-  assignment+'<p class="why">'+desc+'</p><p class="tankMuted why">開場在潛能量轉換前施放，不影響魔數分工。</p></section>'
-}
 // The P5 selection travels with the player and links straight to each cast.
 const raySources={
  '0113':['https://note.com/lucky_godwit669/n/n535c2e52ae7e','戰騎・冷卻安排'],
@@ -245,7 +227,6 @@ function renderExample(){
  const active=item.id
  if(rayAtStep(active,step)){el.innerHTML=rayPanel(active);return}
  if(active==='olast'&&step===3){el.innerHTML='';return}
- if(active==='memory'||active==='magic'){el.innerHTML=tankPanel(active==='magic');return}
  const tv=tvShows(active,step)?tvPanel(active):''
  if(tv&&active!=='oworld'){el.innerHTML=tv;return}
  if(active==='dive'){
@@ -257,7 +238,7 @@ function renderExample(){
    '<p class="why">兩坦目標可在隊伍組成調整，其他人不變。<br>雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }
- if(active==='hw'||hasTiles(active)){
+ if(['hw','memory','magic'].includes(active)||hasTiles(active)){
   // The steps say it all.
   el.innerHTML=''
   return
@@ -588,10 +569,7 @@ function configure(x,id,b){
  else if(x.tvLayout!=null)tvMirror=!!+x.tvLayout
  else if(x.priority!=null)jpMonitorOrder=x.priority
  else if(x.shoulder!=null)tvLeft^=1<<Number(x.shoulder)
- else if(x.caster!=null){
-  if(id==='magic')firstMagic=+x.caster
-  else openingChoice=+x.caster
- }else if(x.rounds!=null&&rayChoices().includes(x.rounds)){
+ else if(x.rounds!=null&&rayChoices().includes(x.rounds)){
   chosenRounds=x.rounds
   saveParty()
  }else if(x.resetTv!=null){changeTVs(b);return false}
@@ -770,7 +748,7 @@ function ready(){
  })
 }
 const topHelp=()=>playerHelp({
- ways:'同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名、無敵輪次與 LB3 分工可在各招式說明內調整。',
+ ways:'同一套攻略有不同打法時，在攻略按鈕下方切換，例如電視的 TDH、HTDH 和十字式。小電視點名與無敵輪次可在各招式說明內調整。',
  jumps:'截線、地火、飛彈與傳遞的時點',examples:'點名、轉向和塔位',
  signs:[['stack','分攤','朝內的金色箭頭。與同組隊員集合。'],['knock','擊退','箭頭從擊退來源向外。'],['player-prox','核爆點名','藍色箭頭跟著被點名的人。'],['area-prox','核爆結算','紅環從爆心擴散，僅表示命中瞬間。']],
  marks:'角色旁的小標籤表示本次分工。比較表與一圖流的循環程式圖示保留起手分組，供已消除號碼的玩家對照。戰術圖右上角列出本步判定與主要相關狀態，點選可核對編號與圖示。未列出所有同時存在的增減益。',
@@ -795,7 +773,7 @@ const site={
  readCases(init){if(/^[0-5]$/.test(init.get('fan')))setVariant('panto',+init.get('fan'))},
  caseState:()=>[rotation,weapon,stackCase,omegaCode,sigmaCross,sigmaM,sigmaTip,bowCase],
  caseRows,onVariant,configure,
- settings:'[data-rounds],[data-caster],[data-shoulder],[data-reset-tv]',
+ settings:'[data-rounds],[data-shoulder],[data-reset-tv]',
  onEnter(){tvFocus=-1},
  // the guide column
  guideFrom:{pull:'loop'},

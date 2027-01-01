@@ -355,7 +355,7 @@ th,td{padding:12px}#transport{gap:16px}
 .concise .why,.concise .hwRef,.concise .raySource,.concise #currentStep{display:none!important}
 .concise #p2panel{order:1}
 /* The short version keeps assignments and tank settings, not a worked example. */
-.concise #p2panel:not(:has(.rayPanel,.lbSchedule,.markPlan)){display:none}
+.concise #p2panel:not(:has(.rayPanel,.markPlan)){display:none}
 
 #posters{margin-left:auto;color:var(--cyan);white-space:nowrap;font-size:.94rem}
 #modalbody .posterList{display:grid;gap:12px;margin:18px 0 5px}
@@ -579,7 +579,6 @@ html{scrollbar-gutter:stable}
 .tankPair{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .tankPair label{display:flex;align-items:center;gap:6px;flex:1;min-width:124px}
 .tankPair select{flex:1;max-width:150px}
-#p2panel .casters{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px}
 @container(max-width:460px){
  #runBar{gap:5px;padding:6px 8px}
  #runBar button,#runBar select{font-size:clamp(.74rem,3.45cqw,.86rem)}
@@ -808,8 +807,8 @@ footer .guideLinks svg{width:17px}
 #mechs button{white-space:nowrap}
 
 /* Each cast is a single accessible row. The last column accommodates long action names. */
-#info:has(.rayPanel),#info:has(.lbSchedule){min-width:0}
-#p2panel .rayPanel,#p2panel .lbSchedule{min-width:0;overflow-wrap:anywhere}
+#info:has(.rayPanel){min-width:0}
+#p2panel .rayPanel{min-width:0;overflow-wrap:anywhere}
 .tankTitle,.tankCrew{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
 .tankTitle strong{color:#edf5ff;font-size:1rem}
 .tankTitle :is(span,a){font-size:.8rem;color:#aebfd6}
@@ -836,19 +835,14 @@ footer .guideLinks svg{width:17px}
 .rayPanel .tankDetails>b{display:block;color:var(--rayAccent);margin-bottom:4px}
 .rayPanel .tankMit{color:#d4e5f5}
 .rayPanel .tankCarry{margin-top:10px;border-top:1px solid #2a4056;padding-top:9px;color:#d5e8fa;font-size:.88rem}
-#p2panel .rayPanel .raySource,.lbSchedule .tankMuted{margin-top:7px;color:#aebfd3;font-size:.82rem}
+#p2panel .rayPanel .raySource{margin-top:7px;color:#aebfd3;font-size:.82rem}
 .rayPanel .raySource a{display:inline-block}
 #p2panel .rayPanel p.earlyRay{margin-top:6px}
-.lbPair{margin:10px 0;display:grid;gap:5px}
-.lbPair>div{display:grid;grid-template-columns:3.1em minmax(0,1fr);align-items:center;padding:7px 9px;min-height:40px;background:#101e32;color:#c9d9ed;border:1px solid #30465d;border-radius:7px;font-size:.87rem}
-.lbPair>div.lbHere{background:#133748;border-color:#46bfd8;color:#a9effc}
-.lbPath{display:flex;align-items:center;gap:clamp(4px,1vw,11px);flex-wrap:wrap}
-.lbPath i{font-style:normal;color:#91b2cd}
-#casePanel .caseRow:has(:is(.rayAxes,.casters)){grid-template-columns:minmax(0,1fr);gap:6px}
-#casePanel :is(.rayAxes,.casters) button{min-height:40px;font-size:.875rem}
-#info:has(:is(.rayPanel,.lbSchedule)) #steps{justify-content:flex-start;gap:4px}
-#info:has(:is(.rayPanel,.lbSchedule)) .step{align-items:flex-start;gap:9px;line-height:1.52}
-#info:has(:is(.rayPanel,.lbSchedule)) .step span{min-width:0;overflow-wrap:anywhere}
+#casePanel .caseRow:has(.rayAxes){grid-template-columns:minmax(0,1fr);gap:6px}
+#casePanel .rayAxes button{min-height:40px;font-size:.875rem}
+#info:has(.rayPanel) #steps{justify-content:flex-start;gap:4px}
+#info:has(.rayPanel) .step{align-items:flex-start;gap:9px;line-height:1.52}
+#info:has(.rayPanel) .step span{min-width:0;overflow-wrap:anywhere}
 @container (max-width:320px){
  .rayPanel .rayRounds button{grid-template-columns:5.2em 4.25em minmax(0,1fr);gap:4px;padding:8px 7px;font-size:.83rem}
  .rayPanel .rayRounds button small{font-size:.8rem;gap:5px}
@@ -856,8 +850,7 @@ footer .guideLinks svg{width:17px}
  .rayPanel .rayRounds button small em{width:20px;height:20px}
 }
 @media(max-width:390px){
- #casePanel :is(.rayAxes,.casters) button{font-size:.8rem}
- .lbPath{gap:4px}
+ #casePanel .rayAxes button{font-size:.8rem}
  .tankCrew{gap:4px 8px;font-size:.8rem}
 }
 
@@ -1240,7 +1233,6 @@ main.wrap{overflow-anchor:none}
 }
 #guideDefault select:hover{border-color:var(--cyan)}
 #p2panel .tvPick>div:last-child button{flex:1;min-width:0;font-size:.82rem}
-#p2panel .casters button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan);background:#133748}
 #p2panel .rayAxes{margin-block:7px}
 
 .formationInfo span{white-space:pre-line}
