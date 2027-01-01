@@ -235,7 +235,7 @@ function briefBlocks(){
    // A rule that holds in both halves of a section is listed once.
    const same=listed.find(row=>unmarked(row.label+row.text)===unmarked(label+text))
    if(same)same.at=at&&same.at?.concat(at)
-   else listed.push({label,text,at,rule:!steps||steps.rule})
+   else listed.push({label,text,at,rule:!steps||steps.rule,step:at&&!steps.rule&&ownSteps.has(p.it.id)})
   }
   first+=p.to-p.from
  }
