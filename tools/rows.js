@@ -36,17 +36,18 @@ function buildRows(k){
   return './#m='+id+'&g='+(guides[g]?g:k)+'&v='+v+'&step='+(step+1)+'&at='+Number((pose-step).toFixed(7))+(guides[g]?'':'&way='+id+'.'+(g-guides.length))
  }
  // A row can show another method of this guide only. It has no counterpart in the
- // other guides and does not count.
- let count=0
+ // other guides and does not count: after row 4 come 4-2 and 4-3.
+ let count=0,extra=1
  for(const entry of sheetRows){
   const [id,steps,heading,...frames]=entry,{edition}=entry
   if(edition){
    const name=floorAt(id),it=data.find(a=>a.id===id)
-   blocks.push({p:it.p,id,ix:count+'-'+edition,alone:true,name:it.title+'　'+heading,lines:sheetLines(id,steps,edition,false),effects:[],
+   blocks.push({p:it.p,id,ix:count+'-'+ ++extra,alone:true,name:it.title+'　'+heading,lines:sheetLines(id,steps,edition,false),effects:[],
     frames:frames.map(([cap,at,v=0])=>({cap,url:link(edition,id,at,v),svg:prefix('<use href="#floor"/>'+positionDiagram(id,at,edition,v),name)}))})
    continue
   }
   const n=count++
+  extra=1
   const it=data.find(a=>a.id===id),name=floorAt(id),first=!started.has(id)
   started.add(id)
   const said=guides.map((_,g)=>unmarked(sheetLines(id,steps,g,first).join('|'))+frames.map(([,at,v=0])=>placesAt(id,g,v,at)).join('|'))
