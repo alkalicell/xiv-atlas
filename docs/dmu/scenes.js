@@ -888,8 +888,9 @@ const giantFeet=(s,deg)=>s.art(311.7,323,now=>g(O,Object.entries(stompTimes).map
  return '<ellipse cx="'+x+'" cy="'+(y+14*up)+'" rx="'+17*size+'" ry="'+37*size+'" fill="#000" opacity=".4"/><g transform="translate('+(x+side*5*up).toFixed(1)+' '+(y-9*up).toFixed(1)+') rotate('+-side*7+') scale('+size.toFixed(3)+')"><path d="M-12 -32Q0 -42 12 -32L14 14Q13 38 0 41Q-13 38 -14 14Z" fill="#f6f1e8" stroke="#3c1414" stroke-width="2.4"/><path d="M-12 -32Q0 -42 12 -32L13 -10H-13Z" fill="#b3202c" stroke="#3c1414" stroke-width="2"/><path d="M-13.6 2H13.6M-13.8 12H13.8M-12.6 23H12.6" stroke="#b3202c" stroke-width="4"/>'+circle([0,-24],13,'#3c1414',2,'#7d1420')+'</g>'
 }).join(''),deg))
 // After the quake an earth crystal floats in the arena: an orange ball in a frame of
-// three points. Its exact place is not certain.
-const earthCrystal=(s,from,to)=>s.art(from,to,()=>g(px([7,0]),'<path d="M-17 -15L-4 -9L0 -8L4 -9L17 -15L9 -1L0 17L-9 -1Z" fill="#ffb02e" fill-opacity=".25" stroke="#ffc14d" stroke-width="2" stroke-linejoin="round"/>'+circle(O,7.5,'#ffe3a0',1.4,'#e08a1a')+txt(O,'土','#2a1400',10)))
+// three points, a little south of the middle in both kills that show it. A redrawn
+// guide has it in the east, so the side may change from pull to pull.
+const earthCrystal=(s,from,to)=>s.art(from,to,()=>g(px([0,5.5]),'<path d="M-17 -15L-4 -9L0 -8L4 -9L17 -15L9 -1L0 17L-9 -1Z" fill="#ffb02e" fill-opacity=".25" stroke="#ffc14d" stroke-width="2" stroke-linejoin="round"/>'+circle(O,7.5,'#ffe3a0',1.4,'#e08a1a')+txt(O,'土','#2a1400',10)))
 // Three hits on the half he strikes, then the middle. Seen by someone who looks
 // at him: with the left half safe each role gets a fan of its own, with the right
 // half safe all eight share one.
@@ -1036,7 +1037,7 @@ scenes.holes3=(k,v)=>{
 }
 scenes.holes4=(k,v)=>{
  const s=twoBosses(script([]),[0,0],v?[1,1.8]:[-1.3,2]),deg=giantAt(v)[3],last=giantAt(v)[4],order=lineOrder(k,v),[a,b,c]=lineHoles(v)[3],way=holesWay(k)
- earthCrystal(s,273.5,304);giant(s,deg,273.5,297,'凱',{slapAt:286.7,arm:-1});giant(s,last,297.3,333,'凱二',{fall:303.4})
+ earthCrystal(s,273.5,300);giant(s,deg,273.5,297,'凱',{slapAt:286.7,arm:-1});giant(s,last,297.3,333,'凱二',{fall:303.4})
  // Chaos looks at Kefka's side or away from it, half a turn between the marks.
  const face=v?45:0,sides=!!v,[wait,next]=v?[[-7.6,2.2],[-8.5,-1.9]]:[[7.5,.5],[5.5,-8.2]]
  s.fly('卡',278,279,undefined,face)
