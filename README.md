@@ -30,6 +30,7 @@
 | `timeline.js`、`status.js` | 時間軸標題、狀態與承傷顯示 |
 | `app.js` | 播放器與介面 |
 | `stage.js`、`field.js` | 腳本引擎與圖片場地。用 `scenes.js` 寫走位的站使用 |
+| `party.js` | 雙坦職業與無敵軸：隊伍組成視窗、每一招由誰開。站點在自己的 `invuln.js` 寫時間點和每種搭配，目前 FRU 使用 |
 | `names.js` | 招式名稱的中、英、日切換 |
 | `compare.js` | 一圖流的「比較差別」 |
 | `topbar.js` | 置頂欄 |

@@ -32,6 +32,11 @@ const site={
  store:'futures',
  sheets:['Lily Doll　／　ぬけまる','中國大陸　／　MMW 正式版文件'],
  caseNames,wordsBeside,moments,
+ readLink:readJobs,
+ query:()=>[jobsQuery()],
+ timelineState:()=>jobPair,
+ actions:{partySetup:()=>openParty('雙坦職業決定整場的無敵軸，兩套攻略共通。')},
+ click(b,x){if(x.axis!=null){playAxis(x.axis);return true}},
  sources:sourcesBody,
  help:()=>playerHelp({
   jumps:'各次判定',examples:'點名、方向和塔位',
