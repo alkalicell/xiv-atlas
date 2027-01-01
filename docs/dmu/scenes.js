@@ -1059,9 +1059,9 @@ scenes.holes4=(k,v)=>{
 scenes.stomp=(k,v)=>{
  const last=giantAt(v)[4],at=p=>turn(p,last),all4=o=>Object.fromEntries(Object.entries(o).map(([i,p])=>[i,at(p)])),s=twoBosses(script([]),[0,0],v?[-3.6,1.1]:[1.1,-1.3])
  giant(s,last,304.2,307.6)
- // For the towers he stands over the middle. His name is put a little behind it, so
- // that it does not cover Chaos.
- s.foe('凱中',{label:'凱夫卡',at:at([0,-4.6]),face:last+180,color:'#ff9bd0',from:307.6,to:323});giantFeet(s,last)
+ // For the towers he stands over the middle. His name is put behind it, so
+ // that it does not cover Chaos and the players.
+ s.foe('凱中',{label:'凱夫卡',at:at([0,-12]),face:last+180,color:'#ff9bd0',from:307.6,to:323});giantFeet(s,last)
  const own=isMmw(k)&&wayOf('stomp',k)===1,mmw=isMmw(k)&&!own,left=[0,2,4,6],right=[1,3,5,7]
  const pairs=own?{上左:[1,3],上右:[0,2],下左:[4,6],下右:[5,7]}:{上左:[0,2],上右:[1,3],下左:[4,6],下右:[5,7]}
  // The first circle under everyone, then the second one a step away from it.
