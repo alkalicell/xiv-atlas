@@ -14,6 +14,10 @@
 #textEditOn{margin:0;border:1px solid #3d5c78;border-radius:9px;background:#13233a;color:#d9ecff;font:inherit;font-size:.86rem;padding:7px 12px;cursor:pointer;white-space:nowrap}
 #textEditOn[hidden],#textBar [hidden]{display:none}
 #textEditOn:hover{border-color:#5ce8ff}
+#textEditOn.inBar{position:absolute;left:50%;transform:translateX(-50%);z-index:1;transition:opacity .2s,visibility .2s}
+.barFolded #textEditOn.inBar{opacity:0;visibility:hidden}
+#textEditRow{display:flex;justify-content:center;padding:10px 8px 0}
+#textEditRow:has([hidden]),#textEditRow:empty{display:none}
 #textBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 20px);padding:10px 14px;border:1px solid #5ce8ff;border-radius:14px;background:#0b1829;color:#e8f3ff;box-shadow:0 8px 30px #000a;font-size:14px;line-height:1.5}
 #textBar *{margin:0;letter-spacing:normal}
 #textBar small{color:#a9bfd6;font-size:13px}
@@ -33,7 +37,7 @@ tspan[data-text-id]{text-decoration:underline dotted;pointer-events:auto!importa
 tspan[data-text-changed]{fill:#ffd477}
 #textPen{position:fixed;z-index:2147483001;width:28px;height:28px;padding:0;border:1px solid #5ce8ff;border-radius:8px;background:#0b1829;color:#5ce8ff;font-size:16px;line-height:1;cursor:pointer}
 #textBox{position:fixed;z-index:2147483001;box-sizing:border-box;padding:7px 9px;border:2px solid #5ce8ff;border-radius:8px;background:#0b1829;color:#fff;font:16px/1.5 Arial,"Noto Sans CJK TC",sans-serif;resize:none;field-sizing:content;min-height:42px;box-shadow:0 8px 30px #000a}
-[data-skill-switch]:has(~#textEditOn[hidden]){opacity:.4;pointer-events:none}`}))
+html.textEditing [data-skill-switch]{opacity:.4;pointer-events:none}`}))
  const go=edit=>{
   // Pausing also writes the current moment into the address.
   if(typeof setPlaying==='function')setPlaying(false)
@@ -46,7 +50,26 @@ tspan[data-text-changed]{fill:#ffd477}
  }
  const kept=read(localStorage,store)
  const open=make('button',{id:'textEditOn',type:'button',hidden:editing,textContent:kept?.edits.length?'文字編輯（'+kept.edits.length+' 處未保存）':'文字編輯',title:'修改頁面上的文字，保存後寫回專案檔案。只有本機看得到這個按鈕。',onclick:()=>go(true)})
- document.querySelector('[data-skill-switch]').after(open)
+ // The button stands in the middle of the bar at the top, or in a row of its own
+ // below the bar where something else already stands there.
+ const topRow=document.querySelector('body>header .head,.top .links'),topHost=topRow.closest('header,.top')
+ const ownRow=make('div',{id:'textEditRow'})
+ topHost.after(ownRow)
+ function placeOpen(){
+  topHost.append(open)
+  open.classList.add('inBar')
+  const middle=document.body.offsetWidth/2,reach=open.offsetWidth/2+12,line=document.createRange()
+  const taken=[...topRow.querySelectorAll('a,button:not(#quickNav *),b,h1,.skillSwitch,.brand div div')].filter(el=>el.offsetParent&&!el.closest('#quickNav'))
+  const free=taken.every(el=>{line.selectNodeContents(el);const own=el.matches('b,h1,div')?line.getBoundingClientRect():el.getBoundingClientRect();return own.right<middle-reach||own.left>middle+reach})
+  open.style.top=topRow.offsetTop+(topRow.offsetHeight-open.offsetHeight)/2+'px'
+  if(!free){open.classList.remove('inBar');ownRow.append(open)}
+ }
+ if(editing)document.documentElement.classList.add('textEditing')
+ else{
+  placeOpen()
+  addEventListener('resize',placeOpen)
+  document.fonts?.ready.then(placeOpen)
+ }
  const back=read(sessionStorage,place)
  write(sessionStorage,place,null)
  const settle=()=>{if(back)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo({top:back.y,behavior:'instant'})))}
