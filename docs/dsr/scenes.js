@@ -223,8 +223,12 @@ function vaultWings(k,start,rescue=false){
  // spear is not to be seen in phase 1. In phase 4 it takes his place once he is
  // gone, two seconds after the long cast, a yalm east of where he stood.
  const guardEnd=start+38
- s.foe('友',{at:O,color:'#7fd6ff',from:start+7,to:guardEnd})
- s.art(start+7,guardEnd,now=>armsWings(O,bearing(O,prison),Math.min(ramp(now,start+7,start+7.8),1-ramp(now,guardEnd-.3,guardEnd)),now))
+ // Footage of phase 1: he runs in from the north, stands 2.7 seconds later and spreads
+ // the wings a second after that. Where the run starts is outside the picture.
+ const comes=start+(rescue?7:7.6),spreads=start+(rescue?7:11.3)
+ s.foe('友',{at:rescue?O:[0,-20],color:'#7fd6ff',from:comes,to:guardEnd})
+ if(!rescue)s.fly('友',comes,start+10.3,O,180)
+ s.art(spreads,guardEnd,now=>armsWings(O,bearing(O,prison),Math.min(ramp(now,spreads,spreads+.8),1-ramp(now,guardEnd-.3,guardEnd)),now))
  if(rescue)s.foe('槍',{r:2,at:[1,0],color:'#e9d9ff',from:guardEnd,to:start+51.7})
  for(let n=0;n<(rescue?27:7);n++)s.hit({t:start+11.8+n*1.07,kind:'raid',quiet:n>0,color:'#8ab8ff',d:n?null:['衝擊波',6,'','每次，約每秒一次']})
  order.forEach((pair,n)=>{
@@ -487,6 +491,19 @@ scenes.comet=(k,v)=>{
  s.say(109,112.4,'兩人一組去正點').say(112.4,120.2,k===1&&v?'彗星在 B、D 相對，不換位':'彗星換到 A、C').say(120.3,124.4,'踩第一次塔').say(124.5,130.8,'彗星順時針跑').say(130.8,134.8,'對準自己的塔').say(134.8,137.7,'八方塔')
  return s
 }
+// Broad Swing after footage: through the cast the king holds one pose, the sword dragging
+// behind his right and the left hand by his head. In its last 0.3 seconds the sword drops to
+// the side that is struck first, goes up to the other shoulder and sweeps across.
+// Angles run clockwise from his nose, for the right side first.
+const swingPose=[[-3,150],[-.35,150],[0,80],[.45,-50],[.8,110],[1.35,110],[1.8,-110],[2.3,-110],[2.8,-180],[3.3,-180]]
+const broadSword=(s,start,left)=>overFoe(s,'王',start-3,start+3.3,(p,face,now)=>{
+ const at=now-start,n=Math.max(1,swingPose.findIndex(([t])=>t>=at)),[t0,a0]=swingPose[n-1],[t1,a1]=swingPose[n]
+ const turn=a0+(a1-a0)*ramp(at,t0,t1),angle=left?(n===1?150:n===2?150+130*ramp(at,t0,t1):360-turn):turn,told=at>=-.1
+ return g(p,'<g data-tell="sword-'+(at<-.35?'rest':left?'left':'right')+'" transform="rotate('+(face+angle).toFixed(1)+')">'+
+  (told?'<path d="M-5 -34 L-7 -78 L0 -96 L7 -78 L5 -34Z" fill="#c65cff" opacity=".75" filter="url(#glow)"/>':'')+
+  '<path d="M-4.5 -34 L-5.5 -78 L0 -92 L5.5 -78 L4.5 -34Z" fill="'+(told?'#ffffff':'#c3cad8')+'" stroke="#1a1426" stroke-width="2" stroke-linejoin="round"/><path d="M0 -36 V-84" stroke="#7d6a9a" stroke-width="1.8"/><path d="M-13 -35 L-9 -30 H9 L13 -35 L8 -37 H-8Z" fill="#5b4a78" stroke="#1a1426" stroke-width="2" stroke-linejoin="round"/></g>'+
+  (at<0?'<g transform="rotate('+(face-42)+')"><path d="M-6 -30 V-40 Q-6 -45 0 -45 T6 -40 V-30Z M-2 -44 V-37 M2 -44 V-37" fill="#4a4358" stroke="#cfc4e6" stroke-width="1.6"/></g>':''))
+})
 scenes.finale=(k,v)=>{
  const s=script(crowd([0,-12.6])),swingAt=[0,-9]
  thordan(s,{at:[0,-19],face:180})
@@ -495,6 +512,7 @@ scenes.finale=(k,v)=>{
  // others are behind him then. Both rounds are swung from that spot.
  s.aim('王',-1e9,180).fly('王',162.6,163.2,swingAt).aim('王',163.2,'0').aim('王',165.2,0)
  const swing=(start,side)=>{
+  broadSword(s,start,side)
   // His right hand is clockwise of his nose.
   const w=side?-1:1
   ;[60*w,-60*w,180].forEach((a,n)=>s.hit({t:start+.8+n,from:'王',b:a,off:a,area:['cone',120,40],lead:n?1.6:3.6,d:n||start>170?null:['奮力一揮',30,'','附加傷害降低三分鐘']}))
