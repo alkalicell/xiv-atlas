@@ -7,7 +7,7 @@ for(let seg of wholeTimeline.segments){
 console.log('phase clock offsets',Object.fromEntries(phaseOffsets))
 assert(Math.abs(phaseOffsets.get(6)-phaseOffsets.get(5)-exitClock.push)<1e-6)
 assert.equal(exitClock.end-exitClock.push+1e-6>=54.7,true)
-assert.equal(phaseOffsets.get(3),phaseOffsets.get(2)+p2Finish.female)
+assert.equal(phaseOffsets.get(3),phaseOffsets.get(2)+p2Finish.end)
 assert.equal(prepTime.arms,9.3)
 assert(p2Finish.female<p2Finish.deadline)
 // A cast ending, a hit and the next auto are different events. The bar
@@ -25,7 +25,7 @@ for(const [id,start,end,count] of [
  assert(!overheadCasts(id,start-.001,0,0).includes('data-caster'))
  assert(!overheadCasts(id,end,0,0).includes('data-caster'))
 }
-for(const t of [88.4,114.8,122.29,122.31,141,145.19]){
+for(const t of [88.4,114.8,122.29,122.31,141,p2Finish.female-.01]){
  const bar=fightScripts.limit.at(t,1).casts
  assert(bar.includes('data-caster="F" data-cast="雷射驟雨" data-progress="'+((t-87.4)/60).toFixed(5)+'"'))
  if(t===114.8)assert.equal((bar.match(/data-cast="宇宙記憶"/g)||[]).length,2)

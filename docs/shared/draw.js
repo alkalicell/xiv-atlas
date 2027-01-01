@@ -12,6 +12,20 @@ const sector=(a,w,r=205,c=red)=>`<path d="M0 0 L${pt(a-w/2,r)} A${r} ${r} 0 ${w>
 const tower=(p,c=gold,r=38)=>g(p,circle(O,r,c,6,c+'31',.5,'filter="url(#glow)"')+circle(O,r,c,2,c+'27')+circle(O,r-4,c,1.3,'none',.86)+circle(O,r-9,c,1.8,'none',.88,'stroke-dasharray="4 6"')+seq(4).map(i=>g(O,`<path d="M-6 -${r+5} L0 -${r-2} L6 -${r+5} Z" fill="${c}"/>`,i*90)).join(''))
 const tether=(p,q,c=purple)=>line(p,q,c,9,.27)+line(p,q,c,3.4)+line(p,q,'#ffffff',1.3,.9,'5 7')
 const boss=(p=O,label='Ω',c='#ff7283')=>g(p,'<g data-enemy="true">'+circle(O,22,'#0a1421',2,'#371726')+circle(O,20,c,1.8,'url(#enemy)')+circle(O,17.5,'#ffb4bf',.75,'none',.42)+txt(O,label,'#ffeced',label.length===1?20:label.length>3?10:13.5)+'</g>')
+// A boss who is defeated: the token shrinks and fades, a ring opens and specks rise.
+// Only for bosses who are really brought down. Those who leave, give up or change
+// just go. `token` is what was drawn there, `age` the seconds since the kill.
+const fallTime=1.05
+function bossFall(p,key,token,age,color=red,speck=color){
+ const gone=ramp(age,0,fallTime)
+ if(age<0||gone>=1)return ''
+ return g(p,'<g data-fallen="'+key+'" opacity="'+(1-gone)+'"><g transform="scale('+(1-.3*gone)+')">'+token+'</g></g>'+
+  circle(O,24+20*gone,color,2.4*(1-gone),'none',1-gone)+
+  seq(10).map(n=>{
+   const [x,y]=pt(36*n+9,12+(20+7*(n%3))*gone)
+   return '<rect x="'+(x-2)+'" y="'+(y-14*gone-2)+'" width="4" height="4" fill="'+(n%2?speck:'#bbdfff')+'" opacity="'+(1-gone)+'" transform="rotate('+(45+90*gone)+' '+x+' '+(y-14*gone)+')"/>'
+  }).join(''))
+}
 const symbolColor={'○':'#ff514d','×':'#32e6ff','△':'#8aff4e','□':'#d95bff'}
 // Labels are in screen coordinates, even when the arena or player turns.
 // Signs stay centred above the role. Status icons attach to its upper-right

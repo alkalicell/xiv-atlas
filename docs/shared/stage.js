@@ -49,6 +49,8 @@ function script(start){
  s.aim=(key,t,who)=>{const aims=s.foes[key].aims??=[];aims.push([t,who]);aims.sort((a,b)=>a[0]-b[0]);return s}
  // Between these times a foe who is not casting runs after the player he is aimed at.
  s.chase=(key,from,to)=>{(s.foes[key].chases??=[]).push([from,to]);return s}
+ // These foes are defeated at `t`, for bosses who are really brought down.
+ s.fall=(t,...keys)=>{for(const key of keys){const foe=s.foes[key];foe.fell=t;foe.to=Math.min(foe.to,t)}return s}
  s.link=(from,to,a,b,style='line')=>{s.links.push({from,to,a,b,style});return s}
  // A sign or a status over someone. For a status `label` is the number of stacks.
  s.mark=(from,to,ids,icon,label,at)=>{for(const i of list(ids))s.marks.push({from,to,i,icon,label,at});return s}
@@ -73,6 +75,9 @@ function placeAt(s,i,t){
  const {t0,p0,t1,p1}=list[n]
  return t>=t1||t1<=t0?p1:between(p0,p1,(t-t0)/(t1-t0))
 }
+// A phase ends with the kill. It comes just early enough to see the boss fall.
+const killTime=id=>Math.round((timing[id].at(-1)[1]-fallTime-.2)*100)/100
+const fellBy=(s,key,t)=>s.foes[key]?.fell<=t
 const teamAt=(s,t)=>all.map(i=>placeAt(s,i,t))
 // How a boss moves in this game, as measured in kill recordings. He runs
 // straight at whoever he is after, stops once that player is in reach, and stays
@@ -275,7 +280,7 @@ const linkStyle={
 }
 function drawLinks(s,now,P){
  const spot=p=>typeof p==='number'?P[p]:px(typeof p==='string'?foeAt(s,p,now).at:p)
- return s.links.filter(l=>now>=l.from-1e-6&&now<l.to).map(l=>{
+ return s.links.filter(l=>now>=l.from-1e-6&&now<l.to&&!fellBy(s,l.a,now)&&!fellBy(s,l.b,now)).map(l=>{
   let p=spot(l.a),q=spot(l.b)
   const d=spanOf(p,q)
   if(d<2)return ''
@@ -286,10 +291,12 @@ function drawLinks(s,now,P){
 function drawFoes(s,now,still){
  let rings='',tokens=''
  for(const f of Object.values(s.foes)){
-  if(now<f.from-1e-6||now>=f.to)continue
+  const fell=now>=f.fell&&now<f.fell+fallTime&&!still
+  if(!fell&&(now<f.from-1e-6||now>=f.to))continue
   // A foe outside the arena still shows whole at the edge of the picture.
   const {at,face}=foeAt(s,f.key,now),p=px(at).map(n=>Math.max(-220,Math.min(220,n)))
-  const show=still?1:Math.min(ramp(now,f.from,f.from+.3),1-ramp(now,f.to-.3,f.to))||.01
+  if(fell){tokens+=bossFall(p,f.key,boss(O,f.label,f.color),now-f.fell,f.color);continue}
+  const show=still?1:Math.min(ramp(now,f.from,f.from+.3),f.fell===undefined?1-ramp(now,f.to-.3,f.to):1)||.01
   if(f.r)rings+='<g opacity="'+show.toFixed(2)+'">'+targetArc(f.key,p,f.r,face)+'</g>'
   const nose=f.nose?frontMark(p,face,21,32,24):''
   tokens+='<g opacity="'+(show*(f.dim||1)).toFixed(2)+'">'+boss(p,f.label,f.color)+nose+'</g>'
@@ -305,6 +312,8 @@ function drawCasts(id,s,now,v){
  for(const [start,end,names,actor] of activeWindows(sectionOf.get(id).p,now)){
   const name=castName(names,v)
   if(start>=timing[id].at(-1)[1]-1e-6)continue
+  // A cast ends with who casts it.
+  if(Object.values(s.foes).some(f=>[f.key,f.label].includes(actor)&&f.fell<=now))continue
   // A foe that left and came back has another key but the same label.
   const inRoom=foe=>foe&&now>=foe.from-.01&&now<foe.to,same=Object.values(s.foes).filter(foe=>foe.label===actor&&inRoom(foe))
   const foe=inRoom(s.foes[actor])?s.foes[actor]:same.length===1?same[0]:null,here=foe?foeAt(s,foe.key,now).at:O

@@ -92,3 +92,16 @@
 | 凍結（寒波的凍住） | 沒查到 | 同名的有好幾種 | P2 強放逐（第二次） |
 
 沒有同場八人的完整座標紀錄。沒有指定的走動路線與隨機點名，採其中一種可行示例。
+
+## 首領的死亡特效
+
+只給血量要打到 0% 才過關的首領。擊殺時刻是示例，畫在階段結尾。依據 [cactbot 時間軸](https://github.com/OverlayPlugin/cactbot/tree/main/ui/raidboss/data)、[BossMod](https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Ultimate)。
+
+| 階段 | 首領 | 死亡特效 |
+|---|---|---|
+| P1 | 絕命戰士 | 有 |
+| P2 | 濕婆 | 沒有，低於 20% 就過關 |
+| P2 後 | 永久冰晶 | 不是首領，沒有 |
+| P3 | 暗之巫女 | 沒有，低於 20% 就過關 |
+| P4 | 濕婆、暗之巫女 | 有，兩王同時 |
+| P5 | 潘朵拉 | 有 |

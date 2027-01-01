@@ -189,7 +189,7 @@ scenes.finish=(k,v)=>{
  s.hit({t:122.2,kind:'raid',d:['至聖',46]})
  s.pill(109.3,111.3,(k===2?'ST':'MT')+' 打斷',0,'yellow')
  s.say(99.2,104.2,v?'全維空間，離開戰士':'無維空間，貼住戰士').say(109.3,113.3,'打斷至聖祥光').say(114,125,'壓平兩王血量，同時擊破')
- return s
+ return s.fall(killTime('finish'),'騎','戰')
 }
 // The small ring around Grinnaux. Charibert stands south of him, as in game. The
 // guides count from Charibert, so their left is east here and their right is west.
@@ -202,7 +202,8 @@ function vaultWings(k,start,rescue=false){
  const boss=plus(prison,[0,5]),home=plus(prison,[0,.6])
  const s=script(crowd(home))
  s.art(-1e9,start+33,()=>'<path fill-rule="evenodd" d="M-260 -260H260V260H-260Z M'+px(plus(prison,[-prisonReach,0]))+' a'+prisonReach*unit+' '+prisonReach*unit+' 0 1 0 '+2*prisonReach*unit+' 0 a'+prisonReach*unit+' '+prisonReach*unit+' 0 1 0 '+-2*prisonReach*unit+' 0Z" fill="#1a0b32" fill-opacity=".72"/>'+circle(px(prison),prisonReach*unit,'#c77bff',3.4,'none',.95)+circle(px(prison),prisonReach*unit-4,'#f1dcff',1,'none',.7))
- s.foe('戰',{at:prison,color:'#ff8a5c',dim:.75}).foe('法',{r:4,at:boss,color:'#ffb27a',face:0,from:start+.4})
+ // In phase 1 both knights have just been beaten. He comes back with the prison.
+ s.foe('戰',{at:prison,color:'#ff8a5c',dim:.75,from:rescue?-1e9:start+.4}).foe('法',{r:4,at:boss,color:'#ffb27a',face:0,from:start+.4})
  const order=wingOrder(k),mines=mineSpots(k),hit=n=>start+15.9+5*n
  s.pill(start+.5,start+33,'全員 空間牢獄',2662)
  // Haurchefant holds the middle of the hall. The spear comes at him from the east.
@@ -487,7 +488,7 @@ scenes.finale=(k,v)=>{
  swing(168.2,v);swing(177.1,!v)
  s.pill(165.2,169,'先'+(v?'左':'右'),0,'yellow').pill(174.1,177.9,'先'+(v?'右':'左'),0,'yellow')
  s.say(150,155.8,'團減與護盾').say(162.6,165.2,'騎神往前躍一步，其他人站背後').say(165.2,169,'站王背後').say(169,171,'走進第一刀的位置').say(174.1,177.9,'站王背後').say(177.9,179.9,'走進第一刀的位置').say(182,188,'狂暴前擊破')
- return s
+ return s.fall(killTime('finale'),'王')
 }
 // Phase 3. Everyone stacks north of Nidhogg; towers land west, east and south.
 const nidhogg=(s,o={})=>s.foe('邪',{r:8,color:'#ff6a86',at:O,face:0,...o})
@@ -623,7 +624,7 @@ scenes.soul=k=>{
  s.hit({t:108.7,from:'邪',b:180,area:['cone',90,13],lead:3.5})
  s.pill(77.4,84,k===2?'MT、ST 都到王腳下':'MT 王腳下　ST 分身腳下',0,'red')
  s.say(77.4,79.7,'被連的人往外拉線，雙坦去切').say(79.7,84,'躲開武神槍').say(88,105,'普攻五次').say(105,108.7,'王的南側要空出來').say(109.9,121,'狂暴前擊破')
- return s
+ return s.fall(killTime('soul'),'邪')
 }
 // Phase 4. The blue eye floats west, the red one east.
 const eyeW=[-10,0],eyeE=[10,0]
@@ -718,7 +719,8 @@ scenes.mirage=k=>{
  s.hit({t:70.7,kind:'raid',d:['憤怒波動',70,'','兩隻眼都在會加倍']})
  s.move(62,66,crowd(hub))
  s.say(38.4,45.4,'紅線站四角，藍線疊中央').say(60.9,66,'第四次不用換').say(66,70.7,'先打倒一隻眼').say(71,78,'兩隻眼都要倒')
- return s
+ // One eye has to go before the raid hit, but no guide says which. Both go here.
+ return s.fall(killTime('mirage'),'藍','紅')
 }
 scenes.rescue=k=>{
  const s=vaultWings(k,100,true)
@@ -1099,7 +1101,7 @@ scenes.cauterize=(k,v)=>{
  s.pill(161.2,168.6,'冰 → 邪龍　火 → 聖龍',2898,'sky').pill(163.4,168.6,tankWords(invulnTanks('cauterize',k)),0,'red')
  for(const i of invulnTanks('cauterize',k))immune(s,i,168.6,168.6,[-62,0])
  s.say(161.2,168.6,'站到相反屬性那半場').say(169,175.6,'到北側場邊').say(175.7,179.2,roles[stay[0]]+' 傳給 '+roles[stay[1]]).say(179.8,201.8,'狂暴前擊破')
- return s
+ return s.fall(killTime('cauterize'),'邪3','聖3')
 }
 // Phase 7. The king holds the middle and looks at the tank who has him, but a
 // mechanic holds him in place until its last hit. The explosions and towers
@@ -1290,6 +1292,7 @@ scenes.morn7=edition=>{
  s.down(246.3,one).down(249.5,two)
  s.pill(239.6,249.5,'狂暴　每座塔犧牲一人',0,'red')
  s.say(234.4,246.3,'H1 左前　H2 右前　MT 背後').say(246.4,249.5,'D3 左前　D4 右前　ST 背後').say(249.6,252.6,'第三組不踩，打到最後')
+ s.fall(killTime('morn7'),'王')
  return enmity(bladeMarks(s,k,'morn7'),'morn7')
 }
 // Auto-attacks on the phase clock: foe, name, damage, who takes it, when. The

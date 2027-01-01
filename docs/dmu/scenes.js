@@ -562,7 +562,7 @@ scenes.trine=(k,v)=>{
  s.hit({t:176.7,kind:'stack',on:0,ids:[0,1],area:['c',5],lead:4.8,need:2,color:'#ff9bd0',d:hurt('終末雙腕','T','兩坦分攤')})
  s.pill(154.4,159.5,side>0?'左翼發光，去右半場':'右翼發光，去左半場',0,'').pill(159.5,169.6,'最近和最遠的人吃死刑',0,'sky').pill(171.7,176.7,'兩坦分攤死刑',0,'sky')
  s.say(143,153.2,'集合在王腳下').say(153.2,159.5,'記住第 1 批三個，躲發光的半場').say(159.5,165.3,'回場中，等第 1 批炸完').say(165.3,169.6,'坦克去'+(v?'西北':'北')+'，其他人去'+C.where[mmw?1:0]).say(169.6,176.8,'兩坦回王的北側疊好').say(176.8,180,'把王打到 0%')
- return s
+ return s.fall(killTime('trine'),'王')
 }
 
 // Phase 3. Two bosses, and three crystals on three of the four corners. Wind is
@@ -948,7 +948,7 @@ scenes.stomp=(k,v)=>{
  s.hit({t:326.8,kind:'raid',lead:4,color:ice,d:hurt('大暴雪','','站著不動會被凍住')})
  s.hit({t:328.2,at:[0,0],area:['c',6],lead:4.8,color:'#ff9a6a',d:deadly('頂起')})
  s.pill(323.8,328.3,'一直移動，離開場中',0,'yellow')
- return s.say(304.2,312.7,own?'坦補到北、輸出到南，放第一圈':'全員在場中放第一圈').say(312.7,315.8,mmw?'坦補往上、輸出往下，放第二圈':'散到四個斜角，放第二圈').say(315.8,318.8,'有分攤的回場中，沒有的踩塔').say(318.8,323.8,'兩個職能交換').say(323.8,330,'離開場中，不要停下來')
+ return s.fall(killTime('stomp'),'卡','艾').say(304.2,312.7,own?'坦補到北、輸出到南，放第一圈':'全員在場中放第一圈').say(312.7,315.8,mmw?'坦補往上、輸出往下，放第二圈':'散到四個斜角，放第二圈').say(315.8,318.8,'有分攤的回場中，沒有的踩塔').say(318.8,323.8,'兩個職能交換').say(323.8,330,'離開場中，不要停下來')
 }
 
 // Phase 4. All three say things that are true or false. The two patterns are two
@@ -1243,5 +1243,5 @@ scenes.end=k=>{
   else s.move(go,go+2.8,allTo(to))
  }
  const from=isMmw(k)?'4':'2'
- return s.say(142,152.8,'全員到 '+from+' 標疊好').say(152.8,160.8,'圈出現後，順時針到下一個數字標').say(160.8,169,'第 2 次').say(169,177.1,'看左右哪個正點沒有紫圈').say(177.1,182.4,'最後一次').say(182.4,188,'狂暴前打倒')
+ return s.fall(killTime('end'),'王').say(142,152.8,'全員到 '+from+' 標疊好').say(152.8,160.8,'圈出現後，順時針到下一個數字標').say(160.8,169,'第 2 次').say(169,177.1,'看左右哪個正點沒有紫圈').say(177.1,182.4,'最後一次').say(182.4,188,'狂暴前打倒')
 }

@@ -83,6 +83,15 @@
    assert(!art(start+.5).includes('data-warming')&&art(start+1.2).includes('data-warming="F"')&&!art(start+1.7).includes('data-warming'))
    assert(art(start+.02).includes('data-target-ring="F"'))
   }
+  // A phase that ends with a kill shows the boss fall before it closes. P4 and P5
+  // go on below 20% HP.
+  for(const [id,name,at] of [['kyrios','Ω',bossKill[1]],['limit','F',p2Finish.female],['tv','Ω',bossKill[3]],['magic','Ω',bossKill[6]]]){
+   const scene=t=>fightScripts[id].at(t,k,0),end=timing[id].at(-1)[1]
+   assert(scene(at-.02).art.includes('data-target-ring')&&!scene(at-.02).art.includes('data-fallen'),id)
+   for(const t of [at+.02,at+1])assert(scene(t).art.includes('data-fallen="'+name+'"')&&!scene(t).art.includes('data-target-ring')&&!scene(t).casts,id)
+   assert(end>at+fallTime&&!/data-fallen|data-enemy/.test(scene(end-.01).art),id+' end')
+  }
+  for(const id of ['rings','olast'])assert(!fightScripts[id].at(timing[id].at(-1)[1]-.5,k,0).art.includes('data-fallen'))
   // P5. Whoever shares the first Delta monitor is drawn as a column. No tile
   // jumps on the way in or out, and none hides another while they wait.
   const blueTV=tvBlue
@@ -165,8 +174,8 @@
    assert.equal(pic.art.includes('data-guard="M"'),guard)
    assert.equal(pic.art.includes('data-invulnerable="F"'),guard)
    assert.equal(pic.art.includes('>無敵</text>'),guard||t>=122.3&&t<123)
-   assert.equal(pic.casts.includes('data-caster="F" data-cast="雷射驟雨"'),t>=87.4&&t<145.2)
-   if(t>=111.3&&t<145.2)assert(pic.art.includes(guard?'>優先擊殺 M</text>':'>擊殺 F</text>'))
+   assert.equal(pic.casts.includes('data-caster="F" data-cast="雷射驟雨"'),t>=87.4&&t<p2Finish.female)
+   if(t>=111.3&&t<p2Finish.female)assert(pic.art.includes(guard?'>優先擊殺 M</text>':'>擊殺 F</text>'))
   }
   for(const [id,t] of [['limit',116],['limit',121.4],['limit',122.3],['ray',39],['memory',60],['memory',66]]){
    const pic=fightScripts[id].at(t,k)
@@ -178,13 +187,13 @@
    if(t===66)assert(hud.includes('TLB3'))
   }
   // The final instruction changes on M's kill. Never display estimated HP.
-  for(const [time,mark] of [[121.2,'M'],[122.29,'M'],[122.3,'F'],[145.19,'F']]){
+  for(const [time,mark] of [[121.2,'M'],[122.29,'M'],[122.3,'F'],[p2Finish.female-.01,'F']]){
    const label=p2Burn(time)
    assert(label.includes('data-burn="'+mark+'"')&&label.includes(mark==='M'?'優先擊殺 M':'擊殺 F'))
    assert(!/體力|血量|%/.test(label))
    assert(arenaTargets('limit',time,k,0,at('limit',time,k),'',6).rings.includes('data-target-ring="'+mark+'"'))
   }
-  assert.equal(p2Burn(145.2),'')
+  assert.equal(p2Burn(p2Finish.female),'')
   // P3. Individual white stacks, status ownership, every ring, and both sets of fists.
   for(const [j,t] of [14.3,16.4,18.4,20.4,22.4,24.5,26.6,28.7].entries()){
    for(const p of at('arms',t,k))assert(Math.abs(spanOf(p,O)/unit-(3+6*(j%4)))>3)
