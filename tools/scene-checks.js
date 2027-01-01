@@ -24,6 +24,7 @@ for(const it of data){
   const s=sceneOf(id,k,v)
   for(const [,,,status] of s.pills)if(status&&!statuses[status])fail(id+': unknown status '+status)
   for(const m of s.marks)if(typeof m.icon==='number'&&!statuses[m.icon])fail(id+': unknown status '+m.icon)
+  for(const m of s.marks)if(typeof m.icon==='number'&&m.label>1&&!fs.existsSync(siteFolder+statusSrc(m.icon,m.label)))fail(id+': missing picture of '+m.label+' stacks of status '+m.icon)
   // A countdown belongs to a status someone wears, and the icon goes at zero at the latest.
   for(const c of s.timers){
    const own=s.marks.filter(m=>m.i===c.i&&m.icon===c.icon&&m.from<c.to&&m.to>c.from),who=id+' '+nameOf(k)+': '+roles[c.i]+' '+(statuses[c.icon]?.[1]||c.icon)+' '

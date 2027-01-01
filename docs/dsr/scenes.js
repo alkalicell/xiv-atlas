@@ -1114,7 +1114,7 @@ const waits=(k,n)=>{
 const under=n=>[0,swingSouth[n]?-.6:.6]
 const after=(k,n)=>{const at=waits(k,n);return all.map(i=>i===baitOrder(k,n)[1]?under(n):at[i])}
 // The debuffs of every swing so far. They come a moment after the swing, and a
-// second swing of a pair starts the seconds of the same debuff anew.
+// second swing of a pair adds a stack and starts the seconds anew.
 function bladeMarks(s,k,id){
  const from=timing[id][0][1],to=timing[id].at(-1)[1]
  swings.forEach((pair,n)=>pair.forEach((hit,m)=>{
@@ -1122,7 +1122,8 @@ function bladeMarks(s,k,id){
   for(const [i,status,long] of [[n%2,3136,37],[1-n%2,3135,37],[bait,3136,37],[bait,3135,37],[bait,2940,60]]){
    if(t>=to||t+long<=from)continue
    const own=s.marks.find(o=>o.i===i&&o.icon===status&&o.to>=t)
-   if(own){own.to=t+long;s.timer(t,long,i,status)}else lasting(s,t,long,i,status)
+   if(own)own.to=t
+   s.mark(t,t+long,i,status,own?2:1).timer(t,long,i,status)
   }
  }))
 }

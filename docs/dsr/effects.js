@@ -31,7 +31,8 @@ const statuses={
  3136:['暗屬性耐性降低',217910,'三劍一體附加，持續 37 秒，可以疊層。每層讓暗屬性傷害增加約 1.5 萬。']
 }
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
-const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
+// The number of stacks is part of the picture.
+const statusSrc=(id,count=1)=>'reference/'+(statuses[id][1]+([3135,3136].includes(id)?count-1:0))+'.png'
 
 const phaseStates=[[3165,2941,769,2902,3166,2662,2278,2661],[2998,2941,2940,3165,3130,2903,562,3166],[3004,3005,3006,2755,2756,2757,2902,2940],[2951,2775,2776,2777,2902,3131,2662,2278,2661],[2833,2941,2940,3130,2976,2998,769,2902],[2902,2903,2940,2896,2897,2941,2758,2759,2898,2899,960,1254,2945,2946],[2951,3135,3136,2940]]
 function statusEntry(id){
