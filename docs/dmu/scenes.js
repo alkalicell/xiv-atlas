@@ -6,6 +6,10 @@ const sameSpot=(ids,p)=>Object.fromEntries(ids.map(i=>[i,p]))
 const allTo=p=>all.map(()=>p)
 const teamMT=[0,2,4,6],teamST=[1,3,5,7],support=[0,1,2,3],dealers=[4,5,6,7]
 const namesList=ids=>ids.map(i=>roles[i]).join(' ')
+// What the corner of the picture lists: the debuffs, lines and marks that somebody has to
+// deal with, from the moment they appear. One or two players go by name, more by number.
+const whoHas=ids=>ids.length===8?'全員':ids.length<3?namesList([...ids].sort((a,b)=>a-b)):(ids.every(i=>i<4)?'坦補 ':ids.every(i=>i>3)?'輸出 ':'')+ids.length+' 人'
+const given=(s,from,to,name,ids,status=0,style='',todo='')=>ids.length?s.pill(from,to,name+'　'+whoHas(ids)+(todo&&'，'+todo),status,style):s
 const flipX=([x,y])=>[-x,y],flipY=([x,y])=>[x,-y],halfTurn=([x,y])=>[-x,-y]
 const hurt=(name,role='',note='')=>[name,0,role,note]
 const deadly=name=>[name,99,'','即死級']
@@ -67,6 +71,7 @@ const trap=5078
 // kills, see sites/dmu/POSITIONS.md. What has no time there has none here.
 const counts=(s,from,to,ids,icon,seconds,got=from)=>s.mark(from,to,ids,icon).timer(got,seconds,ids,icon)
 const trapTimes=[[5,44.7],[68,50.1],[49,118.8]]
+const trapNote=(s,from,to,round)=>given(s,from,to,'連環環陷阱',trapHolders[round],trap)
 const holdsTrap=(s,from,to,round)=>counts(s,from,to,trapHolders[round],trap,...trapTimes[round])
 // 大雷電 leaves the tank open to lightning for 4 seconds. The second one comes after 3,
 // so for a tank who takes both the seconds start again.
@@ -91,12 +96,10 @@ scenes.ruin=()=>{
  if(invulnTank('ruin')===0){
   s.hit({t:18.7,kind:'bust',...cone,lead:3,toward:0,ids:[0],ok:[0],d:hurt('惡狠狠大毀滅 第 2 下','T')})
   immune(s,0,15.6,18.7)
-  s.pill(10.6,18.7,'MT 開'+skillOf(0)+'，連吃兩下',0,'sky')
   return s.say(0,10.6,'其他人在王的南側集合').say(10.6,15.6,'MT 開無敵').say(15.6,18.8,'ST 挑釁，第二下也打 MT').say(18.8,25,'準備分左右')
  }
  s.move(15.7,17.6,{0:[7.4,-3.2]}).move(15.7,18.2,{1:[0,-6.5]})
  s.hit({t:18.7,kind:'bust',...cone,lead:3,toward:1,ids:[1],ok:[1],d:hurt('惡狠狠大毀滅 第 2 下','T')})
- s.pill(10.6,15.6,'MT 死刑，120° 扇形',0,'sky').pill(15.7,18.7,'換 ST 吃第二下',0,'sky')
  s.say(0,10.6,'其他人在王的南側集合').say(10.6,15.6,'MT 開減傷').say(15.6,18.8,'MT 離開正面，ST 站到北邊').say(18.8,25,'準備分左右')
  return s
 }
@@ -139,9 +142,9 @@ scenes.image1=(k,v)=>{
  orbs(s,48.7,53.9,[['冰',1],['雷',!v]])
  s.move(51.75,53.5,all.map(i=>placeAt(s,i,51.75)[0]>0?[5,6.5]:[-6.5,-5]))
  iceFan(s,53.7);stripes(s,53.7)
- s.pill(29.3,35.1,v?'坦補被連線':'輸出被連線',0,'yellow').pill(32.4,38.4,v?'火是假的，要分攤':'火是真的，要分散',0,v?'red':'blue')
- s.pill(42.6,46,'被打到的不能踩塔',2941,'red').pill(44.7,49.8,'帶陷阱的站外側',trap,'')
- s.pill(48.7,53.8,v?'雷是假的，線裡安全':'冰和雷都是真的',0,v?'red':'blue')
+ given(s,29.3,35.1,'神像連線',linked,0,'yellow').pill(32.4,38.4,v?'火是假的，分攤':'火是真的，分散',0,v?'red':'blue')
+ given(s,42.6,46,'魔法受傷加重',struckBy,2941,'red','不能踩塔')
+ trapNote(s,44.7,49.7,0);trapNote(s,50.3,57,1)
  s.say(25,29.3,'坦補在西，輸出在東').say(29.3,32.4,swapped?'坦補去東側等推，輸出去西側':'被連的四人往北站').say(32.4,35.1,'看冰和火的真假').say(35.1,38.4,v?'進安全區，四人疊好':'進安全區分散').say(38.4,42.6,'回場中排成一排').say(42.6,46.1,'沒被打到的照順序補塔').say(46.1,49.8,'四人一組分攤陷阱').say(49.8,53.8,'去最近的安全區').say(53.8,57,'補血，準備全體攻擊')
  return s
 }
@@ -155,7 +158,6 @@ scenes.hyper=()=>{
  const s=kefka(script(tankAlone))
  holdsTrap(s,57,72,1)
  hyperdrive(s,62.7,[65.8,67.8,69.8])
- s.pill(62.8,69.9,'MT 連吃三下',0,'sky')
  s.say(57,62.7,'全體攻擊，開減傷').say(62.7,69.9,'MT 在北，其他人離他 5 公尺以上').say(69.9,72,'準備第二次神像')
  return s
 }
@@ -163,7 +165,6 @@ scenes.hyper2=()=>{
  const who=invulnTank('hyper2'),s=kefka(script(who?[tankAlone[1],tankAlone[0],...tankAlone.slice(2)]:tankAlone))
  holdsTrap(s,125,142,2)
  hyperdrive(s,132.4,[135.6,137.7,139.7],who);immune(s,who,135.6,139.7)
- s.pill(132.5,139.8,roles[who]+' 開'+skillOf(who)+'，連吃三下',0,'sky')
  s.say(125,132.4,'全體攻擊，開減傷').say(132.4,139.8,roles[who]+' 在北，其他人離他 5 公尺以上').say(139.8,142,'準備看箭頭')
  return s
 }
@@ -206,6 +207,7 @@ scenes.image2=(k,v)=>{
   const heavy=heads[n],thrown=heads[1-n],spots=plan.drop[n]
   for(const i of heavy)s.link(from,drop,'神頭',i,'red')
   for(const i of thrown)s.link(from,rock,'神手',i,'volt')
+  given(s,from,drop,'重力彈',heavy,0,'red');given(s,from,rock,'岩石彈',thrown,0,'yellow')
   walkRound(s,go,drop-.3,{...spots},pools.map(p=>[...p,5.4]))
   s.hit({t:drop,kind:'stack',on:heavy,area:['c',5],lead:3.4,need,stay:117.4-drop,grace:2.4,stain:'#7a3bd8',color:'#b06bff',d:hurt('重力彈','',need===8?'八人分攤':need===4?'四人分攤，連吃兩份':'兩人分攤')})
   pools.push(...[...new Map(heavy.map(i=>[spots[i].join(),spots[i]])).values()])
@@ -217,6 +219,7 @@ scenes.image2=(k,v)=>{
  // The glowing side of the statue shows the half that is hit.
  const half=(t,side)=>{
   s.art(t-5.2,t,now=>{const p=px([side*7.5,-20]),c=side<0?'#b45cff':'#ffd84d';return circle(p,13+1.4*Math.sin(now*6),'#fff',1.4,c,.85)+circle(p,21,c,2,'none',.5)},'over')
+  s.pill(t-5.2,t,side<0?'左側發光，去右半場':'右側發光，去左半場',0,'yellow')
   s.hit({t,from:O,b:side<0?270:90,area:['cone',180,40],lead:3,color:side<0?'#b45cff':'#ffd84d',d:deadly(side<0?'重力波':'撲殺的神氣')})
  }
  const side=v?1:-1,safe=([x,y])=>[-side*x,y]
@@ -227,7 +230,7 @@ scenes.image2=(k,v)=>{
  if(alone===undefined)s.move(97.2,99.6,{0:safe([6.3,-1.9])}).move(97.2,99.6,{1:safe([.9,-7])})
  else{
   s.move(97.2,99.6,{[tank]:safe([.9,-7])})
-  immune(s,tank,97.1,100.2);s.pill(92.6,100.2,roles[tank]+' 開'+skillOf(tank)+'，連吃兩下',0,'sky')
+  immune(s,tank,97.1,100.2)
  }
  s.hit({t:100.2,kind:'bust',...cone,toward:next,ids:[next],ok:[next],lead:3,d:hurt('惡狠狠大毀滅 第 2 下','T')})
  half(101.1,side)
@@ -259,8 +262,7 @@ scenes.image2=(k,v)=>{
   run(120.15,120.8,[8.9,7.8]);run(121,122.2,[13.6,9.9]);run(122.5,123.2,[10.4,13.4])
   burst(120.9,pools.slice(4),4);burst(122.4,near,4);burst(123.4,far,4)
  }
- const who=n=>heads[n]===support?'坦補':'輸出'
- s.pill(80.1,91.2,who(0)+'放重力彈，'+who(1)+'放岩石彈',0,'yellow').pill(101.4,109.8,who(1)+'放重力彈，'+who(0)+'放岩石彈',0,'yellow').pill(114.5,118.2,'帶陷阱的貼近紫圈',trap,'')
+ trapNote(s,109.8,118.1,1);trapNote(s,118.8,125,2)
  const where=way==='jp'?['八人在南側疊好','八人在北側疊好']:way==='four'?['MT 組在北、ST 組在南，各四人疊好','往場中靠一步，各四人疊好']:['去最近的安全斜角，兩人一組','往場中靠一步，兩人一組']
  s.say(72,80.1,way==='jp'?'全員到王的南側':way==='four'?'MT 組在北，ST 組在南':'兩人一組站四方').say(80.1,82.6,'看連的是頭還是手').say(82.6,87.3,where[0]).say(87.3,91.3,'連手的去放岩石彈，其他人回場中').say(91.3,97.2,'神像哪邊發光，就去另一邊').say(97.2,101.2,alone===undefined?'ST 接第二下':roles[other]+' 挑釁，第二下也打 '+roles[tank]).say(101.2,105.9,where[1]).say(105.9,109.9,'連手的去放岩石彈，其他人回場中').say(109.9,114.5,'再躲一次半場').say(114.5,118.2,way==='jp'?'坦補在西，輸出在東':'坦補在北，輸出在南').say(118.2,121,'進紫圈踩掉').say(121,125,way==='jp'?'補滿血量':'把剩下的紫圈也踩掉')
  return s
@@ -330,8 +332,9 @@ scenes.image3=(k,v)=>{
   s.move(174.1+path.length*step,179.6,{[i]:pol(next,11.8)},true)
  }
  s.art(159.4,180.4,now=>arrows.map(({p,way,from,to})=>now<from||now>=to?'':circle(px(p),2*unit,'#e8c26a',1.8,'#4a2a8c',.78)+arrowShape(px(p),way,1)).join(''))
- const who=ids=>ids===support?'坦補':'輸出'
- s.pill(151.8,162.5,who(same)+'同向，'+who(same===support?dealers:support)+'異向',0,'yellow').pill(163.7,180,who(dazed)+'混亂，'+who(asleep)+'睡眠',0,'red').pill(162.6,167.9,'帶陷阱的站外側',trap,'')
+ given(s,152.4,162.4,'同向箭頭',same,0,'yellow');given(s,152.4,162.4,'異向箭頭',same===support?dealers:support,0,'yellow')
+ trapNote(s,162.4,167.8,2)
+ given(s,163.7,180,'混亂',dazed,1283,'red');given(s,163.7,180,'睡眠',asleep,4894,'blue')
  s.say(142,151.8,'集合等箭頭').say(151.8,159.4,'左邊那支先到時間，先去放').say(159.4,162.5,'換到旁邊放第二支').say(162.5,167.9,'分兩組傳陷阱，別踩傳送陣').say(167.9,173.5,'照自己的位置站開').say(173.5,180.1,'混亂的人踩著傳送陣繞場').say(180.1,180.4,'站起來')
  return s
 }
@@ -356,7 +359,7 @@ scenes.last1=(k,v)=>{
  s.hit({t:186.3,kind:'gaze',from:v?'神頭':'神手',lead:5,d:v?null:hurt('懶惰的神氣')})
  if(v)s.hit({t:187.1,kind:'stack',on:[2,5],area:['c',6],lead:3.4,need:4,color:gold,d:hurt('呼啦啦大火焰','','四人分攤')})
  else s.hit({t:187.1,kind:'spread',on:all,area:['c',5],lead:3.4,color:flame,d:hurt('呼啦啦大火焰')})
- s.pill(181.3,187.1,v?'火是假的，要分攤':'火是真的，要分散',0,v?'red':'blue').pill(181.3,186.4,v?'黃色眼睛帶問號，面對神像':'紫色眼睛，背對神像',0,'yellow')
+ s.pill(181.3,187.1,v?'火是假的，分攤':'火是真的，分散',0,v?'red':'blue').pill(181.3,186.3,v?'黃色眼睛，面對神像':'紫色眼睛，背對神像',0,'yellow')
  s.say(180.4,184.2,band?'看雷，全員進靠近王的安全區':v?'坦補和輸出分兩邊':'先站自己的位置').say(184.2,186.4,v?'面對神像':'被雷打到的挪開，再背對神像').say(186.4,187.3,v?'四人分攤':'八人分散').say(187.3,197.5,'把王打到 15% 以下')
  return s
 }
@@ -469,6 +472,9 @@ function forsaken(s,k,v,a,b,begin){
    for(const mark of ['扇','圈','攤'])lead[mark].forEach((i,m)=>wear(from+1.6,i,signNames[mark]+(m+1+(way==='signs'&&lead[mark].length===1&&mark!=='攤'?2:0)),1))
   }
  })
+ // The corner lists everyone's first mark, then those of whoever steps in next.
+ const told=(from,to,marks)=>{for(const [mark,name,style] of [['攤','分攤','yellow'],['扇','扇形','blue'],['圈','圓形','red']])given(s,from,to,name,marks(mark),0,style)}
+ if(!a)told(35.4,39.4,mark=>['A','B'].flatMap(group=>plan[group].filter((i,m)=>R[group][0][m]===mark)))
  for(let n=a;n<=b;n++){
   const {odd,axis,ids,has,to,byMark}=list[n],at=i=>inFrame(to[i],axis),goal=Object.fromEntries(all.map(i=>[i,at(i)]))
   if(odd&&n){
@@ -478,8 +484,9 @@ function forsaken(s,k,v,a,b,begin){
    s.fly('王',kick-6,kick-5.3,undefined,axis+(past?0:180))
    s.move(kick-4.7,kick-.4,goal)
    s.hit({t:kick,from:'王',b:axis+180,area:['cone',180,40],lead:4.7,color:past?'#c58bff':'#ffb35c',d:deadly('消滅之腳')})
-   s.pill(endAt[n/2-1]-6,kick,past?'過去：打背面，站兩塔之間':'未來：打正面，站塔的對面',0,past?'sky':'yellow')
+   s.pill(endAt[n/2-1]-6,kick,past?'過去，打背面':'未來，打正面',0,past?'sky':'yellow')
   }else s.move(n?leave(n):38.4,(n?endAt[(n-1)/2]:soakAt[n])-.6,goal)
+  told(n?Math.max(begin,spellAt[n-1]+.25):39.4,spellAt[n],mark=>byMark[mark])
   s.hit({t:soakAt[n],kind:'tower',at:towerPair.map(p=>inFrame(p,axis)),area:['c',4],lead:n?6.5:8,need:2,d:hurt('光之波動','','兩人踩')})
   const spots=all.map(at),near=i=>all.filter(j=>j!==i).sort((x,y)=>gapOf(spots[i],spots[x])-gapOf(spots[i],spots[y]))[0]
   for(const i of byMark.攤)s.hit({t:spellAt[n],kind:'stack',on:i,area:['c',5],lead:2.6,need:3,color:gold,d:hurt('詠唱危機・驅動','','三人分攤')})
@@ -498,7 +505,6 @@ scenes.embrace=()=>{
  kefka(s)
  s.move(12,16.5,{0:[-.5,-6.1],1:[.4,-6.1],2:[-3.2,6.6],3:[-.6,7.4],4:[1.6,5.4],5:[4.6,4.6],6:[2.2,7.8],7:[5.6,7.4]})
  s.hit({t:20.1,kind:'stack',on:0,ids:[0,1],area:['c',5],lead:4.8,need:2,color:'#ff9bd0',d:hurt('終末雙腕','T','兩坦分攤')})
- s.pill(15.1,20.1,'兩坦分攤死刑',0,'sky')
  s.say(8,15.1,'兩坦到王的北側疊好').say(15.1,20.2,'其他人離坦克 5 公尺以上').say(20.2,24,'準備看記號')
  return s
 }
@@ -531,7 +537,7 @@ scenes.forsaken3=(k,v)=>{
  s.hit({t:132.1,from:'王',b:past?180:0,area:['cone',180,40],lead:4.7,color:past?'#c58bff':'#ffb35c',d:deadly('消滅之腳')})
  s.move(132.2,136,allTo([0,2.6]))
  s.hit({t:141.1,kind:'raid',lead:5,d:hurt('制裁之光')})
- s.pill(114.7,132.1,past?'過去：打背面，留在 A':'未來：打正面，跑到 C',0,past?'sky':'yellow')
+ s.pill(114.7,132.1,past?'過去，打背面':'未來，打正面',0,past?'sky':'yellow')
  s.say(112.3,122.1,'第 8 輪：先踩的那組回來').say(122.1,127.2,'全員到 A 集合').say(127.2,132.2,past?'過去：留在 A 不動':'未來：王讀條後跑到 C').say(132.2,143,'全體攻擊，層數沒清完會死')
  return s
 }
@@ -560,7 +566,7 @@ scenes.trine=(k,v)=>{
  s.hit({t:169.5,kind:'bust',on:1,ids:[1],ok:[1],area:['c',7],lead:3.4,color:'#ff8fc8',d:hurt('破壞之翼','T','最遠的人')})
  s.move(169.8,175.8,{0:[-.5,-6.1],1:[.4,-6.1],2:[-3.2,6.6],3:[-.6,7.4],4:[1.6,5.4],5:[4.6,4.6],6:[2.2,7.8],7:[5.6,7.4]})
  s.hit({t:176.7,kind:'stack',on:0,ids:[0,1],area:['c',5],lead:4.8,need:2,color:'#ff9bd0',d:hurt('終末雙腕','T','兩坦分攤')})
- s.pill(154.4,159.5,side>0?'左翼發光，去右半場':'右翼發光，去左半場',0,'').pill(159.5,169.6,'最近和最遠的人吃死刑',0,'sky').pill(171.7,176.7,'兩坦分攤死刑',0,'sky')
+ s.pill(154.4,159.5,side>0?'左翼發光，去右半場':'右翼發光，去左半場',0,'yellow')
  s.say(143,153.2,'集合在王腳下').say(153.2,159.5,'記住第 1 批三個，躲發光的半場').say(159.5,165.3,'回場中，等第 1 批炸完').say(165.3,169.6,'坦克去'+(v?'西北':'北')+'，其他人去'+C.where[mmw?1:0]).say(169.6,176.8,'兩坦回王的北側疊好').say(176.8,180,'把王打到 0%')
  return s.fall(killTime('trine'),'王')
 }
@@ -622,13 +628,13 @@ function implosion(s,[a,b],face,sidesFirst,o={}){
 // Everybody has a wind for 68 seconds. Being pushed the right way takes it off early.
 const windOf=i=>i%2?1602:1603
 const winds=(s,from,to,ids)=>{for(const i of ids)counts(s,from,to,i,windOf(i),68,63);return s}
+const windNote=(s,from,to,ids,facing=true)=>{for(const [n,icon,name,way] of [[1,1602,'混沌之風','背對'],[0,1603,'混沌之逆風','面對']])given(s,from,to,name,ids.filter(i=>i%2===n),icon,'',facing?way:'');return s}
 // Whom each player may hit: α for Chaos, β for Exdeath.
-const bound=(s,from,to)=>s.mark(from,to,[1,3,4,5],4192).mark(from,to,[0,2,6,7],4194).pill(from,to,'只能打卡奧斯',4192,'red').pill(from,to,'只能打艾克斯迪司',4194,'yellow')
+const bound=(s,from,to)=>given(given(s,from,to,'應戰α',[1,3,4,5],4192,'red','打卡奧斯'),from,to,'應戰β',[0,2,6,7],4194,'yellow','打艾克斯迪司').mark(from,to,[1,3,4,5],4192).mark(from,to,[0,2,6,7],4194)
 const decisive=[[7.8,-5.4],[-8.7,-6.8],[5.2,4.4],[-12.1,4.6],[-8.6,6.4],[-5.2,5],[7.9,5],[10.5,4.4]]
 scenes.crystals=(k,v)=>{
  const way=wayName3(k),m=v?swapSides:p=>p,night=way==='night',own=way==='own',[[one],[two]]=elements(v)
  const s=twoBosses(script(decisive),[-8.7,0],[7.8,0]);drawCrystals(s,v)
- s.pill(38.5,43.5,'兩王只能各打一隻，照分組站',0,'yellow')
  bound(s,43.6,57.8)
  s.fly('卡',48,51,[-2,-.4]).fly('艾',48,51,[3.4,.4])
  s.move(46,50,[[3.4,-5.2],[-2,-6.8],[6,4.4],[-6,5.4],[-2.4,6],[.4,5.8],[3.6,5.4],[6.6,2.6]])
@@ -645,6 +651,8 @@ scenes.crystals=(k,v)=>{
  // In 盜火 the two who are pushed by a crystal lose theirs there.
  const [early,later]=elements(v).map(([,ids])=>ids)
  winds(s,63,own?83:114,later);winds(s,63,own?110:114,early);winds(s,63,114,all.filter(i=>!early.includes(i)&&!later.includes(i)))
+ elements(v).forEach(([name,ids],n)=>given(s,63,n?109:82,'混沌之'+(name==='水'?'水':'炎'),ids,name==='水'?1601:1600,name==='水'?'blue':'red'))
+ windNote(s,63,own?83:82,all,own);if(own)windNote(s,86.5,110,all.filter(i=>!later.includes(i)))
  // The tank with the other boss takes two in a row and stays by himself.
  const alone=own?[7.5,7.5]:night?m([-1,-1]):[-8.7,8.2]
  const late=crystalSpots(way,v,1),pause=own?late:way==='jp'?{4:[4.4,-5.2],5:[5,-4.4],6:m([5.1,2.8]),7:m([8.1,2.6])}:{}
@@ -682,7 +690,7 @@ scenes.crystals=(k,v)=>{
  burst(s,109,1,way,v)
  // D3 stands on the far side here and has to leave early for the next one.
  if(way==='clock')s.move(110.2,114,{6:[-.5,-.8]})
- s.pill(86.5,94.4,'MT 開'+skillOf(0)+'，連吃兩下',0,'sky').pill(62.9,82.1,one+'先，'+two+'後，再來是風',0,'yellow').pill(100.1,106.9,sides?'緯度：先左右，再前後':'經度：先前後，再左右',0,'yellow')
+ s.pill(100.1,106.9,sides?'緯度，先打左右':'經度，先打前後',0,'yellow')
  const side=own?'兩個'+one+'去'+one+'水晶，兩個'+two+'在場中等':night?'兩個帶火的在場中散開，其他人去火水晶場邊':way==='jp'?'卡奧斯在風水晶，D3 D4 站水水晶兩側':'卡奧斯在風水晶，補師站水水晶兩側'
  s.say(34,43.5,'分兩組站到自己的王旁邊').say(43.5,63,'全體攻擊前補滿').say(63,75.2,side).say(75.2,82.3,'MT 放完雷電就回來').say(82.3,86.5,own?'被推開的人解掉風，其他人兩兩分攤':'站好不動').say(86.5,94.5,'MT 單獨吃兩下').say(94.5,107,'看先後，走一步躲兩下').say(107,114,own?'換兩個'+two+'去'+two+'水晶':'回到同樣的位置')
  return s
@@ -711,10 +719,9 @@ scenes.vacuum=(k,v)=>{
   s.hit({t:127.4,kind:'push',from:'艾',lead:4})
   s.move(127.5,128.8,around(landed,all,.8),true)
   s.hit({t:131.3,kind:'stack',on:0,area:['c',6],need:8,lead:3,color:windInk,d:hurt('龍捲','','連續 8 下，坦克 LB3')})
-  s.pill(124.3,131.4,'坦克 LB3 硬吃 8 下龍捲',0,'sky')
  }
  winds(s,114,127.5,own?left:all)
- s.pill(119.6,127.4,'混沌之風背對王，逆風面對王',0,'yellow')
+ windNote(s,114,127.4,own?left:all)
  s.say(114,119.3,'D3 去對面引導，其他人在艾克斯迪司腳邊集合').say(119.3,124.3,'記住第一次衝鋒的起點和方向').say(124.3,127.5,own?'有風的站目標圈，沒風的開防擊退':'照自己的風轉面向').say(127.5,135,own?'兩人一組分攤':'全員疊在一起')
  return s
 }
@@ -746,7 +753,7 @@ scenes.blaster=(k,v)=>{
  s.move(149.9,152.4,{0:[12.8,3.4],1:[9.8,-7.4]})
  s.hit({t:152.7,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:2.6,color:'#b98cff'})
  shocked(s,149.7,[0,1])
- s.pill(135,142.4,'1 號站起點正對面，往反方向半格',0,'yellow').pill(144.7,152.8,'MT 吃第一下，ST 吃第二下',0,'sky')
+ s.pill(135,143.8,'1 到 8 號　全員',0,'yellow')
  s.say(135,141,'照號碼貼場邊，站在兩個場標中間').say(141,143.9,'不要動').say(143.9,152.8,'其他人離艾克斯迪司遠一點').say(152.8,154,'準備再分兩組')
  return s
 }
@@ -767,7 +774,7 @@ function slap(s,t,deg,left,o={}){
  s.hit({t:t+2.5,at:[0,0],area:['c',6],lead:1,color:'#ff9bd0'})
  if(left)for(const [n,ids] of roleGroups.entries())s.hit({t:t+2.5,kind:'spread',from:O,toward:ids[0],area:['cone',60,40],need:ids.length,lead:1.6,d:n?null:hurt('衝擊波','','坦克、補師、輸出各一道扇形')})
  else s.hit({t:t+2.5,kind:'stack',from:O,toward:0,area:['cone',60,40],need:8,lead:1.6,d:hurt('重衝擊','','八人分攤')})
- return s.pill(t-5.4,t+2.5,left?'左半場安全：職能分散':'右半場安全：八人分攤',0,left?'red':'blue')
+ return s.pill(t-5.4,t+2.5,left?'左半場安全，職能分散':'右半場安全，八人分攤',0,left?'red':'blue')
 }
 // Who has which number and who has the mud, then who takes a line in which order:
 // attack 1 to 3, bind 1 to 3, ignore 1 and 2.
@@ -818,6 +825,9 @@ function blackHoles(s,k,v,group,from,to,plan,o={}){
  scars(s,order,group,from,to,plan)
  for(const [n,[start,t,list]] of plan.entries()){
   const now=list.map(([slot])=>order[slot]),spots={}
+  // When three hold a line and one of them is relieved, the new one goes by name.
+  const last=n?plan[n-1][2].map(([slot])=>order[slot]):[],fresh=now.filter(i=>!last.includes(i))
+  given(s,start,t,'黑洞連線',[...new Set(now)],0,'yellow',now.length>2&&fresh.length===1?roles[fresh[0]]+' 接手':'')
   for(const [slot,hole,spot] of list)spots[order[slot]]=spot||besideHole(k,hole)
   // Whoever is done goes back to the middle.
   const before=n?plan[n-1][2].map(([slot])=>order[slot]):[],go=n?plan[n-1][1]+.2:start
@@ -832,7 +842,6 @@ function blackHoles(s,k,v,group,from,to,plan,o={}){
 scenes.quake=(k,v)=>{
  const C=quakeCases[v],s=twoBosses(script([]),[2.6,-1],[10.8,-1]),deg=giantAt(v)[0],west=[-2.4,-.4]
  s.move(154,157.2,[[15,-2],[3,-7],[11.6,5.2],[-2.6,-4.6],[-3.6,-1],[-1.6,3],[15,1.8],[8,4.4]])
- s.pill(154.7,157.7,'再綁一次，這次到其中一王倒下才解除',0,'yellow')
  bound(s,157.8,164.9)
  s.move(158.2,163.4,{...sameSpot([1,2,3,4,5,6,7],west),0:[13.6,1.4]}).fly('卡',158.4,163,[0,0])
  for(const [n,t] of [166.9,169.9].entries())s.hit({t,kind:'bust',on:n,ids:[n],ok:[n],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','MT、ST 各吃一下')})
@@ -844,7 +853,7 @@ scenes.quake=(k,v)=>{
  for(const [n,ids] of C.numbers.entries()){s.mark(crustFrom,182.4,ids,3004+n);counts(s,crustFrom,182.4,ids,5454,crustTimes[n])}
  C.mud.forEach((i,n)=>counts(s,crustFrom,[177.1,181.2][n],i,1604,14))
  s.hit({t:177.1,kind:'raid',lead:1,d:hurt('地震','','有泥土的人補滿時')}).hit({t:181.2,kind:'raid',lead:1})
- s.pill(172.2,181.2,'補師先補滿帶泥土的補師，再補滿全員',0,'yellow')
+ given(s,crustFrom,181.2,'混沌之泥土',C.mud,1604,'red','補滿血');given(s,crustFrom,182.4,'混沌之土 1 到 3 號',all,5454,'yellow')
  s.move(182.7,187.3,slapSpots(deg,!v))
  slap(s,188.3,deg,!v)
  return s.say(154,158,'各自貼近自己的王').say(158,170,'坦克單獨吃，其他人離遠').say(170,182.4,'兩個帶泥土的先補滿').say(182.4,191.1,'面向凱夫卡，看哪半場安全')
@@ -863,7 +872,7 @@ scenes.holes1=(k,v)=>{
  const far=v?[-6,5.6]:[-5.4,-5.8]
  s.move(205.6,208.2,{...sameSpot(all.filter(i=>i!==1),far),1:v?[-.4,-3.1]:[4.1,.7]})
  for(const [n,t] of [208.5,211.5].entries())s.hit({t,kind:'bust',on:1,ids:[1],ok:[1],area:['c',5],lead:n?2.6:5,color:'#b98cff',d:n?null:hurt('大雷電','T','ST 連吃兩下，開'+skillOf(1))})
- immune(s,1,208.5,211.5,v?[88,0]:[50,38]);s.pill(205.6,211.6,'ST 開'+skillOf(1)+'，連吃兩下',0,'sky')
+ immune(s,1,208.5,211.5,v?[88,0]:[50,38])
  shocked(s,208.5,[1,1])
  return s.say(191.1,198.4,way==='twice'?'攻擊 2 接第一條':'攻擊 1 接第一條').say(198.4,205.5,way==='twice'?'攻擊 1 一人接兩條':'攻擊 1 和 2 各接一條').say(205.5,212,'ST 單獨吃，其他人離開 5 公尺')
 }
@@ -916,7 +925,7 @@ scenes.holes4=(k,v)=>{
  const shooter=way==='twice'?one:two,safe=v?[-9.6,5]:[-1,12]
  walkRound(s,297.4,301.2,sameSpot(all.filter(i=>i!==shooter),safe),holesIn(v,3).map(([x,y])=>[x,y,2.15]))
  s.hit({t:303.4,at:pol(last,20),b:last+180,area:['strip',40,16],lead:4.4,color:'#ff9bd0',d:deadly('本色出演的我')})
- s.pill(279.3,287.2,sides?'緯度：先左右，再前後':'經度：先前後，再左右',0,'yellow')
+ s.pill(279.3,287.2,sides?'緯度，先打左右':'經度，先打前後',0,'yellow')
  return s.say(273.5,284.5,'補滿全員，站到安全半場').say(284.5,289.3,'走一步躲兩下，再分攤').say(289.3,296.8,way==='twice'?'禁止 2 一人接兩條':'禁止 1 和 2 各接一條').say(296.8,304.2,(way==='twice'?'禁止 1':'禁止 2')+'往場外射，其他人去另一半場')
 }
 // The places are written with Kefka in the north and turned to where he stands.
@@ -938,6 +947,7 @@ scenes.stomp=(k,v)=>{
  const side=ids=>[ids.filter(i=>own&&i<4?i%2:!(i%2)),ids.filter(i=>own&&i<4?!(i%2):i%2)]
  const [now,then]=v?[support,dealers]:[dealers,support],[l,r]=side(then),[ll,rr]=side(now),tower={左:[-10,0],右:[10,0]}
  s.mark(313.1,318.1,now,'stack').mark(318.6,323.6,then,'stack')
+ given(s,313.1,318.1,'轟擊分攤',now,0,'yellow');given(s,318.6,323.6,'轟擊分攤',then,0,'yellow')
  s.move(315.9,317.7,all4({...sameSpot(now,[0,0]),...sameSpot(l,tower.左),...sameSpot(r,tower.右)}))
  s.move(318.4,320.6,all4({...sameSpot(ll,tower.左),...sameSpot(l,[0,0])})).move(319.7,321.7,all4({...sameSpot(rr,tower.右),...sameSpot(r,[0,0])}))
  for(const [n,t] of [318.1,323.6].entries())s.hit({t,kind:'stack',at:[0,0],area:['c',6],lead:4,need:4,color:gold,d:n?null:hurt('轟擊','','同職能四人分攤，做兩次')})
@@ -947,7 +957,7 @@ scenes.stomp=(k,v)=>{
  ring(ll,240,205,10);ring(rr,60,25,10);ring(l,300,335,8.8);ring(r,120,155,8.8)
  s.hit({t:326.8,kind:'raid',lead:4,color:ice,d:hurt('大暴雪','','站著不動會被凍住')})
  s.hit({t:328.2,at:[0,0],area:['c',6],lead:4.8,color:'#ff9a6a',d:deadly('頂起')})
- s.pill(323.8,328.3,'一直移動，離開場中',0,'yellow')
+ s.pill(323.8,326.8,'大暴雪，保持移動',0,'yellow')
  return s.fall(killTime('stomp'),'卡','艾').say(304.2,312.7,own?'坦補到北、輸出到南，放第一圈':'全員在場中放第一圈').say(312.7,315.8,mmw?'坦補往上、輸出往下，放第二圈':'散到四個斜角，放第二圈').say(315.8,318.8,'有分攤的回場中，沒有的踩塔').say(318.8,323.8,'兩個職能交換').say(323.8,330,'離開場中，不要停下來')
 }
 
@@ -993,16 +1003,22 @@ function carry(s,C,from,until,since=from){
 }
 // The bombs of either round come half from the first cross and half from the
 // second, so when only one of the two was false both answers are right.
-function pressure(s,t,round,cross){
+function pressure(s,from,t,round,C){
  const [together,apart]=round.real?[round.water,round.bolt]:[round.bolt,round.water]
  s.hit({t,kind:'stack',on:together,area:['c',8],need:3,lead:4,color:round.real?waterInk:volt,d:hurt(round.real?'死亡波紋':'死亡落雷')})
  s.hit({t,kind:'spread',on:apart,area:['c',8],lead:4,color:round.real?volt:waterInk,d:hurt(round.real?'死亡落雷':'死亡波紋')})
- return s.pill(t-9,t,round.real?'水分攤，雷分散':'水分散，雷分攤',0,round.real?'blue':'red').pill(t-9,t+.4,cross[0]===cross[1]?cross[0]?'加速度炸彈：停住不動':'加速度炸彈：要動':cross[0]?'加速度：大十字 1 的停住，2 的要動':'加速度：大十字 1 的要動，2 的停住',debuffs.stop,cross[0]===cross[1]?cross[0]?'blue':'red':'yellow')
+ const color=real=>real?'blue':'red'
+ given(s,from,t,'水屬性壓縮',round.water,debuffs.water,color(round.real),round.real?'分攤':'分散')
+ given(s,from,t,'叉形閃電',round.bolt,debuffs.bolt,color(round.real),round.real?'分散':'分攤')
+ // Those with the howl of this cross have its bomb, the other two that of the other one.
+ const n=C.round.indexOf(round),bombs=[n,1-n].map(m=>({real:C.cross[m],ids:C.round[m].stop.filter(i=>C.round[m].howl.includes(i)===(m===n))}))
+ for(const real of [1,0])given(s,from,t,'加速度炸彈',bombs.filter(b=>!b.real===!real).flatMap(b=>b.ids),debuffs.stop,color(real),real?'停住':'要動')
+ return s
 }
 // The two who have it, seen by everyone else.
-function howl(s,t,round){
+function howl(s,from,t,round){
  s.hit({t,kind:'gaze',on:round.howl,lead:5,d:round.real?hurt('死亡尖叫'):null})
- return s.pill(t-6,t,round.real?'背對帶著它的兩人':'看著帶著它的兩人',debuffs.howl,round.real?'red':'blue')
+ return given(s,from,t,'詛咒之嚎',round.howl,debuffs.howl,round.real?'blue':'red',round.real?'背對':'看著')
 }
 scenes.cross=(k,v)=>{
  const C=liarCases[v],s=newborn(threeKings(script(allTo([0,-3.4]))),45,2,45.9),names=['大十字 1','大十字 2','大十字 3'],element=[['烈焰',C.fire],['海嘯',C.water]]
@@ -1018,6 +1034,12 @@ scenes.cross=(k,v)=>{
   s.hit({t:a+13.9,kind:'raid',lead:5,color:'#8fb4ff',d:hurt('大十字')})
  }
  for(const n of [0,1])for(const [ids,icon,ends] of carried(C,n))counts(s,crossAt[n],46,ids,icon,Math.round(ends-crossAt[n]))
+ // Each cross gives four kinds at once, and the element right after it is for everyone.
+ for(const n of [0,1]){
+  const R=C.round[n],from=crossAt[n],to=[20.9,34.6][n]
+  given(s,from,to,'水屬性壓縮',R.water,debuffs.water);given(s,from,to,'叉形閃電',R.bolt,debuffs.bolt);given(s,from,to,'加速度炸彈',R.stop,debuffs.stop);given(s,from,to,'詛咒之嚎',R.howl,debuffs.howl)
+ }
+ given(s,20.9,28.9,'混沌之炎',all,5547);given(s,34.6,46,'混沌之水',all,5548)
  return s.say(2,9.6,'先躲冰雷，同時看另外兩隻有沒有問號').say(9.6,19.4,'記住大十字 1 和烈焰的真假').say(19.4,24.6,'躲冰雷').say(24.6,34.4,'記住大十字 2 和海嘯的真假').say(34.4,39.9,'躲冰雷').say(39.9,46,'大十字 3 的真假不用記')
 }
 // Where someone stands relative to the line from the newborn one to the middle:
@@ -1041,21 +1063,22 @@ scenes.naught=(k,v)=>{
  s.mark(46,56.4,C.white,debuffs.white).mark(46,56.4,black,debuffs.black)
  counts(s,46,56.6,C.beyond,debuffs.beyond,...third);counts(s,46,56.6,field,debuffs.field,...third)
  orbs(s,50.9,56.4,[['無之氾濫',1]])
- return s.pill(47,56.4,'站同色',debuffs.beyond,'yellow').pill(47,56.4,'站異色',debuffs.field,'yellow').say(46,56.6,'看有沒有問號，決定站哪一色')
+ given(s,46,56.4,'生者之傷',C.white,debuffs.white,'','白色');given(s,46,56.4,'死者之傷',black,debuffs.black,'','黑色')
+ given(s,46,56.4,'超越死亡',C.beyond,debuffs.beyond,'yellow','站同色');given(s,46,56.4,'亞拉戈領域',field,debuffs.field,'yellow','站異色')
+ return s.say(46,56.6,'看有沒有問號，決定站哪一色')
 }
 scenes.water1=(k,v)=>{
  const C=liarCases[v],round=C.round[0],mmw=isMmw(k),s=newborn(kefka(script([])),C.from,56.6,66),apart=round.real?round.bolt:round.water
  const spread=i=>mmw?(i<4?[10,0]:[-10.3,0]):pol(C.from+(i<4?-60:240),15.5)
  s.move(57,63,{...sameSpot(support,mmw?[0,-8.8]:pol(C.from,7.6)),...sameSpot(dealers,mmw?[0,8.8]:pol(C.from+180,8)),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
- pressure(s,64.9,round,C.cross)
+ pressure(s,56.6,64.9,round,C)
  // Then the lightning, and right after it the gaze of the two.
  zapAt(s,73.2,C.bolt.zap);orbs(s,68.2,73.2,[['雷',C.bolt.real]])
  const [a,b]=round.howl
  if(mmw)s.move(65.2,70.6,{...sameSpot(all.filter(i=>i!==a&&i!==b),[-4.6,4.4]),...round.real?{[a]:[-8,4.8],[b]:[-4.8,8]}:{[a]:[-2.4,.6],[b]:[-.6,2.4]}})
  else s.move(65.2,70.6,{...sameSpot(support.filter(i=>i!==a),[-5.4,-4]),...sameSpot(dealers.filter(i=>i!==b),[4.6,6]),[a]:[-2.2,-.8],[b]:[1.7,3.2]})
- howl(s,74.1,round);carry(s,C,56.6,75)
+ howl(s,65,74.1,round);carry(s,C,56.6,75)
  counts(s,56.6,60.2,C.beyond,debuffs.beyond,...third);counts(s,56.6,60.2,all.filter(i=>!C.beyond.includes(i)),debuffs.field,...third)
- s.pill(61.9,73.2,'凱夫卡存下這次的雷',0,'yellow')
  return s.say(56.6,65.1,mmw?'坦補去 A，輸出去 C，該分散的人順時針出去':'以新生艾克斯迪司為 12 點，坦補過去、輸出到對面').say(65.1,73.3,'到王旁邊的安全區').say(73.3,75,round.real?'背對兩人':'看著兩人')
 }
 scenes.water2=(k,v)=>{
@@ -1067,16 +1090,16 @@ scenes.water2=(k,v)=>{
  s.hit({t:85.9,at:middle,area:C.fire?['c',6]:['d',6,40],lead:5,color:fireInk,d:deadly('混沌之炎')})
  s.move(C.fire?81.1:86.1,C.fire?85.2:89.5,{...sameSpot(support,[.9*flip,-9.4]),...sameSpot(dealers,[-.9*flip,9.8]),...Object.fromEntries(apart.map(i=>[i,spread(i)]))})
  s.hit({t:83.3,kind:'raid',lead:4,color:'#ff9bd0',d:hurt('撲騰騰究極')})
- pressure(s,90,round,C.cross)
+ pressure(s,81,90,round,C)
  iceAt(s,91.2,C.ice.ice);orbs(s,86.2,91.2,[['冰',C.ice.real]])
  carry(s,C,75,92.5);counts(s,75,80.9,all,5547,60,20.9)
- return s.pill(76,85.9,C.fire?'炎是真的：圓形，落地就走':'炎是假的：環形，留在原地',5547,C.fire?'red':'blue').say(75,81,'全員在場中疊好放炎').say(81,86.1,C.fire?'立刻離開場中':'等環打完').say(86.1,92.5,'分攤或分散，同時站進安全的扇形')
+ return given(s,75,85.9,'混沌之炎',all,5547,C.fire?'blue':'red',C.fire?'落地就走':'留在原地').say(75,81,'全員在場中疊好放炎').say(81,86.1,C.fire?'立刻離開場中':'等環打完').say(86.1,92.5,'分攤或分散，同時站進安全的扇形')
 }
 scenes.release=(k,v)=>{
  const C=liarCases[v],round=C.round[1],mmw=isMmw(k),s=kefka(script([])),[a,b]=[...round.howl].sort((x,y)=>x-y),middle=[0,.4],R=C.release
  if(mmw)s.move(92.6,96.4,{...sameSpot(all.filter(i=>i!==a&&i!==b),[0,7.6]),...round.real?{[a]:[-2.4,10.4],[b]:[2.4,10.4]}:{[a]:[-1.8,3.4],[b]:[1.8,3.4]}})
  else s.move(92.6,96.4,{...sameSpot(support.filter(i=>i!==a),[0,-6.8]),...sameSpot(dealers.filter(i=>i!==b),[.6,7.6]),[a]:[0,-2.8],[b]:[.4,3.8]})
- howl(s,98,round);carry(s,C,92.5,118)
+ howl(s,92.5,98,round);carry(s,C,92.5,118)
  s.move(98.2,102.6,allTo(middle));counts(s,92.5,103.6,all,5548,69,34.6)
  s.hit({t:108.6,at:middle,area:C.water?['d',6,40]:['c',6],lead:5,color:waterInk,d:deadly('混沌之水')})
  iceAt(s,109.4,R.ice,{lead:5});zapAt(s,109.4,R.zap,{lead:5});orbs(s,97.4,104.4,R.orbs)
@@ -1084,9 +1107,9 @@ scenes.release=(k,v)=>{
  s.move(103.8,106.6,mmw?allTo(v?other:near):{...sameSpot(support,near),...sameSpot(dealers,other)})
  for(const [n,[name,now]] of R.orbs.entries()){
   const kept=n?C.bolt.real:C.ice.real,word=x=>x?'真':'假'
-  s.pill(97.4,109.4,name+'：存的'+word(kept)+'，放的'+word(now)+'，當成'+word(kept===now),0,kept===now?'blue':'red')
+  s.pill(97.4,109.4,name+'當成'+word(kept===now)+'的',0,kept===now?'blue':'red')
  }
- s.pill(98.4,108.6,C.water?'水是真的：環形，留在 6 公尺內':'水是假的：圓形，離開場中',5548,C.water?'blue':'red')
+ given(s,98,108.6,'混沌之水',all,5548,C.water?'blue':'red',C.water?'留在場中':'離開場中')
  return s.say(92.5,98.2,round.real?'背對兩人':'看著兩人').say(98.2,103.8,'全員回場中疊好放水').say(103.8,109.6,'在目標圈裡找冰和雷都打不到的地方').say(109.6,118,'把王打到 20% 以下')
 }
 
@@ -1148,7 +1171,8 @@ function orchestra(s,k,go,t,holy,carrier){
  s.move(t+3.4,t+6.4,{[carrier]:[0,-18.9],[other]:[0,-9.1],...sameSpot(rest,[0,12.5])})
  s.hit({t:t+6.7,kind:'bust',on:carrier,ids:[carrier],ok:[0,1],area:['c',25],lead:3.2,color:flame,d:hurt('核爆擴散','T','半徑 25')})
  s.hit({t:t+6.7,kind:'bust',on:other,ids:[other],ok:[other],area:['c',5],lead:3.2,color:'#e9ecff',d:hurt('混沌神聖','T','單吃，開'+skillOf(other))});immune(s,other,t+6.7)
- s.pill(t+.6,t+6.6,roles[carrier]+'（一仇）：核爆，帶去 A 場邊',5350,'red').pill(t+.6,t+6.6,roles[other]+'（二仇）：神聖，挑釁後開'+skillOf(other),5351,'sky')
+ given(s,t+.1,t+3.2,'魔法受傷加重',holy,2941,'red','遠離王')
+ given(s,t+.6,t+6.6,'順手加個核爆',[carrier],5350,'red');given(s,t+.6,t+6.6,'順手加個神聖',[other],5351,'sky')
  counts(s,t+.6,t+6.6,carrier,5350,6);counts(s,t+.6,t+6.6,other,5351,6)
  return s.say(t-6,t,'八方站好').say(t,t+3.3,'沒被點到的三人貼著目標圈，被點到的離開').say(t+3.3,t+6.8,'其他人去 C')
 }
@@ -1172,7 +1196,8 @@ const starInk={火:'#ff7a45',冰:'#8fd8ff',雷:'#c7a3ff'},starStatus={火:2902,�
 scenes.celestriad=(k,v)=>{
  const C=starCases[v],s=kefka(script([])),spotIn=(p,far)=>p.map(x=>x/Math.hypot(...p)*far)
  s.art(52.7,73.8,()=>Object.entries(C.towers).flatMap(([name,list])=>list.map(p=>circle(px(p),3*unit,starInk[name],1.6,starInk[name],.34)+txt(px(p),name,'#fff',12))).join(''))
- for(const [name,ids] of Object.entries(C.had))counts(s,52.7,72.7,ids,starStatus[name],20)
+ for(const [name,ids] of ['火','冰','雷'].map(name=>[name,C.had[name]])){counts(s,52.7,72.7,ids,starStatus[name],20);given(s,52.7,61.8,name+'減益',ids,starStatus[name])}
+ given(s,52.7,61.8,'沒有減益',all.filter(i=>!Object.values(C.had).flat().includes(i)),0,'yellow')
  for(const [n,round] of C.rounds.entries()){
   const t=[61.8,67.8,73.8][n],quake=C.quake[n===2?1:0],far=n===1?9.95:quake?11.5:8.4,spots={}
   for(const [name,slot,ids] of round){
@@ -1181,10 +1206,11 @@ scenes.celestriad=(k,v)=>{
    s.hit({t,kind:'tower',at:p,area:['c',3],need:2,lead:6.1,color:starInk[name],d:hurt('三星的塔')})
    if(n<2)counts(s,t+.6,t+20.6,ids,starStatus[name],20)
   }
+  if(n<2)for(const name of ['火','冰','雷'])given(s,t+.6,[67.8,73.8][n],name+'減益',round.filter(([x])=>x===name).flatMap(([,,ids])=>ids),starStatus[name])
   s.move(n?t-5.7:55.9,n?t-1.6:60.6,spots)
   if(n!==1)s.hit({t:n?74:61.9,from:O,area:quake?['c',10]:['d',10,40],lead:n?5:5.1,color:quake?'#d9a441':windInk,d:hurt(quake?'地槌':'龍捲風','',quake?'王腳下 10':'10 公尺外')})
  }
- const word=n=>C.quake[n]?'地槌：站塔的外緣':'龍捲風：站塔的內緣'
+ const word=n=>C.quake[n]?'地槌，站外緣':'龍捲風，站內緣'
  return s.pill(56.8,62,word(0),0,'yellow').pill(69,74.1,word(1),0,'yellow').say(47,52.7,'坦克讓王留在場中').say(52.7,61.9,'看自己的減益找塔').say(61.9,67.9,'第 2 輪').say(67.9,74.1,'第 3 輪')
 }
 
@@ -1213,6 +1239,7 @@ scenes.apoc=(k,v)=>{
  for(const [go,by,p] of waveWalk[v])s.move(go,by,allTo(p))
  s.move(111.4,114.5,entropySpots)
  s.hit({t:114.7,kind:'spread',on:all,area:['c',5],lead:5,color:'#d59bff',d:hurt('混沌渦旋','','每人一圈，不能重疊')})
+ given(s,109.7,114.7,'混沌渦旋',all,0,'yellow','散開')
  return s.say(75,91.5,'三個職能各自分攤').say(91.5,97,'找第 1、2 波都空出來的地方').say(97,111.3,'一波經過，就順著下一波的方向平移').say(111.3,115.5,'八人散開')
 }
 scenes.orchestra2=k=>{
@@ -1238,6 +1265,7 @@ scenes.end=k=>{
   s.hit({t,at:purple,area:['c',8],lead:4.9,stay:189-t,stain:'#14041f',color:'#c05bff',d:n?null:deadly('遺棄末地')})
   s.hit({t,at:yellow,area:['c',8],lead:4.9,color:'#ffc24a'})
   s.hit({t:t+.02,kind:'stack',on:[2,5,3,7][n],area:['c',6],need:8,lead:4.9,d:n?null:hurt('遺棄末獄','','點一人，八人分攤')})
+  given(s,t-4.9,t,'遺棄末獄',[[2,5,3,7][n]],0,'yellow','八人分攤')
   s.art(t,189,()=>purple.map(p=>circle(px(p),8*unit,'#c77bff',1.6,'#0c0218',.86)).join(''))
   if(via)s.move(go,go+1.6,allTo(via)).move(go+1.6,go+3.4,allTo(to))
   else s.move(go,go+2.8,allTo(to))
