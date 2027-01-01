@@ -2,6 +2,8 @@
 main.wrap{max-width:1180px;padding:clamp(20px,3.4vw,44px) 0 40px}
 body.atlas .head{max-width:1180px}
 .notice{margin:0 0 clamp(20px,2.6vw,32px);color:#9db4ce;font-size:min(.9rem,3.7vw);line-height:1.7}
+/* A sentence that is too long for a phone breaks in front of this part. */
+.notice span{white-space:nowrap}
 main section+section{margin-top:clamp(24px,3vw,38px)}
 main h2{font-size:1.12rem;letter-spacing:.06em;margin-bottom:14px}
 .sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
@@ -24,3 +26,5 @@ a.site:hover{border-color:#508394;color:var(--ink)}
 body.atlas footer{max-width:1180px;margin-top:0}
 .soon i{display:grid;place-items:center;font-style:normal;font-weight:700;font-size:2.2rem;letter-spacing:.12em;color:#2b3b54}
 body.atlas .head{display:flex;height:auto;min-height:74px}
+.atlas footer{justify-content:center;text-align:center}
+.atlas footer span{display:block}
