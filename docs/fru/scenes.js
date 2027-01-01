@@ -93,6 +93,10 @@ function cyclone(s,k,v,from,wide){
  s.pill(glowFrom,b,v?'紅色　兩兩分攤':'藍色　八人分散',0,'yellow')
  s.say(glowFrom,a,'八方站好').say(a,b,mmw?v?'走進同色場標之間，兩兩分攤':'走進同色場標之間，補遠往外':v?'離開原本的方向，兩兩分攤':'順時針半格，八人分散').say(b,c,'回到場標方向').say(c,d+.3,'再走到兩個方向之間')
 }
+// The floor takes another colour for a while. It lies under everything, and the
+// waymarks are drawn again so that they keep theirs.
+const floorTint=(s,k,from,to,ink,strength)=>s.art(from,to,now=>circle(O,20*unit,'none',0,ink,+(strength*Math.min(ramp(now,from,from+.6),1-ramp(now,to-.6,to))).toFixed(3))+markSets.all[isMmw(k)?1:0].map(([x,z],i)=>waymark(markOrder[i],x,z)).join(''),'floor')
+const frost=[63.9,75.5,'#ccd6de',.46],brightIce=[192.5,252.5,'#c4ebff',.42],timeWater='#12a79b'
 scenes.cyclone=(k,v)=>{
  const s=script(firstSeats(k,v))
  s.foe('王',{r:5,face:0,color:'#ff8f6b'})
@@ -157,8 +161,14 @@ scenes.halos=(k,v)=>{
  s.foe('王',{r:5,face:0,color:'#ff8f6b',from:80,to:1e9})
  const isBig=a=>v?[45,90,135,180].includes(a):[0,225,270,315].includes(a),isRed=a=>[0,225,270,315].includes(a)
  s.art(63.8,75,()=>haloSpots.map(a=>{const c=isRed(a)?'#ff4a3c':'#5478ff',p=px(pol(a,15));return circle(p,5*unit,c,3,c,.45)}).join(''))
- for(const [t,wide,from] of [[64.8,10,4],[66.5,20,1.8]])s.hit({t,from:[pol(90,23)],b:270,area:['rect',46,wide],lead:from,color:'#8c7bff',d:hurt(wide===10?'燃燒擊':'雷燃爆')})
+ for(const [t,wide,from] of [[64.8,10,4],[66.5,20,1.8]])s.hit({t,from:[pol(270,23)],b:90,area:['rect',46,wide],lead:from,color:'#8c7bff',d:hurt(wide===10?'燃燒擊':'雷燃爆')})
  s.mark(65.4,78.6,prey,1051)
+ // Four reflections outside: two swing the Burnt Strikes, two hold the prey on a
+ // burning chain until bubbles lock them, then rush at them.
+ s.foe('北影',{label:'影',at:[0,-23],face:180,color:'#ff8a5c',to:76}).foe('西影',{label:'影',at:[-23,0],face:90,color:'#8fa8ff',to:76})
+ const hunters=[['東南影',[16,16],315],['西南影',[-16,16],45]]
+ hunters.forEach(([key,at,face],n)=>s.foe(key,{label:'影',at,face,color:'#ff8a5c',from:65,to:79.4}).link(66.5,75.5,key,prey[n],'fire'))
+ s.mark(75.5,78.6,prey,2304)
  const [wait,step,land]=(mmw?[[[7.1,-7],[7.1,7]],[[1.4,-6.8],[1.4,6.8]],[[16.4,-6.8],[16.4,6.8]]]:[[[8.1,-6],[8.4,7.4]],[[2.2,-6.6],[2.2,8]],[[17.2,-7],[17.2,8.2]]]).map(list=>list.map(flip))
  const go=(from,to,spots,push)=>s.move(from,to,{...sameSpot(group[0],spots[0]),...sameSpot(group[1],spots[1])},push)
  go(66.7,70.5,wait)
@@ -166,6 +176,7 @@ scenes.halos=(k,v)=>{
  go(70.95,72.3,step)
  s.hit({t:72.8,kind:'push',from:O,lead:2})
  go(72.8,73.5,land,true)
+ hunters.forEach(([key,at],n)=>{const p=land[n],far=gapOf(at,p);s.fly(key,78.2,78.6,far>3?between(at,p,1-3/far):at,bearing(at,p))})
  for(const big of [true,false])s.hit({t:74.9,at:haloSpots.filter(a=>isBig(a)===big).map(a=>pol(a,15)),area:['c',big?10:5],lead:3.6,color:v===big?'#5478ff':'#ff4a3c',d:big?deadly('光炎'):null})
  s.hit({t:78.6,kind:'stack',on:prey,area:['c',6],lead:3.2,need:4,d:hurt('罪炎','','四人分攤')})
  s.hit({t:86,kind:'raid',d:hurt('光焰圓光','','附帶持續傷害')})
@@ -336,6 +347,7 @@ scenes.holy=(k,v)=>{
  s.pill(52.5,60.2,'罪神聖　'+whoHas([2,3]),0,'sky')
  s.pill(63.9,72.6,'冰面　'+whoHas(all),911,'blue')
  s.say(47.8,51.5,'兩組對準第一批冰柱').say(51.5,54.3,'停在場邊，看鏡像在哪').say(54.3,60.2,v===0||v===2&&!isMmw(k)?'慢慢繞，放四個冰圈':'跑快一點，放四個冰圈').say(60.2,64.2,'背對場邊的王')
+ floorTint(s,k,...frost)
  return s
 }
 scenes.twin=(k,v)=>{
@@ -359,6 +371,7 @@ scenes.twin=(k,v)=>{
  s.hit({t:83.3,kind:'stack',from:O,toward:0,area:['rect',60,6],lead:5,need:8,d:hurt('神聖射線','','八人分攤')})
  s.pill(63.9,72.6,'冰面　'+whoHas(all),911,'blue').pill(66.9,72.6,v?'閒寂　先砍後方':'靜寂　先砍前方',0,'yellow').pill(78.3,83.3,'神聖射線　全員分攤',0,'sky')
  s.say(64.2,66.9,mmw?'背後的一組滑到正對面':case_===3?'滑到鏡像正對面':'等讀條，不要亂動').say(66.9,70.5,v?'滑到鏡像正面':'滑到鏡像背後').say(70.5,72.9,v?'再滑到背後':'再滑到正面').say(76.2,83.4,'八人排成一直線')
+ floorTint(s,k,...frost)
  return s
 }
 // A ring of light over her head with one sphere on it, or four, going round.
@@ -504,6 +517,7 @@ scenes.crystal=(k,v)=>{
  ;[224.4,229.6,234.7,239.9,245.2,250.5].forEach((t,n)=>darks.forEach(([i],m)=>s.hit({t,from:'暗'+i,toward:i,area:['cone',20,50],lock:t-3.3,lead:3.3,color:'#b98cff',d:m?null:hurt('罪大暴雪')})))
  s.pill(228.6,239.6,'光水晶連線　'+whoHas(lights.map(([i])=>i)),0,'sky')
  s.say(190.6,193,'靠近場中等擊退').say(193,211.4,'站到自己的水晶旁').say(211.4,221,'打自己這區的光水晶').say(221,231.8,'左右交替引圓形和扇形').say(231.8,240,'連線的坦近把圈放在外面').say(240,256,'打場中，扇形照樣引')
+ floorTint(s,k,...brightIce)
  return s
 }
 // Phase 3. The Oracle is 巫. Everyone has an hourglass of their own; the lone
@@ -532,7 +546,7 @@ scenes.relativity=(k,v)=>{
  s.hit({t:32.4,kind:'raid',lead:5,d:hurt('時間壓縮・絕')})
  for(const [i,a] of Object.entries(glassOf)){
   const turn=[0,135,225].includes(a)?0:[90,270].includes(a)?2:1,first=[49.4,59.4,70.4][turn],way=glassSpin[a]
-  s.foe('漏'+a,{label:'漏',at:glassAt(a),color:turn===0?'#ffd75a':turn===2?'#c58bff':'#8fd8a8',from:33,to:80})
+  s.foe('漏'+a,{label:'漏',at:glassAt(a),color:turn===0?'#ffd75a':turn===2?'#c58bff':'#8fd8a8',from:33,to:84.5})
   if(turn!==1)s.link(36.4,41.5,'漏'+a,'巫',turn?'slow':'quick')
   s.art(first-4.6,first,now=>{const p=px(glassAt(a));return arrow(p,way)})
   for(let n=0;n<10;n++)s.hit({t:first+n,from:[glassAt(a)],b:a+way*(15*n-67.5),area:['rect',34,5],lead:n?.95:3,ok:n?[]:[+i],color:'#ffb45c',quiet:n>0||+i!==[5,3,7][turn],d:n||+i!==[5,3,7][turn]?null:hurt('罪熔毀','','沙漏旁一人')})
@@ -591,6 +605,7 @@ scenes.relativity=(k,v)=>{
  s.pill(64.4,76.2,'黑暗大水花　'+whoHas([7]),2461,'blue')
  s.pill(64.4,76.2,'暗影之眼　'+whoHas([0,2,5]),2456,'red')
  s.say(22.4,32.5,'全體攻擊').say(32.5,40.4,'單獨的黃線當作北').say(40.4,44.3,'短火去場邊，其他人場中分攤').say(44.3,49.5,'黃線沙漏三人引，短回返記錄').say(49.5,54.4,'中火去場邊，其他人靠緊').say(54.4,59.5,'短火引沙漏，長回返記錄').say(59.5,64.4,'長火去場邊').say(64.4,70.5,'兩名中火引紫線沙漏').say(70.5,76.3,'面向場外等回返').say(76.3,80.2,'場中集合分攤').say(83.5,88.6,'全體攻擊')
+ floorTint(s,k,35,84.5,timeWater,.4)
  return s
 }
 // Which way an hourglass turns, as an arc around it.
@@ -879,6 +894,7 @@ scenes.crystallize=(k,v)=>{
  s.pill(129.5,136.5,'回返　'+whoHas(all),2452,'sky')
  s.pill(116.9,129.4,'巨浪先東後北',0,'yellow').pill(136.4,143.2,'神聖之翼先東後北',0,'yellow')
  s.say(85.5,95.6,'全體攻擊').say(98.5,102,'看狀態和紫線').say(102,108.6,'紅冰東西、紅風南邊斜角、藍色看紫線').say(108.6,111,'紅冰等龍頭，藍色貼著紅風對準對角').say(111,113.6,'紫線北端五人分攤').say(113.6,116.9,'紅風撞龍頭，其他人到正北').say(116.9,119.1,'等第二條巨浪落下').say(119.1,125.3,'藍色踩白圈，穿過巨浪').say(125.3,127.5,'往北穿過第二組').say(127.5,129.5,mmw?'面朝東北，MT 組左、ST 組右':'面朝正北，坦克左右前，其他人在後').say(129.5,133.1,'散開，離碎片遠一點').say(133.1,137,'原地等回返').say(137,139,mmw?'吃第一下，被推到西側':'全員防擊退，擋第一下').say(139,144,'吃第二下')
+ floorTint(s,k,97.5,146.5,timeWater,.4)
  return s
 }
 scenes.morn2=k=>{
@@ -889,6 +905,8 @@ scenes.morn2=k=>{
  lapse(s,160.5,4)
  mornAfah(s,162.5)
  s.say(144,156.5,mmw?'MT 組在西，ST 組在東':'ST 單吃暗之巫女，其他七人分攤濕婆').say(156.5,160.6,'場中集合，全體攻擊').say(160.6,162.6,'八人分攤').say(162.6,176,'輸出')
+ for(const a of [0,60,120,180,240,300])s.foe('空'+a,{label:'漏',at:lampAt(a),color:'#8a94a8',to:147,dim:.28})
+ floorTint(s,k,97.5,146.5,timeWater,.4)
  return s.fall(killTime('morn2'),'濕','巫')
 }
 // Phase 5. Pandora is 潘. Every part repeats later in the phase, so each is a

@@ -555,9 +555,10 @@ function scenePose(id,step,k,v,f){
 }
 function drawPose(pic,still=false){
  const {scene:s,now}=pic,hits=drawHits(s,now,still),foes=drawFoes(s,now,still)
+ // `floor` lies under the hits, `under` over them, `over` over the bosses as well.
  const arts=layer=>s.arts.filter(a=>a.layer===layer&&now>=a.from-1e-6&&now<a.to).map(a=>a.draw(now)).join('')
  return {
-  art:hits.under+'<g clip-path="url(#clip)">'+arts('under')+foes.rings+'</g>'+foes.tokens+drawLinks(s,now,pic.P)+hits.over+arts('over'),
+  art:arts('floor')+hits.under+'<g clip-path="url(#clip)">'+arts('under')+foes.rings+'</g>'+foes.tokens+drawLinks(s,now,pic.P)+hits.over+arts('over'),
   team:drawParty(pic,still)+(still?'':drawCasts(pic.mechanic,s,now,pic.v))
  }
 }
