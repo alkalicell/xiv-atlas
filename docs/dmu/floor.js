@@ -11,8 +11,10 @@ const markSets={all:[onMap(ringMarks),onMap(squareMarks)],turned:[onMap(ringMark
 const floors={
  p1:['p1',20.1,20,true,.15],
  p2:['p2',20.1,20,true,.4],
+ // While 遺棄末世 lasts, the floor of P2 is dark.
+ p2dark:['p2-dark',20.1,20,true,.2],
  p34:['p34',20.1,20,true,.2],
  p5:['p5',20.1,20,true,.45]
 }
-const floorOf=id=>['p1','p2','p34','p34','p5'][data.find(it=>it.id===id).p-1]
+const floorOf=id=>id.startsWith('forsaken')?'p2dark':['p1','p2','p34','p34','p5'][data.find(it=>it.id===id).p-1]
 const markSetOf=id=>id==='image3'&&chosenWay(id)===1?'turned':'all'

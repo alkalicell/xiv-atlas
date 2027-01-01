@@ -584,6 +584,9 @@ scenes.forsaken1=(k,v)=>{
  const way=isMmw(k)?['jp','rows','files'][wayOf('forsaken1',k)]:'jp',s=script(lineUpSpots[way])
  kefka(s)
  s.hit({t:35.3,kind:'raid',lead:5,d:hurt('遺棄末世')})
+ // The floor is still golden at first and turns dark after the blast.
+ const half=20.1*unit
+ s.art(24,39.5,now=>'<g opacity="'+(1-ramp(now,38.9,39.5)).toFixed(2)+'">'+sprite('assets/p2.jpg',-half,-half,2*half,2*half)+circle(O,20*unit,'none',0,'#000715',.4)+markSets.all[isMmw(k)?1:0].map(([x,z],i)=>waymark(markOrder[i],x,z)).join('')+'</g>')
  const {R}=forsaken(s,k,v,0,2,24)
  s.say(24,35.3,'站好隊形，等頭上的記號').say(35.3,41,'看記號，分成先踩和後踩兩組').say(41,49.2,'第 1 輪：左右塔各三人分攤').say(49.2,59.2,'第 2 輪：離王最近的四人吃衝撞').say(59.2,64.6,R.past[0]?'過去：先到下兩座塔之間集合':'未來：先到下兩座塔的對面集合').say(64.6,70.4,'王開始讀條就跑，第 3 輪')
  return s
