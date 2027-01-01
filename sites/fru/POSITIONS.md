@@ -14,6 +14,8 @@
 
 判定時間採 [cactbot 時間軸](https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/07-dt/ultimate/futures_rewritten.txt)，範圍與判定次序採 [BossMod](https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Ultimate/Dawntrail/Ultimate/FRU)。圖解量測誤差約 0.5 米。
 
+減益的秒數採 FFLogs 通關紀錄（CRQg3fT18YwPbrH7 第 23 場、8GZYxbcWFwRVzL1Q 第 106 場）的 `applydebuff` 事件，兩場相同。遊戲沒有倒數的狀態（獵物、冰面）不顯示秒數。
+
 ## 兩套的差別
 
 | 機制 | 日野主流 | MMW |
