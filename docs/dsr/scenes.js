@@ -248,6 +248,11 @@ scenes.wings=k=>vaultWings(k,132)
 const teamMT=[0,2,4,6],teamST=[1,3,5,7]
 const swap=(ids,a,b)=>ids.map(i=>i===a?b:i===b?a:i)
 const places=(ids,spots)=>Object.fromEntries(ids.map((i,n)=>[i,spots[n]]))
+// The gaze of the king and of the dragon's eye: a dark red slit eye with a white
+// point, in pink and violet rays. Drawn after footage.
+const dragonEye=(p,now)=>g(p,'<g data-gaze="true" data-tell="dragon-eye">'+circle(O,24,'#ff2f8f',12,'#c0188a',.5,'filter="url(#glow)"')+
+ [[8,44],[37,52],[68,40],[112,50],[143,42],[172,50],[201,42],[232,52],[262,42],[295,50],[326,42],[350,46]].map(([a,l],n)=>'<path transform="rotate('+a+')" d="M-2 -14 L0 '+(-l*(.88+.12*Math.sin(now*6+n*2))).toFixed(1)+' L2 -14Z" fill="'+(n%2?'#ff8ad0':'#b58cff')+'" opacity=".85"/>').join('')+
+ '<path d="M-35 0 Q-16 -17 0 -18 Q16 -17 35 0 Q16 17 0 18 Q-16 17 -35 0Z" fill="#140005" stroke="#ff3350" stroke-width="3" stroke-linejoin="round"/><path d="M-26 0 Q-12 -12 0 -13 Q12 -12 26 0 Q12 12 0 13 Q-12 12 -26 0Z" fill="#a80a1e"/>'+circle(O,7.2+.6*Math.sin(now*7),'#ff9aa8',2.4,'#ffffff')+'</g>')
 const thordan=(s,o={})=>s.foe('王',{r:5,color:'#e3a6ff',...o})
 const mightHits=(s,times,who,face)=>times.forEach((t,n)=>s.hit({t,kind:'bust',from:'王',b:face,area:['cone',60,50],lead:n?1.4:2,ok:[who],ids:[who],d:n?null:['阿斯卡隆之威',62,'T','每刀，共三刀']}))
 scenes.mercy=k=>{
@@ -391,7 +396,7 @@ scenes.staff=(k,v)=>{
   s.hit({t,kind:'stack',on:target,area:['c',6],lead:n?1.7:4,need:4,ids,d:n?null:['神聖裂斬',36,'','四人分攤後每人，跳越遠越輕']})
   leapMark(s,k,n)
  })
- s.hit({t:102.2,kind:'gaze',from:['主','眼'],lead:5})
+ s.hit({t:102.2,kind:'gaze',from:['主','眼'],lead:5,sign:dragonEye})
  s.pill(93.9,105.5,'1 刀 H2',0,'yellow').pill(93.9,107.3,'2 刀 D3',0,'red').pill(97,102.2,'背對 騎神、龍眼',0,'violet')
  s.say(88.4,93.9,'兩組分開等').say(93.9,101,'看刀數與黑騎').say(101,102.4,'面向場外').say(102.5,108.6,'光球炸完，'+(v?'逆':'順')+'時針移動')
  return s
@@ -410,7 +415,8 @@ scenes.comet=(k,v)=>{
  if(k===1)for(const pair of sectors)if(!comets.includes(pair[0]))pair.reverse()
  const s=script(asLeft)
  const line=pairs=>Object.fromEntries(pairs.flatMap((ids,n)=>ids.map(i=>[i,pol(90*n,11)])))
- // No log shows where Thordan is from 108.2 until he comes back at 142.3, so he is not drawn.
+ // Footage shows him at the north rim from about 110 to 119. Later shots miss that place.
+ thordan(s,{at:[0,-22],face:180,from:110,to:119})
  s.move(109.2,113.6,line(base)).move(114,118.4,line(sectors))
  leapMark(s,k,3);lasting(s,112.4,23,comets,562)
  s.foe('法',{at:[0,-6],color:'#ffb27a',from:112,to:122}).foe('戰',{at:O,color:'#ff8a5c',from:126.8,to:136,r:4})
@@ -649,9 +655,12 @@ function bind(s,red,trades,from,to){
  all.forEach(i=>close(i,to))
  return own
 }
-const orb=(s,at,from,pop,steps,color)=>s.art(from,pop,now=>{
- const u=Math.min(2,Math.floor((now-from)/steps+1e-6)),r=[10.25,15.4,20.5][u]
- return g(px(at),circle(O,r+3+Math.sin(now*4),color,1.4,'none',.5)+circle(O,r,'#fff6d6',1.6,color,.92)+circle([-r*.3,-r*.35],r*.26,'none',0,'#ffffff',.75))
+// Glass balls, yellow with dark gold clouds or deep blue with white lightning.
+const orb=(s,at,from,pop,steps,yellow)=>s.art(from,pop,now=>{
+ const u=Math.min(2,Math.floor((now-from)/steps+1e-6)),r=[10.25,15.4,20.5][u],turn=(now*(yellow?25:40))%360
+ const inside=yellow?'<path d="M-.8 -.2 C-.4 -.7 0 -.1 .3 -.5 S.8 -.3 .75 .1 C.4 .1 .3 .5 -.1 .3 S-.6 .5 -.8 -.2Z M-.3 .6 C0 .5 .3 .8 .5 .6 C.3 .9 -.1 .9 -.3 .6Z" fill="#8a5a00" opacity=".7"/>'
+  :[0,120,240].map(a=>'<path transform="rotate('+a+')" d="M0 -.9 L.16 -.55 L-.08 -.4 L.2 -.05 M-.08 -.4 L-.4 -.3" fill="none" stroke="#e6f6ff" stroke-width=".11" stroke-linejoin="round"/>').join('')
+ return g(px(at),'<g data-tell="orb-'+(yellow?'yellow':'blue')+'">'+circle(O,r+4+Math.sin(now*4),yellow?'#ffe14d':'#5aa9ff',4,'none',.55,'filter="url(#glow)"')+circle(O,r,yellow?'#fff3a8':'#a9dcff',1.8,yellow?'#e8b92f':'#173a9e',.96)+'<g transform="rotate('+turn.toFixed(1)+') scale('+r+')">'+inside+'</g>'+circle([-r*.32,-r*.38],r*.24,'none',0,'#ffffff',.8)+'</g>')
 },'over')
 // Mirage dives: four corners around the blue eye, north-west first and clockwise.
 const mirageAt=[[-14.8,-5.3],[-5.6,-5.3],[-5.6,5.8],[-14.6,5.6]]
@@ -681,7 +690,7 @@ scenes.eyes=k=>{
  const yellow=k===2?[[0,2],[1,3]]:[[4,5],[6,7]]
  const spots=[[-10,-7],[-10,7],[10,-7],[10,7]],far=[[-17,0],[17,0]],beside=[[-14.5,0],[14.5,0]]
  yellow.forEach((ids,n)=>ids.forEach((i,j)=>s.move(wrong.includes(i)?21.8:23,26.2,{[i]:plus(beside[n],[0,j?1.4:-1.4])})))
- far.forEach(p=>orb(s,p,19.4,26.8,3.05,'#e8b92f'));spots.forEach(p=>orb(s,p,19.4,32.6,6.05,'#3d73ff'))
+ far.forEach(p=>orb(s,p,19.4,26.8,3.05,true));spots.forEach(p=>orb(s,p,19.4,32.6,6.05,false))
  s.hit({t:26.8,kind:'stack',at:far,area:['c',6],lead:3,need:2,ids:reds,d:['火光災禍',62,'','兩人分攤後每人']})
  // The other four come over, touch, and each turns back to a blue orb.
  const side=n=>n<2?-1:1,row=n=>n%2?1.6:-1.6
@@ -871,7 +880,7 @@ scenes.death=(k,v)=>{
  s.move(115,117.4,all.map(i=>at(i,3.4)))
  const pairs=[[dooms[0],dooms[3]],[clean[0],clean[2]],[clean[1],partner(clean[1])],[clean[3],partner(clean[3])]]
  pairs.forEach(([a,b])=>s.link(118.2,120.1,a,b,'chain'))
- s.hit({t:119.4,kind:'push',from:'戰',lead:4}).hit({t:119.5,kind:'gaze',from:['主','眼'],lead:6})
+ s.hit({t:119.4,kind:'push',from:'戰',lead:4}).hit({t:119.5,kind:'gaze',from:['主','眼'],lead:6,sign:dragonEye})
  // Sixteen yalms back.
  s.move(119.4,120,all.map(i=>at(i,19.4)),true)
  s.move(120.1,120.4,all.map(i=>at(i,19.9)))
@@ -931,6 +940,43 @@ const bothBreaths=s=>{for(const status of [2902,2903])lasting(s,35.8,3,all.slice
 const breathPose=(s,t,ends)=>{
  s.hit({t:t-.1,at:O,area:['d',20,35],lead:6.6,color:'#bfe6ff',d:['暴雪環',99,'','即死級']})
 }
+// How the bosses look when a mechanic is read off them, drawn after footage of the
+// fight. In all of them up is where the boss faces, except fire, which rises on the screen.
+const overFoe=(s,key,from,to,draw)=>s.art(from,to,now=>{const {at,face}=foeAt(s,key,now);return draw(px(at),face,now)},'over')
+// A lit mouth: Nidhogg's is a pink red blaze, Hraesvelgr's a white blue ball in violet sparks.
+const redMouth=(p,face,now)=>{
+ const at=plus(p,pt(face,43)),tongue=(x,h,w,c,n)=>'<path transform="translate('+x+' 6)" d="'+flameTongue(0,h*(.85+.15*Math.sin(now*8+n*2)),w,4*Math.sin(now*5+n*1.7))+'" fill="'+c+'"/>'
+ return g(at,'<g data-tell="mouth-red">'+circle(O,25,'#ff1f52',13,'#ff1f52',.6,'filter="url(#glow)"')+[[-15,40,7],[-5,54,8],[6,48,8],[15,36,7]].map(([x,h,w],n)=>tongue(x,h,w,'#e5123f',n)).join('')+[[-9,34,6],[1,43,7],[11,31,6]].map(([x,h,w],n)=>tongue(x,h,w,'#ff5578',n+4)).join('')+circle([0,5],12,'#ff8ea6',2,'#ff4f76')+[[-4,24,4],[4,20,4]].map(([x,h,w],n)=>tongue(x,h,w,'#ffc2cf',n+7)).join('')+circle([0,6],6,'none',0,'#fff0f2')+'</g>')
+}
+const whiteMouth=(p,face,now)=>{
+ const beat=Math.floor(now*9),arc=(n,r,w,c)=>'<path d="M'+[0,13,26,39,52,65,78].map((d,m)=>pt(n*90+beat*41+d,m%2?r+5:r-1).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>'
+ const spark=n=>{const a=n*60+beat*23;return '<path d="M'+[[a,19],[a+9,25],[a-5,29],[a+5,37]].map(([b,r])=>pt(b,r).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="#b25cff" stroke-width="2.6" stroke-linejoin="round"/>'}
+ return g(plus(p,pt(face,45)),'<g data-tell="mouth-white">'+circle(O,23,'#8a3dff',13,'#5b6bff',.55,'filter="url(#glow)"')+seq(6).map(spark).join('')+circle(O,16,'#a9c8ff',2.4,'#7d9bff')+seq(4).map(n=>arc(n,20,2.6,'#c06bff')).join('')+circle(O,10,'none',0,'#ffffff')+'</g>')
+}
+// Hraesvelgr with one wing in teal light. Head down: the long neck and the horned head
+// hang before him. Head up: only chest and claws are left to see.
+const litWing=['#46e0cf','#25f5dc','#e4fffb'],dimWing=['#3b3f49','#8a909e','#5d6370']
+const loweredHead='<path d="M-10 -16 C-12 -30 -8 -42 -8 -52 L8 -52 C8 -42 12 -30 10 -16Z" fill="#596070" stroke="#0b1018" stroke-width="2"/><path d="M0 -20 V-50 M-7 -26 H7 M-7 -34 H7 M-7 -42 H7" stroke="#aab2c2" stroke-width="1.6" fill="none"/>'+
+ [-1,1].map(d=>'<path transform="scale('+d+' 1)" d="M7 -56 C20 -54 29 -62 28 -76 C27 -84 22 -88 18 -88 C22 -80 20 -71 9 -68Z" fill="#767e90" stroke="#0b1018" stroke-width="2"/><path transform="scale('+d+' 1)" d="M6 -50 C15 -46 22 -49 25 -56 C17 -56 12 -58 7 -60Z" fill="#767e90" stroke="#0b1018" stroke-width="1.6"/>').join('')+
+ '<path d="M-11 -52 C-13 -64 -9 -74 -6 -84 C-4 -92 4 -92 6 -84 C9 -74 13 -64 11 -52 C6 -47 -6 -47 -11 -52Z" fill="#7d8699" stroke="#0b1018" stroke-width="2"/><path d="M-7 -65 L-3 -68 M7 -65 L3 -68" stroke="#7ff6ff" stroke-width="3" stroke-linecap="round"/><path d="M-3 -85 V-82 M3 -85 V-82" stroke="#1a202b" stroke-width="1.8"/>'
+const raisedHead='<path d="M-15 -14 C-17 -28 -10 -37 0 -39 C10 -37 17 -28 15 -14Z" fill="#596070" stroke="#0b1018" stroke-width="2"/><path d="M-10 -21 H10 M-9 -27 H9 M-6 -33 H6" stroke="#aab2c2" stroke-width="1.6"/>'+
+ [-1,1].map(d=>'<path transform="scale('+d+' 1)" d="M13 -19 C24 -19 31 -26 33 -37 L26 -39 C24 -31 20 -28 13 -28Z" fill="#767e90" stroke="#0b1018" stroke-width="2"/><path transform="scale('+d+' 1)" d="M26 -38 L22 -48 M29 -39 L29 -50 M33 -38 L37 -47" stroke="#cfd6e2" stroke-width="3" stroke-linecap="round"/>').join('')
+const wingTell=(s,from,to,north,headUp)=>overFoe(s,'聖',from,to,(p,face,now)=>'<g data-tell="wing-'+(north?'north':'south')+' head-'+(headUp?'up':'down')+'">'+
+ [-1,1].map(side=>{
+  const lit=side===(north?1:-1),at=plus(p,pt(face+90*side,9)),big=body=>'<g transform="translate('+at+') scale(1.4) translate('+at.map(x=>-x)+')">'+body+'</g>'
+  const mist=lit?g(at,'<ellipse cx="'+50*side+'" cy="-14" rx="52" ry="34" fill="#19e3cf" opacity="'+(.3+.07*Math.sin(now*5)).toFixed(2)+'" filter="url(#glow)"/>',face):''
+  const motes=lit?g(at,seq(9).map(n=>{const go=(now*.55+n*.37)%1;return circle([side*(24+(n*29)%62+12*go),-34+(n*17)%52-16*go],2.3,'none',0,'#dffffa',1-go)}).join(''),face):''
+  return big(mist+wingAura(at,face,side,lit?litWing:dimWing,now,lit?true:'raised')+motes)
+ }).join('')+g(plus(p,pt(face,7)),headUp?raisedHead:loweredHead,face)+'</g>')
+// The king's sword: pillars of fire around him, or two fans of ice blades.
+const fireSword=(p,now)=>g(p,'<g data-tell="sword-fire">'+[[-49,30,0],[-29,40,1],[29,40,2],[49,30,3]].map(([x,foot,n])=>{
+  const sway=m=>3.4*Math.sin(now*6+n*2+m*1.3),col=(w,c,top)=>{
+   const L=[0,1,2,3,4].map(m=>[x-w*(1-.12*m)+sway(m),foot-m*17]),R=[4,3,2,1,0].map(m=>[x+w*(1-.12*m)+sway(m+.6),foot-m*17]),f=q=>q.map(v=>v.toFixed(1)).join(' ')
+   return '<path d="M'+f(L[0])+' L'+L.slice(1).map(f).join(' L')+' L'+f([x+sway(5),foot-68-top])+' L'+R.map(f).join(' L')+' Q'+f([x,foot+8])+' '+f(L[0])+'Z" fill="'+c+'" stroke-linejoin="round"/>'
+  }
+  return '<ellipse cx="'+x+'" cy="'+(foot-30)+'" rx="13" ry="42" fill="#ff4a12" opacity=".5" filter="url(#glow)"/>'+col(9.5,'#e6340a',16)+col(6,'#ff9320',9)+col(2.6,'#fff0a0',2)+'<ellipse cx="'+x+'" cy="'+foot+'" rx="14" ry="5" fill="none" stroke="#ffb14d" stroke-width="2"/>'
+ }).join('')+'</g>')
+const iceSword=(p,now)=>g(p,'<g data-tell="sword-ice">'+[-1,1].map(side=>'<g transform="scale('+side+' 1)"><path d="M12 -20 L78 2 L58 50 L30 62 L12 20Z" fill="#35c8ff" opacity="'+(.34+.07*Math.sin(now*4)).toFixed(2)+'" filter="url(#glow)"/>'+[[98,66,9],[113,76,10],[128,78,10],[143,70,9],[158,56,8]].map(([a,long,w],n)=>'<g transform="translate(15 '+(-14+3*n)+') rotate('+a+')"><path d="M0 0 L'+w+' '+-long*.35+' L'+w*.55+' '+-long*.8+' L0 '+-long+' L'+-w*.7+' '+-long*.72+' L'+-w+' '+-long*.3+'Z" fill="'+(n%2?'#7fe3ff':'#3dbdf2')+'" stroke="#e9fcff" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 -3 L1 '+-long*.95+' M0 '+-long*.35+' L'+w*.7+' '+-long*.5+'" stroke="#ffffff" stroke-width="1.4" fill="none"/></g>').join('')+'</g>').join('')+'</g>')
 // Tank half of a breath: both mouths lit is a shared hit, one lit is a solo.
 function breathTanks(s,t,both,lit,solo){
  if(both){
@@ -942,6 +988,8 @@ function breathTanks(s,t,both,lit,solo){
   s.hit({t,kind:'bust',on:target,area:['c',15],lead:5,ids:[target],ok:[target],d:['交錯吐息',170,'T','沒發光那隻的坦克']})
   s.hit({t,from:lit,b:lit==='邪'?90:270,area:['cone',30,50],lead:5,color:lit==='邪'?'#b07bff':'#e8f4ff',d:[lit==='邪'?'黑暗吐息':'神聖吐息',99,'','正面扇形，即死級']})
  }
+ if(both||lit==='邪')overFoe(s,'邪',t-7,t,redMouth)
+ if(both||lit==='聖')overFoe(s,'聖',t-7,t,whiteMouth)
  s.pill(t-7,t,both?'兩龍都發光':'只有'+lit+'龍發光',0,'yellow')
 }
 scenes.breath1=(k,v)=>{
@@ -992,7 +1040,7 @@ scenes.wings1=(k,v)=>{
  const edge=-19.4,middle=-1.6,far=!v,x=far?-18:-2.4
  const mt=k===1?middle:edge,st=k===1?edge:middle
  s.move(61.5,65.6,{...Object.fromEntries(all.slice(2).map(i=>[i,far?[-2.8,-10.6]:[-19.6,-9]])),0:[x,mt],1:[x,st]})
- wingHit(s,68.2,false)
+ wingHit(s,68.2,false);wingTell(s,60,68.2,false,far)
  s.hit({t:68.5,from:'邪外',b:180,area:['rect',80,22],lead:6,color:'#c77bff',d:['邪炎俯衝',99,'','即死級']})
  plumes(s,68.3)
  vowPill(s,k,55,77,0)
@@ -1056,7 +1104,7 @@ scenes.wings2=(k,v)=>{
  const y=v?-14.4:2.1,outerX=v?19.4:-19.4,innerX=v?3.4:-3.4,party=v?-14.4:17.6
  const mt=k===1?innerX:outerX,st=k===1?outerX:innerX
  s.move(129.8,134.4,{...Object.fromEntries(all.slice(2).map(i=>[i,[party,y]])),0:[k===0&&v?innerX:mt,y],1:[k===0&&v?outerX:st,y]})
- wingHit(s,136.4,!v)
+ wingHit(s,136.4,!v);wingTell(s,128,136.4,!v,!v)
  if(v)s.hit({t:136.4,from:[[-22,0]],b:90,area:['rect',50,16],lead:5.6,d:['燃燒之尾',99,'','即死級']})
  else s.hit({t:136.4,from:[[-22,-14.5],[-22,14.5]],b:90,area:['rect',50,21],lead:5.6,d:['燃燒之翼',99,'','即死級']})
  plumes(s,136.5)
@@ -1186,6 +1234,7 @@ function enmity(s,id){
 }
 // The sword colour picks the ring, just after the first hit of the mechanic.
 function ascalon(s,t,fire){
+ overFoe(s,'王',t-6,t,(p,face,now)=>(fire?fireSword:iceSword)(p,now))
  s.hit({t,at:O,area:fire?['c',8]:['d',8,50],lead:5.4,color:fire?'#ff5a3c':'#59b8ff',d:[fire?'阿斯卡隆之焰':'阿斯卡隆之冰',99,'','即死級']})
  s.pill(t-6,t,fire?'紅劍　圈外':'藍劍　圈內',0,fire?'red':'sky')
 }

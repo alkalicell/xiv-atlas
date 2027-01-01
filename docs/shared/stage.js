@@ -238,7 +238,7 @@ function drawHits(s,now,still){
    continue
   }
   if(kind==='gaze'){
-   for(const {o} of spots)if(live)over+=gazeSign(px(o),now)
+   for(const {o} of spots)if(live)over+=(h.sign||gazeSign)(onBoard(o),now)
    continue
   }
   for(const {o,b,who} of spots){
@@ -266,6 +266,8 @@ function drawHits(s,now,still){
  }
  return {under:'<g clip-path="url(#clip)">'+under+'</g>',over}
 }
+// Bosses far outside the arena, and the sign on them, are kept at the edge of the map.
+const onBoard=at=>px(at).map(n=>Math.max(-220,Math.min(220,n)))
 const gazeSign=(p,now)=>g(p,'<g data-gaze="true" fill="none" stroke="#2a0b12" stroke-width="4" paint-order="stroke fill"><path d="M-27 0Q0 -22 27 0Q0 22 -27 0Z" fill="#ffdfe3" stroke="#ff4058" stroke-width="2.4"/><circle r="'+(8.4+.7*Math.sin(now*7)).toFixed(2)+'" fill="#d81e3d" stroke="#6d0a1c" stroke-width="1.6"/><ellipse rx="2.1" ry="7" fill="#22040b" stroke="none"/></g>')
 const linkStyle={
  line:(p,q)=>tether(p,q),
@@ -294,7 +296,7 @@ function drawFoes(s,now,still){
   const fell=now>=f.fell&&now<f.fell+fallTime&&!still
   if(!fell&&(now<f.from-1e-6||now>=f.to))continue
   // A foe outside the arena still shows whole at the edge of the picture.
-  const {at,face}=foeAt(s,f.key,now),p=px(at).map(n=>Math.max(-220,Math.min(220,n)))
+  const {at,face}=foeAt(s,f.key,now),p=onBoard(at)
   if(fell){tokens+=bossFall(p,f.key,boss(O,f.label,f.color),now-f.fell,f.color);continue}
   const show=still?1:Math.min(ramp(now,f.from,f.from+.3),f.fell===undefined?1-ramp(now,f.to-.3,f.to):1)||.01
   if(f.r)rings+='<g opacity="'+show.toFixed(2)+'">'+targetArc(f.key,p,f.r,face)+'</g>'
