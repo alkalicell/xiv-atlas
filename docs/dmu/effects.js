@@ -38,13 +38,15 @@ const statuses={
  5464:['超越死亡',215780,'倒數結束就會死，要先受到致命傷才會解除。'],
  2902:['火屬性耐性大幅降低',215595,'20 秒。期間不能踩火屬性的塔。'],
  2903:['冰屬性耐性大幅降低',215596,'20 秒。期間不能踩冰屬性的塔。'],
- 2998:['雷屬性耐性大幅降低',215597,'20 秒。期間不能踩雷屬性的塔。'],
+ 2998:['雷屬性耐性大幅降低',215597,'三星 20 秒，期間不能踩雷屬性的塔。艾克斯迪司的大雷電 4 秒，第 2 下之前還沒消失。'],
  454:['亞拉戈領域',215590,'把受到的傷害存起來，結束時放大 10 倍打全體。']
 }
+// The game has each arrow twice, so that one player can have two of the same.
+for(const n of [0,1,2,3])statuses[4876+n]=statuses[5079+n]
 const effectInfo=Object.fromEntries(Object.entries(statuses).map(([id,[name,,desc]])=>[id,[id,name,desc]]))
 const statusSrc=id=>'reference/'+statuses[id][1]+'.png'
 
-const phaseStates=[[5078,2941,5079,5080,5081,5082,1283,4894],[5083],[4192,4194,1600,1601,1603,1602,5454,1604,3004,3005,3006,5452,5453],[5545,5544,5546,5543,5547,5548,5464,454,5541,5542],[5350,5351,2902,2903,2998,2941]]
+const phaseStates=[[5078,2941,5079,5080,5081,5082,1283,4894],[5083],[4192,4194,1600,1601,1603,1602,5454,1604,3004,3005,3006,5452,5453,2998],[5545,5544,5546,5543,5547,5548,5464,454,5541,5542],[5350,5351,2902,2903,2998,2941]]
 function statusEntry(id){
  const [name,icon,text]=statuses[id]
  return `<article class="statusEntry"><header>${statusIcon(id)}<strong>${name}</strong><span>減益</span></header><p>${text}</p><div class="statuslinks">${link('https://v2.xivapi.com/api/sheet/Status/'+id+'?fields=Name,Description,Icon,StatusCategory','#'+id+' · '+id.toString(16).toUpperCase())}${link('https://v2.xivapi.com/api/asset?path=ui/icon/'+Math.floor(icon/1000)+'000/'+icon+'_hr1.tex&format=png','查閱圖示 ↗')}</div></article>`

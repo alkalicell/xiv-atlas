@@ -68,4 +68,4 @@ of this guide. The guide itself is only linked.
 
 The other status icons in reference/ are the game's. These were fetched from XIVAPI
 (https://v2.xivapi.com/): 214255, 214256, 214401 to 214404, 214408, 214409, 214413,
-215013, 215603, 217398 and 218954.
+215001, 215013, 215603, 215722, 217398 and 218954.
