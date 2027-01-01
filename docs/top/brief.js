@@ -10,23 +10,25 @@ const said=(id,n)=>data.find(it=>it.id===id).steps[n][1]
 const stepWords={
  party:{2:(k,v,text)=>text+'<br>本圖為 '+weaponTypes[weapon]+'。'+weaponAdvice[weapon]},
  limit:{
-  0:(k,v,text)=>text+'<br>本圖由 '+roles[maleTank()]+' 負責 M。',
-  2:(k,v,text)=>text+'<br>本圖'+bowNote(k,v)
+  2:(k,v,text)=>{
+   const {moved,aside}=limitPlan(k,v)
+   return moved.length||aside?'本圖'+bowNote(k,v):text
+  }
  },
  // The cross has rows of its own.
  tv:{
   0:(k,v,text)=>crossTV(k)?'':text,
   1:(k,v,text)=>crossTV(k)?'':text,
   2:(k,v,text)=>crossTV(k)?'':'1 照'+(fixedTV(k)&&v?'無點名':'小電視')+' 2、3。2 照北，3 照南。<br>'+text},
- ray:{0:()=>solarBrief('ray')+'<br>其他人集中在王背後。'},
- dworld:{4:(k,v,text)=>text+'<br>'+solarBrief('dworld')},
- sworld:{4:(k,v,text)=>text+'<br>'+solarBrief('sworld')},
+ ray:{0:()=>solarBrief('ray')},
+ dworld:{4:()=>solarBrief('dworld')},
+ sworld:{4:()=>solarBrief('sworld')},
  olast:{2:(k,v,text)=>text+'<br>'+solarBrief('olast')},
  arrow:{1:(k,v,text)=>arrowPath(k,v)+'<br>'+text},
  exa:{3:(k,v,text)=>text+'<br>'+gunAdvice('exa')},
  agun:{
-  0:(k,v,text)=>text+'<br>'+arrowPath(k,v),
-  3:(k,v,text)=>(k===2?'往東 B 王圈內。':'往南 C。')+text+'<br>'+gunAdvice('agun')}
+  0:(k,v)=>arrowPath(k,v),
+  3:(k,v,text)=>text+'<br>'+gunAdvice('agun')}
 }
 // The first three rounds of Hello, World are the same three steps.
 const ownSteps=new Set(['hw'])
