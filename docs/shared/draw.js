@@ -20,12 +20,13 @@ const headMark=(art,lift=28,scale=1)=>'<g data-head="true" transform="translate(
 const statusTile=(n,count=1)=>({src:statusSrc(n,count),label:effectInfo[n][1]+(stackStatus.includes(n)||count>1?' '+count+' 層':''),id:n,count})
 // One rule for every status: the row starts on the upper-right corner and runs
 // right at one size. Dynamis stacks come first, then the number in line.
+// `side` -1 hangs the row on the upper-left corner, for who has a neighbour.
 const statusWidth=17
 const statusRank=({id,empty})=>empty||leadingStatus.includes(id)?0:numbers.includes(id)?1:2
-function statusRow(icons,halfWidth=16.5){
+function statusRow(icons,halfWidth=16.5,side=1){
  if(!icons.length)return ''
  icons=[...icons].sort((a,b)=>statusRank(a)-statusRank(b))
- return '<g data-status-row="'+icons.length+'" transform="translate('+(halfWidth+1.25)+' -17)">'+icons.map(({src,label,number,id,count,empty,left,above},j)=>{
+ return '<g data-status-row="'+icons.length+'" transform="translate('+(side>0?halfWidth+1.25:-halfWidth-1.25-(icons.length-1)*statusWidth)+' -17)">'+icons.map(({src,label,number,id,count,empty,left,above},j)=>{
   if(empty)return '<g transform="scale(.86)"><title>潛能量高漲 0 層</title>'+badge('0')+'</g>'
   const width=statusWidth,height=width*4/3,dx=j*width
   return '<g'+(number?' data-number="'+number+'"':'')+(id?' data-effect-id="'+id+'" data-stacks="'+count+'"':'')+'><title>'+label+'</title>'+sprite(src,dx-width/2,-height/2,width,height)+

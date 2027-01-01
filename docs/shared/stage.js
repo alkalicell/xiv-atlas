@@ -345,39 +345,54 @@ function iconsOf(s,ids,now,still){
  return worn.filter((m,n)=>worn.findIndex(o=>o.icon===m.icon)===n).slice(0,3).map(m=>timedTile(s,worn.filter(o=>o.icon===m.icon).map(o=>o.i),m.icon,now,still,m.label))
 }
 // Seconds stand under their icon, as in TOP. Where that covers the name, the icons
-// or the seconds of somebody close by, they stand above it. The place of rest
-// decides for it and the walk to it, so no number hops while people pass each other.
-const raisedTimers=new WeakMap()
-function raisedOf(s,id){
- if(raisedTimers.has(s))return raisedTimers.get(s)
- const raised=new Set(),shots=[],line=timing[id]
- raisedTimers.set(s,raised)
- if(!s.timers.length)return raised
+// or the seconds of somebody close by, they stand above it, and where the icons lie
+// on each other too, the whole row goes to the upper-left corner. The place of rest
+// decides for it and the walk to it, so nothing hops while people pass each other.
+const timerWays=[[1,1],[1,-1],[-1,1],[-1,-1]],timerSpots=new WeakMap()
+function timerWaysOf(s,id){
+ if(timerSpots.has(s))return timerSpots.get(s)
+ const ways=new Map(),shots=[],line=timing[id]
+ timerSpots.set(s,ways)
+ if(!s.timers.length)return ways
  // Boxes: left, right, top, bottom.
  const box=(x,y,w,h)=>[x-w,x+w,y-h,y+h],meet=(a,b)=>a[0]<b[1]&&a[1]>b[0]&&a[2]<b[3]&&a[3]>b[2]
  for(let t=line[0][1];t<line.at(-1)[1];t+=.5){
   const Q=drawnTeam(s,t),{tiles,free}=tilesOf(Q)
   shots.push({t,spots:[...tiles,...free.map(i=>[i])].map(ids=>{
-   const [x,y]=Q[ids[0]],icons=iconsOf(s,ids,t).sort((a,b)=>statusRank(a)-statusRank(b)),at=icons.map((_,j)=>x+17.75+j*statusWidth)
-   const seconds=side=>icons.flatMap(({left},j)=>left?[box(at[j],y-17+15.8*side,left>9?6.5:3.5,4.3)]:[])
-   return {i:ids[0],name:box(x,y,11.5,5.5),icons:at.map(x=>box(x,y-17,statusWidth/2,11.3)),under:seconds(1),over:seconds(-1)}
+   const [x,y]=Q[ids[0]],icons=iconsOf(s,ids,t).sort((a,b)=>statusRank(a)-statusRank(b)),tagged=tagsAt(s,ids,t).length>0
+   const laid=timerWays.map(([side,under])=>{
+    const at=icons.map((_,j)=>side>0?x+17.75+j*statusWidth:x-17.75-(icons.length-1-j)*statusWidth)
+    return {icons:at.map(x=>box(x,y-17,statusWidth/2-.5,11)),seconds:icons.flatMap(({left},j)=>left?[box(at[j],y-17+15.8*under,left>9?6.5:3.5,4.3)]:[]),blocked:side<0&&(tagged||at[0]<-235)}
+   })
+   return {i:ids[0],name:box(x,y,11.5,5.5),laid,timed:laid[0].seconds.length>0}
   })})
  }
- const legAt=(i,t)=>s.segments[i].findLast(seg=>seg.t0<=t)
+ const wayAt=(i,t)=>ways.get(s.segments[i].findLast(seg=>seg.t0<=t))||0
+ const count=(mine,theirs)=>mine.reduce((sum,a)=>sum+theirs.filter(b=>meet(a,b)).length,0)
+ // What each way would cover of the others: names weigh most, then seconds, then icons.
  for(const i of all)s.segments[i].forEach((seg,n,own)=>{
-  const during=shots.filter(({t,spots})=>t>=seg.t0&&t<(own[n+1]?.t0??1e9)&&spots.some(o=>o.i===i&&o.under.length)),resting=during.filter(({t})=>t>=seg.t1)
-  let gain=0
+  const during=shots.filter(({t,spots})=>t>=seg.t0&&t<(own[n+1]?.t0??1e9)&&spots.some(o=>o.i===i&&o.timed)),resting=during.filter(({t})=>t>=seg.t1),costs=[0,0,0,0]
   for(const {t,spots} of resting.length?resting:during){
    const me=spots.find(o=>o.i===i)
-   const cost=mine=>mine.reduce((sum,b)=>sum+spots.reduce((all,o)=>o===me?all:all+(meet(b,o.name)?4:0)+o.icons.filter(q=>meet(b,q)).length+
-    (o.i<i?2*(raised.has(legAt(o.i,t))?o.over:o.under).filter(q=>meet(b,q)).length:0),0),0)
-   gain+=cost(me.under)-cost(me.over)
+   me.laid.forEach((mine,way)=>{
+    if(mine.blocked)costs[way]+=99
+    for(const o of spots)if(o!==me){
+     const their=o.laid[wayAt(o.i,t)]
+     costs[way]+=4*count(mine.seconds,[o.name])+3*count(mine.icons,[o.name])+2*count(mine.seconds,their.seconds)+count(mine.seconds,their.icons)+count(mine.icons,their.seconds)+count(mine.icons,their.icons)
+    }
+   })
   }
-  if(gain>0)raised.add(seg)
+  // The right corner is the rule, so the left one has to be at least twice as good.
+  const right=Math.min(costs[0],costs[1]),left=Math.min(costs[2],costs[3]),best=costs.indexOf(left*2<right?left:right)
+  if(best>0)ways.set(seg,best)
  })
- return raised
+ return ways
 }
-const placeTimers=(s,id,i,now,icons)=>raisedOf(s,id).has(s.segments[i].findLast(seg=>seg.t0<=now))?icons.map(m=>m.left?{...m,above:true}:m):icons
+// The row of a tile, in the way chosen for where its first player stands.
+function timedRow(s,id,ids,now,still){
+ const icons=iconsOf(s,ids,now,still),[side,under]=timerWays[timerWaysOf(s,id).get(s.segments[ids[0]].findLast(seg=>seg.t0<=now))||0]
+ return statusRow(under<0?icons.map(m=>m.left?{...m,above:true}:m):icons,undefined,side)
+}
 const tagColor={1:'#ffd84d',2:'#5ce8ff',3:'#ff9ad5'}
 const tagsAt=(s,ids,now)=>s.tags.filter(m=>ids.includes(m.i)&&now>=m.from-1e-6&&now<m.to)
 // One tag sits on the corner. A shared tile only says whose numbers are in it.
@@ -392,10 +407,9 @@ function drawTags(tags,shared=false){
 function drawMarks(s,i,now,still,id){
  const own=marksAt(s,i,now)
  if(!own.length)return ''
- const icons=placeTimers(s,id,i,now,iconsOf(s,[i],now,still))
  const signs=own.filter(m=>typeof m.icon!=='number')
  const wide=(signs.length-1)*24
- return statusRow(icons)+signs.map(({icon,label,at},n)=>{
+ return timedRow(s,id,[i],now,still)+signs.map(({icon,label,at},n)=>{
   const art=headSigns[icon]?headSigns[icon](now):icon.startsWith('sign-')?sprite('assets/'+icon+'.png',-14,-14,28,28):badge(icon,label||'#e3efff')
   // In a tight line-up a sign over the head would hide whoever stands behind.
   return at?'<g data-head="true" transform="translate('+at[0]+' '+at[1]+') scale('+(at[2]||1)+')">'+art+'</g>':headMark(g([n*24-wide/2,0],art))
@@ -491,10 +505,10 @@ function drawParty(pic,still){
  for(const ids of tiles){
   const p=pic.P[ids[0]]
   out+=groupTile(ids,p)
-  const icons=placeTimers(s,pic.mechanic,ids[0],now,iconsOf(s,ids,now,still)),sign=ids.flatMap(i=>marksAt(s,i,now)).find(m=>typeof m.icon!=='number'&&headSigns[m.icon])
+  const row=timedRow(s,pic.mechanic,ids,now,still),sign=ids.flatMap(i=>marksAt(s,i,now)).find(m=>typeof m.icon!=='number'&&headSigns[m.icon])
   const tags=tagsAt(s,ids,now)
   if(tags.length)names+=g(p,drawTags(tags,true))
-  if(icons.length||sign)labels+=g(p,statusRow(icons)+(sign?headMark(headSigns[sign.icon](now)):''))
+  if(row||sign)labels+=g(p,row+(sign?headMark(headSigns[sign.icon](now)):''))
  }
  const weight=i=>(marksAt(s,i,now).length?1:0)+(i===follow?4:0)
  for(const i of [...free].sort((a,b)=>weight(a)-weight(b))){
