@@ -200,6 +200,17 @@ const wingOrder=k=>k===1?[[2,3],[6,7],[4,5],[0,1]]:[[2,3],[4,5],[6,7],[0,1]]
 // Where each pair in turn leaves its two mines, from the middle of the ring. For
 // the first two guides as in recordings, for the third as in its pictures.
 const mineSpots=k=>[[[7.2,0],[-7.2,.5],[7.1,-.2],[0,6.9]],[[-7,-1],[6.5,-2],[-6.2,2],[2,6.6]],[[7,3.1],[-6.5,4.5],[8,2.8],[-6.2,5.8]]][k]
+// Passage of Arms: wings of light that open from a knight towards those behind
+// him. Only for the look, so they are faint and carry no edge like a danger area.
+const armsWings=(at,toward,open,now)=>{
+ const feather=(size,half,width,a)=>{
+  const long=8*unit*size*(.84+.16*Math.abs(a)+.02*Math.sin(now*2.2+5*a)),wide=long*width,n=v=>v.toFixed(1)
+  return '<path transform="rotate('+n(60*a*(.3+.7*open))+')" d="M0 -14C'+n(-wide*.5)+' '+n(-long*.4)+' '+n(-wide)+' '+n(-long*.78)+' 0 '+n(-long)+'C'+n(wide)+' '+n(-long*.78)+' '+n(wide*.5)+' '+n(-long*.4)+' 0 -14Z"/>'
+ }
+ const row=(size,half,width,fill)=>'<g fill="'+fill+'" stroke="#eafaff" stroke-opacity=".4" stroke-width=".7">'+seq(2*half+1).map(n=>feather(size,half,width,(n-half)/half)).join('')+'</g>'
+ return g(px(at),'<defs><radialGradient id="arms-far" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="82"><stop offset=".15" stop-color="#ffffff" stop-opacity=".5"/><stop offset="1" stop-color="#6fd0ff" stop-opacity=".22"/></radialGradient><radialGradient id="arms-near" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="54"><stop offset=".3" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a3" stop-opacity=".3"/></radialGradient></defs>'+
+  '<g data-arms="true" pointer-events="none" transform="rotate('+toward+')" opacity="'+(.85*open).toFixed(2)+'">'+row(1,6,.11,'url(#arms-far)')+row(.64,4,.17,'url(#arms-near)')+'</g>')
+}
 function vaultWings(k,start,rescue=false){
  const boss=plus(prison,[0,5]),home=plus(prison,[0,.6])
  const s=script(crowd(home))
@@ -208,11 +219,13 @@ function vaultWings(k,start,rescue=false){
  s.foe('戰',{at:prison,color:'#ff8a5c',dim:.75,from:rescue?-1e9:start+.4}).foe('法',{r:4,at:boss,color:'#ffb27a',face:0,from:start+.4})
  const order=wingOrder(k),mines=mineSpots(k),hit=n=>start+15.9+5*n
  notice(s,start+.5,start+33,'空間牢獄',all,2662,'violet')
- // Haurchefant holds the middle of the hall. The spear comes at him from the east.
- s.foe('友',{at:[-3,2],color:'#7fd6ff',from:start+7,to:start+(rescue?1e9:38)})
- s.foe('槍',{at:[1,0],color:'#e9d9ff',from:start+9.6,to:start+(rescue?51.7:18.4)})
- // In phase 1 the spear breaks through him after seven waves.
- s.link(start+10,start+(rescue?40.5:18.4),[1,0],'友','white')
+ // Haurchefant stands in the very middle of the hall and covers the party. The
+ // spear is not to be seen in phase 1. In phase 4 it takes his place once he is
+ // gone, two seconds after the long cast, a yalm east of where he stood.
+ const guardEnd=start+38
+ s.foe('友',{at:O,color:'#7fd6ff',from:start+7,to:guardEnd})
+ s.art(start+7,guardEnd,now=>armsWings(O,bearing(O,prison),Math.min(ramp(now,start+7,start+7.8),1-ramp(now,guardEnd-.3,guardEnd)),now))
+ if(rescue)s.foe('槍',{r:2,at:[1,0],color:'#e9d9ff',from:guardEnd,to:start+51.7})
  for(let n=0;n<(rescue?27:7);n++)s.hit({t:start+11.8+n*1.07,kind:'raid',quiet:n>0,color:'#8ab8ff',d:n?null:['衝擊波',6,'','每次，約每秒一次']})
  order.forEach((pair,n)=>{
   const t=hit(n)
@@ -651,7 +664,7 @@ const claws=(s,from,to)=>s.pill(from,to,'邪龍之爪　4 人',2775,'red').pill(
 scenes.eyes=k=>{
  const s=script(crowd([0,10]))
  eyes(s)
- s.foe('爪',{at:O,color:'#ff9b6b',from:2.9}).foe('友',{at:[-3,0],color:'#7fd6ff',from:0,to:6}).foe('冰',{at:[3,0],color:'#c9efff',from:0,to:6}).foe('阿',{at:[0,12],color:'#9fd8b0',from:0,to:6})
+ s.foe('爪',{at:O,color:'#ff9b6b',from:2.9}).foe('友',{at:[-3,2],color:'#7fd6ff',from:0,to:6}).foe('冰',{at:[3,2],color:'#c9efff',from:0,to:6}).foe('阿',{at:[0,12],color:'#9fd8b0',from:0,to:6})
  // Haurchefant ties himself to a player, Ysayle to Alphinaud. Everyone shares both.
  s.link(0,3,'友',3,'white').link(0,3,'冰','阿','white')
  s.hit({t:10.2,kind:'raid',d:['苦悶怒嚎',58,'','之後流血 6 秒']})
