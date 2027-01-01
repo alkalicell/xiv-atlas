@@ -67,7 +67,7 @@
 | `sites/<站>/site.cjs` | 名稱、階段數、設定儲存名稱、減傷資料來源 |
 | `sites/home.cjs` | 把站名加進分類 |
 | `docs/<站>/guide.js` | 攻略名稱與一圖流檔名（`guides`、`guideFiles`）、各攻略的步驟、差異表、判定時間與讀條 |
-| `docs/<站>/scenes.js` | 每個機制的走位、判定、連線與點名。`s.timer(得到的時刻, 遊戲顯示的秒數, 誰, 狀態 ID)` 讓圖示倒數，沒寫就沒有數字 |
+| `docs/<站>/scenes.js` | 每個機制的走位、判定、連線與點名。`s.timer(得到的時刻, 遊戲顯示的秒數, 誰, 狀態 ID)` 讓圖示倒數，沒寫就沒有數字。`s.fall(killTime(機制), 首領)` 播放死亡特效，只給真的被打倒的首領 |
 | `docs/<站>/floor.js` | 場地大小、底圖、場標 |
 | `docs/<站>/effects.js` | 狀態表、機制說明裡要加圖示的詞（`statusWords`）、提示、預設血量（`damageDefaults`） |
 | `docs/<站>/brief.js`、`shots.js` | 右側各列對應的步驟、比較用的定格時間。`[n]` 列在「處理步驟」，`null` 和 `rule(n)` 列在「優先級與站位」 |

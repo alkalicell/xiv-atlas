@@ -101,3 +101,15 @@
 - 騎士當 MT：大雷電 1 要用神聖領域，惡狠狠 2（1:38）開就轉不回來，所以照 [ねり](https://note.com/nellyv/n/nd4830e61ff4c) 的改法，開場的惡狠狠 1（0:16）就開，超驅動 2 由 ST 開。
 - 惡狠狠由開無敵的人吃兩下，另一坦在兩下之間挑釁（MMW 文件寫可以用挑釁讓同一人吃兩下）。
 - 還沒用 FFLogs 核對。戰士配暗黑騎士 P3 以後沒有直接資料。
+
+## 首領的死亡特效
+
+只給血量要打到 0% 才過關的首領。擊殺時刻是示例，畫在階段結尾。依據 [cactbot 時間軸](https://github.com/OverlayPlugin/cactbot/tree/main/ui/raidboss/data)、[BossMod](https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Ultimate)。
+
+| 階段 | 首領 | 死亡特效 |
+|---|---|---|
+| P1 | 凱夫卡 | 沒有，低於 15% 就過關 |
+| P2 | 凱夫卡・神 | 有，要打到 0% |
+| P3 | 卡奧斯、艾克斯迪司 | 有，兩王同時 |
+| P4 | 凱夫卡、卡奧斯、新生艾克斯迪司 | 沒有，凱夫卡低於 20% 就過關 |
+| P5 | 凱夫卡 | 有 |

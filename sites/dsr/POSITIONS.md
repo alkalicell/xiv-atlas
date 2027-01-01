@@ -243,3 +243,19 @@
 - 照規則 2 讓出來的格子，例如 Tuufless 的 P3 兩人都開，騎士和絕槍的 P5 天踵 1 就改成換坦。
 
 各次的秒數取自 [Ruin Hilite](https://na.finalfantasyxiv.com/lodestone/character/14474031/blog/5489771) 的減傷表，從 P2 開場算起。P1 另外計時。冷卻：戰 240、暗 300、槍 360、騎 420 秒。還沒用 FFLogs 核對。
+
+## 首領的死亡特效
+
+只給血量要打到 0% 才過關的首領。擊殺時刻是示例，畫在階段結尾。依據 [Tuufless](https://ffxiv.tuufless.com/elemental/dsr/)、[BossMod](https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Ultimate)。
+
+| 階段 | 首領 | 死亡特效 |
+|---|---|---|
+| P1 | 阿代爾斐爾、格里諾 | 有，兩人同時 |
+| P1 | 沙里貝爾 | 沒有，低於 30% 就過關 |
+| P2 | 騎神托爾丹 | 有 |
+| P3 | 尼德霍格 | 有 |
+| P4 | 兩隻龍眼 | 有。憤怒波動前要先倒一隻，沒查到先倒哪一隻，兩隻都畫在結尾 |
+| P4 後 | 戰女神之槍 | 不是首領，沒有 |
+| P5 | 騎神托爾丹 | 沒有，低於 3% 認輸 |
+| P6 | 邪龍、聖龍 | 有，兩隻同時 |
+| P7 | 龍威騎神 | 有 |

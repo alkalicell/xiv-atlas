@@ -127,3 +127,16 @@ Tuufless [Σ](https://ffxiv.tuufless.com/elemental/top/05_run_dynamis_sigma/#sig
 死亡宣告用圖示 215503。這場戰鬥的狀態編號查不到，`effects.js` 借用 2976。狀態表裡的死亡宣告只有 1738 用別張圖，其餘都是這一張。太陽射線附加的是魔法受傷加重（2941），來源是 consolegameswiki。
 
 無敵（671）是雷射驟雨時 F 身上的狀態，圖示 215024。
+
+## 首領的死亡特效
+
+只給血量要打到 0% 才過關的首領。擊殺時刻是示例，畫在階段結尾。依據 [Tuufless](https://ffxiv.tuufless.com/elemental/top/)、[BossMod](https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Ultimate)。
+
+| 階段 | 首領 | 死亡特效 |
+|---|---|---|
+| P1 | 歐米茄 | 有 |
+| P2 | M、F | 有，M 先倒 |
+| P3 | 最終歐米茄 | 有，倒下後重開機進 P4 |
+| P4 | 最終歐米茄 | 沒有，低於 20% 就過關 |
+| P5 | M／F | 沒有，低於 20% 就過關 |
+| P6 | 阿爾法歐米茄 | 有 |

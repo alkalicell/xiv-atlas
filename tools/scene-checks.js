@@ -35,6 +35,14 @@ for(const it of data){
    if(!last)for(const [t,n] of [[c.to-.01,1],[c.from+.01,Math.ceil(c.to-c.from-.01)],[c.to-1.5,c.to-c.from>1.5?2:null],[c.to+.51,0]])if(n!==null&&secondsLeft(s,c.i,c.icon,t)!==n)fail(who+'shows '+secondsLeft(s,c.i,c.icon,t)+' at '+t.toFixed(2)+', not '+n)
    for(const m of own)if(m.to>c.to+.5&&!s.timers.some(d=>d.i===c.i&&d.icon===c.icon&&d.from>c.from&&d.from<c.to+.5))fail(who+'is still shown '+(m.to-c.to).toFixed(1)+' s after zero at '+c.to.toFixed(1))
   }
+  // Who is defeated falls within the picture, and does nothing afterwards.
+  for(const f of Object.values(s.foes))if(f.fell!==undefined){
+   const who=id+' '+nameOf(k)+': '+f.label+' ',drawn=t=>drawFoes(s,t).tokens.includes('data-fallen="'+f.key+'"')
+   if(f.fell<begin||f.fell+fallTime>end)fail(who+'falls outside the mechanic')
+   if(s.hits.some(h=>h.from===f.key&&h.t>f.fell))fail(who+'hits after the kill')
+   if(drawCasts(id,s,f.fell+.02,v).includes('data-caster="'+f.label+'"'))fail(who+'casts after the kill')
+   if(drawn(f.fell-.02)||!drawn(f.fell+.02)||drawn(f.fell+fallTime+.01))fail(who+'does not fall at '+f.fell)
+  }
   // Comets that follow someone may only reach the ones they follow.
   for(const h of s.hits)if(h.free&&h.on!==undefined)for(const i of struck(s,h))if(!list(h.on).includes(i))fail(id+' '+nameOf(k)+': '+roles[i]+' stands in a hit meant for others at '+h.t.toFixed(1))
   if(!damageDefaults&&s.hits.some(h=>h.d?.[1]&&!isDodge(h,h.d)))fail(id+': has damage numbers, but damageDefaults is null')
