@@ -1,34 +1,7 @@
-// Status reference for both examples in each row. Each entry pairs the sheet ID and the label.
-function posterEffects(id,frames){
- const s=frames[0][1],v=frames[0][2]||0
- const mid=[3427,'故障：中'],remote=[3428,'故障：遠'],filters=[[3499,'防護程式M'],[3500,'防護程式F']]
- const worlds=[[3442,'近世界'],[3443,'遠世界']],stack=n=>[3444,n+' 層',n]
- const shine=[[3446,'光芒 · 可回充'],[3448,'光輝 · 已使用']]
- return ({
-  loop:[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四'],[3456,'循環程式'],[3401,'HP衰減']],
-  panto:s===0?[[3004,'第一'],[3005,'第二'],[3006,'第三'],[3451,'第四']]:[[3424,'追蹤飛彈P'],[3507,'大功率波動砲P']],
-  fire:filters,party:s>=3?[v?mid:remote]:s===2?[]:[...filters,mid,remote],knock:frames[1]?.[2]!==v?[mid,remote]:[v?remote:mid],
-  arms:[[3425,'紫圈單吃'],[3426,'白圈分攤']],
-  hw:s===2||s===3||s===10?[[2530,'破滅之印：參',2],[3516,'魔法受傷加重',2],[2941,'大圈與分攤易傷']]:[[3525,'大圈'],[3524,'分攤'],[3526,'紅毒'],[3429,'藍毒'],[3503,'近線預兆'],[3441,'遠線預兆']],
-  tv:s===3?[]:[[3452,'小電視 · 左右圖示相同，看角色身側的面板']],
-  delta:[[3440,'近線預兆'],[3504,'遠線預兆'],[3529,'近線'],[3530,'遠線'],...worlds],
-  dworld:s===4?[stack(1)]:s===1?[[3452,'小電視'],[3529,'近線'],...worlds]:s===2?[[2941,'魔法受傷加重'],[2534,'破滅之印：貳'],[3529,'近線'],...worlds]:frames[0][3]===.02?[[3529,'近線'],...worlds]:[[3529,'近線'],[2941,'魔法受傷加重'],...worlds,stack(1)],
-  sigma:[mid,remote,stack(1)],stower:[mid,remote,[3456,'循環程式'],stack(1)],
-  sworld:s===4?[stack(1),stack(2)]:[...worlds,stack(1)],
-  omega:[[3004,'第一'],[3005,'第二'],...worlds,stack(1),stack(2)],
-  oworld:[[3004,'第一'],...worlds,stack(1),stack(2)],
-  olast:s>=2?[stack(3)]:[[3005,'第二'],...worlds,stack(2),stack(3),...(s===1?[[3401,'HP衰減']]:[])],
-  memory:frames[1]?.[1]===0?[stack(3)]:[stack(3),[3446,'潛能量的光芒']],arrow:[[3446,'潛能量的光芒']],exa:[[3446,'潛能量的光芒']],agun:[[3446,'潛能量的光芒']],
-  dive:shine,meteor:shine,magic:[[3532,'魔數'],...shine]
- })[id]||[]
-}
 // The sheets only show where to stand. Without swings no picture draws an auto-attack.
 for(const id in normalSwings)normalSwings[id]=[]
 // They also keep to the basic route, without the two Sprint variants.
 pantoRuns=false
-function posterLB(late){
- return late?'暗黑騎士優先，其次 MT、ST。補師依 H1 → H2 施放。':'開場 TLB3 順位為戰士 ＞ 騎士 ＞ 暗黑騎士 ＞ 絕槍戰士。'
-}
 // Lily's monitors come in three versions on one page. A menu on the picture
 // shows one of them; the stylesheet hides the others.
 const monitorWays=Object.keys(jpMonitorWays)
@@ -43,7 +16,7 @@ function build(k){
  let part=0,defs='',ix=0
  const sideBit=1<<tvProfile(k,0).marked[1]
  const tvExample=w=>w===1?tvDefault|sideBit:tvDefault&~sideBit
- const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+wayQuery(way)+'&v='+v+'&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&marked=457':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':'&weapon='+w)
+ const path=(id,s,v=0,w=0,f=.67)=>'./#m='+id+'&g='+k+wayQuery(way)+'&v='+v+'&step='+(s+1)+'&at='+f+(id==='sworld'&&w?'&legs=cross':id==='tv'&&w===3?'&marked=457':id==='tv'&&w?'&shoulders='+tvExample(w)+'&screen=2':w==='swap'?'':'&weapon='+w)
  const phase=p=>{
   if(part===p)return
   part=p
@@ -52,158 +25,84 @@ function build(k){
  }
  const capture=(id,s,v,f,w)=>{
   sigmaCross=id==='sworld'?w:0
-  weapon=id==='tv'?0:w
+  weapon=id==='tv'||w==='swap'?0:w
   jpMonitorOrder=way||'tdh'
   // Example 3 has both west monitors on one side.
   const paired=id==='tv'&&w===3
   tvOwners=paired?[4,5,7]:[0,2,4]
   tvLeft=id==='tv'&&w&&!paired?tvExample(w):tvDefault
+  // Warrior and Dark Knight swap on the first Solar Ray.
+  const pair=jobPair
+  if(w==='swap')jobPair=[0,2]
   const pic=scenePose(id,s,k,v,f)
+  jobPair=pair
   if(id==='tv'&&w&&!paired)pic.onlyScreen=2
   return id==='oworld'?monitorUp(pic):pic
  }
- const rayRow=(id,emit=row)=>{
-  const r=solarRound(id),n=r.n,one=roles[r.first],two=roles[r.second]
-  const frames=solarHits[id].map((sec,i)=>{
-   const s=n?[0,4,4,2][n]:i
-   return [(i?'第二擊　'+two:'第一擊　'+one),s,0,poseAt(id,s,sec+.08)]
-  })
-  const lines=[]
-  if(!n){
-   lines.push('本圖以 MT '+tankNames[jobPair[0]]+'、ST '+tankNames[jobPair[1]]+'示範。四組各讀條一次，兩擊約隔 3 秒。')
-  }
-  if(n)lines.push(['','六人一層。準備 Σ。','四人兩層、四人一層。準備 Ω。','全員三層。補滿接線者，盲信結束前將 F 壓到 20% 以下。'][n])
-  if(r.prepare)lines.push('上一組兩擊都結束後，讀條前將一仇交給 '+one+'。')
-  lines.push(r.swap?'雙坦分開開減傷。'+two+' 讀條中挑釁，'+one+' 退避。第二擊不再讀條。':one+' 在正北開'+r.skill+'吃兩擊。'+roles[1-r.first]+' 在王背後跟人群站，兩擊之間不挑釁。')
-  if(r.handoff>=0)lines.push('兩擊結束後，下一組讀條前由 '+roles[r.handoff]+' 挑釁接回一仇。')
-  emit(id,frames,lines,'太陽射線　'+rayWhen[n]+'・'+(r.swap?'換坦':'無敵'),true)
- }
-
-
  const row=(id,frames,lines,heading,common=false)=>{
   const item=data.find(a=>a.id===id)
   phase(item.p)
-  if(k===1){
-
-   if(id==='kyrios')lines[1]='由西經南到東　D3、H1、D1、D2、H2、D4'
-
-
-   if(id==='magic')lines[0]='預排兩組坦克和補師，每人各用一次 LB3。'
-  }
-
-
-  if(id==='magic')lines[0]=['MT → H1 → ST → H2。','雙坦先議定順序，H1 再 H2。暗黑騎士採復活打法時先開。',posterLB(true)][k]
   ix++
-  const effects=posterEffects(id,frames),name=(heading||item.title)+(common?' ・ 共通':'')
-  blocks.push({p:item.p,id,name,ix,way,lines,effects,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
+  const name=(heading||item.title)+(common?' ・ 共通':'')
+  blocks.push({p:item.p,id,name,ix,way,lines,hasSigns:frames[0][1]===0&&!!p5Assignments[id],frames:frames.map(([cap,s,v=0,f=.67,w=0])=>{
    const pic=capture(id,s,v,f,w)
    const svg=prefix(floorFor(pic.turn)+bareGun(stillLayers(pic,f)),'p'+part)
    return {cap,url:path(id,s,v,w,f),svg}
   })})
  }
- const order='H1 → MT → ST → D1 → D2 → D3 → D4 → H2'
- row('loop',[['八人先在南側集合',0,0,.025],['3 號一起往正前方攔線',0,0,.16]],['開場 MT 穿過場心，讓王面朝 A。讀條開始後 MT 回到南側人群。','每個麻將號碼各有兩人。先確認自己的號碼和同號搭檔。','3 號站在人群和王之間，其餘六人原地等。','同號只比兩人　'+order],'循環程式　南側起手',true)
- row('loop',[['兩名 3 號都已接到線',0,0,.24],['1 號踩塔，3 號拉開',0]],['北 → 東 → 南 → 西，找兩座塔與兩個空位。A 稍偏西也算北塔。','同號高順位取第一個，低順位取第二個。3 號各截一條線再往外拉。','踩塔順序　1 → 2 → 3 → 4　　　接線順序　3 → 4 → 1 → 2'],undefined,true)
- row('loop',[['4 號走入原來的線',1,0,.15],['線頭轉交，再往空位拉',1,0,.25]],['等上一輪線爆炸，4 號切進王與 3 號之間。看線頭改連自己再拉開。','本例 D3 接 MT 的線拉南，H2 接 D1 的線拉西。ST 踩北，D4 踩東。','接線後生命上限暫降至 1%。兩輪後要踩塔，先確認已補血。'],'循環程式　交接',true)
- row('loop',[['第 3 輪・1 號接線',2,0,.24],['第 4 輪・2 號拉開',3,0,.67]],['下一組從旁邊切入。先確認連線轉手，再分頭走。','第 3、4 輪踩塔者原先都接過線，生命上限恢復後先補血。'],'循環程式　後兩輪',true)
- const pantoOpening=(v,first)=>[[first,0,v,poseAt('panto',0,74.6)],['第二對火扇，確認轉向',0,v,poseAt('panto',0,75.86)]]
- row('panto',[['中央散站，確認新麻將',0,0,poseAt('panto',0,69.4)],['A、C 安全，高北低南',0,0,poseAt('panto',0,74.6)]],[
-  '八人在中央附近散站。新麻將出現後比對同號順位，等第一對火扇決定安全區。',
-  '第一對火扇在東西，四名高順位去北，四名低順位去南。第二對出現才判斷轉向。',
-  '飛彈順序　1 → 2 → 3 → 4　　　光束順序　3 → 4 → 1 → 2'
- ],'全能之主　南北安地',true)
- const highSide=lily?'東 B':'西 D',lowSide=lily?'西 D':'東 B'
- row('panto',pantoOpening(1,'高順位'+highSide+'、低順位'+lowSide),[
-  '火扇完全蓋住 A、C 時，同號高順位去'+highSide+'，低順位去'+lowSide+'。',
-  k===2?'高順位先看西北，低順位先看東南。基準被蓋就順時針找下一塊安地。':'只蓋住部分 A、C 時，仍按高北、低南分組。',
-  '本例 1 號　'+pantoTeams.map((team,i)=>roles[team[0]]+' 在'+(i?lowSide:highSide)).join('，')+'。'
- ],'全能之主　正東西安地')
- row('panto',[['1 號直接往前放圈',1,0,poseAt('panto',1,pantoLock(-1)+.02)],['第 1 輪飛彈與光束',1,0,poseAt('panto',1,81.32)]],['1 號貼前方火扇後緣，其他三人貼後方火扇前緣，隨火扇逐次前進。','第一輪 1 號單吃飛彈，3 號引直線，和 2、4 號一起分攤。'],'全能之主　第一輪',true)
- row('panto',[['第一批，2 號先跟隊',2,0,poseAt('panto',2,pantoLock(1)+.02)],['第二批，2 號切內',2,0,poseAt('panto',2,pantoLock(2)+.02)]],['1 號從外側回隊。2 號先跟著隊伍放一批地火，再從內圈超車。','每一批各自鎖定、原地爆炸。等圈出現就讓開，避開上一批。'],'全能之主　地火',true)
- row('panto',[['第三批，2 號到前方',2,0,poseAt('panto',2,pantoLock(3)+.02)],['第 2 輪飛彈與光束',2,0,poseAt('panto',2,87.32)]],['紅圈只在該輪飛彈爆炸時出現。2 號單吃，1、3、4 分攤光束。','約 6 秒一輪，接著換 3、4 號。4 號放完回場中。'],'全能之主　飛彈',true)
- row('panto',[['第 3 輪・3 號飛彈',3,0,poseAt('panto',3,93.32)],['第 4 輪・4 號飛彈',4,0,poseAt('panto',4,99.32)]],['第 3 輪由 1 號引光束，第 4 輪由 2 號引光束。','最後一輪飛彈結束後，4 號直接回場中。'],'全能之主　後兩輪',true)
- row('panto',[['最後一批地火爆炸',4,0,poseAt('panto',4,pantoLock(pantoLast)+3.19)],['4 號回場中',4,0,poseAt('panto',4,100.87)]],['4 號放完飛彈直接回場中。1、2、3 號分攤後繼續躲地火。'],'全能之主　末輪',true)
- row('kyrios',[['雙坦在北，六人圈內',1,0,poseAt('kyrios',1,107.95)],['首批三人吃直線',1,0,poseAt('kyrios',1,108.09)]],['雙坦北側重疊開無敵，連吃五次扇形。其他六人分兩批吃直線。','由西經南到東　'+(lily?'D3、D1、H1、H2、D2、D4':'H1、D1、D3、D4、D2、H2')])
- row('fire',[['雙坦北，兩補南',0,0,.1],['防禦程式生效，確認目標',1,0,.1]],['兩坦誰打 M、誰打 F 沒有統一規定，先行確認。例　M 側 MT、H1、D1、D3　／　F 側 ST、H2、D2、D4','防護程式M 就打 F，防護程式F 就打 M。先維持站位，等雙坦吃完死刑。'],'防禦程式　四人一組',true)
- row('fire',[['兩王各自讀條 5 秒',2,0,.37],['雙坦紅圈，其他人遠離',2,0,.54]],['一王一坦，各打一仇。雙坦分開開減傷，其他人遠離兩個半徑 5 公尺的紅圈。','太陽射線結束後再排協同順位。'],'太陽射線　雙坦同時受擊',true)
- const psFar=partyPlan(k,true),psMid=partyPlan(k,false)
- row('party',[[k===1?'面向 A 橫排':'同列重複，下方換邊',0],['第一次分組',1,0,.995]],[
-  ...(k===1?['面向 A，由左到右　'+order,'每對同圖形各比一次，左邊進左組，右邊進右組。']:
-   ['由北往南，左列 H1、MT、D1、D3，右列 H2、ST、D2、D4。','同列重複時，較南的人換組。本例 MT（○）往右，D2（□）往左。']),
-  '本例 □　'+roles[psFar.left[3]]+' 在左組，'+roles[psFar.right[3]]+' 在右組。'
- ],'協作程式PT　圖形分組')
- row('party',[['盾 ＋ 刀腳',2,0,.7,0],['盾 ＋ 普通腿',2,0,.7,1]],['外側 M 和正對面的 F 成對。先躲武器，暫時不用拉開配對線。','盾要靠近 M。刀腳站在正面窄道，普通腿避開十字。'],'協作程式PT　M 持盾',true)
- row('party',[['劍 ＋ 刀腳',2,0,.7,3],['劍 ＋ 普通腿',2,0,.7,2]],['劍要離開 M 的圓。刀腳靠 F 的正面，普通腿站側面。'],'協作程式PT　M 持劍',true)
- row('party',[['兩列同序',4,1,.08],['火圈與眼砲',4,1,.69]],[
-  '大眼為北，從靠眼到遠離眼，兩列都是 ○ × △ □。',
-  '同圖搭檔相距 20～26。火圈判定後等眼砲通過再回中。'
- ],'協作程式PT　中線散開',true)
- row('party',[['右列　'+rightSymbols(psFar),4,0,.08],['頭尾靠眼砲邊界',4,0,.69]],[
-  '大眼為北，左列 ○ × △ □，右列 '+rightSymbols(psFar)+'。',
-  k===2?'右列只對調 ○ 和 □，中間兩人仍是 × 在前、△ 在後。':'右列四個圖形反序，中間兩人是 △ 在前、× 在後。',
-  '同圖搭檔相距至少 35。頭尾靠近眼砲邊界，中間兩人往場邊拉開。'
- ],'協作程式PT　遠線散開')
- row('knock',[['中線・右側雙標',0,0],['遠線・右側雙標',0,1]],[
-  '雙標同側，離眼較遠的標記者與同圖搭檔換組。左右各一標就不換。',
-  '中線　'+swapHint(psMid)+'。','遠線　'+swapHint(psFar)+'。'
- ],'協作程式PT　遠線換組')
- row('knock',[['中線・左西右南',3,0],['遠線・左西右東',3,1]],[
-  '換組後，找出排成一列的三個 M，以中間的 M 為北。圖中是 B。',
-  '左組往西。右組中線往南，遠線往東。落地後四人重疊分攤，保持配對距離。'
- ],'協作程式PT　擊退分攤',true)
- row('limit',[['MT 拉 M，F 留在中央',0,0,.28],['兩王在場中重合',0,0,.42]],['擊退分攤後先確認仇恨。原本負責 M 的坦克接回 M，穿過場心將 M 拉中。','F 本來就在中央。協作程式LB 後，F 自行移到北方讀條。'],'協作程式LB　雙體回場',true)
- row('limit',[[k===1?'A 側引弓':'真南引弓',1,0,poseAt('limit',1,87.48)],['雙坦拉開劍線，人群回場中安地',1,0,poseAt('limit',1,92.1)]],[
-  ['真南引弓。MT 接西半含 A，ST 接東半含 C。先取線，再順時針轉到場邊。','真北 A 側引弓。MT 接北半，ST 接南半。不論順時針或逆時針，都拉到正南北。','真南引弓。MT 接北半，ST 接南半。先取線，再順時針轉到場邊。'][k],
-  ['此例 MT 接西南，ST 接東北，順時針轉到西側和東側。','此例 MT 接東北，ST 接西南，逆時針轉到正北和正南。','此例 MT 接東北，ST 接西南，順時針轉到東側和西側。'][k]
- ],'協作程式LB　射手天箭與刀光劍舞')
- row('limit',[['線先連非坦克',1,1,poseAt('limit',1,87.48)],['兩坦直接接線',1,1,poseAt('limit',1,88.25)]],['六人留在引弓位，雙坦各截一條，確認劍線轉移後拉開。','線在西北與東南時，MT 接西北，ST 接東南，'+(k===1?'同樣拉到正南北。':'順時針轉到北側和南側。')],'極限技　接劍線',true)
- row('limit',[['盾連擊S・MT 中盾',3,0,.672],['MT 繞外、ST 靠盾 M 側',4,0,.32]],['雙坦面向持盾的 M 分開引盾。本例 MT 在左，ST 在右。','中盾坦沿目標圈外側繞行，另一坦直接走到人群靠盾 M 側，和其餘六人分攤能量投射。'],'協作程式LB　盾連擊S',true)
- row('limit',[['七人分攤',4,0,.68],['宇宙記憶',5,0,poseAt('limit',5,120.42)]],['雙坦一人繞外，一人站人群靠盾 M 側。七人一起開減傷處理核爆與能量投射。','宇宙記憶由大眼施放，全隊補滿並開團減。'],'協作程式LB　分攤與宇宙記憶',true)
- row('limit',[[p2Kill.M,6,0,poseAt('limit',6,121.35)],[p2Kill.F,6,0,poseAt('limit',6,125.6)]],[p2GuardHint],'協作程式LB　擊破雙體',true)
+ const order='H1、MT、ST、D1、D2、D3、D4、H2'
  // Use encounter seconds for handovers and brief damage windows. The link
  // and the still then refer to the same pose even when a step is retimed.
  const still34=(id,caption,sec,v=0,w=0)=>{
   const at=timeMap(id,sec,true),step=Math.floor(at)
   return [caption,step,v,at-step,w]
  }
+ // One block per mechanic: where to stand, which way to line up, who swaps.
+ // The pages explain the mechanics. See sheet-style: four short lines at most.
+ row('loop',[['1 號踩塔，3 號拉線',0]],[
+  '北起順時針找塔和空位，高順位拿第一個。','踩塔　1 → 2 → 3 → 4','接線　3 → 4 → 1 → 2'],'循環程式',true)
+ const highSide=lily?'東 B':'西 D',lowSide=lily?'西 D':'東 B'
+ row('panto',[['A、C 沒有全蓋・高北低南',0,0,poseAt('panto',0,74.6)],['A、C 全蓋・高'+highSide[0]+'低'+lowSide[0],0,1,poseAt('panto',0,74.6)]],
+  k===2?['高順位先看西北，低順位先看東南。','基準被火蓋住，就順時針找下一塊安地。']:['同號比順位，高低各去一邊。',...(k===1?['分攤追火或火追分攤，隊伍自選。']:[])],'全能之主　分邊')
+ row('panto',[['第 1 輪',1,0,poseAt('panto',1,81.32)],['第 2 輪',2,0,poseAt('panto',2,87.32)]],[
+  '前火單吃飛彈　1 → 2 → 3 → 4','後火三人分攤　3 → 4 → 1 → 2 引光束'],'全能之主　飛彈與光束',true)
+ row('kyrios',[['雙坦在北，六人圈內',1,0,poseAt('kyrios',1,108.09)]],[
+  '由西經南到東　'+['D3、D1、H1、H2、D2、D4','D3、H1、D1、D2、H2、D4','H1、D1、D3、D4、D2、H2'][k],'雙坦重疊，各自開無敵。'])
+ row('fire',[['雙坦北，兩補南',0,0,.1],['雙坦分開吃死刑',2,0,.54]],[
+  'M 側　MT、H1、D1、D3','F 側　ST、H2、D2、D4','兩坦誰打 M、誰打 F，進場前確認。'],'防禦程式與太陽射線',true)
+ const psFar=partyPlan(k,true)
+ row('party',[[k===1?'面向 A 橫排':'面向 A 排兩列',0],['第一次分組',1,0,.995]],
+  k===1?['由左到右　'+order,'同圖形比一次，左進左組、右進右組。']:
+   ['左列由北往南　H1、MT、D1、D3','右列由北往南　H2、ST、D2、D4','同列有同圖形，較南的人換組。'],'協作程式PT　圖形分組')
+ row('party',[['盾＋刀腳',2,0,.7,0],['盾＋普通腿',2,0,.7,1],['劍＋刀腳',2,0,.7,3],['劍＋普通腿',2,0,.7,2]],[
+  '盾靠近 M，劍遠離 M。','刀腳站 F 正面，普通腿避開十字。'],'協作程式PT　外側 M 配對面 F',true)
+ row('party',[['中線',4,1,.08],['遠線',4,0,.08]],[
+  '大眼為北，左列 ○ × △ □。','右列　中線同左列，遠線 '+rightSymbols(psFar)+'。','同圖相距　中線 20～26，遠線 35 以上。'],'協作程式PT　散開')
+ row('knock',[['中線換組',0,0],['遠線換組',0,1]],[
+  '雙標同側，離眼較遠的標記者和同圖搭檔換組。','左右各一標就不換。'],'協作程式PT　換組')
+ row('knock',[['中線・左西右南',3,0],['遠線・左西右東',3,1]],[
+  '三個 M 排成一列，中間的 M 為北。','左組往西，右組中線往南、遠線往東。'],'協作程式PT　擊退分攤',true)
+ row('limit',[['線在東北、西南・接線',1,0,poseAt('limit',1,88.25)],['拉到場邊',1,0,poseAt('limit',1,92.1)],
+  ['線在西北、東南・接線',1,1,poseAt('limit',1,88.25)],['拉到場邊',1,1,poseAt('limit',1,92.1)]],[
+  k===1?'人群在 A 引弓。':'人群在 C 引弓。',['MT 接西半含 A，ST 接東半含 C。','MT 接北半，ST 接南半。','MT 接北半，ST 接南半。'][k],
+  k===1?'都拉到正南北。':'順時針拉到場邊。'],'協作程式LB　引弓與接線')
+ row('limit',[['MT 左、ST 右引盾',3,0,.672],['七人分攤',4,0,.68]],[
+  '面向持盾的 M 分左右。','中盾的坦繞到外面，另一坦和六人分攤。'],'協作程式LB　引盾與分攤',true)
  const armShot=(caption,sec)=>still34('arms',caption,sec)
  row('arms',k===1?[armShot('原地標完，直接站到頭標的位置',14.2)]:[armShot('橫排，同類各自數順位',9.9),armShot('四人散開，兩組配對',17.8)],
-  k===1?['先看狀態，各自標好再移動。紫圈標攻擊 1～4，由西繞南到東。','白圈標鎖鏈，無點名標禁止。同號分攤，1 去西北，2 去東北。']:
-  ['由左至右　'+order,'紫圈依序去西、西南、東南、東。白圈和無標各自排序。','白圈與無標同順位配對。第一組西北，第二組東北。'],
-  k===1?'轉場　原地標記':'轉場　橫排分組',false)
- row('arms',[armShot('第一輪・貼邊等第三圈',18.46),armShot('第二輪・先看哪批拳頭炸',26.64)],[
-  '第一輪等第三圈炸完，往內短切躲第四圈，再回場邊。',
-  '第二輪等第一批拳頭和第三圈都炸完，斜切進兩者重疊處。'],'轉場　兩輪擴散環',true)
- row('arms',[armShot('白圈分攤，紫圈單吃',28.45),armShot('避第二批拳頭',28.94)],[
-  '兩組白圈各兩人分攤，四個紫圈各自單吃，兩者同時結算。',
-  '最外圈後還有第二批拳頭，等拳頭結算再集合。'],'轉場　狙擊與拳頭',true)
+  k===1?['紫圈標攻擊 1～4，由西繞南到東。','白圈標鎖鏈，無點名標禁止。','同號分攤，1 去西北、2 去東北。']:
+  ['由左到右　'+order,'紫圈依序去西、西南、東南、東。','白圈和無點名同順位配對，1 西北、2 東北。'],'轉場　分組',false)
+ row('arms',[armShot('第一輪・貼邊等第三圈',18.46),armShot('第二輪・等拳頭和第三圈',26.64)],[
+  '第一輪　第三圈炸完切進去，第四圈後回場邊。','第二輪　第一批拳頭和第三圈炸完，斜切進去。'],'轉場　兩輪擴散環',true)
  const hwShot=(caption,sec)=>still34('hw',caption,sec)
- row('hw',[hwShot('起手八方',41.35),hwShot('大圈靠外、線組靠內，等塔',46.4)],[
-  '北起順時針　'+all.slice().sort((a,b)=>turnTV(hwStartAngles(k)[a])-turnTV(hwStartAngles(k)[b])).map(i=>roles[i]).join(' → '),
-  '王朝 MT。拿到狀態後維持散開，等塔出現再分路。'
- ],'Hello, World　起手八方')
- row('hw',[hwShot('塔組繞行，線組在內',Math.min(58.05,hwEvents(0,k).go-.1)),hwShot('塔組就位，線組出圈',64)],[
-  hwTraffic+'塔組快就位時，線組就出圈。',
-  '本例藍毒配大圈，紅毒配分攤。找同色塔，避開其他帶毒的人。'],
-  'Hello, World　分路與入塔',true)
  const firstHW=hwEvents(0,k),lastHW=hwEvents(3,k)
- row('hw',[hwShot('大圈與分攤，接下輪任務',firstHW.tower+.04),hwShot('等分攤易傷消失',firstHW.tower+.83)],[
-  '紅綠線在塔外吃大圈。藍線夾在兩座分攤塔之間，各跟一人分攤。',
-  '吃到大圈或分攤就接手下輪任務。紅毒和藍毒要碰到塔主才會傳。'],'Hello, World　前 3 輪',true)
- row('hw',[hwShot('拉開藍線，穿過分攤接毒',firstHW.remote.hit+.14),hwShot('破滅之印與易傷消失',firstHW.remote.clear+.06)],[
-  hwHandover[k],'本例 D1 找 MT、D2 找 ST。D3、D4 等易傷消失，再分別穿過 H1、H2。'],'Hello, World　接毒',true)
- row('hw',[hwShot('從內側合斷紅綠線',firstHW.local.hit+.11),hwShot('原塔主留在原處等毒爆',firstHW.expiry+.06)],[
-  '藍線斷後全隊有兩層破滅之印和兩層魔法受傷加重。都消失再合紅綠線。',
-  '離開原塔主周圍 5 公尺，舊毒炸完再換路。新毒各自倒數 27 秒。'],'Hello, World　避開舊毒',true)
- row('hw',[hwShot('第 2 輪・大圈外、分攤內交會',hwTimes[1]-8.1),hwShot('第 2 輪・入塔',hwTimes[1]-.65)],[
-  '大圈改藍線，分攤改紅綠線。上一輪紅綠線接大圈，藍線接分攤。',
-  '每輪重新看塔色與位置。塔色對調時大圈和分攤會迎面交會，大圈走外、分攤走內就不會撞。'],'Hello, World　輪替',true)
- row('hw',[hwShot('紅綠線一生效就斷',lastHW.local.hit+.11),hwShot('大圈單吃，兩組三人分攤',lastHW.tower+.04)],[
-  '兩個大圈各自單吃，另外六人在分攤側。紅綠線先靠攏，線一生效就斷。',
-  '破滅之印和易傷消失後，兩組各三人分攤。第四輪不用再傳毒。'],'Hello, World　第四輪',true)
- row('hw',[hwShot('一起往場中，等易傷消失',lastHW.clear-.06),hwShot('從內側向兩邊拉斷藍線',lastHW.remote.hit+.11)],[
-  '分攤後藍線一起往中央，易傷消失後向兩側拉斷，避開分攤塔主和舊毒。',
-  '全員集合補血，確認有溢位免疫抵消嚴重錯誤的大圈。'],'Hello, World　結束',true)
+ row('hw',[hwShot('起手八方',41.35),hwShot('塔組就位，線組出圈',64)],[
+  '北起順時針　'+all.slice().sort((a,b)=>turnTV(hwStartAngles(k)[a])-turnTV(hwStartAngles(k)[b])).map(i=>roles[i]).join('、'),
+  '大圈走外側，分攤沿王圈，線組走圈內。'],'Hello, World　起手與路線')
+ row('hw',[hwShot('紅綠線吃大圈，藍線吃分攤',firstHW.tower+.04),hwShot('藍線穿過分攤接毒',firstHW.remote.hit+.14)],[
+  '大圈回最近的斜角場標，分攤不動。','藍線先拉開，再合紅綠線。','任務　大圈 → 藍線 → 分攤 → 紅綠線'],'Hello, World　前 3 輪',true)
+ row('hw',[hwShot('大圈單吃，兩組三人分攤',lastHW.tower+.04),hwShot('藍線向兩邊拉斷',lastHW.remote.hit+.11)],[
+  '紅綠線先合斷，六人都到分攤側。','分攤後藍線回場中，再左右拉開。'],'Hello, World　第 4 輪',true)
  const tvFrom=ix
  for(way of lily?monitorWays:['']){
  ix=tvFrom
@@ -212,214 +111,89 @@ function build(k){
  const tvShot=(caption,sec,v=0,w=0)=>still34('tv',(way?wayName+'・':'')+caption,sec,v,w)
  const tvLine=tvProfile(k,0),tvNames=list=>list.map(i=>roles[i]).join(' → ')
  if(cross)row('tv',[tvShot('起手站位與換位',162.8),tvShot('同側兩台・王照東',170.8,0,3)],[
-  ...tvCrossRows.slice(0,2).flatMap(([,,text])=>text.split('<br>')),
-  '左圖小電視是 MT、H1、D1。坦補兩台都在直軸，MT 和 ST 互換。',
-  '右圖小電視是 D1、D2、D4。D3 和 D4 互換，西側兩台外側照北、內側照南。'],'探測式波動砲　十字式',false)
+  '坦補站北、東，輸出站西、南，各看四人。','換成橫軸兩台、直軸一台。','1 台在直軸，和搭檔換到橫軸。','2 台同軸，MT 和 ST、D1 和 D2 換。','3 台而直軸兩台，無點名那對換。'],'探測式波動砲　十字式',false)
  else row('tv',[tvShot(k===2?'由北往南排':'場標 4 往 3 排',162.8),tvShot('王照東・看兩組順位',170.05)],[
-  (lily?wayName+'排隊　':'排隊　')+tvNames(tvLine.order),
-  '有小電視和無點名各自從 1 開始數。'+(k===1?'不用手標。':''),
-  '小電視　'+tvNames(tvLine.marked)+'　　無點名　'+tvNames(tvLine.free)],lily?'探測式波動砲　'+wayName:'探測式波動砲　排隊',false)
- row('tv',[tvShot('王照東',170.8),tvShot('王照西',170.8,1)],
-  cross?['王照東時直軸四人偏西，王照西時偏東。小電視那位走得最外，朝外照。',
-   '橫軸無點名不動。小電視西側照北、東側照南，往照的方向走一步。',
-   '同一側有兩台時，外側不變，內側照相反方向。']:
-  k===1?['小電視 2、3 固定西側 D 點上下。無點名 2、3 固定東側，2 在王圈內側、3 貼邊。',
-   '王照東選無點名 2、3，照西選小電視 2、3。小電視 1 在斜角場標北側照另一組。',
-   '無點名 1、4、5 偏安全側。1 在 A 場標下緣，4 在王圈內側，5 貼南側場邊。']:
-  [(lily?'小電視 1 站斜角場標正內側，2、3 站安全側打得到王的距離':'小電視 2、3 站安全側')+'，無點名 2、3 站王照側。王改照另一側就左右對調。',
-   '王照無點名 2、3。小電視 1 朝外照小電視 2、3。無點名 1、4、5 偏安全側。',
-   ...(k===2?['無點名 2 靠場心，3 靠 B 或 D。小電視 2、3 稍斜，避開無點名 3。']:[])],
-  k===1?'探測式波動砲　東西固定':cross?'探測式波動砲　直軸依王換側':'探測式波動砲　依王換側',false)
- const two=tvPlan('tv',k,0)[2],who=roles[two.owner],duo=two.targets.map(i=>roles[i]).join('、')
- row('tv',[tvShot(who+' 左側・面'+tvDirection(two.aim+90),170.8,0,1),tvShot(who+' 右側・面'+tvDirection(two.aim-90),170.8,0,2)],[
-  '白箭頭指角色正面，藍色電視朝小電視照向。'+(cross?'橫軸西側照北、東側照南。':'2 照北，3 照南。'),
-  '本例只標出 '+(cross?who:'2 號小電視')+' 的半場。'+who+' 兩種面向都照到 '+duo+'。'],'小電視　左右轉身',true)
- row('tv',[tvShot('四面電視・王照東',171.54),tvShot('四面電視・王照西',171.54,1)],[
-  '每面照兩人，每人只中一次。保持面向到結算，別站進別人的圓。'],'探測式波動砲　結算',true)
+  tvNames(tvLine.order),'小電視和無點名各自從 1 數。'],lily?'探測式波動砲　'+wayName:'探測式波動砲　排隊',false)
+ row('tv',[tvShot('王照東',171.54),tvShot('王照西',171.54,1)],
+  cross?['直軸偏向王照的反方向，小電視走最外。','橫軸西側照北、東側照南。','同側兩台，內側照反方向。']:
+  k===1?['小電視 2、3 在西側，無點名 2、3 在東側。','小電視 1 在安全側斜角照另一組，2 照北，3 照南。','無點名 1、4、5 略偏安全側。','鏡像式　無點名 2、3 去王照側，其餘去安全側。']:
+  ['小電視 1、2、3 在安全側。','無點名 2、3 在王照側，1、4、5 略偏安全側。','小電視 1 照 2、3，2 照北，3 照南。',
+   ...(k===2?['無點名 2 靠場心，3 靠 B 或 D。']:[])],
+  '探測式波動砲　站位',false)
  }
  way='';jpMonitorOrder='tdh'
  const p4Shot=(caption,sec)=>still34(sec<29?'blue':'rings',caption,sec)
  row('blue',[p4Shot('左列雙標・MT 和 H1',21.9),p4Shot('H1 往右，D2 補左',23.3)],[
-  '左列　MT、D3、H1、D1　　　右列　ST、D4、H2、D2',
-  '同側雙標，較南的標記者與對面近戰互換。等個人直線打完，再到 C 兩側分攤。'],'波動砲　第一輪',true)
- row('rings',[p4Shot('第二圈後，等個人直線',32.34),p4Shot('切進空地，躲第三圈',33.75)],[
-  '第二輪 D1、D4 各在一側，兩組都不用換人。',
-  '第二圈與個人直線都打完才切入。等第三圈炸完再回外側分攤。'],'速射式波動砲　第二輪',true)
- row('rings',[p4Shot('右列雙標・D4 和 D2',42.35),p4Shot('D2 往左，D1 補右',43.62)],[
-  '第三輪 D4 留右，D2 與左列 D1 換組。先等個人直線打完，再往南側走。'],'波動砲　第三輪',true)
- row('rings',[p4Shot('第二輪・第三圈後回外分攤',37.34),p4Shot('第三輪・先在外分攤',47.64)],[
-  '第二輪在第三圈炸過的位置分攤。第三輪先在外側分攤，再等第二圈炸完進去。',
-  '藍屏讀完前把王的血量壓到 20% 以下。'],'速射式波動砲　兩輪分攤時機',true)
- rayRow('ray')
- // Derive the example chains from the same party positions as the two diagrams.
- const relay=(id,s,v=0)=>{
-  const {P}=capture(id,s,v,.5,0)
-  const [near,far]=id==='dworld'?[0,1]:worldOrder(id,k).slice(4,6)
-  const chain=(i,distant)=>worldHops(P,i,distant).map(n=>roles[n]).join(' → ')
-  return '本例　近 '+chain(near,false)+'　／　遠 '+chain(far,true)
- }
+  '左列由北往南　MT、D3、H1、D1','右列由北往南　ST、D4、H2、D2','雙標同側，較南的標記者和對面 D1／D2 換。'],'波動砲　站位與換位',true)
+ row('rings',[p4Shot('第二輪・第二圈炸完切入',33.75),p4Shot('第三輪・先在外側分攤',47.64)],[
+  '第二輪　切進去，第三圈後回外側分攤。','第三輪　先分攤，第二圈炸完再切進去。'],'速射式波動砲　躲環',true)
+ // The two ways to take any Solar Ray. The plan above says which one is next.
+ row('ray',[['無敵・一人吃兩擊',0,0,poseAt('ray',0,solarHits.ray[0]+.08)],['換坦・兩人各一擊',0,0,poseAt('ray',0,solarHits.ray[0]+.08),'swap']],[
+  '無敵　一人到正北，另一坦跟人群在王背後。','換坦　兩坦在北側分開，讀條中挑釁。'],'太陽射線',true)
  const blueLong=k===2?'外':'內',blueShort=k===2?'內':'外'
  row('delta',[[k===1?'蟲側紅綠線・光頭側藍線':'蟲側藍線・光頭側紅綠線',1,0,poseAt('delta',1,53.55)],
   [k===1?'同色換外組':'同色換內組',1,0,poseAt('delta',1,60.7)]],[
-  ['ハムカツ式，內外先到先選。藍線在蟲側，內長外短。紅綠線在光頭側。',
-   '眼為北。兩條紅綠線在蟲側斜標附近拉開。光頭側藍線內長外短。',
-   '眼為北。藍線在蟲側，外長內短。光頭側兩條紅綠線都拉開。'][k],
-  '拳頭在背後生成。北側面南、南側面北，讓拳頭落在正南北外側，不擋視野。',
-  k===1?'相鄰同色，外組上下互換。藍外組往內平移一小步，維持短線。':'相鄰同色，內組上下互換，外組不換。紅綠線別碰斷。'
- ],'Δ　分邊與換拳')
- row('delta',[[blueLong+'藍斷線後往'+blueShort+'組疊拳',2,0,poseAt('delta',2,63.38)],
-  [blueShort+'藍斷線・內組引盾',3,0,poseAt('delta',3,66.94)]],[
-  '藍線'+blueLong+'組先斷，往'+blueShort+'組靠。'+blueShort+'組原地等，黃拳和藍拳疊在一起。',
-  '等魔法受傷加重消失、拳圈出現，再離開拉斷短藍線。',
-  '藍內組引盾，藍外組和四名紅綠線各引一隻手。看場邊六手轉向。'
- ],'Δ　長短藍線與引手')
- row('dworld',[['王電視向北・小電視向南',1,0,.56],['紅綠線四人吃電視',1,0,.67]],[
-  '王電視照 D1、D3。H2 左側有小電視，面西照南，照到 D2、D4。',
-  '中盾的 H1 往光頭側單站，另三名藍線分攤。中盾和小電視可能同人。'
- ],'Δ　電視與分攤',true)
- row('dworld',[[k===2?'內綠等易傷與印消失':'外綠等易傷與印消失',2,0,poseAt('dworld',2,77.9)],
-  [['外綠不接世界','外綠穿過搭檔到場邊','內綠斷後安全側貼邊'][k],2,0,poseAt('dworld',2,86.41)]],[
-  '安全側先不動。危險側等魔法受傷加重和全隊破滅之印：貳都消失，再靠近搭檔斷線。',
-  ['外綠合斷後不接世界。內綠順時針繞，北側去東南場邊，南側去蟲腳下。',
-   '外綠安全側守 3 號標，危險側穿過搭檔走到場邊。兩人接近世界。',
-   '內綠危險側停在 3 號標，原安全側斷線後才往場邊。兩人接近世界。'][k],
-  '蟲從西向北掃 210°。眼旁沒有安全區，八人都要在斜邊以南。'
- ],'Δ　第一條紅綠線與蟲砲')
+  ['眼為北，內外先到先選。','眼為北。','眼為北。'][k],
+  '藍線'+blueLong+'組拉長，'+blueShort+'組站短。紅綠線都拉開。',
+  '同色拳　'+(k===1?'外':'內')+'組上下互換。'],'Δ　分邊與換拳')
+ row('delta',[[blueLong+'藍斷線，往'+blueShort+'組疊拳',2,0,poseAt('delta',2,63.38)],
+  [blueShort+'藍斷線，各自引手',3,0,poseAt('delta',3,66.94)]],['藍線內組引盾，其餘六人各引一隻手。'],'Δ　斷藍線與引手')
+ row('dworld',[['紅綠線四人吃電視',1,0,.67],[k===2?'內綠先斷':'外綠先斷',2,0,poseAt('dworld',2,86.41)]],[
+  '中盾的人單站，另三名藍線分攤。',
+  ['外綠斷後不接世界。內綠順時針繞。','外綠安全側守 3 號標，危險側穿到場邊。','內綠危險側守 3 號標，安全側斷後到場邊。'][k],
+  ...(k===1?['沒斷的　危險側找蟲，安全側去蟲對面。']:[]),'蟲砲　八人都在斜邊以南。'],'Δ　電視與蟲砲')
  row('dworld',[['遠近世界起點',3,0,.02],['遠近世界・兩次傳遞',3,0,poseAt('dworld',3,89.06)]],[
-  ['近世界傳給沒有世界的兩名藍線，遠世界傳給還沒斷的紅綠線。先斷的兩人不接，維持零層。',
-   '近世界傳給先斷的紅綠線，遠世界傳給還沒斷的紅綠線。沒有世界的兩名藍線在 2 號標外重疊，維持零層。',
-   '近世界傳給先斷的紅綠線，遠世界傳給還沒斷的紅綠線。沒有世界的兩名藍線在 2 號標外重疊，維持零層。'][k],
-  ...(lily?['H1 在 C 偏 3 號側接第一跳，H2 在 C 偏 2 號側貼邊接第二跳。']:[]),
-  '綠箭頭是近世界，金箭頭是遠世界。兩組各傳兩次。'
- ],'Δ　一傳與零層分工')
- row('dworld',[['先靠近，保留間隔',3,0,poseAt('dworld',3,93.65)],['易傷消失後合斷',3,0,poseAt('dworld',3,deltaSecond(k)+.04)]],[
-  ['接遠世界的兩人分站王圈外左右，等全隊魔法受傷加重消失才合斷。',
-   '最後一對在王圈兩側稍偏南，其餘人回圈內。等全隊魔法受傷加重消失才合斷。',
-   '最後一對保持距離，等全隊魔法受傷加重消失、線剩約 2 秒時合斷。'][k],
-  '六人一層，兩人零層。零層的兩人下一輪都要拿層。'
- ],'Δ　最後一條紅綠線',true)
- rayRow('dworld')
+  '近世界　'+(lily?'H1、H2 位接，兩名沒有世界的藍線。':'先斷的紅綠線接。'),'遠世界　還沒斷的紅綠線接。',
+  lily?'先斷的紅綠線不接。':'沒有世界的兩名藍線在 2 號標外重疊。','最後一對在王圈兩側，易傷消失再合斷。'],'Δ　一傳')
  row('sigma',[[['北側 M 前排兩列','北側排兩橫排','兩臂之間排兩列'][k],0,0,poseAt('sigma',0,130.55)],
   [k===1?'出標後比左右':'出標後比上下',1,0,.38]],[
-  ['手臂為南。在北側 M 面前排兩列，從北往南 ○ × △ □。',
-   '手臂為南。全員往北排兩橫排，從左往右 ○ × △ □。',
-   '手臂為南。在兩臂之間面北排兩列，從北往南 ○ × △ □。'][k],
-  p5Assignments.sworld[k].rules[0]+'。',
-  '同圖形互看紅色倒錐。本例雙標 ○、△，單標 ×、□。兩類各自比順位。',
-  k===1?'雙標左組上北下南，右組上西下東。單標左組無標西北、右組無標東北。':
-   '雙標上對左北右南，下對左西右東。單標上對無標'+(lily?'東北、下對無標西北。':'西北、下對無標東北。')
- ],'Σ　圖形與點名順位')
- const [sigmaBait,sigmaFirst,sigmaSecond]=sigmaRules[k]
- row('sigma',[['中線・站地標圈',2,0,.98],['遠線・貼場邊',2,1,.98]],[
-  '以 M 為北，單標與雙標分開比'+(k===1?'左右。':'上下。')+'無標者引手，有標搭檔去對角。',
-  sigmaBait+'　／　'+sigmaFirst+'　／　'+sigmaSecond
- ],'Σ　八方與引手')
- row('stower',[['中線・認領六塔',1,0,.97],['遠線・認領五塔',1,1,.97]],[
-  ...towerRules[k].split('\n').map(line=>line+'。')
+  '手臂為南，'+(k===1?'從左往右':'從北往南')+' ○ × △ □。',
+  k===1?'雙標　左組上北下南，右組上西下東。':'雙標　上對左北右南，下對左西右東。',
+  '單標　'+['上對無標東北，下對西北。','左組無標西北，右組東北。','上對無標西北，下對東北。'][k],
+  '無標者引手，有標搭檔去對角。'],'Σ　圖形與點名')
+ row('sigma',[['中線・站地標圈',2,0,.98],['遠線・貼場邊',2,1,.98]],['以 M 為北。'],'Σ　八方')
+ row('stower',[['中線・五人以上認塔',1,0,.97],['遠線・認塔',1,1,.97]],[
+  ...towerRules[k].split('\n').map(line=>line+'。'),'中線落在塔心，遠線靠塔外緣。'
  ],k===2?'Σ　依地標認塔':'Σ　順時針 22.5° 認塔')
- row('stower',[['中線・落在塔心',3,0,.54],['遠線・靠塔外緣',3,1,.54]],[
-  '回中朝目標塔走出一段，預留 13 單位擊退。遠線同塔兩人分開微調。',
-  '確認塔內人數和搭檔距離。'
- ],'Σ　擊退落點')
  const run=(cap,sec,cross=0,v=1)=>[cap,1,v,poseAt('sworld',1,sec),cross]
- row('sworld',[['順轉・起跑位',0,1,.93],['尾砲開始旋轉',1,1,.06]],[
-  ['近世界南內。遠世界看轉向，跟攻擊 4 站同側內圈。',
-   '近世界南內，遠世界跟攻擊 4 站同側內圈。兩人都站第三環。',
-   '攻擊 1、2 和禁止 1 往 F，其他五人去對面。兩名引手者可事先約好方向。'][k]
- ],'Σ　以 F 為北分組')
- row('sworld',[run('刀腳・跟砲進中線',173.71),run('普通腿・斜外等十字',173.71,1)],[
-  '刀腳跟在尾砲後進中線。普通腿先在斜外側等十字消失。',
-  '尾砲每 0.6 秒轉 9°。各自沿途離隊，前往引手或接世界的位置。'
- ],'Σ　看腿躲尾砲',true)
- row('sworld',[run('沿途分流',176.98),run('引手落位・以 F 為北',179.94)],[
-  sigmaHandRules[k].replace('\n','，')+'。'+(k===0?'砲反轉時兩人不換邊。':'砲反轉時兩人左右互換。'),
-  ['攻擊 3 從北、4 從南順著轉向各走兩個場標。遠世界跟 4 站內側，近世界固定南內。',
-   '攻擊 1 從北、4 從南順著轉向各走兩個場標。遠世界跟 4 站內側，近世界固定南內。',
-   '禁止 1、2 固定北外、南外。鎖鏈組與近世界從南順著轉向換側，遠世界固定南內。'][k]
- ],'Σ　旋轉砲引手')
+ row('sworld',[['順轉・起跑位',0,1,.93],run('引手落位',179.94)],[
+  ['砲反轉時，引手兩人不換邊。','砲反轉時，引手兩人左右互換。','砲反轉時，引手兩人左右互換。'][k]],'Σ　分組與引手')
+ row('sworld',[run('刀腳・跟砲進中線',173.71),run('普通腿・斜外等十字',173.71,1)],['刀腳跟在砲後進中線，普通腿等十字消失。'],'Σ　看腿躲尾砲',true)
  row('sworld',[['二傳・遠近世界起點',2,1,.02],['二傳・兩次傳遞',2,1,.79]],[
-  ['引手的攻擊 1、2 不接世界。本例無標接近世界，攻擊 3、4 接遠世界。',
-   '引手的攻擊 2、3 不接世界。本例禁止 1、2 接近世界，攻擊 1、4 接遠世界。',
-   '引手的攻擊 1、2 不接世界。鎖鏈 1、2 接近世界，禁止 1、2 接遠世界。'][k],
-  relay('sworld',2,1),'結算後四人兩層、四人一層。'
- ],'Σ　順轉二傳')
- rayRow('sworld')
+  ['近世界　無標接','近世界　禁止 1、2 接','近世界　鎖鏈 1、2 接'][k],['遠世界　攻擊 3、4 接','遠世界　攻擊 1、4 接','遠世界　禁止 1、2 接'][k],
+  ['引手的攻擊 1、2 不接。','兩個世界站第三環，攻擊 2、3 不接。','引手的攻擊 1、2 不接。'][k]],'Σ　二傳')
  row('omega',[['第一組・盾＋刀腳・A',1,0,.88],['第二組・劍＋杖・B',2,0,.89]],[
-  'F 刀腳　M 持盾站 M 側近（M1），持劍站 F 側近（F1）。',
-  'F 持杖　M 持盾站 M 側中（M3），持劍站 M 側遠（M7）。',
-  '避開中央掃射，第二輪轉 90°，遠點間開疾跑。'
- ],'Ω M／F 連擊',true)
- row('oworld',[['王電視照東',0,0,.85],['電視命中 D1、D2',1,0,.18]],[
-  ['攻擊 1、2 吃電視，不接世界。遠世界右內，近世界後內偏右。',
-   '本例禁止 1、2 吃電視。鎖鏈 1 補右外，鎖鏈 2 補後右。',
-   '王電視換邊時只換東西，南北不變。'][k],
-  '圖以電視側朝上。'
- ],'Ω　王電視分標')
- row('oworld',[['三傳・遠近世界起點',1,0,.02],['三傳・兩次傳遞',1,0,.79]],[
-  ['面向電視，遠世界右內、近世界後內偏右。攻擊 3、4 接遠世界。',
-   '面向電視，遠世界左內、近世界後內偏右。攻擊 1～4 從左繞後到右。',
-   '近世界在電視對側內圈，鎖鏈接近世界。遠世界固定南內，禁止接遠世界。'][k],
-  relay('oworld',1),jumpOrder,'三傳後兩人三層、六人兩層。三層者下一輪各接一條線。'
- ],'Ω　三傳')
- row('olast',[['三層者各截一條線',0,0,omegaBlasterMoments(k).at(-3)[0]],['接到後分到蟲的左右',0,0,omegaBlasterMoments(k).at(-2)[0]]],[
-  '接線者走進蟲和原持線者之間，確認線頭轉到自己後再拉開。'
- ],'Ω　重新分標與接蟲線')
- row('olast',[['四傳・遠近世界起點',1,0,.02],['四傳・兩次傳遞',1,0,.79]],[
-  k===2?'面向蟲，近世界後內偏左。線炸後接線者往內退，遠世界移到正右內圈。':k===1?'面向蟲，遠世界左內，近世界後內偏右。':'面向蟲，近世界後內偏右，遠世界右內。線炸完才微調位置。',
-  relay('olast',1),jumpOrder,'全員三層。接線者血量上限恢復就補滿，準備下一組太陽射線。'
- ],'Ω　四傳')
- rayRow('olast')
- row('olast',[['盲信・目標圈南緣集合',3,0,poseAt('olast',3,299.46)],['擊退至南側場邊',3,0,.68]],[
-  '盲信讀完前，F 的體力要低於 20%。全員集合，往正南被擊退。',
-  '落地後進入過場。從擊退到 P6 能選取王約 55 秒。'
- ],'盲信　擊退與過場',true)
+  'F 刀腳　盾站 M 側近，劍站 F 側近。','F 持杖　盾站 M 側中，劍站 M 側遠。','避開中央掃射，第二組轉 90°。'],'Ω　M／F 連擊',true)
+ row('oworld',[['王電視照東',0,0,.85],['電視命中兩人',1,0,.18]],[
+  ['攻擊 1、2 吃電視。','禁止先吃電視，不夠由鎖鏈遞補。','禁止 1、2 吃世界，不吃電視。'][k]],'Ω　電視')
+ row('oworld',[['三傳・遠近世界起點',1,0,.02],['三傳・兩次傳遞',1,0,.79]],
+  ['遠世界右內，近世界後內偏右。|攻擊 3、4 接遠世界。','遠世界左內，近世界後內偏右。|攻擊 1～4 從左繞後到右。|兩個世界站第三環。','近世界在電視對側，遠世界固定南內。|鎖鏈接近世界，禁止接遠世界。'][k].split('|'),'Ω　三傳')
+ row('olast',[['三層者各截一條線',0,0,omegaBlasterMoments(k).at(-3)[0]],['拉到蟲的左右',0,0,omegaBlasterMoments(k).at(-2)[0]]],[
+  '三層兩人接線，蟲為北。'],'Ω　接蟲線')
+ row('olast',[['四傳・遠近世界起點',1,0,.02],['四傳・兩次傳遞',1,0,.79]],
+  ['近世界後內偏右，遠世界右內。','近世界後內偏右，遠世界左內。|兩個世界站第三環。','近世界後內偏左，遠世界右內。|線炸後接線者往內退。'][k].split('|'),'Ω　四傳')
  const at6=still34
  const compass=clockOrders[k].map(i=>roles[i]).join('、')
- const focal=['A 站 MT，B 站 H2，C 站 ST，4 站 D3。','A 站 MT，B 站 ST，C 站 H2，4 站 D3。','A 站 D3，B 站 H2，C 站 ST，4 站 MT。'][k]
  const stack=k===2?'東 B 王圈內':'南 C'
- row('memory',[at6('memory','過場結束・南側起點',54.71),at6('memory','就位・TLB3',65.12)],[
-  'MT 直接往北穿過場心到 A 內，ST 到 2 號標點稍外。六人直走西南內圈。',
-  ...(lily?['巨集原文為 ST 東外。本例往 2 號側調整，方便治療。']:[]),
-  ['巨集指定 ST 開 TLB3。','雙坦依陣容議定，讀條前半開 TLB3。',posterLB(false)][k],
-  '搭配團減與護盾。之後才獲得個人回充，開場坦仍可負責魔數。'
- ],'宇宙記憶　開場站位與 LB3')
- row('arrow',[at6('arrow','天箭內先亮',81.88),at6('arrow','第一次宇宙龍炎',99.38)],[
-  '六人西南。天箭炸過後，MT 從西北提前切北，ST 從東南切東。',
-  '宇宙龍炎時 MT 北內、ST 東內吃最近，六人留西南最遠。'
- ],'宇宙天箭與宇宙龍炎',true)
- row('arrow',[at6('arrow','內先亮・第二拍',86.28),at6('arrow','外先亮・第二拍',86.28,1)],['兩組直線先後出現，先躲第一組，再往剛才炸過的位置移動。'],'天箭　兩種起手',true)
- row('exa',[at6('exa','第三圈與首發地火',124.55),at6('exa','第六圈鎖定',129.96)],[
-  '全員在中央引第一圈。首發通過後往生成方向轉彎，第六圈固定就各自散開。'
- ],'地火　引導六圈',true)
- row('exa',[at6('exa','八方向散開',135.96),at6('exa','雙坦在前・'+stack,144.38)],[
-  '北起順時針　'+compass,focal+'兩批直線結束後往'+stack+'集合。',
-  '一擋的無敵依雙坦職業，見 P5 無敵軸。'
- ],'地火與波動砲　散開與分攤')
- row('exa',[at6('exa','首批隨機四人',136.06),at6('exa','其餘四人',138.06)],['每批四人，第一批打完先維持散開。圖中 MT、ST、H2、D1 先中砲，實際點名隨機。'],'地火後　兩批波動砲',true)
- row('agun',[at6('agun','數字場標・兩人一組',158.09),at6('agun','搭檔分開・八方就位',169.88)],[
-  k===2?'4 號的 D3 往 A，MT 留在 4。其他三組由坦補移動。':'坦補走到相鄰的字母場標，輸出留在數字場標。',
-  k===1?'1 號 ST 往 B，2 號 H2 往 C。':'1 號 H2 往 B，2 號 ST 往 C。'
- ],'宇宙天箭　從配對到散開')
- row('agun',[at6('agun','天箭最後一拍',172.78,1),at6('agun','雙坦在前・'+stack,178.28,1)],[
-  '兩批直線和最後一拍天箭都結束後到'+stack+'分攤。雙坦在前，六人在後。',
-  '二擋的無敵依雙坦職業，見 P5 無敵軸。'
- ],'宇宙天箭與波動砲　擋槍')
- row('agun',[at6('agun','第一批直線',169.98),at6('agun','第二批直線',171.96)],['先打坦補是這次的例子。等第二批與最後一拍天箭結束再集合。'],'天箭　兩批波動砲',true)
- row('dive',[at6('dive','第六圈鎖定後，雙坦切入',208.6),at6('dive','原方向分攤',212.48)],[
-  '第六圈固定後面向王，MT 走左前、ST 走右前。六人留在外側分攤。',
-  k===0?'近戰 LB3 的時機依隊伍安排，巨集未指定。':'輸出安排　第一位近戰走出第六圈後放 LB3，另一位等量表回滿再放。'
- ],'地火與宇宙龍炎',true)
- row('meteor',[at6('meteor','D3 北、MT 西北',234.99),at6('meteor','法系瞄準中央五顆小隕石',237.62)],[
-  k===1?'ST 在 B、H2 在 C。':'H2 在 B、ST 在 C。',
-  '北起順時針　'+clockOrders[k].map(i=>roles[k!==2?(i===0?6:i===6?0:i):i]).join('、')
- ],'宇宙流星　八方站位')
- row('meteor',[at6('meteor','散開第 1 批',236.78),at6('meteor','散開第 2 批',237.78)],['首輪兩批各四人，兩批相隔約一秒。第一批之後約六秒，下一輪開始。'],'宇宙流星　分批判定',true)
- row('meteor',[at6('meteor','散開第 3 批',242.78),at6('meteor','散開第 4 批',243.78)],['新一輪點名會重抽。兩批相隔約一秒，第一批四人中招後，接著換其餘四人。','一名補師去場中刷盾抬血，圖例是 H2。優先順序　占星術士＞賢者＞學者＞白魔法師。'],'宇宙流星　第二輪',true)
- row('meteor',[at6('meteor','D3 有核爆，五人往南',253.6),at6('meteor','D3 無核爆，五人往北',253.6,1)],['D3 留在北側施放 LB3。核爆標記出現就分頭就位，三人散開、五人分攤。'],'宇宙流星　依 D3 調整',true)
- row('magic',[at6('magic','第一組・TLB3',264.8),at6('magic','第二組・TLB3',281.17)],[
-  '','各組由坦克先開 TLB3 擋傷害，看到魔數倒數後才開 H1 LB3，第二組換 H2 LB3。最後一次由近戰收尾。'
- ],'魔數　兩組 LB3 順序')
- web({k,defs,blocks,rayRow,capture})
+ row('memory',[at6('memory','就位・TLB3',65.12)],[
+  'MT 到 A 內，ST 到 2 號標外，六人西南內圈。',
+  'TLB3　'+['巨集指定 ST','雙坦事先議定','戰 ＞ 騎 ＞ 暗 ＞ 槍'][k]],'宇宙記憶')
+ row('arrow',[at6('arrow','天箭起手',81.88),at6('arrow','宇宙龍炎',99.38)],[
+  '起手　MT 西北，ST 東南，六人西南。','龍炎　MT 北內，ST 東內，六人留西南。'],'宇宙天箭與宇宙龍炎',true)
+ row('exa',[at6('exa','八方散開',135.96),at6('exa','擋槍・'+stack,144.38)],[
+  '六圈　首發地火通過後轉彎。','北起順時針　'+compass,'擋槍　'+stack+'，雙坦在前。'],'地火與波動砲')
+ row('agun',[at6('agun','數字場標・兩人一組',158.09),at6('agun','展開八方',169.88)],[
+  k===2?'D3 往 A，MT 留在 4。其餘坦補走正點。':'坦補走正點，輸出留在數字場標。','擋槍　同第一次。'],'宇宙天箭與波動砲')
+ row('dive',[at6('dive','雙坦切入',208.6),at6('dive','六人分攤',212.48)],[
+  '第六圈後面向王，MT 左前、ST 右前。','六人留在外側。'],'地火與宇宙龍炎',true)
+ row('meteor',[at6('meteor','八方散開',236.78),at6('meteor','補師進場中',243.78)],[
+  '北起順時針　'+clockOrders[k].map(i=>roles[k!==2?(i===0?6:i===6?0:i):i]).join('、'),
+  '黃圈消失後，'+(k===1?'H2 可以':'一名補師')+'進場中。'],'宇宙流星　八方')
+ row('meteor',[at6('meteor','D3 有核爆，五人往南',253.6),at6('meteor','D3 無核爆，五人往北',253.6,1)],[
+  'D3 留在北側，三名核爆散開。'],'宇宙流星　核爆與分攤',true)
+ row('magic',[at6('magic','全員集合',264.8)],[
+  ['MT → H1 → ST → H2','雙坦預排，補師 H1 → H2','坦　暗黑騎士 ＞ MT ＞ ST，補　H1 → H2'][k]],'魔數　LB3 順序')
+ web({k,defs,blocks,capture})
 }
 // Japanese pick-up groups mark the third and fourth relays in more than one way.
 function sheetSigns(id,k){
@@ -489,35 +263,20 @@ function positionsEdition(k){
 // The invulnerable tank depends on the jobs, which the reader picks on the page.
 // The pictures of P6 are the same for every pair, so they leave the name out.
 function bareGun(art){return art.replace(/<g data-gun-invuln=.*?<\/g><\/g>/g,'')}
-function web({k,defs,blocks,rayRow,capture}){
+function web({k,defs,blocks,capture}){
  const combos=[0,1,2,3].flatMap(j=>[0,1,2,3].filter(l=>l!==j).map(l=>[j,l]))
- const templates=[],plans={}
- const rows=blocks.filter(o=>o.name.startsWith('太陽射線　')&&o.p===5)
- // The second block of each has the tanks in front.
- const guns=gunIds.map(id=>blocks.filter(o=>o.id===id)[1])
- const remember=svg=>{
-  let n=templates.indexOf(svg)
-  if(n<0)n=templates.push(svg)-1
-  return n
- }
+ const plans={}
+ const ray=blocks.find(o=>o.id==='ray')
+ const guns=gunIds.map(id=>blocks.find(o=>o.id===id))
  for(const pair of combos){
   jobPair=pair
-  const option={r:[],omegaTank:roles[solarRound('sworld').second]}
-  option.label=invulnPlan().map(r=>[r.skill||'換坦',r.who+(r.job?' '+r.job:''),'P'+r.p+' '+r.when])
-  for(const id of rayIds)rayRow(id,(id,frames,lines,name)=>{
-   const pics=frames.map(([caption,s,v,f])=>{
-    const pic=capture(id,s,v,f,0)
-    const svg=prefix('<use href="#floor"/>'+pic.art+linkedPlayers(pic,pic.P,f)+drawPartyMembers(pic,pic.P,true,true),'p5')
-    return [caption,remember(svg)]
-   })
-   option.r.push({lines,name:name+' ・ 共通',pics})
-  })
-  plans[pair.join('')]=option
+  plans[pair.join('')]={omegaTank:roles[solarRound('sworld').second],
+   label:invulnPlan().map(r=>[r.skill||'換坦',r.who+(r.job?' '+r.job:''),'P'+r.p+' '+r.when])}
  }
  jobPair=defaultJobs.slice()
  const select=(id,title,labels)=>'<label>'+title+'<select id="'+id+'" aria-label="'+title+'">'+labels.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')+'</select></label>'
- const tankControls=`<section class="tankTools"><div class="tankHead"><b>無敵軸 · 三套共通</b><a href="#${rows[3].id}-${rows[3].ix}">盲信前 ↓</a></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}</div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。</small></section>`
- const planData=JSON.stringify({plans,templates,rows:[...rows,...guns].map(o=>o.id+'-'+o.ix)})
+ const tankControls=`<section class="tankTools"><div class="tankHead"><b>無敵軸 · 三套共通</b></div><div class="selection">${select('mtJob','MT',tankNames)}<button type="button" id="reverseJobs" aria-label="交換 MT 與 ST 職業" title="交換 MT 與 ST 職業">⇄</button>${select('stJob','ST',tankNames)}</div><div class="rayHeading"><span>時機</span><span>處理</span><span>技能或換坦順序</span></div><div id="rayLinks"></div><small>點選組別跳至判定圖。</small></section>`
+ const planData=JSON.stringify({plans,rows:[ray,ray,ray,ray,...guns].map(o=>o.id+'-'+o.ix)})
 
 
  const src=k===1?'https://www.bilibili.com/opus/800287973844189204':k===0?'https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/':'https://ffxiv.tuufless.com/elemental/top/'
@@ -565,16 +324,16 @@ function web({k,defs,blocks,rayRow,capture}){
 
 
  const quick=positionsEdition(k)
- const flow=blocks.map(({p,id,name,frames,lines,effects,ix,hasSigns,way},i)=>
-  (blocks[i-1]?.p===p?'':sheetPhase(p,quick[p]))+(id==='omega'?omegaSettings:'')+(ix===rows[0].ix?tankControls:'')+
+ const flow=blocks.map(({p,id,name,frames,lines,ix,hasSigns,way},i)=>
+  (blocks[i-1]?.p===p?'':sheetPhase(p,quick[p]))+(id==='omega'?omegaSettings:'')+(ix===ray.ix?tankControls:'')+
   sheetArticle({id,ix,name,common:name.endsWith(' ・ 共通'),frames,k,anchor:way&&way!=='tdh'?'-'+way:'',attributes:wayTag(way),
-   before:hasSigns?sheetSigns(id,k):'',extra:way?wayMenu:'',effects:effects.map(([n,label,count])=>({id:n,name:statusNames[n][0],label,count})),lines:lines.map(escape)})
+   before:hasSigns?sheetSigns(id,k):'',extra:way?wayMenu:'',lines:lines.map(escape)})
  ).join('')
  sheetPage({k,defs,order:'基本順位　H1 → MT → ST → D1 → D2 → D3 → D4 → H2',flow,
   sources:`<a href="${src}" target="_blank" rel="noreferrer">${k===0?'りりど巨集':'攻略原文'} ↗</a>${k===0?' <a href="https://youtu.be/u8WJpR5TIak" target="_blank" rel="noreferrer">Δ ハムカツ ↗</a> <a href="https://jp.finalfantasyxiv.com/lodestone/character/50244190/blog/5745542/" target="_blank" rel="noreferrer">Σ 22.5° ↗</a>':''}`,
   credit:`P3、P4 地板取自 Tuufless。外緣與其他場地取自莫古力攻略組一圖流。雙股連線依實戰以向量繪製。箭頭、擊退及核爆使用 RaidPlan 圖示，倒錐採用 Tabler。<a href="credits.txt" target="_blank" rel="noopener">素材來源及授權</a>。場標、職能與狀態圖示取自 XIVAPI，隊員標記取自 FFXIV Online Wiki。FINAL FANTASY XIV © SQUARE ENIX。`,
   script:`function updateTanks(data){
- const {plans,templates,rows}=data
+ const {plans,rows}=data
  const pref='omega-party-v2',params=new URLSearchParams(location.search)
  let saved={}
  try{saved=JSON.parse(localStorage.getItem(pref))||{}}catch{}
@@ -614,7 +373,6 @@ function web({k,defs,blocks,rayRow,capture}){
   }
   tabs.replaceChildren()
   rows.forEach((id,i)=>{
-   const a=el(id),r=plan.r[i]
    const jump=document.createElement('a')
    jump.href='#'+id
    const title=document.createElement('b')
@@ -623,21 +381,6 @@ function web({k,defs,blocks,rayRow,capture}){
    label.innerHTML=plan.label[i][0];move.innerHTML=plan.label[i][1]
    jump.append(title,label,move)
    tabs.append(jump)
-   if(!r)return
-   a.querySelector('h3').lastChild.textContent=r.name
-   a.querySelector('ul').replaceChildren(...r.lines.map(line=>{
-    const li=document.createElement('li')
-    li.innerHTML=line
-    return li
-   }))
-   a.querySelectorAll('.frames a').forEach((frame,n)=>{
-    const [label,num]=r.pics[n]
-    frame.querySelector('strong').innerHTML=label
-    frame.setAttribute('aria-label','開啟動畫　'+r.name+' '+label)
-    const svg=frame.querySelector('svg')
-    svg.setAttribute('aria-label',label)
-    svg.innerHTML=templates[num]
-   })
   })
  }
  for(const sel of selectors)sel.onchange=()=>{
