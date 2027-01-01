@@ -904,8 +904,8 @@ for(const k of [0,1,2]){
      }
     }
     if(n<3){
-      assert.equal(tetherPrompt('hw',k,far+.5)[2],'holdLine')
-      assert.equal(tetherPrompt('hw',k,remote.clear+.02)[2],'moveLine')
+      assert.equal(tetherPrompt('hw',k,far+.5)[2],'wait')
+      assert.equal(tetherPrompt('hw',k,remote.clear+.02)[2],'move')
       for(const i of hwPairs(n)[0])assert(Math.abs(spanOf(hwState(k,far).P[i],O)/unit-13)<.001)
       assert(near>far+patchDuration)
       // They only ever close in, stop inside the break distance and stay there,
@@ -917,7 +917,7 @@ for(const k of [0,1,2]){
       for(const i of local.ids)for(const j of [...hwPairs(n)[0],...hwPairs(n)[1]])assert(spanOf(last[i],last[j])>5.5*unit)
     }else assert(near<T&&far>T+1)
   }
-  for (const [t,expect] of [[78,'holdLine'],[80.99,'holdLine'],[81.01,'moveLine'],[93.99,'holdLine'],[94.02,'moveLine']]){
+  for (const [t,expect] of [[78,'wait'],[80.99,'wait'],[81.01,'move'],[93.99,'wait'],[94.02,'move']]){
     assert.equal(tetherPrompt('dworld',k,t)[2],expect)
   }
   for (const [t,count] of [[79.69,2],[deltaFirst(k)+.01,1],[94.01,1],[deltaSecond(k)+.01,0]]) {
@@ -1013,7 +1013,7 @@ for(let k=0;k<3;k++)for(let v=0;v<2;v++){
     drawStatus('panto',pic.step,k,v,timeMap('panto',at,true)-pic.step,pic)
     const hud=svgStub['#hud'].innerHTML
     assert(!/[1-4]\s*號/.test(hud))
-    if(!pic.panto.hit)assert(hud.includes('下一發飛彈')&&hud.includes(statusIcon(numbers[j])))
+    if(!pic.panto.hit)for(const [name,n] of [['飛彈',j],['光束',(j+2)%4]])assert(hud.includes(name+' '+pantoTeams.map(team=>roles[team[n]]).join(' '))&&hud.includes(statusIcon(numbers[n])))
    }
   }
  }
