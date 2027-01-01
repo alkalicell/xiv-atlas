@@ -257,17 +257,7 @@ function renderExample(){
    '<p class="why">兩坦目標可在隊伍組成調整，其他人不變。<br>雙坦在北，兩補留在南側，等死刑結束再排協同。</p>'
   return
  }
- if(active==='hw'){
-  const pass=hwPass(step),part=hwPart(step),pairs=hwPairs(pass)
-  const roundButtons=hwTimes.map((time,n)=>'<button data-instant="'+(time-7.35).toFixed(2)+'" aria-pressed="'+(step>0&&step<11&&pass===n)+'">第 '+(n+1)+' 輪</button>').join('')
-  const pair=(ids,j)=>'<div><b>'+hwJobs[j]+'</b> '+ids.map(i=>'<span class="'+(follow===i?'tracked':'')+'">'+roles[i]+'</span>').join(' ')+'</div>'
-  const detail=part===0?'讀條時先站八方。拿到狀態後維持散開，等塔出現再分路。':part===4?'大圈各自單吃。紅綠線在分攤側先靠攏，線生效就斷。分攤後藍線一起往場中，等易傷消失再向左右拉開，避開分攤塔主。':part===5?'四輪結束。集中補血，確認八人都有溢位免疫。':part===2?'分攤易傷消失再拉開藍線。'+hwHandover[method]:part===3?'破滅之印和易傷都消失，再靠近合斷紅綠線。遠離原塔主，避開舊毒爆炸。':hwTraffic
-  const intent=follow<0?'選擇職位可追蹤隊員與下一輪分工。':roles[follow]+' 本輪'+hwJobs[pairs.findIndex(group=>group.includes(follow))]+(pass<3?'，下輪'+hwJobs[hwPairs(pass+1).findIndex(group=>group.includes(follow))]+'。':'。')
-  const source=method===1?link('https://www.bilibili.com/video/BV1Fk4y1n7MD/?p=3&t=458','分路解說 07:38 ↗'):method===2?link(doc(3,'hw'),'Tuufless 步驟 2–11 ↗'):link('https://jp.finalfantasyxiv.com/lodestone/character/34120564/blog/5178791/','Lily Doll 巨集 ↗')
-  el.innerHTML='<div class="caseBtns">'+roundButtons+'</div><p class="why"><b>'+(part===4?'末輪':part===5?'嚴重錯誤':part===2?'接毒':part===3?'避開舊毒':'走位')+'</b>　'+detail+'</p>'+(part===5?'':'<div class="hwPairs">'+pairs.map(pair).join('')+'</div><p class="hwHint">'+intent+'</p>')+'<div class="hwRef">'+source+(part<=1&&method!==1?'　'+link('https://note.com/jiojio1020/n/n315a268bdf1e#8cd670c7-a1b8-4f05-b2f7-908b589de362','じおじお・交會示例 ↗'):'')+'</div>'
-  return
- }
- if(hasTiles(active)){
+ if(active==='hw'||hasTiles(active)){
   // The steps say it all.
   el.innerHTML=''
   return
@@ -753,14 +743,6 @@ function click(b,x){
   return true
  }
  if(x.trace!=null){const i=+x.trace;selectRole(follow===i?-1:i);$('#p2panel [data-trace="'+i+'"]').focus({preventScroll:true});return true}
- if(x.instant!=null){
-  setPlaying(false)
-  t=frame*timeMap(item.id,Number(x.instant),true)
-  paint(false);sync()
-  $('#p2panel [data-instant="'+x.instant+'"]')?.focus({preventScroll:true})
-  if(window.innerWidth<=940)$('#workspace').scrollIntoView({block:'start'})
-  return true
- }
 }
 function teamClick(e){
  const panel=e.target.closest('[data-monitor]')
