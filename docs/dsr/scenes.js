@@ -1126,6 +1126,21 @@ function bladeMarks(s,k,id){
    s.mark(t,t+long,i,status,own?2:1).timer(t,long,i,status)
   }
  }))
+ return s
+}
+// Who is first and second on his list. The tanks swap while he casts the next
+// mechanic, when a provoke cannot turn him. In every recording the first one of
+// a pair of swings is the one named here, the provokes themselves are not in them.
+const swapTimes=[18.4,50.7,75.2,108.4,129.6,155.2,188.4,209.6]
+function enmity(s,id){
+ const from=timing[id][0][1],to=timing[id].at(-1)[1]
+ swapTimes.forEach((t,n)=>{
+  const until=swapTimes[n+1]??1e9
+  if(until<=from||t>=to)return
+  s.tag(t,until,n%2,'一仇').tag(t,until,1-n%2,'二仇')
+  if(n&&t>=from)s.say(t-.4,t+2.6,roles[n%2]+' 挑釁，變成一仇')
+ })
+ return s
 }
 // The sword colour picks the ring, just after the first hit of the mechanic.
 function ascalon(s,t,fire){
@@ -1144,7 +1159,7 @@ function trinity(s,k,n,go,free=go){
   s.hit({t,kind:'bust',on:ids[m],area:['c',3],ids:[ids[m]],ok:[ids[m]],lead:2.4,color:'#ff8a5c',d:m?null:['三劍一體',56,'','最近的一人，每多一層多約 1.5 萬']})
  })
  s.pill(t1-4,t2,'接刀 '+roles[ids[0]]+' → '+roles[ids[1]],0,'yellow').say(t1-3.4,t1,roles[ids[0]]+' 進中央接刀').say(t1+.1,t2,roles[ids[0]]+' 退、'+roles[ids[1]]+' 進')
- if(n<7)s.say(t2+.1,t2+3,roles[back]+' 挑釁，下兩刀換 '+roles[back])
+ if(n<7)s.say(t2+.1,t2+1.8,'下一招讀條時 '+roles[back]+' 挑釁')
 }
 // Each spot fires along its arrow and both sides of it, seven yalms a step.
 function exaflare(s,k,t,fire,arrows,stay){
@@ -1201,55 +1216,43 @@ scenes.alt=k=>{
  s.hit({t:15.7,kind:'raid',d:['異史終結',120,'','無減傷']})
  s.pill(0,9.3,'全員 出血　每跳約 1.4 萬',2951).pill(9.8,15.7,'護盾與團減全開',0,'yellow')
  s.say(0,9.3,'補滿，還不要上盾').say(9.8,15.7,'盾和團減全部疊上').say(16,24.8,'回滿，等龍威騎神可以選取')
- return s
+ return enmity(s,'alt')
 }
-const inward=[135,225,0],straight=[90,180,180],oneSide=[135,180,45]
+const inward=[135,225,0],straight=[90,180,180]
 const ready=k=>{const at=waits(k,0);return crowd([0,9.6],{0:at[0],1:at[1]})}
-scenes.exa7=(k,v)=>{
- const s=script(ready(k));king(s)
- exaflare(s,k,35.9,!v,v?straight:inward,k===2&&v)
- trinity(s,k,0,40.2)
- bladeMarks(s,k,'exa7')
- return s
+// Every skill of every round is a mechanic of its own. They share the script of
+// their kind and go on from the swings of the one before.
+const exaRound=(k,v,id,t,n)=>{
+ const s=script(n?after(k,n-1):ready(k));king(s)
+ exaflare(s,k,t,!v,v?straight:inward,k===2&&v)
+ trinity(s,k,n,t+4.3)
+ return enmity(bladeMarks(s,k,id),id)
 }
-scenes.akh7=(k,v)=>{
- const s=script(after(k,0));king(s)
- akhEdge(s,k,56.9,5,!v)
- trinity(s,k,1,62.8,64.4)
- bladeMarks(s,k,'akh7')
- return s
+const akhRound=(k,v,id,t,n,count)=>{
+ const s=script(after(k,n-1)),last=towerTime(t,count-1);king(s)
+ akhEdge(s,k,t,count,!v)
+ trinity(s,k,n,last+.5,last+2.1)
+ // The limit break, or all the party has, covers the hits of the second round.
+ if(n===4)s.pill(t,last+.2,k===0?'TLB3':'團減全開',0,'yellow')
+ return enmity(bladeMarks(s,k,id),id)
 }
-scenes.giga=(k,v)=>{
- const s=script(after(k,1));king(s,180)
- gigaflare(s,k,83.7,!v,0,!v)
- s.aim('王',88,'1')
- trinity(s,k,2,93)
- bladeMarks(s,k,'giga')
- return s
+const gigaRound=(k,v,id,t,n,first)=>{
+ const s=script(after(k,n-1));king(s,180)
+ gigaflare(s,k,t,!v,first,!v)
+ s.aim('王',t+4.3,String(n%2))
+ trinity(s,k,n,t+9.3)
+ return enmity(bladeMarks(s,k,id),id)
 }
-scenes.round2=k=>{
- const s=script(after(k,2));king(s)
- exaflare(s,k,114.7,false,oneSide)
- trinity(s,k,3,119)
- s.aim('王',129.1,0)
- akhEdge(s,k,135.8,6,true)
- trinity(s,k,4,142.6,144.2)
- s.aim('王',154.7,180)
- gigaflare(s,k,163.7,true,1,false)
- s.aim('王',168,'0')
- trinity(s,k,5,173)
- s.pill(135.8,142.4,k===0?'TLB3':'團減全開',0,'yellow')
- bladeMarks(s,k,'round2')
- return s
-}
-scenes.round3=k=>{
- const s=script(after(k,5));king(s)
- exaflare(s,k,194.7,true,straight)
- trinity(s,k,6,199)
- s.aim('王',209.1,0)
- akhEdge(s,k,215.8,7,false)
- trinity(s,k,7,223.7,225)
- s.aim('王',235.7,0)
+scenes.exa7=(k,v)=>exaRound(k,v,'exa7',35.9,0)
+scenes.akh7=(k,v)=>akhRound(k,v,'akh7',56.9,1,5)
+scenes.giga=(k,v)=>gigaRound(k,v,'giga',83.7,2,0)
+scenes.exa7b=(k,v)=>exaRound(k,v,'exa7b',114.7,3)
+scenes.akh7b=(k,v)=>akhRound(k,v,'akh7b',135.8,4,6)
+scenes.gigab=(k,v)=>gigaRound(k,v,'gigab',163.7,5,1)
+scenes.exa7c=(k,v)=>exaRound(k,v,'exa7c',194.7,6)
+scenes.akh7c=(k,v)=>akhRound(k,v,'akh7c',215.8,7,7)
+scenes.morn7=k=>{
+ const s=script(after(k,7));king(s)
  const one=[2,3,0],two=[6,7,1],near=pos=>pos.map(x=>x*.42)
  s.move(234.4,239,{...places(one,edgeSpots),...places([6,7],edgeSpots.map(near)),4:[-4.6,1.8],5:[4.6,1.8]}).move(236,240,{1:near(edgeSpots[2])})
  s.move(246.45,248.6,places(two,edgeSpots))
@@ -1257,8 +1260,7 @@ scenes.round3=k=>{
  s.down(246.3,one).down(249.5,two)
  s.pill(239.6,249.5,'狂暴　每座塔犧牲一人',0,'red')
  s.say(234.4,246.3,'H1 左前　H2 右前　MT 背後').say(246.4,249.5,'D3 左前　D4 右前　ST 背後').say(249.6,252.6,'第三組不踩，打到最後')
- bladeMarks(s,k,'round3')
- return s
+ return enmity(bladeMarks(s,k,'morn7'),'morn7')
 }
 // Auto-attacks on the phase clock: foe, name, damage, who takes it, when. The
 // times and the unmitigated damage are medians of public kills. The king's
