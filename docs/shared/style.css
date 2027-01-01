@@ -560,7 +560,7 @@ html{scrollbar-gutter:stable}
 .skillSwitch button[aria-pressed=true]{border-color:#2c6178;background:#16394d;color:#91efff}
 .skillSwitch button:hover{background:#20445a;color:white}
 .skillSwitch button:focus-visible{outline:2px solid #86ecff;outline-offset:1px}
-html:not([data-skills=zh]) :is(h2,h3,td,.castNames,#hud,#p2panel){overflow-wrap:anywhere}
+html:not([data-skills=zh]) :is(h2,h3,td,#hud,#p2panel){overflow-wrap:anywhere}
 @media print{.skillSwitch{display:none}}
 
 
