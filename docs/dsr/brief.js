@@ -8,20 +8,20 @@ const rowSteps={
  symbols:[[0],[0],[0],[0]],
  finish:[[0],[0],[2]],
  wings:[null,[0,1,2,3],[0,1,2,3],[1,2,3],[4]],
- mercy:[[0],[1],null],
+ mercy:[[0],null],
  lance:[[0],[0],[2],[2],[4]],
- heel:[[1],[2]],
+ heel:[],
  staff:[[0],[0],[1]],
  comet:[[0],[0],[0],[2],[2],[4],[4]],
  finale:[[1,2],[3]],
  dive:[[1],[1],[3,4,6],[2,5],[2,4,5],null],
  fourtower:[[0],[1],[1]],
- soul:[[0],[0],[2],[1],[3]],
+ soul:[[0],[0],[1],[3]],
  eyes:[null,null,[1],[2],[3],[3],null],
  mirage:[[0],[1],[2],[3],[4]],
  rescue:[[0],[1],[3],[2],[4]],
  wrath:[[1],[1],[1],[2],[3],[4],null],
- heel5:[[1],null],
+ heel5:[null],
  death:[[0],[1],[1],[4],[4],[4]],
  meteors:[[0],[0],[3]],
  breath1:[[1],[2],[3],[3],[3],[2],null],
@@ -30,17 +30,53 @@ const rowSteps={
  wroth:[[4],[4],[4],[1],[4],[4],[2]],
  wings2:[[1],[1],[1],[1],[2],[2],[3]],
  breath2:[[0],[1],[1]],
- cauterize:[[0],[1],[1],[3]],
+ cauterize:[[1],[1],[3]],
  alt:[[1],null],
  exa7:[[0],[0],[1,2],[3],[3],null,null,null,[3]],
  akh7:[[0],[0],[0,1],[1],[2],[2],null],
  giga:[[0],[0,1],[2],[2],[1]],
  exa7b:[[0],[0],[1,2],[3],[3],null],
- akh7b:[[0],[0],[0,1],[1],[2],[2],[0]],
+ akh7b:[[0,1],[1],[2],[2],[0]],
  gigab:[[0],[0,1],[2],[2],[1]],
  exa7c:[[0],[0],[1,2],[3],[3],null],
- akh7c:[[0],[0],[0,1],[1],[2],[2]],
+ akh7c:[[0,1],[1],[2],[2]],
  morn7:[[0],[1],[1],null]
 }
 const brief=Object.fromEntries(data.map(({id,rows})=>[id,rows.map(([label,...texts],n)=>[rowSteps[id][n],label,texts.length>1?{id,texts}:Array.isArray(texts[0])?{id,texts:texts[0]}:texts[0]])]))
-const briefText=(value,k)=>typeof value==='string'?value:wayText(value.texts,value.id,k)
+// What the tanks do follows the guide and their jobs, see invuln.js. The first
+// mechanic lists the whole fight, and each line there plays its moment.
+const axisRows=(k,jobs=jobPair,play=true)=>'<span class="invulnAxis">'+invulnPlan(k,jobs).map(({id,p,when,tanks,else:other})=>{
+ const cells='<b>P'+p+' '+when+'</b><span>'+(tanks.length?tanks.map(i=>roles[i]+' '+(tanks.length>1?jobShort[jobs[i]]:tankNames[jobs[i]])).join('、'):'')+'</span><strong'+(tanks.length?'':' class="swap"')+'>'+(tanks.length>1?'雙坦無敵':tanks.length?invuln[jobs[tanks[0]]]:other)+'</strong>'
+ return play?'<button type="button" data-axis="'+id+'">'+cells+'</button>':'<span>'+cells+'</span>'
+}).join('')+'</span>'
+const tankSays=ids=>ids.map(i=>roles[i]+' 開'+skillOf(i)).join('，')
+const heelRow=id=>k=>{
+ const [tank]=invulnTanks(id,k)
+ return tank===undefined?'MT 吃天踵，ST 馬上挑釁，減傷接三連斬':roles[tank]+' 開'+skillOf(tank)+'，連三連斬一起吃完'+(id==='heel'&&guideOf(k)===2?'':'。也可以換坦')
+}
+const bothRow=(id,k)=>{
+ const safe=invulnTanks(id,k)
+ return !safe.length?'雙坦減傷全開':tankSays(safe)+(safe.length>1?'':'，'+roles[1-safe[0]]+' 減傷全開')
+}
+const towerRow=id=>k=>{
+ if(!splitOf(id,k))return '左前 H1、D1、D3　右前 H2、D2、D4　背後 MT、ST（傷害較高）'
+ const [back]=invulnTanks(id,k)
+ return '左前 六人　右前 '+roles[1-back]+'　背後 '+roles[back]+'（傷害較高）'
+}
+const towerSafe=id=>k=>{
+ const safe=invulnTanks(id,k)
+ return !safe.length?'3-3-2 不安排':splitOf(id,k)?bothRow(id,k):tankSays(safe)
+}
+const tankRows={
+ open:[[null,'無敵軸',k=>axisRows(k)]],
+ mercy:[[[1],'三連斬',k=>{const [tank]=invulnTanks('mercy',k);return tank===undefined?'MT 一仇，減傷全開':roles[tank]+' 一仇，開'+skillOf(tank)}]],
+ heel:[[[1,2],'天踵',heelRow('heel')]],
+ soul:[[[2],'處理',k=>bothRow('soul',k)]],
+ heel5:[[[1,2],'天踵',heelRow('heel5')]],
+ meteors:[[[2],'天踵',heelRow('meteors')]],
+ cauterize:[[[0],'坦克',k=>'MT 西、ST 東。'+bothRow('cauterize',k)+'。擋完會留下 27 秒的火傷或凍傷，補師要顧']],
+ akh7b:[[[0],'分組',towerRow('akh7b')],[[0],'無敵',towerSafe('akh7b')]],
+ akh7c:[[[0],'分組',towerRow('akh7c')],[[0],'無敵',towerSafe('akh7c')]]
+}
+for(const id in tankRows)brief[id].unshift(...tankRows[id])
+const briefText=(value,k)=>typeof value==='function'?value(k):typeof value==='string'?value:wayText(value.texts,value.id,k)

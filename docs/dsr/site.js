@@ -1,7 +1,7 @@
 // What only this fight has: the names of its patterns, its sources and its help.
 const caseNames={finish:'第一次讀條',lance:'安全區',staff:'騎士方向',comet:'彗星點名',finale:'第一刀',dive:'連旋',fourtower:'塔的位置',wrath:'白龍側',death:'戰士位置',breath1:'發光',wings1:'聖龍的頭',wroth:'邪龍部位',wings2:'組合',breath2:'發光',cauterize:'俯衝位置',exa7:'劍與地火',akh7:'劍色',giga:'爆炸順序',exa7b:'劍與地火',akh7b:'劍色',gigab:'爆炸順序',exa7c:'劍與地火',akh7c:'劍色'}
 const wordsBeside={
- open:['坦克分工','連線'],symbols:['○ 的左右'],wings:['引導順序','引導左右','放地雷'],
+ open:['坦克分工','連線'],heel:['天踵'],symbols:['○ 的左右'],wings:['引導順序','引導左右','放地雷'],
  dive:['箭頭'],soul:['處理'],lance:['安全區','散開','坦克連線','藍點'],staff:['跳斬分組','人數調整','移動方向'],comet:['換位','外塔優先','內塔優先'],
  mirage:['第一次','第二次'],rescue:['沙里貝爾'],wrath:['藍點','連線','火圈'],death:['×','△ □'],meteors:['LB','分工'],
  breath1:['負責交換'],wroth:['分攤（白＋無）','分散（紫）','順位'],breath2:['坦克單吃'],cauterize:['傳毒'],akh7:['TLB3','輪迴後接刀'],exa7:['地火後接刀'],giga:['火光後接刀'],exa7b:['地火後接刀'],akh7b:['TLB3','輪迴後接刀'],gigab:['火光後接刀'],exa7c:['地火後接刀'],akh7c:['輪迴後接刀']}
@@ -31,7 +31,7 @@ function sourcesBody(){
  <h3>Tuufless　日服 Elemental 英語圈</h3>
  ${link(doc(item.p),'本階段逐步圖解 ↗')}${link(guideUrl[2],'完整巨集與地標 ↗')}${link('https://ffxiv.tuufless.com/elemental/dsr/mitigation/','減傷範例 ↗')}
  <p>以 Elemental 公開解法為準。Mana 版的處理不同，沒有收錄。</p>
- <h3>死亡輪迴劍 1-1-6</h3><p>採「116+直穿式攻略」（土豆 fzt，2023.5.9）的站位和無敵順序。文件建議第一輪用 3-3-2，第二、三輪才用 1-1-6。公開的通關紀錄裡，國服三份和北美一份都是這樣，日服三份全用 3-3-2。Tuufless 原文是 3-3-2，本站第二、三輪預設 1-1-6。</p>
+ <h3>死亡輪迴劍 1-1-6</h3><p>採「116+直穿式攻略」（土豆 fzt，2023.5.9）的站位和無敵順序。文件建議第一輪用 3-3-2，第二、三輪才用 1-1-6。各種雙坦組合的無敵軸也取自這份文件，攻略寫明由誰開的照攻略。公開的通關紀錄裡，國服三份和北美一份都是這樣，日服三份全用 3-3-2。Tuufless 原文是 3-3-2，本站第二、三輪預設 1-1-6。</p>
  <h3>核對用的資料</h3>
  ${link('https://fuucdayo.com/battle/3414/','ふうc 圖解 ↗')}${link('https://forum.gamer.com.tw/C.php?bsn=17608&snA=22571','巴哈姆特討論串 ↗')}${link('https://docs.google.com/document/d/1FH0xTnmol0Wy0WSsEBME0BKs2lUShaWKKgcCXAXmS7w/edit','Tuufless 繁中翻譯文件 ↗')}
  <h3>時間軸與判定</h3><p>動畫的秒數採公開戰鬥時間軸。範圍、距離與判定次序參照機制紀錄。各階段以轉階事件重新計時，省略因隊伍輸出而變動的等待。沒有公開數據的走動路線為教學示意。</p>
@@ -46,13 +46,63 @@ function chooseSplit(id,k,way){
  chosenSplit[splitRound(id)][k]=way
  written.clear()
 }
+// The jobs of the two tanks. They decide who is invulnerable when, see invuln.js.
+const partyKey='dragonsong-party'
+const isCrew=code=>typeof code==='string'&&/^[0-3]{2}$/.test(code)&&code[0]!==code[1]
+function setParty(code){
+ if(!isCrew(code))return
+ jobPair=code.split('').map(Number)
+ written.clear()
+}
+function saveParty(){
+ try{localStorage.setItem(partyKey,JSON.stringify({jobs:jobPair.join(''),chosen:true}))}catch{}
+}
+// The sheet edits a draft. Only its button applies it.
+function openRoster(){
+ const resume=playing
+ setPlaying(false)
+ const choices=selected=>tankNames.map((name,i)=>'<option value="'+i+'"'+(selected===i?' selected':'')+'>'+name+'</option>').join('')
+ $('#modaltitle').textContent='隊伍組成'
+ $('#modalbody').innerHTML='<form id="rosterForm">'+
+  '<p>無敵軸照雙坦職業排，攻略寫明由誰開的照攻略。下面是'+guides[method]+'的軸，P6、P7 跟著死亡輪迴劍的分攤方法變。</p>'+
+  '<fieldset><legend>雙坦職業</legend><div class="rosterGrid">'+jobPair.map((job,i)=>'<label>'+roles[i]+'<select data-slot="'+i+'">'+choices(job)+'</select></label>').join('')+'</div><div role="status" class="rosterStatus" id="crewNote"></div></fieldset>'+
+  '<div class="rosterActions"><button type="button" data-act="close">取消</button><button type="submit">套用設定</button></div></form>'
+ const form=$('#rosterForm'),slots=Array.from(form.querySelectorAll('[data-slot]')),readPair=()=>slots.map(el=>+el.value)
+ const notes=()=>{$('#crewNote').innerHTML=axisRows(method,readPair(),false)}
+ let previous=jobPair.slice()
+ form.onchange=e=>{
+  const i=+e.target.dataset.slot
+  if(slots[i].value===slots[1-i].value)slots[1-i].value=previous[i]
+  previous=readPair()
+  notes()
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  setParty(readPair().join(''))
+  saveParty()
+  refresh();sync();modal.close()
+ }
+ notes()
+ modal.addEventListener('close',()=>{if(resume&&!modal.open)setPlaying(true)},{once:true})
+ modal.showModal()
+ modal.scrollTop=0
+}
+function playAxis(id){
+ const at=invulnMoments[id][3]-5
+ setPlaying(false);preserveBranch()
+ const pose=timeMap(id,at,true)
+ enter(partAt(id,pose))
+ t=frame*pose
+ rebuild();setPlaying(true);revealField()
+}
 const site={
  store:'dragonsong',
  sheets:['ゼロ式基準　／　腦死冰火線','中國大陸　／　繁中整理','Elemental　／　繁中整理'],
  caseNames,wordsBeside,moments,
  renamed:{round2:'exa7b',round3:'exa7c'},
- // Guides with the same words stay apart where they can share the towers differently.
- methodGroups:()=>splitRound(item.id)?guides.map((_,k)=>[k]):null,
+ // Guides with the same words stay apart where they can share the towers differently,
+ // or where another tank is invulnerable.
+ methodGroups:()=>splitRound(item.id)||new Set(guides.map((_,k)=>invulnTanks(item.id,k).join())).size>1?guides.map((_,k)=>[k]):null,
  guideStyle:()=>splitParts[item.id]&&['分攤','way',[0,1],splitNames,splitOf(item.id,method)],
  configure(x){
   if(x.way==null)return false
@@ -61,15 +111,21 @@ const site={
   return true
  },
  stepTitle:(it,i)=>wayText(it.steps[i][0],it.id,method),
- caseState:()=>[JSON.stringify(chosenSplit)],
- timelineState:()=>[JSON.stringify(chosenSplit)],
+ caseState:()=>[JSON.stringify(chosenSplit),jobPair.join('')],
+ timelineState:()=>[JSON.stringify(chosenSplit),jobPair.join('')],
+ actions:{partySetup:openRoster},
+ click(b,x){if(x.axis!=null){playAxis(x.axis);return true}},
+ sheetQuery:()=>'jobs='+jobPair.join(''),
  rowWords:(id,values)=>values.length>1&&guides.map((_,k)=>wayText(values,id,k)),
  // A link names a round, and a guide in one of its two ways.
  query(){
   const own=Object.keys(splitParts).flatMap(id=>guides.flatMap((_,k)=>chosenSplit[id][k]===splitUsual[id][k]?[]:[id+'.'+(k+3*chosenSplit[id][k])]))
-  return own.length?['way='+own.join('_')]:[]
+  return [...own.length?['way='+own.join('_')]:[],'jobs='+jobPair.join('')]
  },
  readLink(init){
+  let saved=null
+  try{saved=JSON.parse(localStorage.getItem(partyKey))}catch{}
+  setParty([init.get('jobs'),saved?.jobs].find(isCrew))
   for(const [id,n] of (init.get('way')||'').split('_').map(x=>x.split('.')))if(splitParts[id]&&/^[0-5]$/.test(n))chooseSplit(id,n%3,Math.floor(n/3))
  },
  sources:sourcesBody,
