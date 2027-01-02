@@ -8,7 +8,7 @@ module.exports={
  // engine, sheets and checks.
  scenes:true,
  // In this order. The build and the tests run those before the page's own.
- engine:['../shared/base','../shared/draw','guide','invuln','ways','../shared/timeline','../shared/stage','floor','../shared/field','scenes','effects','../shared/status','brief','shots'],
+ engine:['../shared/base','../shared/draw','guide','invuln','ways','../shared/timeline','../shared/stage','floor','pixel','../shared/field','scenes','effects','../shared/status','brief','shots'],
  page:['site','../shared/app','skills','../shared/names'],
  // Party settings that a sheet's links carry over to the second guide.
  keep:['jobs'],
