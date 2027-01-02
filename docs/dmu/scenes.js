@@ -55,43 +55,24 @@ const graven=(s,parts=['像'])=>{for(const part of parts)s.foe('神'+part,{label
 const kefka=(s,o={})=>s.foe('王',{r:6,face:0,color:'#ff9bd0',...o})
 // What the boss himself shows, after pictures of the fight: two rings turn around
 // him, each with two orbs. The colour of a ring is the element. A blue orb says that
-// it is real, a red one with a question mark that it is false.
-const ringInk={火:['#ff9a2e','#fff0b0'],冰:['#8fe9ff','#f4feff'],雷:['#9a4dff','#e6c9ff']}
-const orbArt=(p,real,size=24)=>circle(p,size*.56,real?'#7cc4ff':'#ff4a3d',5,'none',.45,'filter="url(#glow)"')+sprite('assets/orb-'+(real?'true':'false')+'.png',p[0]-size/2,p[1]-size/2,size,size)
-// A stroke that swells from nothing up to the orb at its end.
-function swoosh(r,start,turn,width){
- const out=[],back=[]
- for(let n=0;n<=18;n++){
-  const u=n/18,a=(start+turn*u)*Math.PI/180,w=width*Math.sin(Math.PI*Math.min(.86,u*.86+.02))
-  out.push([Math.cos(a)*(r+w/2),Math.sin(a)*(r+w/2)]);back.unshift([Math.cos(a)*(r-w/2),Math.sin(a)*(r-w/2)])
- }
- return 'M'+out.concat(back).map(q=>q.map(x=>x.toFixed(1)).join(' ')).join('L')+'Z'
-}
-// Small flames, shards or sparks along the ring, so that its element shows without colour.
-const ringBits={
- 火:(r,a,w)=>'<path transform="rotate('+a+') translate('+(r+3)+' 0)" d="M-1 7Q'+(5+w*.5)+' 5 '+(5+w)+' -7Q'+(2+w*.3)+' -2 -1 -4Z"/>',
- 冰:(r,a)=>'<path transform="rotate('+a+') translate('+(r+4)+' 0)" d="M0 -3L8 0L0 3L-3 0Z"/>',
- 雷:(r,a,w)=>'<path transform="rotate('+a+') translate('+r+' 0)" d="M-4 -8L'+(4+w)+' -2L'+(-3-w)+' 2L4 8" fill="none" stroke-width="1.8"/>'
-}
-function magicRing(p,name,real,r,now,way){
- const [ink,light]=ringInk[name],spin=now*46*way,bits=seq(10).map(n=>ringBits[name](r,n*36+(name==='冰'?0:7*Math.sin(now*5+n*2)),2*Math.sin(now*9+n*2.3))).join('')
- const arcs=w=>swoosh(r,10,158,w)+swoosh(r,190,158,w)
- return g(p,circle(O,r,ink,7,'none',.3,'filter="url(#glow)"')+circle(O,r,ink,1.6,'none',.75)+
-  '<g transform="rotate('+spin.toFixed(1)+')'+(way<0?' scale(1 -1)':'')+'"><path d="'+arcs(9)+'" fill="'+ink+'"/><path d="'+arcs(4)+'" fill="'+light+'"/><g fill="'+light+'" stroke="'+light+'" stroke-width=".6" stroke-linejoin="round" opacity=".9">'+bits+'</g></g>')+
-  [168,348].map(a=>orbArt(plus(p,[Math.cos((spin+a*way)*Math.PI/180)*r,Math.sin((spin+a*way)*Math.PI/180)*r]),real)).join('')
-}
+// it is real, a red one with a question mark that it is false. All that stands on the
+// board without being a game icon is drawn in pixel.js.
 // The list in the lower left corner gives the names to the rings. The upper one holds
 // the title and the hits.
 const orbs=(s,from,to,list)=>{
  const rings=list.filter(([name])=>ringInk[name])
- if(rings.length)s.art(from,to,now=>rings.map(([name,real],n)=>magicRing(px(foeAt(s,'王',now).at),name,real,rings.length>1?[54,37][n]:46,now,n?-1:1)).join(''))
- return s.art(from,to,()=>list.map(([name,real],n)=>sprite('assets/orb-'+(real?'true':'false')+'.png',-238,184+(n-list.length+1)*36,32,32)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
+ // The outer ring clears the circle around the boss, the inner one his name.
+ if(rings.length)s.art(from,to,now=>{
+  const p=px(foeAt(s,'王',now).at),drawn=rings.map(([name,real],n)=>magicRing(p,name,real,rings.length>1?[75,42][n]:46,now,n?-1:1))
+  return drawn.map(([ring])=>ring).join('')+drawn.map(([,beads])=>beads).join('')
+ })
+ return s.art(from,to,()=>list.map(([name,real],n)=>orbArt([-222,200+(n-list.length+1)*36],real)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
 }
 // Chaos and the newborn one have two orbs beside them while they cast: blue when it
 // is real, red with a question mark when it is false.
 const casterOrbs=(s,from,to,who,real)=>s.art(from,to,now=>{
- const [x,y]=px(foeAt(s,who,now).at).map(n=>Math.max(-212,Math.min(212,n))),sway=1.5*Math.sin(now*3)
- return circle([x,y],30,real?'#5aa8ff':'#ff4a3d',6,'none',.35,'filter="url(#glow)"')+[-1,1].map(side=>orbArt([x+side*33,y+8+side*sway],real,24)).join('')
+ const [x,y]=px(foeAt(s,who,now).at).map(n=>Math.max(-212,Math.min(212,n))),hop=Math.floor(now*3)%2*3-1.5
+ return [-1,1].map(side=>orbArt([x+side*36,y+8+side*hop],real)).join('')
 },'over')
 // His wings, seen from above. Those in `lit` glow white with a pink edge, the others
 // stay grey. -1 is his left.
@@ -99,20 +80,6 @@ const wings=(s,from,to,lit)=>s.art(from,to,now=>{
  const {at,face}=foeAt(s,'王',now)
  return [-1,1].map(side=>lit.includes(side)?wingAura(px(at),face,side,['#ffffff','#ff6fae','#ffd9ec'],now):wingAura(px(at),face,side,['#cfc8bd','#6f665c','#efeae2'],now,'raised')).join('')
 },'over')
-// The statue: a ball of light on the side that is struck, purple on its left and
-// yellow on its right, and an eye, purple to look away from, yellow with a question
-// mark to look at.
-function statueBall(p,purple,now){
- const [ink,light]=purple?['#5b3dff','#cdb8ff']:['#ffb400','#fff3a0'],r=23+1.5*Math.sin(now*6)
- return g(p,circle(O,r+5,ink,10,ink,.5,'filter="url(#glow)"')+circle(O,r,light,1.6,ink,.95)+circle([0,0],r*.62,'none',0,light,.6,'filter="url(#glow)"')+circle(O,r*.34,'none',0,'#fff',.95)+
-  '<g fill="none" stroke="'+light+'" stroke-width="1.8" stroke-linejoin="round">'+seq(5).map(n=>'<path transform="rotate('+(n*72+now*50).toFixed(1)+')" d="M'+(r*.4).toFixed(1)+' 0L'+(r*.68).toFixed(1)+' -4L'+(r*.8).toFixed(1)+' 3L'+(r*1.22).toFixed(1)+' -2"/>').join('')+'</g>')
-}
-function statueEye(p,away,now){
- const [ink,light,core]=away?['#8a2be2','#e7c8ff','#fff']:['#ffc21f','#fff2b0','#ffdf6a'],beat=1+.04*Math.sin(now*5)
- const lid='M-46 0Q-20 -25 0 -25Q20 -25 46 0Q20 25 0 25Q-20 25 -46 0Z'
- return g(p,'<g transform="scale('+beat.toFixed(3)+')"><path d="'+lid+'" fill="'+ink+'" stroke="'+ink+'" stroke-width="9" opacity=".55" filter="url(#glow)"/><path d="'+lid+'" fill="'+(away?'#3a0d63':'#a86400')+'" stroke="'+light+'" stroke-width="2"/>'+
-  circle(O,18,light,1.6,ink)+(away?circle(O,10,'none',0,core,.95)+circle(O,14,light,1.2,'none',.8):'<text y="12" font-size="36" font-family="Georgia, serif" font-weight="700" fill="#e0322c" stroke="#fff2b0" stroke-width="2.4" paint-order="stroke" text-anchor="middle">?</text>')+'</g>')
-}
 const ice='#8fd8ff',volt='#b98cff',flame='#ff8a4c'
 // The ice takes two of the four quarters, here the north-east and south-west.
 const iceFan=(s,t)=>s.hit({t,from:O,b:[45,225],area:['cone',90,40],lead:4.2,color:ice,d:deadly('擴大大冰封')})
@@ -341,8 +308,6 @@ const arrowPlans={
   pair:{右上:{右:[1.2,-7.1],上:[5.8,-7.1]},上左:{左:[-7.4,-3],上:[-7.2,1.6]},下右:{下:[6.8,-1.4],右:[6.8,2.8]},左下:{左:[-1.8,7],下:[-6,7]}}
  }
 }
-const arrowTurn={上:0,右:90,下:180,左:270}
-const arrowShape=(p,way,size)=>g(p,'<g transform="rotate('+arrowTurn[way]+') scale('+size+')"><path d="M0 -11L9.5 -1.5H4V10H-4V-1.5H-9.5Z" fill="#fff4d0" stroke="#4a1d05" stroke-width="2" stroke-linejoin="round"/></g>')
 const arrowStatus=[{上:5079,下:5080,右:5081,左:5082},{上:4876,下:4877,右:4878,左:4879}]
 // The two arrows of everyone, the shorter first. One job group has the same
 // arrow twice.
@@ -387,7 +352,7 @@ scenes.image3=(k,v)=>{
   const next=(Math.ceil(compass(seats[i])/90-1e-6)*90-90+360)%360
   s.move(174.1+path.length*step,179.6,{[i]:pol(next,11.8)},true)
  }
- s.art(159.4,180.4,now=>arrows.map(({p,way,from,to})=>now<from||now>=to?'':circle(px(p),2*unit,'#e8c26a',1.8,'#4a2a8c',.78)+arrowShape(px(p),way,1)).join(''))
+ s.art(159.4,180.4,now=>arrows.map(({p,way,from,to})=>now<from||now>=to?'':circle(px(p),2*unit,'#e8c26a',1.8,'#4a2a8c',.78)+arrowShape(px(p),way)).join(''))
  given(s,152.4,162.4,'同向箭頭',same,0,'yellow');given(s,152.4,162.4,'異向箭頭',same===support?dealers:support,0,'yellow')
  trapNote(s,162.4,167.8,2)
  given(s,163.7,180,'混亂',dazed,1283,'red');given(s,163.7,180,'睡眠',asleep,4894,'blue')
@@ -651,14 +616,11 @@ const crystalAt=v=>({火:v?[9.9,9.9]:[-9.9,-9.9],水:v?[-9.9,-9.9]:[9.9,9.9],風
 // Who has water and who has fire. The order in which they run out is that of the list.
 const elements=v=>v?[['火',[2,5]],['水',[1,6]]]:[['水',[3,4]],['火',[1,7]]]
 const twoBosses=(s,chaos,exdeath,o={})=>s.foe('卡',{label:'卡奧斯',r:6,at:chaos,face:180,color:'#ff9a6a',...o}).foe('艾',{label:'艾克斯',r:3.8,at:exdeath,face:180,color:'#8fb4ff',...o})
-// The frames the crystals have in the game.
-const crystalShape={火:'M0 -19L19 14H-19Z',水:'M-14 -14H14V14H-14Z',風:'M0 -19L19 0L0 19L-19 0Z'}
 // They appear right after 深層痛楚. Each one goes when its hit is over, wind last.
 const drawCrystals=(s,v)=>{
  const ends={風:133};elements(v).forEach(([name],n)=>{ends[name]=[83.2,110.2][n]})
  return s.art(63,133,now=>Object.entries(crystalAt(v)).filter(([name])=>now<ends[name]).map(([name,p])=>{
-  const ink={火:fireInk,水:waterInk,風:windInk}[name]
-  return g(px(p),'<path d="'+crystalShape[name]+'" fill="'+ink+'" fill-opacity=".85" stroke="#fff" stroke-width="1.6"/>'+txt(name==='火'?[0,4]:O,name,'#0a1220',14))
+  return g(px(p),pixelArt(O,crystalRows[name],crystalInk[name])+txt(name==='火'?[0,4]:O,name,'#0a1220',14))
  }).join(''))
 }
 const around=(p,ids)=>sameSpot(ids,p)
@@ -841,14 +803,11 @@ scenes.blaster=(k,v)=>{
 const giantAt=v=>v?[225,315,315,180,0]:[135,315,0,315,270]
 // His body is drawn as if he stood in the north, then turned to `deg`. `side` is -1 for
 // the west, where his right hand is, and 1 for the east.
-const gold2='#e3b02f',goldEdge='#6d4208'
-function giantHand([x,y],side,size=1,high=0,tilt=0){
- const finger=(dx,dy,len,a)=>'<g transform="translate('+dx+' '+dy+') rotate('+a+')"><path d="M0 0V'+len+'" stroke="#4a3b34" stroke-width="8.4" stroke-linecap="round"/><path d="M0 0V'+len+'" stroke="#f4efe6" stroke-width="5.8" stroke-linecap="round"/><path d="M0 '+(len-1)+'V'+(len+4)+'" stroke="#8e1f1f" stroke-width="3.2" stroke-linecap="round"/></g>'
- const hand='<path d="M-10 -9H10L12 8Q0 15 -12 8Z" fill="#f4efe6" stroke="#4a3b34" stroke-width="1.6"/>'+finger(-9.5,7,13,9)+finger(-3.2,10,17,3)+finger(3.2,10,17,-3)+finger(9.5,7,13,-9)+finger(side*11,-3,13,side*48)+'<path d="M-12 -18H12L14 -7H-14Z" fill="'+gold2+'" stroke="'+goldEdge+'" stroke-width="1.6"/>'
- const at=px([x,y]),wrist=[at[0],at[1]-14*size],shoulder=px([side*5.4,-20]),[dx,dy]=[wrist[0]-shoulder[0],wrist[1]-shoulder[1]],len=Math.hypot(dx,dy)||1,n=[-dy/len,dx/len],edge=(q,w)=>(q[0]+n[0]*w).toFixed(1)+' '+(q[1]+n[1]*w).toFixed(1)
- const sleeve='<path d="M'+edge(shoulder,13)+'L'+edge(wrist,8*size)+'L'+edge(wrist,-8*size)+'L'+edge(shoulder,-13)+'Z" fill="'+gold2+'" stroke="'+goldEdge+'" stroke-width="1.6" stroke-linejoin="round"/>'
- const shade=high?'<ellipse cx="'+(at[0]-side*6)+'" cy="'+(at[1]+16*high)+'" rx="'+17*size+'" ry="'+14*size+'" fill="#000" opacity=".45"/>'+circle([at[0],at[1]+4],25*size,'#ff9bd0',9,'none',.75*high,'filter="url(#glow)"'):''
- return shade+sleeve+'<g transform="translate('+at[0].toFixed(1)+' '+at[1].toFixed(1)+') rotate('+tilt+') scale('+size+')">'+hand+'</g>'
+const faced=([x,y],deg)=>{const a=deg*Math.PI/180;return [x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]}
+// Up in the air a hand is larger, shines and throws a shadow.
+function giantHand(deg,[x,y],side,high=0){
+ const size=high>.5?1.28:1,at=px(faced([x,y],deg)),wrist=px(faced([x,y-1.4*size],deg)),shoulder=px(faced([side*5.4,-20],deg)),air=Math.round(high*2)/2
+ return (air?pixelShade(plus(at,[9*air,18*air]),7*size,6*size,0):'')+sleeveArt(shoulder,wrist,4.4,2.9*size)+(high>.5?pixelArt(at,glowRows(glowRows(handRows(side,deg,size),'0'),'G'),{...clownInk,G:'#ffc4e6'},{outline:'#ff5fb4'}):pixelArt(at,handRows(side,deg,size),clownInk))
 }
 // Where each hand rests, where the raised one is held and where the other leans.
 const handRest=side=>[side*9.3,-14.2],handUp=side=>[side*11.6,-18.4],handLean=side=>[side*9,-10.6]
@@ -856,43 +815,40 @@ const blend=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]
 // `slapAt` is the first of three slaps and `arm` the side of the raised hand. It comes
 // down on each of them, and then the other one strikes the middle. `held` asks for the
 // raised hand alone: it is outside the arena and needs the upper layer.
-function giantHands(now,slapAt,arm,held){
- const rest=side=>held?'':'<g opacity=".7">'+giantHand(handRest(side),side)+'</g>'
+function giantHands(deg,now,slapAt,arm,held){
+ const rest=side=>held?'':giantHand(deg,handRest(side),side)
  if(slapAt===undefined||now<slapAt-5.4||now>slapAt+3.3)return rest(-1)+rest(1)
  const keys=[[slapAt-5.4,handRest(arm),0],[slapAt-4.8,handUp(arm),1],[slapAt-.2,handUp(arm),1],[slapAt,[arm*10,-10],0],[slapAt+.4,[arm*11,-7],.6],[slapAt+.8,[arm*10,0],0],[slapAt+1.15,[arm*11,3],.6],[slapAt+1.5,[arm*10,9],0],[slapAt+2.3,handRest(arm),0],[slapAt+3.3,handRest(arm),0]]
  const other=[[slapAt-5.4,handRest(-arm),0],[slapAt-4.8,handLean(-arm),0],[slapAt+1.7,handLean(-arm),0],[slapAt+2.1,[-arm*3,-4],.8],[slapAt+2.5,[0,0],0],[slapAt+2.8,[0,0],0],[slapAt+3.3,handRest(-arm),0]]
  const draw=(list,side)=>{
   const n=Math.max(1,list.findIndex(([t])=>t>=now)),[t0,a,h0]=list[n-1],[t1,b,h1]=list[n],u=ramp(now,t0,t1),high=h0+(h1-h0)*u
-  return giantHand(blend(a,b,u),side,1+.28*high,high,side*-14*high)
+  return giantHand(deg,blend(a,b,u),side,high)
  }
  const outside=now<slapAt-.01
  return (held?'':draw(other,-arm))+(held===outside?draw(keys,arm):'')
 }
 // He throws himself flat into the arena, face down, and is up again after a second.
-function giantBody(now,t){
+function giantBody(deg,now,t){
  const u=now<t?ramp(now,t-.55,t):1-ramp(now,t+1.1,t+1.7)
  if(u<=0)return ''
- const m=unit,arm=side=>'<path d="M'+side*4.4*m+' '+-10*m+'L'+side*7.4*m+' '+-4*m+'" stroke="'+goldEdge+'" stroke-width="'+2.9*m+'" stroke-linecap="round"/><path d="M'+side*4.4*m+' '+-10*m+'L'+side*7.4*m+' '+-4*m+'" stroke="'+gold2+'" stroke-width="'+2.5*m+'" stroke-linecap="round"/>'+circle([side*7.4*m,-3*m],1.3*m,'#4a3b34',1.4,'#f4efe6')
- const stripes=seq(6).map(n=>'<path d="M'+-4.6*m+' '+(-11.5+n*1.1)*m+'H'+4.6*m+'" stroke="'+(n%2?'#c32b2b':gold2)+'" stroke-width="'+1.1*m+'"/>').join('')
- return '<g transform="translate(0 '+(-19*m*(1-u)).toFixed(1)+')" opacity="'+(.25+.75*u).toFixed(2)+'"><path d="M'+-4*m+' '+-12*m+'L'+-7*m+' '+-22*m+'H'+7*m+'L'+4*m+' '+-12*m+'Z" fill="#a51f2b" stroke="#4a0c12" stroke-width="2"/>'+arm(-1)+arm(1)+'<rect x="'+-5*m+'" y="'+-12.2*m+'" width="'+10*m+'" height="'+6.9*m+'" rx="'+2.4*m+'" fill="#c32b2b" stroke="#4a0c12" stroke-width="2"/>'+stripes+circle([0,-4*m],2.7*m,'#7a5a10',1.8,'#f0d45a')+'<path d="M0 '+-6.6*m+'V'+-1.4*m+'M'+-1.2*m+' '+-6.2*m+'Q'+-1.9*m+' '+-4*m+' '+-1.1*m+' '+-1.7*m+'M'+1.2*m+' '+-6.2*m+'Q'+1.9*m+' '+-4*m+' '+1.1*m+' '+-1.7*m+'" fill="none" stroke="#a07c1c" stroke-width="1.6"/></g>'+
-  (now>=t?circle([0,-4*m],(5+9*ramp(now,t,t+1))*m,'#d8cdbb',5,'none',.6*(1-ramp(now,t,t+1))):'')
+ const back=-19*(1-u),at=(x,y)=>px(faced([x,y+back],deg)),wave=Math.round((5+9*ramp(now,t,t+1))*unit/pixelCell)
+ return pixelArt(at(0,-bodyMid),bodyRows(deg),clownInk)+[-1,1].map(side=>pixelArt(at(side*7.6,-2.8),handRows(side,deg,1),clownInk)).join('')+(now>=t&&now<t+1?dustArt(px(faced([0,-4],deg)),wave):'')
 }
 // What he does while he is there: slaps with `arm`, or falls at `fall`.
 const giant=(s,deg,from,to,key='凱',{slapAt,arm,fall}={})=>s.foe(key,{label:'凱夫卡',at:pol(deg,21.6),face:deg+180,color:'#ff9bd0',from,to}).art(from,to,now=>{
  const lying=fall!==undefined&&now>fall-.55&&now<fall+1.7
- return g(O,lying?giantBody(now,fall):giantHands(now,slapAt,arm,false),deg)
-}).art(from,to,now=>g(O,giantHands(now,slapAt,arm,true),deg),'over')
+ return lying?giantBody(deg,now,fall):giantHands(deg,now,slapAt,arm,false)
+}).art(from,to,now=>giantHands(deg,now,slapAt,arm,true),'over')
 // The towers are his feet: he stands over the middle and comes down left, right,
 // left, right. Each foot is up in the air before it lands.
 const stompTimes={左:[318.3,320.9],右:[319.6,322.2]}
-const giantFeet=(s,deg)=>s.art(311.7,323,now=>g(O,Object.entries(stompTimes).map(([name,times])=>{
- const side=name==='左'?-1:1,next=times.find(t=>t>now),last=times.findLast(t=>t<=now),up=next===undefined?0:last===undefined?ramp(now,311.7,313)*(1-ramp(now,next-.25,next)):Math.min(ramp(now,last+.25,last+.9),1-ramp(now,next-.25,next)),size=1+.3*up
- const [x,y]=px([side*10,0])
- return '<ellipse cx="'+x+'" cy="'+(y+14*up)+'" rx="'+17*size+'" ry="'+37*size+'" fill="#000" opacity=".4"/><g transform="translate('+(x+side*5*up).toFixed(1)+' '+(y-9*up).toFixed(1)+') rotate('+-side*7+') scale('+size.toFixed(3)+')"><path d="M-12 -32Q0 -42 12 -32L14 14Q13 38 0 41Q-13 38 -14 14Z" fill="#f6f1e8" stroke="#3c1414" stroke-width="2.4"/><path d="M-12 -32Q0 -42 12 -32L13 -10H-13Z" fill="#b3202c" stroke="#3c1414" stroke-width="2"/><path d="M-13.6 2H13.6M-13.8 12H13.8M-12.6 23H12.6" stroke="#b3202c" stroke-width="4"/>'+circle([0,-24],13,'#3c1414',2,'#7d1420')+'</g>'
-}).join(''),deg))
+const giantFeet=(s,deg)=>s.art(311.7,323,now=>Object.entries(stompTimes).map(([name,times])=>{
+ const side=name==='左'?-1:1,next=times.find(t=>t>now),last=times.findLast(t=>t<=now),up=next===undefined?0:last===undefined?ramp(now,311.7,313)*(1-ramp(now,next-.25,next)):Math.min(ramp(now,last+.25,last+.9),1-ramp(now,next-.25,next)),at=px(faced([side*10,0],deg)),air=Math.round(up*3)/3
+ return (air?pixelShade(plus(at,[9*air,15*air]),6,14,deg):'')+pixelArt(plus(at,[0,-9*air]),shoeRows(deg,1+.3*air),clownInk)
+}).join(''))
 // After the quake an earth crystal floats in the arena: an orange ball in a frame of
 // three points, 5.4 south of the middle in every kill that shows it.
-const earthCrystal=(s,from,to)=>s.art(from,to,()=>g(px([0,5.4]),'<path d="M-17 -15L-4 -9L0 -8L4 -9L17 -15L9 -1L0 17L-9 -1Z" fill="#ffb02e" fill-opacity=".25" stroke="#ffc14d" stroke-width="2" stroke-linejoin="round"/>'+circle(O,7.5,'#ffe3a0',1.4,'#e08a1a')+txt(O,'土','#2a1400',10)))
+const earthCrystal=(s,from,to)=>s.art(from,to,()=>g(px([0,5.4]),pixelArt(O,earthRows,earthInk)+txt([0,-3],'土','#2a1400',10)))
 // Three hits on the half he strikes, then the middle. Seen by someone who looks
 // at him: with the left half safe each role gets a fan of its own, with the right
 // half safe all eight share one.
@@ -941,7 +897,7 @@ function scars(s,order,group,from,to,plan){
   if(had&&count<3)crust(to)
  })
 }
-const holeFloor=(s,from,to,list)=>s.art(from,to,now=>list.map(p=>circle(px(p),2*unit,'#b68cff',1.6,'#14041f',.92*Math.min(1,(now-from)/.4+.05))+circle(px(p),1.1*unit,'#7d4bd0',1.2,'none',.8)).join(''))
+const holeFloor=(s,from,to,list)=>s.art(from,to,now=>list.map(p=>holeArt(px(p),now,now-from)).join(''))
 // Take the line on the side that lies with the clock, so that it passes by the
 // middle and the next one.
 const besideHole=(k,hole,side=1)=>pol(hole+side*(isMmw(k)?62:75),isMmw(k)?8.5:8.2)
@@ -1361,7 +1317,6 @@ const waveWalk=[
 // Nobody has a fixed place here. These are the places of one run.
 const entropySpots=[[-5.7,-11.7],[.2,2.7],[8.4,-12.8],[9.8,2],[-9.5,-7.6],[-5.7,5.6],[-17.3,-2.3],[16.5,-5.4]]
 // The arrows show at the rim where a row comes in.
-const rowArrow=(p,east)=>g(px(p),'<g transform="rotate('+(east?135:225)+')" fill="none" stroke="#ffb27a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 8L0 -1L9 8"/><path d="M-9 -1L0 -10L9 -1"/></g>')
 const comesIn=([x,y],way)=>{for(let u=0;u<8;u+=.02){const p=[x+5*way*u,y+5*u];if(Math.hypot(...p)<21.6)return p}}
 scenes.apoc=(k,v)=>{
  const s=kefka(script([]))

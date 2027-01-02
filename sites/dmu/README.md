@@ -36,6 +36,7 @@ P5 癲狂交響曲只畫 CCHH，灰九寫在優先順序裡並註明進隊先確
 | `docs/dmu/shots.js` | 攻略比較表與一圖流「比較差別」的定格時間 |
 | `docs/dmu/effects.js` | 狀態圖示與承傷對象 |
 | `docs/dmu/floor.js` | 場地底圖與場標 |
+| `docs/dmu/pixel.js` | 場上自己畫的物件，全是像素圖：真假球、魔法環、神像光球與眼睛、水晶、黑洞、箭頭、巨大凱夫卡 |
 | `docs/dmu/site.js` | 變化的名稱、解法切換、來源與說明 |
 | `sites/dmu/sheets.js` | 一圖流版面，MMW 另外列出其他解法 |
 | `sites/dmu/checks.js` | 站位檢查的設定 |
