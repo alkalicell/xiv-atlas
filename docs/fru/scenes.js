@@ -20,33 +20,11 @@ const deadly=name=>[name,99,'','即死級']
 // footage of the fight: two broken rings behind his back, one in the other, and a
 // small orb. Burning orange for fire, deep blue with white lightning for thunder. The
 // outer edge stays within 54 of the middle and the name on the token is free.
-// A crescent that opens upwards: outer radius, thickness below, half of the opening.
-const crescent=(r,thick,open)=>{
- const a=open*Math.PI/180,c=((r-thick)**2-r*r)/(2*(r*Math.cos(a)+r-thick)),x=(r*Math.sin(a)).toFixed(1),y=(-r*Math.cos(a)).toFixed(1),inner=(r-thick-c).toFixed(1)
- return `M${x} ${y} A${r} ${r} 0 1 1 ${-x} ${y} A${inner} ${inner} 0 1 0 ${x} ${y}Z`
-}
-const auraRings=[[46,12,17,-38],[33.5,8,38,24]]
-const auraOrb=(a,fill,edge)=>{const q=pt(a,49);return circle(q,9,edge,4,'none',.6,'filter="url(#glow)"')+circle(q,6.2,edge,2,fill)+circle([q[0]-1.8,q[1]-2],1.8,'#fff',0,'#fff',.9)}
-function ringFire(p,now,size=1){
- const ring=auraRings.map(([r,thick,open,roll],m)=>{
-  const count=m?9:15,tongues=(h,w,fill,speed)=>[...Array(count).keys()].map(n=>{
-   const a=open+14+(360-2*open-28)*n/(count-1),tall=h*(.72+.28*Math.sin(now*speed+n*2.4+m))
-   return '<path transform="rotate('+a.toFixed(1)+')" d="'+flameTongue(r-2,tall,w,2.6*Math.sin(now*speed*.7+n*1.7))+'" fill="'+fill+'"/>'
-  }).join('')
-  return '<g transform="rotate('+roll+')">'+tongues(m?8:16,m?4.4:6.2,'#f0350a',8)+tongues(m?4.5:10,m?3:4,'#ffa51f',10)+'<path d="'+crescent(r,thick,open)+'" fill="#ff7a12" stroke="#a81e00" stroke-width="1.6" stroke-linejoin="round"/><path d="'+crescent(r-thick*.24,thick*.42,open+9)+'" fill="#ffe17a"/></g>'
- }).join('')
- return g(p,'<g data-aura="fire" transform="scale('+size+')">'+circle(O,38,'#ff5a14',20,'none',.42,'filter="url(#glow)"')+ring+auraOrb(64,'#ff9a2e','#ff5a14')+'</g>')
-}
-function ringBolt(p,now,size=1){
- const beat=Math.floor(now*9),rough=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)},spot=(a,r)=>pt(a,r).map(x=>x.toFixed(1))
- const ring=auraRings.map(([r,thick,open,roll],m)=>{
-  // Lightning crawls along the ring and leaps off it.
-  const steps=m?13:20,from=open+10,span=360-2*from,crawl='M'+[...Array(steps).keys()].map(n=>{const a=from+span*n/(steps-1),wide=thick*(1-Math.cos(a*Math.PI/180))/2;return spot(a,r-wide*(.5+(n%2?.42:-.42)*(.6+.4*rough(n+beat*5+m))))}).join(' L')
-  const leaps=m?'':[0,1,2,3,4,5,6].map(n=>{const a=34+n*49+18*(rough(n+beat*3)-.5);return 'M'+[spot(a,r-3),spot(a+8,r+2),spot(a-1,r+4),spot(a+6,r+10)].join(' L')}).join('')
-  return '<g transform="rotate('+roll+')"><path d="'+crescent(r,thick,open)+'" fill="#1136d8" stroke="#06104d" stroke-width="1.6"/><path d="'+crawl+leaps+'" fill="none" stroke="#4db4ff" stroke-width="4.4" opacity=".75"/><path d="'+crawl+leaps+'" fill="none" stroke="#f2fbff" stroke-width="1.9"/></g>'
- }).join('')
- return g(p,'<g data-aura="bolt" transform="scale('+size+')" stroke-linejoin="round" stroke-linecap="round">'+circle(O,38,'#2f6bff',20,'none',.42,'filter="url(#glow)"')+ring+auraOrb(64,'#2f74ff','#39a0ff')+'</g>')
-}
+const auraRings=[[45,12,17,-38],[32,7,38,24]]
+const auraOrbRows=['..CCC..','.CWWCC.','CWWWCCD','CWWCCCD','CCCCCDD','.CCDDD.','..DDD..']
+const auraOrb=ink=>pixelArt(pt(64,48).map(Math.round),auraOrbRows,ink)
+const ringFire=(p,now)=>g(p,'<g data-aura="fire">'+pixelArt(O,fireRows(auraRings,57,frameOf(now)),pixelFire)+auraOrb({W:'#fff3b0',C:'#ff9a2e',D:'#d92408'})+'</g>')
+const ringBolt=(p,now)=>g(p,'<g data-aura="bolt">'+pixelArt(O,boltRows(auraRings,57,frameOf(now)),pixelBolt)+auraOrb({W:'#ffffff',C:'#3d8bff',D:'#0b1f9c'})+'</g>')
 // The element shows on the boss himself: fire or lightning.
 const wear=(s,key,from,to,fire)=>s.art(from,to,now=>((typeof fire==='function'?fire():fire)?ringFire:ringBolt)(px(foeAt(s,key,now).at),now),'over')
 // A status and its seconds. It is worn between the first two times. `got` is when
@@ -109,6 +87,8 @@ scenes.cyclone=(k,v)=>{
 }
 // The eight images outside the wall. Three of them raise their blades, here in
 // the north-east, the south and the west, so north-west and south-east are safe.
+const bladeRows=['...W...','..WWS..','..WLS..','..WLS..','..WLS..','..WLS..','..WLS..','..WLS..','..WLS..','..WLS..','..WLS..','G.WLS.g','GGGGggg','..BBb..','..BBb..','...G...']
+const bladeInk={W:'#ffffff',L:'#dfe9f7',S:'#8fa4c4',G:'#ffd35c',g:'#b57b22',B:'#7a4a22',b:'#4f2e18'}
 const imageAt=a=>pol(a,22.4),raised=[45,180,270]
 const searchSeats=[[0,-18.2],[12.6,-12.6],[-18.1,0],[18.3,0],[-12.9,12.9],[12.8,12.9],[-12.9,-12.9],[0,18]]
 const mmwSearch=[[0,-17.4],[12.3,-12.3],[-17.6,0],[0,17.3],[-12.5,12.3],[12.3,12.3],[-12.5,-12.3],[17.6,0]]
@@ -123,6 +103,8 @@ scenes.utopia=(k,v)=>{
   if(up)s.foe('劍'+a,{label:'劍',r:5,at:imageAt(a),face:a+180,color:'#ff5a5a',from:40.6,to:52,nose:true})
  }
  s.hit({t:40.6,kind:'bust',on:[0,1],area:['c',10],ids:[0,1],ok:[0,1],lead:3,d:hurt('爆印','T')})
+ // The blade they hold up, on the inner side of each.
+ s.art(40.6,52,()=>raised.map(a=>{const [x,y]=between(onBoard(imageAt(a)),O,a===180?0:.17);return pixelArt([Math.round(x),Math.round(y)-(a===180?42:12)],bladeRows,bladeInk)}).join(''),'over')
  // Whoever is under a raised blade walks in, then the ones across from them.
  if(mmw)s.move(37.2,39.5,{0:[1.6,-17.4],1:[11,-13.3],6:[-13.5,-11]}).move(41.6,43.2,{1:pol(45,10),2:pol(270,10),3:pol(180,10)}).move(43.4,45.2,{0:pol(0,10),4:pol(225,10),7:pol(90,10)})
  else s.move(37.2,38.4,{0:[1.6,-18.1]}).move(41.6,43.2,{1:[5.4,-5.2],2:[-6.7,0],7:[0,6.6]}).move(43.4,45.2,{0:[0,-7.2],4:[-5.1,5.1],3:[6.8,0]})
@@ -148,6 +130,8 @@ scenes.cyclone2=(k,v)=>{
  s.pill(56.8,62.8,'看北邊分身的顏色',0,'yellow')
  return s
 }
+// A hoop of fire or of lightning, five yalms from the middle to the edge.
+const hoop=(p,now,red,n)=>g(p,red?pixelArt(O,fireRows([[46,5,0,0]],60,(frameOf(now,6)+n)%4),pixelFire):pixelArt(O,boltRows([[48,6,0,0]],60,(frameOf(now,6)+n)%4),pixelBolt))
 // Four red and four blue haloes. The Burnt Strike from north to south pushes
 // everyone to the side of the small ones.
 const haloSpots=[0,45,90,135,180,225,270,315]
@@ -160,7 +144,7 @@ scenes.halos=(k,v)=>{
  if(mmw)s.move(64.2,66.3,all.map(i=>[7.1*side,northern.includes(i)?-13.5:13.5]))
  s.foe('王',{r:5,face:0,color:'#ff8f6b',from:80,to:1e9})
  const isBig=a=>v?[45,90,135,180].includes(a):[0,225,270,315].includes(a),isRed=a=>[0,225,270,315].includes(a)
- s.art(63.8,75,()=>haloSpots.map(a=>{const c=isRed(a)?'#ff4a3c':'#5478ff',p=px(pol(a,15));return circle(p,5*unit,c,3,c,.45)}).join(''))
+ s.art(63.8,75,now=>haloSpots.map((a,n)=>hoop(px(pol(a,15)),now,isRed(a),n)).join(''))
  for(const [t,wide,from] of [[64.8,10,4],[66.5,20,1.8]])s.hit({t,from:[pol(270,23)],b:90,area:['rect',46,wide],lead:from,color:'#8c7bff',d:hurt(wide===10?'燃燒擊':'雷燃爆')})
  s.mark(65.4,78.6,prey,1051)
  // Four reflections outside: two swing the Burnt Strikes, two hold the prey on a
@@ -375,9 +359,12 @@ scenes.twin=(k,v)=>{
  return s
 }
 // A ring of light over her head with one sphere on it, or four, going round.
+const orbitRows=()=>shapeRows('orbit',54,(x,y)=>{const u=Math.hypot(x/48,y/13),far=Math.abs(u-1)*Math.hypot(x,y)/(u*Math.hypot(x/48/48,y/13/13)*Math.hypot(x,y)||1);return Math.abs(y)<20&&far<1.7?y<0?'L':'W':''})
+const sphereRows=['...WWW...','..WWWWW..','.GWWWWWg.','WGGGWWGgS','WWWGGGgSS','GWWWWWSSg','.GGGWWGg.','..WGGgS..','...SSS...'],sphereInk={W:'#fffdf4',L:'#ffe9b0',S:'#cdb88e',G:'#d9821a',g:'#9c560a'}
+const onGrid=([x,y])=>[Math.round(x/pixelCell)*pixelCell,Math.round(y/pixelCell)*pixelCell]
 const spheres=(s,from,to,many)=>s.art(from,to,now=>{
- const [x,y]=px(foeAt(s,'王',now).at),ring='<ellipse cx="'+x+'" cy="'+(y-74)+'" rx="48" ry="13"',balls=seq(many?4:1).map(n=>n*90+35+now*40).map(a=>[x+48*Math.sin(a*Math.PI/180),y-74+13*Math.cos(a*Math.PI/180)]).sort((a,b)=>a[1]-b[1])
- return ring+' fill="none" stroke="#ffc45c" stroke-width="7" opacity=".5" filter="url(#glow)"/>'+ring+' fill="none" stroke="#fff3d0" stroke-width="2.6"/>'+balls.map(q=>circle(q,13,'#ffb02e',6,'none',.6,'filter="url(#glow)"')+circle(q,10.5,'#a8620c',2,'#fffaf0')+g(q,'<path d="M-10 -2.6 Q0 2.4 10 -2.6 M-8.6 4.4 Q0 8.6 8.6 4.4" fill="none" stroke="#d68a1c" stroke-width="2.6"/>')).join('')
+ const [x,y]=px(foeAt(s,'王',now).at),balls=seq(many?4:1).map(n=>n*90+35+now*40).map(a=>onGrid([48*Math.sin(a*Math.PI/180),13*Math.cos(a*Math.PI/180)])).sort((a,b)=>a[1]-b[1])
+ return g([x,y-74],pixelArt(O,orbitRows(),sphereInk,{outline:'#6e4410'})+balls.map(q=>pixelArt(q,sphereRows,sphereInk,{outline:'#4a2806'})).join(''))
 },'over')
 scenes.mirror=(k,v)=>{
  const s=script([]),blue=[-20,0],reds=[[14.1,14.1],[-14.1,14.1]],near=[0,1,4,5],far=[2,3,6,7],mmw=isMmw(k)
@@ -427,7 +414,8 @@ const rampantWays={
   via:{6:[pol(318,18.4)],7:[pol(132,18.4)]},late:{}}
 }
 const hammerAt=n=>140.7+1.56*n,hammerFade=n=>151.4+1.55*n
-const silverOrb=([x,y])=>circle([x,y],12,'#fff',2,'#aab4c4',.95)+circle([x-3.5,y-3.5],4,'none',0,'#f6faff',.9)
+const silverRows=['..WWW..','.WWLLL.','WWLLLSS','WLLLLSS','LLLLSSD','.LSSSD.','..SDD..'],silverInk={W:'#ffffff',L:'#c9d3e2',S:'#8d9bb3',D:'#5a6780'}
+const silverOrb=p=>pixelArt(onGrid(p),silverRows,silverInk,{outline:'#eef5ff'})
 const towerSix=[0,60,120,180,240,300].map(a=>pol(a,16)),centreFour=[1,3,4,5]
 scenes.rampant=(k,v)=>{
  const way=rampantWays[isMmw(k)?'nine':'star'],mmw=isMmw(k),{chain,sides,puddles}=way,s=script(way.ring)
@@ -548,7 +536,7 @@ scenes.relativity=(k,v)=>{
   const turn=[0,135,225].includes(a)?0:[90,270].includes(a)?2:1,first=[49.4,59.4,70.4][turn],way=glassSpin[a]
   s.foe('漏'+a,{label:'漏',at:glassAt(a),color:turn===0?'#ffd75a':turn===2?'#c58bff':'#8fd8a8',from:33,to:84.5})
   if(turn!==1)s.link(36.4,41.5,'漏'+a,'巫',turn?'slow':'quick')
-  s.art(first-4.6,first,now=>{const p=px(glassAt(a));return arrow(p,way)})
+  s.art(first-4.6,first,now=>{const p=px(glassAt(a));return arrow(p,way)},'over')
   for(let n=0;n<10;n++)s.hit({t:first+n,from:[glassAt(a)],b:a+way*(15*n-67.5),area:['rect',34,5],lead:n?.95:3,ok:n?[]:[+i],color:'#ffb45c',quiet:n>0||+i!==[5,3,7][turn],d:n||+i!==[5,3,7][turn]?null:hurt('罪熔毀','','沙漏旁一人')})
  }
  // Debuffs: everyone has two or three at a time, too many for the crowd in the
@@ -609,10 +597,12 @@ scenes.relativity=(k,v)=>{
  return s
 }
 // Which way an hourglass turns, as an arc around it.
-const arrow=([x,y],way)=>{
- const r=17,at=a=>{const [p,q]=pt(a,r);return [x+p,y+q]},[a,b]=way>0?[-130,130]:[130,-130],[c,d]=[at(a),at(b)],e=at(b-way*24),f=pt(b-way*22,r+6),g2=pt(b-way*22,r-6)
- return '<path d="M'+c+'A'+r+' '+r+' 0 1 '+(way>0?1:0)+' '+e+'" fill="none" stroke="#ffe08a" stroke-width="3" opacity=".9"/><path d="M'+d+'L'+[x+f[0],y+f[1]]+'L'+[x+g2[0],y+g2[1]]+'Z" fill="#ffe08a" opacity=".9"/>'
-}
+const spinRowsOf=way=>shapeRows('spin'+way,39,(x,y)=>{
+ const a=((bearing(O,[x*way,y])+180)%360+360)%360-180,far=Math.hypot(x,y),head=(a-112)*far*Math.PI/180
+ if(head>=0)return head<15&&Math.abs(far-30)<(15-head)*.72?'C':''
+ return a>-130&&Math.abs(far-30)<3.2?far>30?'C':'c':''
+})
+const arrow=(p,way)=>pixelArt(p,spinRowsOf(way),{C:'#ffe08a',c:'#e0a030'})
 scenes.halo=()=>{
  const s=script([[0,-9],[0,-9],...Array(6).fill([0,9])])
  s.foe('巫',{r:6,face:0,color:oracle})
@@ -637,6 +627,7 @@ const apoWays=[
   apart:[[-4.7,-6.6],[-4.7,5.5],[-15.4,-8.4],[5.4,-6.6],[5,5.4],[-15.7,7.2],[16.2,6.8],[16,-8.6]],
   spots:[[0,-10],[7.2,-7.4],[15.5,-9.7],[-7.2,7.4],[0,10.2],[9.7,-15.4],[-15.5,9.7],[-9.7,15.4]],
   rim:{2:45,5:45,6:225,7:225},ring:[[2.5,-2.2],[-2.5,2.2]],side:-1}]
+const lightRows=['..WWW..','.WWWWW.','WWWWWWL','WWWWWLL','WWWWLLL','.WWLLL.','..LLL..'],moteRows=['.WW.','WWWL','WWLL','.LL.'],lightInkOf={W:'#ffffff',L:'#dcebff'}
 scenes.apocalypse=k=>{
  const mmw=isMmw(k),way=apoWays[mmw?1:0],{left,right}=way,bait=coverOf('apocalypse'),s=script(way.box),groupsOf=(a,b)=>({...sameSpot(left,a),...sameSpot(right,b)})
  // `side` is south for the Japanese example and north for MMW.
@@ -648,7 +639,8 @@ scenes.apocalypse=k=>{
  // The lights: the middle and two opposite ones first, then on round the floor.
  s.art(121.4,135.2,now=>{
   const spots=[O,...seq(4).flatMap(n=>now>121.4+1.6*n?lightAt(n):[])],lit=ramp(now,121.4,122)
-  return spots.map((p,n)=>circle(px(p),n<3?12+1.5*Math.sin(now*5):8,'#fff',0,'#f4fbff',lit*(n<3?.95:.6))).join('')+(now<129.4?[0,180].map(a=>{const p=px(pol(270+a+45*Math.min(3,(now-121.4)/1.6),14));return circle(p,6,'#fff',2,'#fff',.9)}).join(''):'')
+  const shine=Math.floor(now*3)%2?'#cfe4ff':'#8fc2ff'
+  return '<g opacity="'+lit.toFixed(2)+'">'+spots.map((p,n)=>pixelArt(px(p).map(Math.round),n<3?lightRows:moteRows,lightInkOf,{outline:shine})).join('')+'</g>'+(now<129.4?[0,180].map(a=>pixelArt(onGrid(px(pol(270+a+45*Math.min(3,(now-121.4)/1.6),14))),moteRows,lightInkOf,{outline:'#ffffff'})).join(''):'')
  })
  const pool=(n,t,lead)=>s.hit({t,kind:'stack',on:waters[n],area:['c',6],lead,need:4,color:'#6fb7ff',d:hurt('黑暗大水花 第 '+(n+1)+' 次','','四人分攤')})
  pool(0,124.8,3.4)
@@ -918,7 +910,8 @@ const pandoraFoe=(s,face=180)=>s.foe('潘',{r:7,face,color:pandora})
 const bladePairs=[[[90,10,1],[45,5,1]],[[0,2.93,0],[315,5,1]],[[270,10,0],[225,15,0]]]
 // Eleven yalms from both lines of a pair, then nine once the second row is over.
 const bladeSteps=[[-1,7.5],[1,6.65],[.4,8.05],[-.4,6.05],[1,6.65],[-1,7.5]]
-const bandArrow=([x,y],way,ink)=>'<path d="M0,-11L9,-1H4V10H-4V-1H-9Z" transform="translate('+x+' '+y+') rotate('+way+')" fill="#1b2233" fill-opacity=".55" stroke="'+ink+'" stroke-width="2"/>'
+const bandArrowRows=[['....C....','...CCC...','..CCCCC..','.CCCCCCC.','...CCC...','...CCC...','...CCC...','...CCC...','...CCC...'],['.CCCCCC','..CCCCC','...CCCC','..CCCCC','.CCC.CC','CCC...C','.C.....']]
+const bandArrow=(p,way,ink)=>{const n=((Math.round(way/45)%8)+8)%8;return pixelArt(p.map(Math.round),bandArrowRows[n%2],{C:ink},{turn:(n-n%2)*45})}
 function fulgent(s,cast,first,morn,rot){
  const at=p=>turn(p,rot)
  s.hit({t:cast,kind:'raid',lead:6,d:hurt('光塵之劍')})
