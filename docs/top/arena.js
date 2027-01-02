@@ -1663,10 +1663,11 @@ function deltaFacing(P,now,k){
  return show?'<g data-player-facing="1" opacity="'+show.toFixed(3)+'">'+all.map(i=>
   frontMark(P[i],deltaHeading(k,i,now),17,35-6*deltaTurned(k,i,now))).join('')+'</g>':''
 }
-const spinRows=seq(23).map(j=>seq(23).map(i=>{
- const x=i-11,y=j-11,r=Math.hypot(x,y),a=(angleOf([x,y])+360)%360
- if(y>=-2&&y<=3&&Math.abs(x-8)<=3.4-Math.max(0,y*.9))return 'C'
- return r<6.2||r>7.9||a>80&&a<168?'.':a>235||a<89?'C':'c'
+const spinRows=seq(25).map(j=>seq(25).map(i=>{
+ // Not quite three quarters of a ring, and a broad head with a flat back.
+ const x=i-12,y=j-12,r=Math.hypot(x,y),a=(angleOf([x,y])+360)%360
+ if(y>=-1&&y<=3&&Math.abs(x-8)<=3-y)return 'C'
+ return r<7.1||r>8.9||a>84&&a<190?'.':a>235||a<90?'C':'c'
 }).join(''))
 function deltaHand(pos,dir,now){
  const c=dir>0?'#ffac53':'#54f1fc',label=dir>0?'順時針':'逆時針'
@@ -3258,7 +3259,7 @@ function picture(id,s,k,v,f,still=false){
  const armSpin=i=>(i%2?1:-1)
  const armOrigin=i=>pt(armAt(i),20*unit)
  const armAim=i=>armAt(i)+180+armSpin(i)*66
- if(now>=58.4-1e-6&&now<74.4)for(const i of handPlayers)front+=deltaHand(armOrigin(i),armSpin(i),now)
+ if(now>=58.4-1e-6&&now<74.4)for(const i of handPlayers)front+=deltaHand(armOrigin(i).map(c=>c*.95),armSpin(i),now)
  core=boss(deltaBeetle,'蟲',gold)+boss([167,0],'光頭',gold)
  eyeball()
  if(delta){
