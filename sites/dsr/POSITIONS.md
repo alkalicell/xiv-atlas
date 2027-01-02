@@ -211,7 +211,7 @@
 
 ## 王身上的判斷特效
 
-照實機影片的顏色和形狀畫，不看文字也要分得出來。畫法在 `docs/dsr/scenes.js` 的 `redMouth`、`whiteMouth`、`wingTell`、`fireSword`、`iceSword`、`dragonEye`、`orb`。
+照實機影片的顏色和形狀畫，不看文字也要分得出來。全部是像素風，圖樣在 `docs/dsr/scenes.js` 開頭，格子大小用共用的 `pixelCell`。
 
 | 機制 | 看哪裡 | 樣子 |
 | --- | --- | --- |
