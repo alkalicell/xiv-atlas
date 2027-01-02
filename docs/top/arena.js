@@ -1663,13 +1663,17 @@ function deltaFacing(P,now,k){
  return show?'<g data-player-facing="1" opacity="'+show.toFixed(3)+'">'+all.map(i=>
   frontMark(P[i],deltaHeading(k,i,now),17,35-6*deltaTurned(k,i,now))).join('')+'</g>':''
 }
-const spinRows=['......CCCC.....','....CCCCCCCC...','...CCc....CCC..','...CC......CC..','..CC.......CC..','..CC.....CCCCCC','..CC......CCCC.','..Cc.......CC..','...cc..........','...ccc.........','....cccc.......','......ccc......']
+const spinRows=seq(23).map(j=>seq(23).map(i=>{
+ const x=i-11,y=j-11,r=Math.hypot(x,y),a=(angleOf([x,y])+360)%360
+ if(y>=-2&&y<=3&&Math.abs(x-8)<=3.4-Math.max(0,y*.9))return 'C'
+ return r<6.2||r>7.9||a>80&&a<168?'.':a>235||a<89?'C':'c'
+}).join(''))
 function deltaHand(pos,dir,now){
  const c=dir>0?'#ffac53':'#54f1fc',label=dir>0?'順時針':'逆時針'
  const spin=Math.floor((now-58.4)*1.5)*90*dir
  return g(pos,'<g data-rotation="'+dir+'" aria-label="'+label+'"><title>'+label+'</title>'+
-  circle(O,16,'#0a1426',2,'#081523',.96)+pixelArt(O,spinRows,{C:c,c:dir>0?'#c46a14':'#1c9fb4'},{turn:spin,flip:dir<0})+
-  txt(O,dir>0?'順':'逆',c,12)+'</g>')
+  circle(O,19,'#0a1426',2,'#081523',.96)+pixelArt(O,spinRows,{C:c,c:dir>0?'#c46a14':'#1c9fb4'},{turn:spin,flip:dir<0})+
+  txt(O,dir>0?'順':'逆',c,18)+'</g>')
 }
 
 const pantoTeams=[[1,0,6,2],[3,5,7,4]]
@@ -2238,13 +2242,14 @@ function sigmaTrack(job,t,dir,cross){
 }
 // The ring of arrows that runs on the floor below the rear lasers before they turn.
 // Pale blue runs counterclockwise, white to black over an orange light clockwise.
-// Running to the right, and down to the right.
-const chevronRows=[['CCC....','.CCC...','..CCC..','...CCC.','..CCC..','.CCC...','CCC....'],['....CCC','....CCC','....CCC','....CCC','CCCCCCC','CCCCCCC','CCCCCCC']]
+// They stand on a circle but point only along the sides of the board, because a
+// slanting one in pixels is a mere corner that shows no way.
+const chevronRows=['CCC....','.CCC...','..CCC..','...CCC.','..CCC..','.CCC...','CCC....']
 function turnArrows(now,dir){
  const r=53,cw=dir>0,ink=cw?['#ffffff','#b9b4ae','#55504c','#0c0a0a']:['#ffffff','#c9f8ff','#8beeff','#4fd6f5']
- const arrows=seq(8).map(n=>{
-  const at=dir*(n*45+now*48),[slant,turn]=eightWays(at)
-  return pixelArt(pt(at,r).map(Math.round),chevronRows[slant],{C:ink[3-n%4]},{turn:turn+(slant&&!cw?90:0),flip:!cw,outline:cw?(n%4===3?'#ffe2c4':true):'#06374a'})
+ const arrows=seq(12).map(n=>{
+  const at=dir*(n*30+now*48)
+  return pixelArt(pt(at,r).map(Math.round),chevronRows,{C:ink[3-n%4]},{turn:Math.round(at/90)*90,flip:!cw,outline:cw?(n%4<2?'#ffe2c4':'#3a1c08'):'#06374a'})
  }).join('')
  return '<g data-turn="'+(cw?'cw':'ccw')+'">'+circle(O,r,cw?'#ff9a4d':'#39cfff',30,cw?'#ffb98a':'#9df0ff',.34)+arrows+'</g>'
 }
@@ -2809,7 +2814,7 @@ function picture(id,s,k,v,f,still=false){
  const lasers=(ii,c=red,w=['exa','agun'].includes(id)?8:6)=>ii.forEach(i=>fx+=beam(Math.atan2(P[i][0],-P[i][1])*180/Math.PI,w,c))
  const point=(a,t,c=cyan,r=157)=>front+=tag(pt(a,r),t,c)
  // The eye hangs outside the arena, past the floor's edge.
- const eyeball=(gone=false)=>front='<g data-eye="true"'+(gone?' opacity=".5"':'')+'>'+pixelArt([0,-232],eyeRows,eyeInk)+'</g>'+front
+ const eyeball=(gone=false)=>front='<g data-eye="true"'+(gone?' opacity=".5"':'')+'>'+pixelArt([0,-241],eyeRows,eyeInk)+'</g>'+front
  const clocks=(met=false,r=143)=>on(met&&k!==2?clockOrders[k].map(i=>i===0?6:i===6?0:i):clockOrders[k],arc(8,0,45,r))
 
  const hit=(p,c=gold)=>fx+=halo(p,6*unit,c)
