@@ -7,6 +7,132 @@ const lasting=(s,t,seconds,ids,status,end=t+seconds)=>s.mark(t,end,ids,status).t
 // the moment it is there until it is dealt with. Three or more are counted, not named.
 const named=ids=>ids.length===8?'全員':ids.length>2?ids.length+' 人':ids.map(i=>roles[i]).join(' ')
 const notice=(s,from,to,what,ids,status=0,style='')=>s.pill(from,to,what+'　'+named(ids),status,style)
+// Pixel art for what the bosses wear and hold, in the style of the home page. Shapes
+// with many angles or frames are painted cell by cell, the rest is written out in rows.
+// Every picture is made once, so a frame only picks one. Angles run clockwise from up.
+const pixelShape=(w,h,f)=>seq(h).map(y=>seq(w).map(x=>f(x-(w-1)/2,y-(h-1)/2)||'.').join(''))
+const halves=rows=>rows.map(r=>r+[...r].reverse().join('').slice(1))
+const beat=(now,rate,count)=>((Math.floor(now*rate+1e-6)%count)+count)%count
+// How far along and beside a ray from a point a cell lies.
+const along=(x,y,angle,ox=0,oy=0)=>{const a=angle*Math.PI/180,u=x-ox,v=y-oy;return [u*Math.sin(a)-v*Math.cos(a),u*Math.cos(a)+v*Math.sin(a)]}
+const ballRows=(r,inside)=>pixelShape(2*Math.ceil(r)+1,2*Math.ceil(r)+1,(x,y)=>{
+ const d=Math.hypot(x,y),low=(x+y)/r
+ if(d>r)return
+ if(Math.hypot(x+r*.36,y+r*.36)<Math.max(.8,r*.22))return 'W'
+ if(d<r-1&&inside&&inside(x/r,y/r,r))return 'I'
+ return low<-.55?'L':low<.5?'M':'D'
+})
+// The eye of the king and of the dragon: dark red slit, white point, pink and violet rays.
+const eyeFrames=seq(3).map(n=>pixelShape(33,25,(x,y)=>{
+ const X=Math.abs(x),lid=5.6*(1-Math.pow(X/11.6,1.7))
+ if(X<11.6&&Math.abs(y)<lid+.45){
+  if(Math.hypot(x,y)<1.6)return 'W'
+  if(Math.hypot(x,y)<2.6)return 'P'
+  const inner=4*(1-Math.pow(X/8.6,1.6))
+  return X<8.6&&Math.abs(y)<inner?(y<-1?'R':'r'):X<10&&Math.abs(y)<lid-.9?'K':'E'
+ }
+ for(let m=0;m<12;m++){
+  const a=m*30+(m%2?4:-6),[t,s]=along(x,y,a),long=[11.5,9.6,13.5][(m+n)%3]+(Math.abs(Math.sin(a*Math.PI/180))>.8?3:0)
+  if(t>5&&t<long&&Math.abs(s)<(t>long-3?.5:.95))return m%2?'V':'Q'
+ }
+}))
+const eyePalette={W:'#ffffff',P:'#ffb0bc',R:'#c3122b',r:'#7c0a1c',K:'#16020a',E:'#ff3350',V:'#9a6bff',Q:'#ff5cae'}
+// Glass balls in three sizes, yellow with dark gold clouds or blue with white lightning.
+const orbSizes=[3.4,5.1,6.8]
+const orbRows={
+ yellow:orbSizes.map(r=>seq(2).map(n=>ballRows(r,(u,v)=>Math.sin(5.2*u+1.2*n)+Math.cos(5.6*v-2*u+.7*n)>.95))),
+ blue:orbSizes.map(r=>seq(3).map(n=>ballRows(r,(u,v,R)=>[0,120,240].some(a=>{const q=(a+n*40)*Math.PI/180,p=(l,b)=>[l*Math.sin(q)+b*Math.cos(q),-l*Math.cos(q)+b*Math.sin(q)];return offLine(u,v,[p(0,0),p(.35,.2),p(.5,-.14),p(.9,.1)])<.62/R}))))
+}
+const orbPalette={yellow:{W:'#ffffff',L:'#fff0a0',M:'#f0bd2c',D:'#b57b14',I:'#8a5a08'},blue:{W:'#ffffff',L:'#7fc4ff',M:'#2a5fe0',D:'#152f94',I:'#e6f6ff'}}
+// A lit mouth: pink red fire that rises, or a white blue ball in violet sparks.
+const redFrames=seq(4).map(n=>pixelShape(19,25,(x,y)=>{
+ const base=8,q=n*Math.PI/2
+ const in_=(cx,h,w,m)=>{const u=(base-y)/h;return u>=0&&u<=1&&Math.abs(x-cx-1.3*Math.sin(q+m+u*3)*u)<w*Math.pow(1-u,.6)}
+ const d=Math.hypot(x,y-5.5)
+ if(d<2.2)return 'W'
+ if(d<3.9||in_(0,10+Math.sin(q),2.1,1))return 'L'
+ if(d<5.4||in_(-3,13+Math.sin(q+1),2.4,0)||in_(2.6,15+Math.sin(q+2),2.5,2))return 'M'
+ if(d<6.8||in_(-6,13+2*Math.sin(q+3),2.2,1)||in_(0,19+1.5*Math.sin(q),2.9,3)||in_(5.6,15+2*Math.sin(q+4),2.3,2))return 'D'
+}))
+const redPalette={W:'#fff3f5',L:'#ffb3c2',M:'#ff4a75',D:'#c8103c'}
+const whiteFrames=seq(3).map(n=>pixelShape(27,27,(x,y)=>{
+ const d=Math.hypot(x,y)
+ if(d<4)return 'W'
+ if(d<6)return 'L'
+ if(d<7.3)return 'B'
+ for(let m=0;m<6;m++){const p=(b,r)=>{const a=(m*60+n*22+b)*Math.PI/180;return [r*Math.sin(a),-r*Math.cos(a)]};if(offLine(x,y,[p(0,6.5),p(16,8.6),p(-8,9.8),p(10,12.6)])<.62)return m%2?'V':'U'}
+ if(d<8.3&&(Math.floor(Math.atan2(y,x)*6/Math.PI+n*2)&1))return 'V'
+}))
+const whitePalette={W:'#ffffff',L:'#c3dcff',B:'#7d9bff',V:'#b25cff',U:'#d59bff'}
+// Hraesvelgr. One wing is wrapped in teal light and sheds motes, the other stays dark.
+// All three are drawn looking up, the wing is the right one.
+const wingFrames=seq(3).map(n=>pixelShape(41,37,(x,y)=>{
+ const ox=-19,oy=-4
+ for(const [a,long,wide] of [[62,33,3.4],[80,37,3.7],[98,37,3.8],[116,33,3.7],[135,27,3.3],[155,20,2.7]].reverse()){
+  const [t,s]=along(x,y,a,ox,oy),bend=s-2.4*Math.sin(Math.min(1,t/long)*Math.PI)*.6,half=wide*Math.min(1,t/8+.25)*Math.sqrt(Math.max(0,1-Math.pow(t/long,4)))
+  if(t>0&&t<long&&Math.abs(bend)<half)return Math.abs(bend)<.55&&t>4&&t<long-3?'V':bend>half-1.1?'D':bend<-half+1.2?'L':'M'
+ }
+ const [t]=along(x,y,90,ox,oy),d=Math.hypot(x-ox-18,(y-oy-3)*1.15)
+ if(t>3&&d<22&&((Math.round(x)*7+Math.round(y)*13+n*5)%17===0))return 'N'
+}))
+const litPalette={L:'#a8fff0',M:'#35d9c6',D:'#12958c',V:'#f1fffc',N:'#7dffe9'},darkPalette={L:'#6b7280',M:'#454b57',D:'#2b2f39',V:'#878f9e'}
+const darkWing=wingFrames[0].map(r=>r.replace(/N/g,'.'))
+const loweredRows=halves(['.........LM','........LMM','........KMM','.h.....LMMM','hH.....LMMM','hH....LMMMM','hHh...LMMMM','hHH..LMEEMM','.hHh.LMMEEM','.hHHLMMMMMM','..hHHMMMMMD','...hHHMMMDD','..LL.DMMMMM','.LMMDLMMMMD','.LMD.DMMMDD','......DMMMM','......LDDDD','......LMMMM','......LDDDD','......LMMMM','......LDDDD','.....LMMMMM','.....LDDDDD','.....LMMMMM','.....LDDDDD'])
+const raisedRows=halves(['.W..W..W......','.W..W..W......','.WW.W.WW......','..WMMMW......L','..LMMMD.....LM','..LMMMD....LMM','...LMMD...LMMM','...LMMMD..LDDD','....LMMMDLMMMM','....LMMMMLDDDD','.....DMMMMMMMM','......DDMLDDDD','.........MMMMM','.........LDDDD'])
+const dragonPalette={L:'#aab4c6',M:'#747e92',D:'#474f60',H:'#d6cfb8',h:'#8d8570',E:'#7ff6ff',K:'#12161f',W:'#eef3fb'}
+// The king's sword: pillars of fire around him, or two fans of ice blades.
+const pillarFrames=seq(4).map(n=>pixelShape(11,31,(x,y)=>{
+ const u=(14-y)/29,q=n*Math.PI/2,mid=1.25*Math.sin(u*9-q),half=u>.72?3.3*(1-u)/.28:3.3-.5*Math.sin(u*14-q)
+ if(y>13&&Math.abs(x)<5)return Math.abs(x)<3?'Y':'O'
+ const d=Math.abs(x-mid)
+ return u<0||u>1||d>half?'':d<half*.28&&u<.8?'W':d<half*.52?'Y':d<half*.78?'O':'R'
+}))
+const firePalette={W:'#fff7c4',Y:'#ffc83a',O:'#ff8420',R:'#d8300c'}
+const iceRows=pixelShape(31,31,(x,y)=>{
+ for(const [a,long,wide] of [[158,19,2.6],[140,24,3],[122,27,3.2],[105,27,3.1],[88,23,2.7]]){
+  const [t,s]=along(x,y,a,-14,-9),half=wide*Math.min(t/(long*.35),(long-t)/(long*.5),1)
+  if(t>0&&t<long&&Math.abs(s)<half)return s>half-.75&&half>1.2?'E':Math.abs(s)<.55?'W':s<0?'L':'M'
+ }
+})
+const icePalette={W:'#ffffff',L:'#a9ecff',M:'#4fc0f2',E:'#1a5f9f'}
+// One sword for the four directions and one for the corners between them.
+const bladeRows=slant=>pixelShape(slant?25:9,slant?25:27,(x,y)=>{
+ const [t,s]=slant?along(x,y,45,-11,11):[13-y,x],S=Math.abs(s),n=slant?1.05:1
+ if(t<5)return t>-.5&&S<.75*n?'B':''
+ if(t<7)return S<4.2?(s<0?'G':'g'):''
+ return t<26.6&&S<(t>23.4?(26.6-t)*.55:1.75*n)?(s<-.6?'L':s<.6?'W':'S'):''
+})
+const swordShapes=[bladeRows(false),bladeRows(true)]
+const swordPalette={rest:{W:'#c9cfdd',L:'#aeb6c8',S:'#6f7890',G:'#8a73b8',g:'#55437c',B:'#3a2c55'},told:{W:'#ffffff',L:'#f0dcff',S:'#c48bff',G:'#ffd35c',g:'#b57b22',B:'#5b4a78'}}
+const gripRows=['.LMLM.','LMLMLM','LMLMLM','MMMMMD','.MMMD.','..MD..']
+const gripPalette={L:'#cfc4e6',M:'#756a8f',D:'#443b5a'}
+const heldSword=(p,angle,told,reach)=>{const n=((Math.round(angle/45)%8)+8)%8;return pixelArt(plus(p,pt(n*45,reach)).map(Math.round),swordShapes[n%2],swordPalette[told?'told':'rest'],{turn:(n-n%2)*45,outline:told?'#9a3fff':true})}
+// The spear of the Fury, its point to the west, white light where it strikes.
+const spearRows=['......LLL......................','...LLLWWWL..G..................','.LLWWWWWWWLGGG.................','LWWWWWWWWWSSGGGLLLLLLLLLLLLLLLL','.SSSSSSSSSDGGG.DDDDDDDDDDDDDDDD','...DDDSSSD..G..................','......DDD......................']
+const spearPalette={W:'#ffffff',L:'#e3d6ff',S:'#b39be6',D:'#7a62b8',G:'#ffd35c'}
+const strikeRows=seq(2).map(n=>pixelShape(9,9,(x,y)=>{const X=Math.abs(x),Y=Math.abs(y);return X+Y<2?'W':n?(X===Y&&X<4?'L':''):(X<1||Y<1)&&X+Y<5?'L':''}))
+// A comet that has landed, and a rift in space.
+const rockRows=['...LLLM...','..LLMMMMM.','.LLMMMDMMD','LLMMMDMMMD','LMMDMMMDDD','MMDMMMMMDD','MMMMMDMDDD','.MMDMMDDD.','..DDDDDD..']
+const rockPalette={L:'#8d95a1',M:'#565d69',D:'#2e333c'}
+const riftFrames=seq(2).map(n=>pixelShape(9,9,(x,y)=>{const d=Math.hypot(x,y),a=Math.atan2(y,x);return d>4.6?'':d>3.3?'P':d>2.2?(Math.floor(a*4/Math.PI+n+8)&1?'L':'V'):d<.8?'L':'K'}))
+const riftPalette={P:'#b57bff',V:'#5b2f9e',L:'#ead6ff',K:'#0b0416'}
+const riftArt=(p,now)=>pixelArt(px(p),riftFrames[beat(now,3,2)],riftPalette)
+const emberRows=ballRows(3.9),emberPalette={W:'#fff0e0',L:'#ff9a72',M:'#d83038',D:'#8e1226'}
+// From each eye a dark red stream winds to the man between them. Drawn for the left one.
+const streamFrames=seq(4).map(n=>pixelShape(34,11,(x,y)=>{
+ const u=(x+17)/34,swell=Math.sin(Math.PI*u),q=n*Math.PI/2,one=3*swell*Math.sin(u*7-q),two=3.2*swell*Math.sin(u*7-q+2.4)
+ return Math.abs(y-one)<.6?'R':Math.abs(y-one)<1.7?'M':Math.abs(y-two)<.6?'M':Math.abs(y-two)<1.6?'K':''
+}))
+const streamPalette={R:'#a81c3c',M:'#64091f',K:'#25040d'}
+// Passage of Arms: wings of light towards those behind him, in three steps of opening.
+const armsRows=[.35,.7,1].map(open=>pixelShape(33,57,(x,y)=>{
+ const ox=15
+ for(const [count,long,wide,near] of [[7,15,1.9,true],[11,27,1.75,false]])for(let m=0;m<count;m++){
+  const k=(m-(count-1)/2)/((count-1)/2),[t,s]=along(x,y,270+72*k*open,ox,0),L=long*(.84+.16*Math.abs(k)),half=wide*Math.min(1,t/(L*.55))*Math.sqrt(Math.max(0,1-Math.pow(t/L,5)))
+  if(t>6&&t<L&&Math.abs(s)<half)return near?(Math.abs(s)<.6?'W':'L'):Math.abs(s)<.6?'L':s<0?'M':'D'
+ }
+}))
+const armsPalette={W:'#ffffff',L:'#d6f1ff',M:'#8fc9ee',D:'#5b97c9'}
 // Phase 1. The two knights and Charibert.
 const at8=(...p)=>p
 // The name of the skill next to a tank who is invulnerable, around these hits.
@@ -26,7 +152,7 @@ const northMarks=k=>all.slice(0,8).map(n=>markNames[n]).map(n=>vaultMark(k,n)).f
 const southMarks=k=>markNames.map(n=>vaultMark(k,n)).filter(p=>p[1]>0).sort((a,b)=>a[0]-b[0])
 const slashPairs=[[4,6,2,1],[0,3,5,7]]
 const tearsOf=k=>[...northMarks(k),...southMarks(k)].map(p=>toWall(p))
-const showTears=(s,k,from,to=1e9,only)=>s.art(from,to,()=>tearsOf(k).filter((p,n)=>!only||only(n)).map(p=>g(px(p),circle(O,13,'#b57bff',2,'#0b0416',.95)+circle(O,7,'#e9d3ff',1,'none',.7))).join(''))
+const showTears=(s,k,from,to=1e9,only)=>s.art(from,to,now=>tearsOf(k).filter((p,n)=>!only||only(n)).map(p=>riftArt(p,now)).join(''))
 const knights=(s,places={})=>{
  s.foe('戰',{r:4,at:[0,.5],color:'#ff8a5c',...places['戰']})
  s.foe('騎',{r:4,at:[0,-2.5],color:'#9fc0ff',...places['騎']})
@@ -201,21 +327,12 @@ const wingOrder=k=>k===1?[[2,3],[6,7],[4,5],[0,1]]:[[2,3],[4,5],[6,7],[0,1]]
 // the first two guides as in recordings, for the third as in its pictures.
 const mineSpots=k=>[[[7.2,0],[-7.2,.5],[7.1,-.2],[0,6.9]],[[-7,-1],[6.5,-2],[-6.2,2],[2,6.6]],[[7,3.1],[-6.5,4.5],[8,2.8],[-6.2,5.8]]][k]
 // Passage of Arms: wings of light that open from a knight towards those behind
-// him. Only for the look, so they are faint and carry no edge like a danger area.
-const armsWings=(at,toward,open,now)=>{
- const feather=(size,half,width,a)=>{
-  const long=8*unit*size*(.84+.16*Math.abs(a)+.02*Math.sin(now*2.2+5*a)),wide=long*width,n=v=>v.toFixed(1)
-  return '<path transform="rotate('+n(60*a*(.3+.7*open))+')" d="M0 -14C'+n(-wide*.5)+' '+n(-long*.4)+' '+n(-wide)+' '+n(-long*.78)+' 0 '+n(-long)+'C'+n(wide)+' '+n(-long*.78)+' '+n(wide*.5)+' '+n(-long*.4)+' 0 -14Z"/>'
- }
- const row=(size,half,width,fill)=>'<g fill="'+fill+'" stroke="#eafaff" stroke-opacity=".4" stroke-width=".7">'+seq(2*half+1).map(n=>feather(size,half,width,(n-half)/half)).join('')+'</g>'
- return g(px(at),'<defs><radialGradient id="arms-far" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="82"><stop offset=".15" stop-color="#ffffff" stop-opacity=".5"/><stop offset="1" stop-color="#6fd0ff" stop-opacity=".22"/></radialGradient><radialGradient id="arms-near" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="54"><stop offset=".3" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a3" stop-opacity=".3"/></radialGradient></defs>'+
-  '<g data-arms="true" pointer-events="none" transform="rotate('+toward+')" opacity="'+(.85*open).toFixed(2)+'">'+row(1,6,.11,'url(#arms-far)')+row(.64,4,.17,'url(#arms-near)')+'</g>')
-}
+// him. Only for the look. They open to one of the four sides.
+const armsWings=(at,toward,open)=>open<.1?'':'<g data-arms="true" pointer-events="none">'+pixelArt(plus(px(at),pt(toward,45)).map(Math.round),armsRows[open<.5?0:open<.95?1:2],armsPalette,{turn:toward-270})+'</g>'
 // The spear pierces him from the east, its point in white light. Its icon sits on the
 // shaft, so that he is still seen beside it.
-const spearLook=now=>circle(O,9+Math.sin(now*6),'none',0,'#ffffff',.55,'filter="url(#glow)"')+
- '<path d="M0 0 L20 -7.5 L26 -3 H92 V3 H26 L20 7.5Z" fill="#efe6ff" stroke="#2b1b4a" stroke-width="2" stroke-linejoin="round"/><path d="M3 0 H24" stroke="#9a7fd6" stroke-width="1.6"/>'+
- circle([54,0],14,'#e9d9ff',2.4,'#5b1c35')+'<text x="54" y="5.6" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">槍</text>'
+const spearLook=now=>pixelArt([46,0],spearRows,spearPalette)+pixelArt(O,strikeRows[beat(now,5,2)],spearPalette,{outline:false})+
+ circle([60,0],14,'#e9d9ff',2.4,'#5b1c35')+'<text x="60" y="5.6" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">槍</text>'
 function vaultWings(k,start,rescue=false){
  const boss=plus(prison,[0,5]),home=plus(prison,[0,.6])
  const s=script(crowd(home))
@@ -233,7 +350,7 @@ function vaultWings(k,start,rescue=false){
  const comes=start+(rescue?7:7.6),spreads=start+(rescue?7:11.3)
  s.foe('友',{at:rescue?O:[0,-20],color:'#7fd6ff',from:comes,to:guardEnd})
  if(!rescue)s.fly('友',comes,start+10.3,O,180)
- s.art(spreads,guardEnd,now=>armsWings(O,bearing(O,prison),Math.min(ramp(now,spreads,spreads+.8),1-ramp(now,guardEnd-.3,guardEnd)),now))
+ s.art(spreads,guardEnd,now=>armsWings(O,bearing(O,prison),Math.min(ramp(now,spreads,spreads+.8),1-ramp(now,guardEnd-.3,guardEnd))))
  if(rescue)s.foe('槍',{r:2,at:[1,0],color:'#e9d9ff',from:spearAt,to:guardEnd,look:spearLook})
  for(let n=0;n<(rescue?27:7);n++)s.hit({t:start+11.8+n*1.07,kind:'raid',quiet:n>0,color:'#8ab8ff',d:n?null:['衝擊波',6,'','每次，約每秒一次']})
  order.forEach((pair,n)=>{
@@ -259,9 +376,7 @@ const swap=(ids,a,b)=>ids.map(i=>i===a?b:i===b?a:i)
 const places=(ids,spots)=>Object.fromEntries(ids.map((i,n)=>[i,spots[n]]))
 // The gaze of the king and of the dragon's eye: a dark red slit eye with a white
 // point, in pink and violet rays. Drawn after footage.
-const dragonEye=(p,now)=>g(p,'<g data-gaze="true" data-tell="dragon-eye">'+circle(O,24,'#ff2f8f',12,'#c0188a',.5,'filter="url(#glow)"')+
- [[8,44],[37,52],[68,40],[112,50],[143,42],[172,50],[201,42],[232,52],[262,42],[295,50],[326,42],[350,46]].map(([a,l],n)=>'<path transform="rotate('+a+')" d="M-2 -14 L0 '+(-l*(.88+.12*Math.sin(now*6+n*2))).toFixed(1)+' L2 -14Z" fill="'+(n%2?'#ff8ad0':'#b58cff')+'" opacity=".85"/>').join('')+
- '<path d="M-35 0 Q-16 -17 0 -18 Q16 -17 35 0 Q16 17 0 18 Q-16 17 -35 0Z" fill="#140005" stroke="#ff3350" stroke-width="3" stroke-linejoin="round"/><path d="M-26 0 Q-12 -12 0 -13 Q12 -12 26 0 Q12 12 0 13 Q-12 12 -26 0Z" fill="#a80a1e"/>'+circle(O,7.2+.6*Math.sin(now*7),'#ff9aa8',2.4,'#ffffff')+'</g>')
+const dragonEye=(p,now)=>'<g data-gaze="true" data-tell="dragon-eye">'+pixelArt(p,eyeFrames[beat(now,4,3)],eyePalette)+'</g>'
 const thordan=(s,o={})=>s.foe('王',{r:5,color:'#e3a6ff',...o})
 const mightHits=(s,times,who,face)=>times.forEach((t,n)=>s.hit({t,kind:'bust',from:'王',b:face,area:['cone',60,50],lead:n?1.4:2,ok:[who],ids:[who],d:n?null:['阿斯卡隆之威',62,'T','每刀，共三刀']}))
 scenes.mercy=k=>{
@@ -327,7 +442,7 @@ scenes.lance=(k,v)=>{
  // Grinnaux's rifts: four at nine yalms on the straight lines, four at eighteen
  // between them. They grow to nine yalms.
  const holes=[...[0,90,180,270].map(a=>R(pol(a,9))),...[45,135,225,315].map(a=>R(pol(a,18)))]
- s.art(40.3,49.3,()=>holes.map(p=>g(px(p),circle(O,13,'#b57bff',2,'#0b0416',.95)+circle(O,7,'#e9d3ff',1,'none',.7))).join(''))
+ s.art(40.3,49.3,now=>holes.map(p=>riftArt(p,now)).join(''))
  s.hit({t:49.3,at:holes,area:['c',9],lead:5,color:'#8d5bd8',d:['空間破碎',99,'','即死級']})
  s.hit({t:49.3,kind:'spread',on:blueOnes,area:['c',24],lead:5,color:'#4d8dff',d:['穿天',58,'','被別人的圈打中即死']})
  lasting(s,49.3,3,blueOnes,2941);lasting(s,49.3,6,blueOnes,2940)
@@ -413,8 +528,6 @@ scenes.staff=(k,v)=>{
 // Eight towers of this example: four sectors, then the two inner ones.
 const cometTowers={outer:[[330],[120],[180,150],[300,240]],inner:[45,315]}
 const cometOut=18.2,cometRun=19.6
-// A comet that has landed stays as a dark boulder until the next big cast.
-const blackRock='<path data-rock="true" transform="scale('+1.44*unit/15+')" d="M-14 3 L-12 -8 L-4 -14 L6 -13 L13 -6 L14 5 L7 13 L-6 14Z" fill="#33383f" stroke="#0a0c10" stroke-width="2" stroke-linejoin="round"/><path d="M-9 -6 L-3 -10 L5 -9 L2 -2 L-6 0Z" fill="#69717c"/><path d="M2 -2 L10 -4 M2 -2 L4 8 M-6 0 L-9 7" stroke="#15181d" stroke-width="1.6" fill="none"/>'
 scenes.comet=(k,v)=>{
  const base=k===1?[[0,4],[3,7],[1,5],[2,6]]:[[0,6],[3,5],[1,7],[2,4]]
  const comets=v?[2,3]:[2,1],sectors=base.map(p=>p.slice())
@@ -488,7 +601,7 @@ scenes.comet=(k,v)=>{
  // No warning on the floor: each pair lands under the runners, and the closer
  // anyone is within twenty yalms, the harder it hits.
  drops.forEach((t,n)=>s.hit({t,kind:'near',on:runners,area:['c',20],lead:0,color:'#ff9a3d',d:n?null:['神聖隕星',30,'','每顆，共七顆，離落點越遠越輕']}))
- for(const t of drops)for(const i of runners){const p=placeAt(s,i,t);s.art(t,141,()=>g(px(p),blackRock))}
+ for(const t of drops)for(const i of runners){const p=placeAt(s,i,t);s.art(t,141,()=>pixelArt(px(p),rockRows,rockPalette))}
  s.cometSpots=runners.flatMap(i=>drops.map(t=>placeAt(s,i,t)))
  s.hit({t:134.8,kind:'push',from:'戰',lead:4})
  const inside=all.filter(i=>taken[i][1]<10)
@@ -502,14 +615,10 @@ scenes.comet=(k,v)=>{
 // behind his right and the left hand by his head. In its last 0.3 seconds the sword drops to
 // the side that is struck first, goes up to the other shoulder and sweeps across.
 // Angles run clockwise from his nose, for the right side first.
-const swingPose=[[-3,150],[-.35,150],[0,80],[.45,-50],[.8,110],[1.35,110],[1.8,-110],[2.3,-110],[2.8,-180],[3.3,-180]]
+const swingPose=[[-3,135],[-.35,90],[.2,-45],[.6,90],[.8,135],[1.5,45],[1.65,-45],[1.8,-135],[2.6,180]]
 const broadSword=(s,start,left)=>overFoe(s,'王',start-3,start+3.3,(p,face,now)=>{
- const at=now-start,n=Math.max(1,swingPose.findIndex(([t])=>t>=at)),[t0,a0]=swingPose[n-1],[t1,a1]=swingPose[n]
- const turn=a0+(a1-a0)*ramp(at,t0,t1),angle=left?(n===1?150:n===2?150+130*ramp(at,t0,t1):360-turn):turn,told=at>=-.1
- return g(p,'<g data-tell="sword-'+(at<-.35?'rest':left?'left':'right')+'" transform="rotate('+(face+angle).toFixed(1)+')">'+
-  (told?'<path d="M-5 -34 L-7 -78 L0 -96 L7 -78 L5 -34Z" fill="#c65cff" opacity=".75" filter="url(#glow)"/>':'')+
-  '<path d="M-4.5 -34 L-5.5 -78 L0 -92 L5.5 -78 L4.5 -34Z" fill="'+(told?'#ffffff':'#c3cad8')+'" stroke="#1a1426" stroke-width="2" stroke-linejoin="round"/><path d="M0 -36 V-84" stroke="#7d6a9a" stroke-width="1.8"/><path d="M-13 -35 L-9 -30 H9 L13 -35 L8 -37 H-8Z" fill="#5b4a78" stroke="#1a1426" stroke-width="2" stroke-linejoin="round"/></g>'+
-  (at<0?'<g transform="rotate('+(face-42)+')"><path d="M-6 -30 V-40 Q-6 -45 0 -45 T6 -40 V-30Z M-2 -44 V-37 M2 -44 V-37" fill="#4a4358" stroke="#cfc4e6" stroke-width="1.6"/></g>':''))
+ const at=now-start,rest=at<-.35,pose=swingPose.findLast(([t])=>t<=at+1e-6)||swingPose[0],angle=face+(rest||!left?pose[1]:-pose[1])
+ return '<g data-tell="sword-'+(rest?'rest':left?'left':'right')+'">'+heldSword(p,angle,!rest,58)+(rest?pixelArt(plus(p,pt(face-90,33)).map(Math.round),gripRows,gripPalette):'')+'</g>'
 })
 scenes.finale=(k,v)=>{
  const s=script(crowd([0,-12.6])),swingAt=[0,-9]
@@ -670,10 +779,7 @@ const eyeW=[-10,0],eyeE=[10,0]
 // Footage: the eyes come after a second and Estinien kneels in the very middle from the
 // moment the blessings are given until both eyes fall, with a dark red stream from each.
 // Kept dark and winding, so that nobody takes them for the red lines of the players.
-const streams=(s,from,to)=>s.art(from,to,now=>[eyeW,eyeE].map((e,n)=>{
- const [x,y]=px(e),wave=(k,h)=>{const a=h*Math.sin(now*2.4+k+n*2);return '<path d="M'+x+' '+y+'C'+x*.7+' '+(y-a).toFixed(1)+' '+x*.35+' '+(y+a).toFixed(1)+' 0 0" fill="none" stroke-linecap="round"'}
- return '<g data-tell="stream">'+wave(0,30)+' stroke="#0d0206" stroke-width="15" opacity=".75"/>'+wave(0,30)+' stroke="#5c0a1e" stroke-width="8"/>'+wave(1.6,36)+' stroke="#8f1733" stroke-width="2.6"/>'+wave(3.4,36)+' stroke="#0d0206" stroke-width="3"/></g>'
-}).join(''))
+const streams=(s,from,to)=>s.art(from,to,now=>'<g data-tell="stream">'+[eyeW,eyeE].map((e,n)=>pixelArt([px(e)[0]/2,0],streamFrames[beat(now,4,4)],streamPalette,{flip:n===1,outline:false})).join('')+'</g>')
 const eyes=(s,from=-1e9)=>s.foe('藍',{r:4,at:eyeW,color:'#59b4ff',from}).foe('紅',{r:4,at:eyeE,color:'#ff4d6a',from}).aim('藍',-1e9,'0').aim('紅',-1e9,'1')
 // Red and blue lines. Two people who touch trade colours.
 function bind(s,red,trades,from,to){
@@ -689,10 +795,8 @@ function bind(s,red,trades,from,to){
 }
 // Glass balls, yellow with dark gold clouds or deep blue with white lightning.
 const orb=(s,at,from,pop,steps,yellow)=>s.art(from,pop,now=>{
- const u=Math.min(2,Math.floor((now-from)/steps+1e-6)),r=[10.25,15.4,20.5][u],turn=(now*(yellow?25:40))%360
- const inside=yellow?'<path d="M-.8 -.2 C-.4 -.7 0 -.1 .3 -.5 S.8 -.3 .75 .1 C.4 .1 .3 .5 -.1 .3 S-.6 .5 -.8 -.2Z M-.3 .6 C0 .5 .3 .8 .5 .6 C.3 .9 -.1 .9 -.3 .6Z" fill="#8a5a00" opacity=".7"/>'
-  :[0,120,240].map(a=>'<path transform="rotate('+a+')" d="M0 -.9 L.16 -.55 L-.08 -.4 L.2 -.05 M-.08 -.4 L-.4 -.3" fill="none" stroke="#e6f6ff" stroke-width=".11" stroke-linejoin="round"/>').join('')
- return g(px(at),'<g data-tell="orb-'+(yellow?'yellow':'blue')+'">'+circle(O,r+4+Math.sin(now*4),yellow?'#ffe14d':'#5aa9ff',4,'none',.55,'filter="url(#glow)"')+circle(O,r,yellow?'#fff3a8':'#a9dcff',1.8,yellow?'#e8b92f':'#173a9e',.96)+'<g transform="rotate('+turn.toFixed(1)+') scale('+r+')">'+inside+'</g>'+circle([-r*.32,-r*.38],r*.24,'none',0,'#ffffff',.8)+'</g>')
+ const u=Math.min(2,Math.floor((now-from)/steps+1e-6)),name=yellow?'yellow':'blue',frames=orbRows[name][u]
+ return '<g data-tell="orb-'+name+'">'+pixelArt(px(at),frames[beat(now,yellow?2:5,frames.length)],orbPalette[name],{outline:yellow?'#ffe14d':'#9fdcff'})+'</g>'
 },'over')
 // Mirage dives: four corners around the blue eye, north-west first and clockwise.
 const mirageAt=[[-14.8,-5.3],[-5.6,-5.3],[-5.6,5.8],[-14.6,5.6]]
@@ -976,39 +1080,18 @@ const breathPose=(s,t,ends)=>{
 // fight. In all of them up is where the boss faces, except fire, which rises on the screen.
 const overFoe=(s,key,from,to,draw)=>s.art(from,to,now=>{const {at,face}=foeAt(s,key,now);return draw(px(at),face,now)},'over')
 // A lit mouth: Nidhogg's is a pink red blaze, Hraesvelgr's a white blue ball in violet sparks.
-const redMouth=(p,face,now)=>{
- const at=plus(p,pt(face,43)),tongue=(x,h,w,c,n)=>'<path transform="translate('+x+' 6)" d="'+flameTongue(0,h*(.85+.15*Math.sin(now*8+n*2)),w,4*Math.sin(now*5+n*1.7))+'" fill="'+c+'"/>'
- return g(at,'<g data-tell="mouth-red">'+circle(O,25,'#ff1f52',13,'#ff1f52',.6,'filter="url(#glow)"')+[[-15,40,7],[-5,54,8],[6,48,8],[15,36,7]].map(([x,h,w],n)=>tongue(x,h,w,'#e5123f',n)).join('')+[[-9,34,6],[1,43,7],[11,31,6]].map(([x,h,w],n)=>tongue(x,h,w,'#ff5578',n+4)).join('')+circle([0,5],12,'#ff8ea6',2,'#ff4f76')+[[-4,24,4],[4,20,4]].map(([x,h,w],n)=>tongue(x,h,w,'#ffc2cf',n+7)).join('')+circle([0,6],6,'none',0,'#fff0f2')+'</g>')
-}
-const whiteMouth=(p,face,now)=>{
- const beat=Math.floor(now*9),arc=(n,r,w,c)=>'<path d="M'+[0,13,26,39,52,65,78].map((d,m)=>pt(n*90+beat*41+d,m%2?r+5:r-1).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round"/>'
- const spark=n=>{const a=n*60+beat*23;return '<path d="M'+[[a,19],[a+9,25],[a-5,29],[a+5,37]].map(([b,r])=>pt(b,r).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="#b25cff" stroke-width="2.6" stroke-linejoin="round"/>'}
- return g(plus(p,pt(face,45)),'<g data-tell="mouth-white">'+circle(O,23,'#8a3dff',13,'#5b6bff',.55,'filter="url(#glow)"')+seq(6).map(spark).join('')+circle(O,16,'#a9c8ff',2.4,'#7d9bff')+seq(4).map(n=>arc(n,20,2.6,'#c06bff')).join('')+circle(O,10,'none',0,'#ffffff')+'</g>')
-}
+const redMouth=(p,face,now)=>'<g data-tell="mouth-red">'+pixelArt(plus(p,pt(face,45)).map(Math.round),redFrames[beat(now,7,4)],redPalette)+'</g>'
+const whiteMouth=(p,face,now)=>'<g data-tell="mouth-white">'+pixelArt(plus(p,pt(face,47)).map(Math.round),whiteFrames[beat(now,8,3)],whitePalette)+'</g>'
 // Hraesvelgr with one wing in teal light. Head down: the long neck and the horned head
 // hang before him. Head up: only chest and claws are left to see.
-const litWing=['#46e0cf','#25f5dc','#e4fffb'],dimWing=['#3b3f49','#8a909e','#5d6370']
-const loweredHead='<path d="M-10 -16 C-12 -30 -8 -42 -8 -52 L8 -52 C8 -42 12 -30 10 -16Z" fill="#596070" stroke="#0b1018" stroke-width="2"/><path d="M0 -20 V-50 M-7 -26 H7 M-7 -34 H7 M-7 -42 H7" stroke="#aab2c2" stroke-width="1.6" fill="none"/>'+
- [-1,1].map(d=>'<path transform="scale('+d+' 1)" d="M7 -56 C20 -54 29 -62 28 -76 C27 -84 22 -88 18 -88 C22 -80 20 -71 9 -68Z" fill="#767e90" stroke="#0b1018" stroke-width="2"/><path transform="scale('+d+' 1)" d="M6 -50 C15 -46 22 -49 25 -56 C17 -56 12 -58 7 -60Z" fill="#767e90" stroke="#0b1018" stroke-width="1.6"/>').join('')+
- '<path d="M-11 -52 C-13 -64 -9 -74 -6 -84 C-4 -92 4 -92 6 -84 C9 -74 13 -64 11 -52 C6 -47 -6 -47 -11 -52Z" fill="#7d8699" stroke="#0b1018" stroke-width="2"/><path d="M-7 -65 L-3 -68 M7 -65 L3 -68" stroke="#7ff6ff" stroke-width="3" stroke-linecap="round"/><path d="M-3 -85 V-82 M3 -85 V-82" stroke="#1a202b" stroke-width="1.8"/>'
-const raisedHead='<path d="M-15 -14 C-17 -28 -10 -37 0 -39 C10 -37 17 -28 15 -14Z" fill="#596070" stroke="#0b1018" stroke-width="2"/><path d="M-10 -21 H10 M-9 -27 H9 M-6 -33 H6" stroke="#aab2c2" stroke-width="1.6"/>'+
- [-1,1].map(d=>'<path transform="scale('+d+' 1)" d="M13 -19 C24 -19 31 -26 33 -37 L26 -39 C24 -31 20 -28 13 -28Z" fill="#767e90" stroke="#0b1018" stroke-width="2"/><path transform="scale('+d+' 1)" d="M26 -38 L22 -48 M29 -39 L29 -50 M33 -38 L37 -47" stroke="#cfd6e2" stroke-width="3" stroke-linecap="round"/>').join('')
 const wingTell=(s,from,to,north,headUp)=>overFoe(s,'聖',from,to,(p,face,now)=>'<g data-tell="wing-'+(north?'north':'south')+' head-'+(headUp?'up':'down')+'">'+
  [-1,1].map(side=>{
-  const lit=side===(north?1:-1),at=plus(p,pt(face+90*side,9)),big=body=>'<g transform="translate('+at+') scale(1.4) translate('+at.map(x=>-x)+')">'+body+'</g>'
-  const mist=lit?g(at,'<ellipse cx="'+50*side+'" cy="-14" rx="52" ry="34" fill="#19e3cf" opacity="'+(.3+.07*Math.sin(now*5)).toFixed(2)+'" filter="url(#glow)"/>',face):''
-  const motes=lit?g(at,seq(9).map(n=>{const go=(now*.55+n*.37)%1;return circle([side*(24+(n*29)%62+12*go),-34+(n*17)%52-16*go],2.3,'none',0,'#dffffa',1-go)}).join(''),face):''
-  return big(mist+wingAura(at,face,side,lit?litWing:dimWing,now,lit?true:'raised')+motes)
- }).join('')+g(plus(p,pt(face,7)),headUp?raisedHead:loweredHead,face)+'</g>')
+  const lit=side===(north?1:-1),at=plus(plus(p,pt(face+90*side,70)),pt(face,-12)).map(Math.round)
+  return pixelArt(at,lit?wingFrames[beat(now,4,3)]:darkWing,lit?litPalette:darkPalette,{turn:face,flip:side<0,outline:lit?'#0b5a55':true})
+ }).join('')+pixelArt(plus(p,pt(face,headUp?40:58)).map(Math.round),headUp?raisedRows:loweredRows,dragonPalette,{turn:face})+'</g>')
 // The king's sword: pillars of fire around him, or two fans of ice blades.
-const fireSword=(p,now)=>g(p,'<g data-tell="sword-fire">'+[[-49,30,0],[-29,40,1],[29,40,2],[49,30,3]].map(([x,foot,n])=>{
-  const sway=m=>3.4*Math.sin(now*6+n*2+m*1.3),col=(w,c,top)=>{
-   const L=[0,1,2,3,4].map(m=>[x-w*(1-.12*m)+sway(m),foot-m*17]),R=[4,3,2,1,0].map(m=>[x+w*(1-.12*m)+sway(m+.6),foot-m*17]),f=q=>q.map(v=>v.toFixed(1)).join(' ')
-   return '<path d="M'+f(L[0])+' L'+L.slice(1).map(f).join(' L')+' L'+f([x+sway(5),foot-68-top])+' L'+R.map(f).join(' L')+' Q'+f([x,foot+8])+' '+f(L[0])+'Z" fill="'+c+'" stroke-linejoin="round"/>'
-  }
-  return '<ellipse cx="'+x+'" cy="'+(foot-30)+'" rx="13" ry="42" fill="#ff4a12" opacity=".5" filter="url(#glow)"/>'+col(9.5,'#e6340a',16)+col(6,'#ff9320',9)+col(2.6,'#fff0a0',2)+'<ellipse cx="'+x+'" cy="'+foot+'" rx="14" ry="5" fill="none" stroke="#ffb14d" stroke-width="2"/>'
- }).join('')+'</g>')
-const iceSword=(p,now)=>g(p,'<g data-tell="sword-ice">'+[-1,1].map(side=>'<g transform="scale('+side+' 1)"><path d="M12 -20 L78 2 L58 50 L30 62 L12 20Z" fill="#35c8ff" opacity="'+(.34+.07*Math.sin(now*4)).toFixed(2)+'" filter="url(#glow)"/>'+[[98,66,9],[113,76,10],[128,78,10],[143,70,9],[158,56,8]].map(([a,long,w],n)=>'<g transform="translate(15 '+(-14+3*n)+') rotate('+a+')"><path d="M0 0 L'+w+' '+-long*.35+' L'+w*.55+' '+-long*.8+' L0 '+-long+' L'+-w*.7+' '+-long*.72+' L'+-w+' '+-long*.3+'Z" fill="'+(n%2?'#7fe3ff':'#3dbdf2')+'" stroke="#e9fcff" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 -3 L1 '+-long*.95+' M0 '+-long*.35+' L'+w*.7+' '+-long*.5+'" stroke="#ffffff" stroke-width="1.4" fill="none"/></g>').join('')+'</g>').join('')+'</g>')
+const fireSword=(p,now)=>g(p,'<g data-tell="sword-fire">'+[[-50,-8,0],[-30,4,1],[30,4,2],[50,-8,3]].map(([x,y,n])=>pixelArt([x,y],pillarFrames[beat(now+n*.19,7,4)],firePalette)).join('')+'</g>')
+const iceSword=p=>g(p,'<g data-tell="sword-ice">'+[1,-1].map(side=>pixelArt([side*55,14],iceRows,icePalette,{flip:side<0})).join('')+'</g>')
 // Tank half of a breath: both mouths lit is a shared hit, one lit is a solo.
 function breathTanks(s,t,both,lit,solo){
  if(both){
@@ -1098,7 +1181,7 @@ scenes.wroth=(k,v)=>{
  const orbs=[[0,0,86.6,96.6],[13,-13,88.9,98.6],[-13,13,92,101.6]],trio=[[[-6,-6],[6,0],[0,6]],[[-6,-6],[0,0],[6,6]],[[6,0],[0,-6],[-6,6]]]
  orbs.forEach(([x,y,from,t],n)=>{
   const at=trio[n].map(p=>[x+p[0],y+p[1]])
-  s.art(from,t,now=>at.map(p=>g(px(p),circle(O,11+1.2*Math.sin(now*5+n),'#ffb27a',1.6,'#c42030',.92)+circle([-3,-3.4],3.2,'none',0,'#ffd9c0',.8)+txt([0,.5],n+1,'#fff',12))).join(''))
+  s.art(from,t,now=>at.map(p=>pixelArt(px(p),emberRows,emberPalette,{outline:beat(now+n*.2,3,2)?'#ffd08a':'#ff8a4a'})+g(px(p),txt([0,.5],n+1,'#fff',12))).join(''))
   s.hit({t,at,area:['cross',44,6],lead:n?2:3,d:n?null:['烈焰十字爆',99,'','三組依序爆炸']})
  })
  // The first two land on the starting spot, then the party runs.
