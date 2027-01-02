@@ -211,6 +211,11 @@ const armsWings=(at,toward,open,now)=>{
  return g(px(at),'<defs><radialGradient id="arms-far" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="82"><stop offset=".15" stop-color="#ffffff" stop-opacity=".5"/><stop offset="1" stop-color="#6fd0ff" stop-opacity=".22"/></radialGradient><radialGradient id="arms-near" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="54"><stop offset=".3" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a3" stop-opacity=".3"/></radialGradient></defs>'+
   '<g data-arms="true" pointer-events="none" transform="rotate('+toward+')" opacity="'+(.85*open).toFixed(2)+'">'+row(1,6,.11,'url(#arms-far)')+row(.64,4,.17,'url(#arms-near)')+'</g>')
 }
+// The spear pierces him from the east, its point in white light. Its icon sits on the
+// shaft, so that he is still seen beside it.
+const spearLook=now=>circle(O,9+Math.sin(now*6),'none',0,'#ffffff',.55,'filter="url(#glow)"')+
+ '<path d="M0 0 L20 -7.5 L26 -3 H92 V3 H26 L20 7.5Z" fill="#efe6ff" stroke="#2b1b4a" stroke-width="2" stroke-linejoin="round"/><path d="M3 0 H24" stroke="#9a7fd6" stroke-width="1.6"/>'+
+ circle([54,0],14,'#e9d9ff',2.4,'#5b1c35')+'<text x="54" y="5.6" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">槍</text>'
 function vaultWings(k,start,rescue=false){
  const boss=plus(prison,[0,5]),home=plus(prison,[0,.6])
  const s=script(crowd(home))
@@ -220,16 +225,16 @@ function vaultWings(k,start,rescue=false){
  const order=wingOrder(k),mines=mineSpots(k),hit=n=>start+15.9+5*n
  notice(s,start+.5,start+33,'空間牢獄',all,2662,'violet')
  // Haurchefant stands in the very middle of the hall and covers the party. The
- // spear is not to be seen in phase 1. In phase 4 it takes his place once he is
- // gone, two seconds after the long cast, a yalm east of where he stood.
- const guardEnd=start+38
+ // spear is not to be seen in phase 1. In phase 4 it can be hit two seconds after
+ // the long cast, a yalm east of him. Footage: both stay until the scene changes.
+ const spearAt=start+38,guardEnd=rescue?start+51.7:spearAt
  // Footage of phase 1: he runs in from the north, stands 2.7 seconds later and spreads
  // the wings a second after that. Where the run starts is outside the picture.
  const comes=start+(rescue?7:7.6),spreads=start+(rescue?7:11.3)
  s.foe('友',{at:rescue?O:[0,-20],color:'#7fd6ff',from:comes,to:guardEnd})
  if(!rescue)s.fly('友',comes,start+10.3,O,180)
  s.art(spreads,guardEnd,now=>armsWings(O,bearing(O,prison),Math.min(ramp(now,spreads,spreads+.8),1-ramp(now,guardEnd-.3,guardEnd)),now))
- if(rescue)s.foe('槍',{r:2,at:[1,0],color:'#e9d9ff',from:guardEnd,to:start+51.7})
+ if(rescue)s.foe('槍',{r:2,at:[1,0],color:'#e9d9ff',from:spearAt,to:guardEnd,look:spearLook})
  for(let n=0;n<(rescue?27:7);n++)s.hit({t:start+11.8+n*1.07,kind:'raid',quiet:n>0,color:'#8ab8ff',d:n?null:['衝擊波',6,'','每次，約每秒一次']})
  order.forEach((pair,n)=>{
   const t=hit(n)

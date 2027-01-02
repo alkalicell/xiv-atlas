@@ -301,7 +301,7 @@ function drawFoes(s,now,still){
   const show=still?1:Math.min(ramp(now,f.from,f.from+.3),f.fell===undefined?1-ramp(now,f.to-.3,f.to):1)||.01
   if(f.r)rings+='<g opacity="'+show.toFixed(2)+'">'+targetArc(f.key,p,f.r,face)+'</g>'
   const nose=f.nose?frontMark(p,face,21,32,24):''
-  tokens+='<g opacity="'+(show*(f.dim||1)).toFixed(2)+'">'+boss(p,f.label,f.color)+nose+'</g>'
+  tokens+='<g opacity="'+(show*(f.dim||1)).toFixed(2)+'">'+(f.look?g(p,f.look(now)):boss(p,f.label,f.color))+nose+'</g>'
  }
  return {rings,tokens}
 }
