@@ -65,15 +65,16 @@ const whiteFrames=seq(3).map(n=>pixelShape(27,27,(x,y)=>{
 }))
 const whitePalette={W:'#ffffff',L:'#c3dcff',B:'#7d9bff',V:'#b25cff',U:'#d59bff'}
 // Hraesvelgr. One wing is wrapped in teal light and sheds motes, the other stays dark.
-// All three are drawn looking up, the wing is the right one.
+// All three are drawn looking up, the wing is the right one. It leans forward, because
+// the dragon stands at the edge of the map and whatever is behind him is cut off.
 const wingFrames=seq(3).map(n=>pixelShape(41,37,(x,y)=>{
- const ox=-19,oy=-4
- for(const [a,long,wide] of [[62,33,3.4],[80,37,3.7],[98,37,3.8],[116,33,3.7],[135,27,3.3],[155,20,2.7]].reverse()){
+ const ox=-19,oy=11
+ for(const [a,long,wide] of [[34,24,2.9],[48,30,3.4],[61,35,3.7],[73,37,3.8],[85,35,3.6],[96,28,3]].reverse()){
   const [t,s]=along(x,y,a,ox,oy),bend=s-2.4*Math.sin(Math.min(1,t/long)*Math.PI)*.6,half=wide*Math.min(1,t/8+.25)*Math.sqrt(Math.max(0,1-Math.pow(t/long,4)))
   if(t>0&&t<long&&Math.abs(bend)<half)return Math.abs(bend)<.55&&t>4&&t<long-3?'V':bend>half-1.1?'D':bend<-half+1.2?'L':'M'
  }
- const [t]=along(x,y,90,ox,oy),d=Math.hypot(x-ox-18,(y-oy-3)*1.15)
- if(t>3&&d<22&&((Math.round(x)*7+Math.round(y)*13+n*5)%17===0))return 'N'
+ const [t]=along(x,y,90,ox,oy),d=Math.hypot(x-ox-18,(y-oy+9)*1.15)
+ if(t>3&&d<22&&y<oy+6&&roughly(Math.round(x)*12.9+Math.round(y)*78.2+n*37.7)>.94)return 'N'
 }))
 const litPalette={L:'#a8fff0',M:'#35d9c6',D:'#12958c',V:'#f1fffc',N:'#7dffe9'},darkPalette={L:'#6b7280',M:'#454b57',D:'#2b2f39',V:'#878f9e'}
 const darkWing=wingFrames[0].map(r=>r.replace(/N/g,'.'))
@@ -1078,7 +1079,7 @@ const breathPose=(s,t,ends)=>{
 }
 // How the bosses look when a mechanic is read off them, drawn after footage of the
 // fight. In all of them up is where the boss faces, except fire, which rises on the screen.
-const overFoe=(s,key,from,to,draw)=>s.art(from,to,now=>{const {at,face}=foeAt(s,key,now);return draw(px(at),face,now)},'over')
+const overFoe=(s,key,from,to,draw)=>s.art(from,to,now=>{const {at,face}=foeAt(s,key,now);return draw(onBoard(at),face,now)},'over')
 // A lit mouth: Nidhogg's is a pink red blaze, Hraesvelgr's a white blue ball in violet sparks.
 const redMouth=(p,face,now)=>'<g data-tell="mouth-red">'+pixelArt(plus(p,pt(face,45)).map(Math.round),redFrames[beat(now,7,4)],redPalette)+'</g>'
 const whiteMouth=(p,face,now)=>'<g data-tell="mouth-white">'+pixelArt(plus(p,pt(face,47)).map(Math.round),whiteFrames[beat(now,8,3)],whitePalette)+'</g>'
@@ -1086,7 +1087,7 @@ const whiteMouth=(p,face,now)=>'<g data-tell="mouth-white">'+pixelArt(plus(p,pt(
 // hang before him. Head up: only chest and claws are left to see.
 const wingTell=(s,from,to,north,headUp)=>overFoe(s,'聖',from,to,(p,face,now)=>'<g data-tell="wing-'+(north?'north':'south')+' head-'+(headUp?'up':'down')+'">'+
  [-1,1].map(side=>{
-  const lit=side===(north?1:-1),at=plus(plus(p,pt(face+90*side,70)),pt(face,-12)).map(Math.round)
+  const lit=side===(north?1:-1),at=plus(plus(p,pt(face+90*side,70)),pt(face,34)).map(Math.round)
   return pixelArt(at,lit?wingFrames[beat(now,4,3)]:darkWing,lit?litPalette:darkPalette,{turn:face,flip:side<0,outline:lit?'#0b5a55':true})
  }).join('')+pixelArt(plus(p,pt(face,headUp?40:58)).map(Math.round),headUp?raisedRows:loweredRows,dragonPalette,{turn:face})+'</g>')
 // The king's sword: pillars of fire around him, or two fans of ice blades.
