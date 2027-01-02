@@ -110,17 +110,45 @@ let weapon=0,shieldTank=0
 // Omega-M and Omega-F as they stand in the game. He has a long sword, with or without
 // a large clear shield on the other arm. She has a staff and ordinary legs, or legs
 // that are long white blades from the knee down. The legs tell her two apart.
-const blade='M0 0 L3.4 -5 L3 -38 L0 -46 L-3 -38 L-3.4 -5Z'
+// All in pixels, see pixelArt. A picture with two equal halves is written as its left one.
+const mirrored=rows=>rows.map(r=>r+'.'+[...r].reverse().join(''))
+const steel={W:'#ffffff',L:'#dfe9f7',S:'#9fb2cf',D:'#62749a',G:'#ffd35c',g:'#b57b22',B:'#7a4a22',b:'#4f2e18'}
+const ice={W:'#ffffff',R:'#eaf6ff',r:'#a9c4e0',A:'#bdeaff',C:'#7fcdf8',c:'#3f97dc',d:'#24609f',N:'#ffffff',n:'#8de3ff'}
+const swordRows=['...BB...','...Bb...','...BB...','G..Bb..g','GGGGGggg','.GWLSDg.','..WLSD..','..WLSD..','..WLSD..','..WLSD..','..WLSD..','..WLSD..','..WLSD..','..WLSD..','..WLSD..','..WLSD..','...LS...','...LS...']
+const shieldRows=['......WR......','WW...WWRR...rr','WRRWWRARRRRRrr','WRAARAACcRccrr','WRAAAAACccccrr','WRAAAAACccccrr','WRAAAANnccccrr','WRAAANNnnccdrr','WRAANNNnnncdrr','WRAAANNnnccdrr','.WRAAANnccdrr.','.WRAAAACccdrr.','.WRAAAACccdrr.','..WRAAACcdrr..','..WRAAACcdrr..','...WRAACdrr...','....WRACrr....','.....WRrr.....','......Wr......']
+const cloth={Q:'#a48fd0',q:'#66509a',T:'#e9eefb',t:'#9aa6c4'}
+const legRows=['.QQq...QQq.','.QQq...QQq.','.QQq...QQq.','.QQq...QQq.','.QQq...QQq.','.TTt...TTt.','.TTt...TTt.','TTTt...TTTt']
+const staffRows=['..N..','.NWn.','NWWnc','.NWn.','..n..','.GGg.',...Array(17).fill('..G..'),'..g..']
+const bladeLegRows=mirrored(['.....QQ.','....QQq.','....LWWS','...LWWWS','...LWWS.','..LWWWS.','..LWWS..','..LWWS..','.LWWS...','.LWWS...','.LWWS...','LWWS....','LWS.....','LWS.....','LS......','S.......'])
+// The bow shoots upwards, or up and to the right. Other ways are quarter turns of these.
+const bowRows=[0,45].map(way=>seq(19).map(y=>seq(19).map(x=>{
+ const [a,b]=[x-9,9-y],q=way?Math.SQRT1_2:0,ahead=way?(a+b)*q:b,side=way?(a-b)*q:a,r=Math.hypot(side,ahead+4),wide=way?.72:.5
+ if(ahead>5.4&&Math.abs(side)<=Math.max(0,(9.4-ahead)*.72))return 'W'
+ if(Math.abs(side)<=wide&&ahead>=-6&&ahead<8)return ahead<-4?'G':'L'
+ if(Math.abs(r-8)<.95&&ahead>-2.2)return r<8?'b':'O'
+ return Math.abs(ahead+2.6)<=(way?.72:.5)&&Math.abs(side)<=7.6?'S':'.'
+}).join('')))
+// The nearest of eight ways: which drawing, and the quarter turns it takes.
+const eightWays=angle=>{const n=((Math.round(angle/45)%8)+8)%8;return [n%2,(n-n%2)*45]}
+const eyeRows=mirrored(['.....LLL','...LLWWW','..LWWWRR','.LWWWRRX','LWWWWRXX','.LWWWRRX','..SWWWRR','...SSWWW','.....SSS']).map((r,n)=>r.slice(0,8)+['L','W','R','X','N','X','R','W','S'][n]+r.slice(9))
+const eyeInk={...steel,R:'#ff4058',X:'#5c0a1c',N:'#ffffff'}
+const handRows=['...P.P.P...','.P.P.P.P...','.P.P.P.P.P.','.PpPpPpP.P.','.PPPPPPPpP.','.PPPPPPPPp.','..PPPPPpp..','..pPPPpp...','...WWLS....','...LLSS....','...VVVv....','...VVvv....','...VVvv....']
+const handInk={...steel,P:'#b9b2f2',p:'#6c62b4',V:'#4a3f70',v:'#2f2849'}
+const orbRows=['.NWW.','NWWWN','WWWWn','NWWnn','.Nnn.']
 const gearArt={
- sword:g([-17,12],'<path d="'+blade+'" fill="#f2f7ff" stroke="#3b4d68" stroke-width="1.6"/><path d="M-7 1 H7 M0 1 V10" stroke="#e5c06b" stroke-width="3.4" stroke-linecap="round"/>',-152),
- shield:'<path d="M15 -14 C25 -38 41 -46 52 -45 C47 -32 53 -10 46 12 C42 27 33 36 23 40 C26 26 21 14 17 9Z" fill="#8fd8ff" fill-opacity=".62" stroke="#e6f8ff" stroke-width="2.4" stroke-linejoin="round"/><path d="M22 -9 C31 -23 39 -31 46 -36 M23 2 C34 -6 42 -12 48 -14 M25 13 C34 11 41 8 46 4 M28 27 C34 24 38 21 41 17" fill="none" stroke="#f4fcff" stroke-width="1.7" stroke-linecap="round" opacity=".9"/>',
- staff:'<path d="M-11 17 L-12 38 L-5 38 L-3 20Z M11 17 L12 38 L5 38 L3 20Z" fill="#4a4356" stroke="#d9cfe6" stroke-width="1.5" stroke-linejoin="round"/><path d="M31 39 L31 -34" stroke="#2a2233" stroke-width="6" stroke-linecap="round"/><path d="M31 39 L31 -34" stroke="#e5c06b" stroke-width="3" stroke-linecap="round"/><path d="M31 -50 L38 -39 L31 -28 L24 -39Z" fill="#bfeaff" stroke="#2d6c93" stroke-width="1.8"/>',
- legs:'<path d="M-4 15 L-15 20 L-21 33 L-27 62 L-10 38Z M4 15 L15 20 L21 33 L27 62 L10 38Z" fill="#fbfdff" stroke="#55708f" stroke-width="1.8" stroke-linejoin="round"/><path d="M-13 24 L-24 53 M13 24 L24 53" stroke="#a9c3dc" stroke-width="1.6"/>'
+ sword:pixelArt([-33,24],swordRows,steel),
+ shield:pixelArt([39,15],shieldRows,ice),
+ staff:pixelArt([0,34],legRows,cloth)+pixelArt([36,6],staffRows,{...steel,...ice}),
+ legs:pixelArt([0,38],bladeLegRows,{...steel,...cloth})
 }
-const gearOf={m:shield=>gearArt.sword+(shield?gearArt.shield:''),f:staff=>staff?gearArt.staff:gearArt.legs}
-// At the right edge he is mirrored, so that a phone shows the shield too.
-const maleToken=(p,shield,c=gold,name='M')=>g(p,'<g data-gear="'+(shield?'shield':'sword')+'"'+(p[0]>130?' transform="scale(-1 1)"':'')+'>'+gearOf.m(shield)+'</g>')+boss(p,name,c)
-const femaleToken=(p,staff,c=gold)=>g(p,'<g data-gear="'+(staff?'staff':'legs')+'">'+gearOf.f(staff)+'</g>')+boss(p,'F',c)
+// At the right edge the shield is on his inner side and the sword below him, so that
+// a phone shows both.
+const maleToken=(p,shield,c=gold,name='M')=>{
+ const edge=p[0]>130
+ const gear=edge?pixelArt([3,52],swordRows,steel)+(shield?pixelArt([-39,15],shieldRows,ice,{flip:true}):''):gearArt.sword+(shield?gearArt.shield:'')
+ return g(p,'<g data-gear="'+(shield?'shield':'sword')+'">'+gear+'</g>')+boss(p,name,c)
+}
+const femaleToken=(p,staff,c=gold)=>g(p,'<g data-gear="'+(staff?'staff':'legs')+'">'+(staff?gearArt.staff:gearArt.legs)+'</g>')+boss(p,'F',c)
 function weapons(which,mini=false){
  const shield=which<2,staff=which===1||which===2
  const angle=-22.5,axis=10*unit
@@ -131,7 +159,7 @@ function weapons(which,mini=false){
  const spot=samples[which]
  const points=all.map(()=>rot(spot))
  const captions=maleToken(rot([0,-axis]),shield)+femaleToken(rot([0,axis]),staff)
- const labels=[[-69,-axis],[68,axis]].map((p,j)=>{
+ const labels=[[-88,-axis],[74,axis]].map((p,j)=>{
   const at=rot(p),from=rot([0,j?axis:-axis])
   return line(from,at,gold)+(j?femaleToken(from,staff):maleToken(from,shield))+tag(at,j?(staff?'F 杖':'F 刀腳'):(shield?'M 盾':'M 劍'),gold)
  }).join('')
@@ -1605,14 +1633,10 @@ function deltaPunch(k,now){
 const fistSpawn=53.2,fistHit=66.4,fistYellow=[1,0,1,0,0,1,1,0]
 const fistFace=i=>i%2?0:180
 const fistHome=(k,i)=>offset(deltaPunch(k,fistSpawn)[i],...pt(fistFace(i)+180,3*unit))
-function fistArt(yellow,scale=1){
- const [skin,shade,edge]=yellow?['#ffcf4a','#b97a12','#fff0b8']:['#4f9bff','#1c4fb0','#d3e8ff']
- return '<g transform="scale('+scale+')" stroke="#071325" stroke-width="1.8" stroke-linejoin="round">'+
-  '<path d="M-6 6 H6 L8 14 H-8 Z" fill="#8493ab"/>'+
-  '<path d="M-10 -5 Q-10 -9 -6 -9 H6 Q10 -9 10 -5 V4 Q10 8 6 8 H-6 Q-10 8 -10 4 Z" fill="'+skin+'"/>'+
-  seq(4).map(n=>'<rect x="'+(-10+5*n)+'" y="-13" width="5" height="9" rx="2.3" fill="'+skin+'"/>').join('')+
-  '<path d="M-10 0 H1 Q5 0 5 3.2 Q5 6 1 6 H-6" fill="'+shade+'"/>'+
-  '<path d="M-7 -10.5 V-8 M-2 -10.5 V-8 M3 -10.5 V-8 M8 -10.5 V-8" stroke="'+edge+'" stroke-width="1.5" stroke-linecap="round"/></g>'
+const fistRows=['AakAakAakAa','aakaakaakaa','aakaakaakaa','aakaakaakaa','aaaaaaaaaaa','bbbbbbbaaaa','aaaaaaakaaa','.aaaaaakaa.','..SSSSDDD..','..SSSSDDD..']
+function fistArt(yellow,scale=1,turn=0){
+ const ink=yellow?{...steel,A:'#fff0b8',a:'#ffcf4a',b:'#b97a12',k:'#8a5608'}:{...steel,A:'#d3e8ff',a:'#4f9bff',b:'#1c4fb0',k:'#123a8c'}
+ return '<g transform="scale('+scale+')">'+pixelArt(O,fistRows,ink,{turn})+'</g>'
 }
 // Until the fists strike, a thin line in the same colour leads from one its player has left.
 function deltaFists(k,now,P,targets){
@@ -1621,7 +1645,7 @@ function deltaFists(k,now,P,targets){
  return all.map(i=>{
   const home=fistHome(k,i),p=between(home,targets[i],fly),yellow=fistYellow[i]
   const turn=fly?angleOf(offset(targets[i],-home[0],-home[1])):fistFace(i)
-  return '<g data-fist="'+(yellow?'yellow':'blue')+'" data-fist-owner="'+i+'"><title>'+roles[i]+' 的'+(yellow?'黃':'藍')+'色拳頭</title>'+g(p,fistArt(yellow,.55+.45*pop),turn)+'</g>'
+  return '<g data-fist="'+(yellow?'yellow':'blue')+'" data-fist-owner="'+i+'"><title>'+roles[i]+' 的'+(yellow?'黃':'藍')+'色拳頭</title>'+g(p,fistArt(yellow,.55+.45*pop,turn))+'</g>'
  }).join('')
 }
 // Nobody runs sideways. Each player looks where they run from the centre, and
@@ -1639,12 +1663,12 @@ function deltaFacing(P,now,k){
  return show?'<g data-player-facing="1" opacity="'+show.toFixed(3)+'">'+all.map(i=>
   frontMark(P[i],deltaHeading(k,i,now),17,35-6*deltaTurned(k,i,now))).join('')+'</g>':''
 }
+const spinRows=['......CCCC.....','....CCCCCCCC...','...CCc....CCC..','...CC......CC..','..CC.......CC..','..CC.....CCCCCC','..CC......CCCC.','..Cc.......CC..','...cc..........','...ccc.........','....cccc.......','......ccc......']
 function deltaHand(pos,dir,now){
  const c=dir>0?'#ffac53':'#54f1fc',label=dir>0?'順時針':'逆時針'
- const spin=(now-58.4)*110*dir
- const arrow='<path d="M-12 0 A12 12 0 1 1 9 8" fill="none" stroke="'+c+'" stroke-width="3.3" stroke-linecap="round"/><path d="M3 12 L8 1 L15 10 Z" fill="'+c+'"/>'
+ const spin=Math.floor((now-58.4)*1.5)*90*dir
  return g(pos,'<g data-rotation="'+dir+'" aria-label="'+label+'"><title>'+label+'</title>'+
-  circle(O,18,'#0a1426',2,'#081523',.96)+g(O,'<g transform="scale('+dir+' 1)">'+arrow+'</g>',spin)+
+  circle(O,16,'#0a1426',2,'#081523',.96)+pixelArt(O,spinRows,{C:c,c:dir>0?'#c46a14':'#1c9fb4'},{turn:spin,flip:dir<0})+
   txt(O,dir>0?'順':'逆',c,12)+'</g>')
 }
 
@@ -2214,9 +2238,14 @@ function sigmaTrack(job,t,dir,cross){
 }
 // The ring of arrows that runs on the floor below the rear lasers before they turn.
 // Pale blue runs counterclockwise, white to black over an orange light clockwise.
+// Running to the right, and down to the right.
+const chevronRows=[['CCC....','.CCC...','..CCC..','...CCC.','..CCC..','.CCC...','CCC....'],['....CCC','....CCC','....CCC','....CCC','CCCCCCC','CCCCCCC','CCCCCCC']]
 function turnArrows(now,dir){
  const r=53,cw=dir>0,ink=cw?['#ffffff','#b9b4ae','#55504c','#0c0a0a']:['#ffffff','#c9f8ff','#8beeff','#4fd6f5']
- const arrows=seq(12).map(n=>'<path transform="rotate('+(dir*(n*30+now*48)).toFixed(1)+') translate(0 '+-r+') scale('+dir+' 1)" d="M-9 -11 L1 -11 L10 0 L1 11 L-9 11 L0 0Z" fill="'+ink[3-n%4]+'" stroke="'+(cw?(n%4?'#3a1c08':'#fff1dc'):'#06374a')+'" stroke-width="1.6" stroke-linejoin="round"/>').join('')
+ const arrows=seq(8).map(n=>{
+  const at=dir*(n*45+now*48),[slant,turn]=eightWays(at)
+  return pixelArt(pt(at,r).map(Math.round),chevronRows[slant],{C:ink[3-n%4]},{turn:turn+(slant&&!cw?90:0),flip:!cw,outline:cw?(n%4===3?'#ffe2c4':true):'#06374a'})
+ }).join('')
  return '<g data-turn="'+(cw?'cw':'ccw')+'">'+circle(O,r,cw?'#ff9a4d':'#39cfff',30,cw?'#ffb98a':'#9df0ff',.34)+arrows+'</g>'
 }
 const sigmaShot=now=>Math.max(0,Math.min(14,Math.floor((now-170.6+1e-6)/.6)+1))
@@ -2244,7 +2273,7 @@ function sigmaFrame(now,k,v,actual){
  if(t>=-12&&t<10.6){
   for(const i of [0,1]){
    const end=sigmaTrack(jobs[i],10,dir,sigmaCross),start=pt(end[0]>0?225:135,19*unit)
-   core+=tag(start,'手',cyan)
+   core+=pixelArt(start,handRows,handInk)
    if(t>=8.84)fx+=g(start,rect(-3*unit,-432,6*unit,432,cyan,t<9.999?.14:.42),angleOf([end[0]-start[0],end[1]-start[1]]))
   }
  }
@@ -2497,9 +2526,14 @@ function omegaClones(r,live){
 }
 // The great ring around the beetle during Diffuse Wave Cannon. It faces the two sides
 // that get hit. The rows of pale blue lights are at its two ends, on the safe sides.
+const ringRows=seq(11).map(j=>seq(45).map(i=>{
+ const x=(i-22)/22.4,y=(j-5)/5.4,inner=(x/.9)**2+(y/.52)**2
+ return x*x+y*y>1||inner<1?'.':j<4?'W':j<6?'S':'D'
+}).join(''))
 function cannonRing(blockNS,now){
- const lights=[-1,1].flatMap(x=>[[72,0],[65,-10],[65,10],[53,-14],[53,14]].map(([a,b],n)=>circle([x*a,b],3.9+.5*Math.sin(now*6+n),'#e9fdff',1.3,'#62dcff'))).join('')
- return g(O,'<g data-cannon-ring="'+(blockNS?'NS':'EW')+'"><ellipse rx="66" ry="12" fill="none" stroke="#0a0c14" stroke-width="10"/><ellipse rx="66" ry="12" fill="none" stroke="#8d97ab" stroke-width="5.4"/><path d="M-66 0 A66 12 0 0 1 66 0" fill="none" stroke="#f4f7ff" stroke-width="3.2"/>'+lights+'</g>',blockNS?0:90)
+ const way=([x,y])=>blockNS?[x,y]:[-y,x]
+ const lights=[-1,1].flatMap(x=>[[75,0],[66,-13],[66,13],[51,-17],[51,17]].map(([a,b])=>pixelArt(way([x*a,b]),['.N.','NWn','.n.'],ice,{outline:Math.floor(now*3)%2?'#62dcff':'#2aa3e0'}))).join('')
+ return '<g data-cannon-ring="'+(blockNS?'NS':'EW')+'">'+pixelArt(O,ringRows,steel,{turn:blockNS?0:90})+lights+'</g>'
 }
 function omegaScene(now){
  const {rounds}=omegaActive(),T=omegaTime,n=now<T.hit1+.055?0:1,r=rounds[n]
@@ -2559,9 +2593,8 @@ function alphaFacing(now,P,k){
  }
  return 0
 }
-const p2Wing='<path d="M-17 27 L-33 13 -37 -19 -27 -28 -29 9Z" fill="#162945" fill-opacity=".9" stroke="#bbdfff" stroke-width="1.6" stroke-linejoin="round"/>'+
- '<path d="M-27 -28 -37 -19 -33 13 -17 27 M-34 5 -22 1" fill="none" stroke="#f2fcff" stroke-width="2.6" stroke-linejoin="round"/>'
-const p2Wings=p2Wing+'<g transform="scale(-1 1)">'+p2Wing+'</g>'
+const guardRows=['...WW..','..WAc..','.WAcd..',...Array(7).fill('WAcd...'),'.WAcd..','.WAcd..','.WAcd..','..WAcd.','..WAcd.','...WAcd','....WAc','.....WW']
+const p2Wings=pixelArt([-29,0],guardRows,ice)+pixelArt([29,0],guardRows,ice,{flip:true})
 const p2ImmuneToken='<g data-enemy="true">'+circle(O,23.5,'#a3d9ff',2.8,'#112743')+txt(O,'F','#ecfaff',20)+'</g>'
 // Put the label opposite the north sword so its tether never crosses the text.
 function p2ImmuneTag(f,v){
@@ -2776,7 +2809,7 @@ function picture(id,s,k,v,f,still=false){
  const lasers=(ii,c=red,w=['exa','agun'].includes(id)?8:6)=>ii.forEach(i=>fx+=beam(Math.atan2(P[i][0],-P[i][1])*180/Math.PI,w,c))
  const point=(a,t,c=cyan,r=157)=>front+=tag(pt(a,r),t,c)
  // The eye hangs outside the arena, past the floor's edge.
- const eyeball=(gone=false)=>front='<g data-eye="true"'+(gone?' opacity=".5"':'')+'>'+boss([0,-232],'眼')+'</g>'+front
+ const eyeball=(gone=false)=>front='<g data-eye="true"'+(gone?' opacity=".5"':'')+'>'+pixelArt([0,-232],eyeRows,eyeInk)+'</g>'+front
  const clocks=(met=false,r=143)=>on(met&&k!==2?clockOrders[k].map(i=>i===0?6:i===6?0:i):clockOrders[k],arc(8,0,45,r))
 
  const hit=(p,c=gold)=>fx+=halo(p,6*unit,c)
@@ -3005,14 +3038,15 @@ function picture(id,s,k,v,f,still=false){
    P[i]=travel([bait,grip,tanks[i]],age)
    const owner=spanOf(P[i],bait)>1e-6?i:(p[0]<0?4:5)
    const to=P[owner]
-   core+=boss(p,'劍',gold)
+   core+=pixelArt(offset(p,p[0]<0?33:-33,24),swordRows,steel)+boss(p,'劍',gold)
    if(now<95.6)bond(p,owner,'blade')
    if(pulse(95.6,.72)){
     const a=Math.atan2(to[0]-p[0],p[1]-to[1])*180/Math.PI
     fx+=g(p,sector(a,90,480,red))
    }
   })
-  core+=boss(archer,'弓',gold)
+  const shot=angleOf(offset(bait,-archer[0],-archer[1]))
+  core+=pixelArt(offset(archer,...pt(shot,38)),bowRows[eightWays(shot)[0]],{...steel,O:'#d98a3d',b:'#8a4f22'},{turn:eightWays(shot)[1]})+boss(archer,'弓',gold)
   if(now>=90.6&&now<96.25){
    const a=Math.atan2(bait[0]-archer[0],archer[1]-bait[1])*180/Math.PI
    fx+=g(archer,rect(-5*unit,0,10*unit,510,gold,now<95.7?.13:.41),a+180)
@@ -3297,7 +3331,7 @@ function picture(id,s,k,v,f,still=false){
  // Here the beetle is west, facing north for the cleave. The eye is inside it.
  core=boss(deltaBeetle,'蟲',gold)
  // Pale lights hang on the side of the beetle that is about to be hit.
- if(s===2&&now>=76.4-1e-6&&now<86.74)core=g(deltaBeetle,'<g data-swivel-lights="6">'+seq(6).map(n=>pt(-66+n*26.4,33+(n%2)*9)).map((q,n)=>circle(q,10,'#58cfff',5,'#58cfff',.34)+circle(q,6.6+.5*Math.sin(now*5+n),'#9fe8ff',2,'#f8feff')).join('')+'</g>')+core
+ if(s===2&&now>=76.4-1e-6&&now<86.74)core=g(deltaBeetle,'<g data-swivel-lights="6">'+seq(6).map(n=>pt(-66+n*26.4,33+(n%2)*9)).map((q,n)=>pixelArt(q.map(Math.round),orbRows,ice,{outline:Math.floor(now*4+n)%2?'#58cfff':'#1f8fd0'})).join('')+'</g>')+core
  if(s===2&&now>=76.4-1e-6&&now<86.74){
   const origin=deltaBeetle,end=offset(origin,...pt(105,60*unit))
   fx+='<g data-swivel="210">'+g(origin,sector(0,210,60*unit,red))+
@@ -3370,7 +3404,7 @@ function picture(id,s,k,v,f,still=false){
  core=now>=126?boss(sigmaPoint([0,-211]),'M',cyan):''
  for(const local of [135,225]){
   const angle=(local+45*sigmaM)%360,arm=pt(angle,10*unit)
-  if(now>=124.77&&now<144.66)core+='<g data-sigma-arm="'+angle+'">'+tag(arm,'手',gold)+'</g>'
+  if(now>=124.77&&now<144.66)core+='<g data-sigma-arm="'+angle+'">'+pixelArt(arm,handRows,handInk)+'</g>'
   if(pulse(143.8,.6))fx+=g(arm,rect(-3*unit,-410,6*unit,410,cyan,.29),angle-180)
  }
  if(ready){

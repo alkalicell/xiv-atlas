@@ -12,6 +12,52 @@ const sector=(a,w,r=205,c=red)=>`<path d="M0 0 L${pt(a-w/2,r)} A${r} ${r} 0 ${w>
 const tower=(p,c=gold,r=38)=>g(p,circle(O,r,c,6,c+'31',.5,'filter="url(#glow)"')+circle(O,r,c,2,c+'27')+circle(O,r-4,c,1.3,'none',.86)+circle(O,r-9,c,1.8,'none',.88,'stroke-dasharray="4 6"')+seq(4).map(i=>g(O,`<path d="M-6 -${r+5} L0 -${r-2} L6 -${r+5} Z" fill="${c}"/>`,i*90)).join(''))
 const tether=(p,q,c=purple)=>line(p,q,c,9,.27)+line(p,q,c,3.4)+line(p,q,'#ffffff',1.3,.9,'5 7')
 const boss=(p=O,label='Ω',c='#ff7283')=>g(p,'<g data-enemy="true">'+circle(O,22,'#0a1421',2,'#371726')+circle(O,20,c,1.8,'url(#enemy)')+circle(O,17.5,'#ffb4bf',.75,'none',.42)+txt(O,label,'#ffeced',label.length===1?20:label.length>3?10:13.5)+'</g>')
+// Pixel art on the board, in the manner of the bosses on the home page. A picture is
+// rows of letters, one letter a cell, '.' is empty. `ink` names the colours. Every cell
+// is `pixelCell` wide, about two points on a phone. A dark line of one cell is added
+// around the whole, so leave it out of the rows. The grid always stands upright: `turn`
+// picks the cells anew instead of tilting them, in steps of 5 degrees, `flip` mirrors
+// first. Only quarter turns keep a picture clean, so draw a slanting one on its own. `outline` is another colour for things that glow, or false. `p` is the middle.
+// O(cells) the first time, then from memory.
+const pixelCell=3,pixelInk='#0a0814',pixelMemo=new Map()
+function pixelCells(rows,turn=0,flip=false){
+ const h=rows.length,w=Math.max(...rows.map(r=>r.length)),a=turn*Math.PI/180,co=Math.cos(a),si=Math.sin(a),out=new Map()
+ const at=(x,y)=>{const c=rows[y]?.[flip?w-1-x:x];return c&&c!=='.'&&c!==' '?c:''}
+ // A quarter turn swaps the sides, so the middle moves from a cell to an edge or back.
+ const odd=Math.round(turn/90)%2?[h%2,w%2]:[w%2,h%2],n=Math.ceil(Math.hypot(w,h)/2)+1
+ for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){
+  const x=i+(odd[0]?0:.5),y=j+(odd[1]?0:.5)
+  const c=at(Math.floor(x*co+y*si+w/2+1e-6),Math.floor(y*co-x*si+h/2+1e-6))
+  if(c)out.set(x+','+y,c)
+ }
+ return out
+}
+function pixelPaths(cells,ink,outline=true){
+ const all=new Map()
+ if(outline)for(const key of cells.keys()){
+  const [x,y]=key.split(',').map(Number)
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(!cells.has((x+dx)+','+(y+dy)))all.set((x+dx)+','+(y+dy),outline===true?pixelInk:outline)
+ }
+ for(const [key,c] of cells)all.set(key,ink[c]||c)
+ const lines=new Map()
+ for(const [key,colour] of all){const [x,y]=key.split(',').map(Number);if(!lines.has(colour))lines.set(colour,[]);lines.get(colour).push([y,x])}
+ const u=pixelCell,f=n=>+((n-.5)*u).toFixed(2)
+ return [...lines].map(([colour,list])=>{
+  list.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+  let d=''
+  for(let n=0;n<list.length;){
+   let m=1
+   while(n+m<list.length&&list[n+m][0]===list[n][0]&&list[n+m][1]===list[n][1]+m)m++
+   d+='M'+f(list[n][1])+' '+f(list[n][0])+'h'+m*u+'v'+u+'h-'+m*u+'z';n+=m
+  }
+  return '<path fill="'+colour+'" d="'+d+'"/>'
+ }).join('')
+}
+function pixelArt(p,rows,ink,{turn=0,flip=false,outline=true}={}){
+ const angle=((Math.round(turn/5)*5)%360+360)%360,key=[rows.join('/'),Object.entries(ink).join(),angle,flip,outline].join('|')
+ if(!pixelMemo.has(key))pixelMemo.set(key,pixelPaths(pixelCells(rows,angle,flip),ink,outline))
+ return '<g data-pixel="true" shape-rendering="crispEdges" transform="translate('+p+')">'+pixelMemo.get(key)+'</g>'
+}
 // What a boss wears while the element of the next hit shows on them. Fire licks
 // upwards in round tongues, lightning is thin, jagged and white inside, so the two
 // differ in shape as well as in colour. Both stay within 46 of the middle, which
