@@ -33,17 +33,17 @@ const orbArt=(p,real)=>pixelArt(p,real?realOrb:falseOrb,real?orbInk:{...orbInk,d
 // tongues, ice has splinters that stick out, lightning runs in a zigzag.
 const ringInk={火:{W:'#fff3b0',L:'#ffb02e',D:'#e0540f',K:'#8c2407'},冰:{W:'#ffffff',L:'#9deaff',D:'#3fa9e6',K:'#1c5c9c'},雷:{W:'#f6e8ff',L:'#bb7dff',D:'#7a35e8',K:'#43189a'}}
 const ringStep=15
-function ringRows(name,r,turn,way,beat){
+function ringRows(name,r,turn,beat){
  const R=Math.round(r/pixelCell),half=R+5
- return cells(['ring',name,R,turn,way,beat].join(),half,(x,y)=>{
-  const far=Math.hypot(x,y),a=(((Math.atan2(y,x)*180/Math.PI-turn)*way)%360+360)%360,u=(a%180)/166
+ return cells(['ring',name,R,turn,beat].join(),half,(x,y)=>{
+  const far=Math.hypot(x,y),a=((Math.atan2(y,x)*180/Math.PI-turn)%360+360)%360,u=(a%180)/166
   let mid=R
   if(name==='雷')mid+=1.5*(Math.abs(((a+beat*12)%24)/12-1)*2-1)
   const w=u>1?0:4.4*Math.sin(Math.PI*Math.min(.84,u*.84+.04)),d=Math.abs(far-mid)
   if(d<w*.24)return 'W'
   if(d<w*.5)return 'L'
   if(name==='火'&&far>mid){
-   const k=((a*way+turn+beat*11)%22+22)%22/22,tall=(u<1?4.2:2)*(1-k)
+   const k=((a+turn+beat*11)%22+22)%22/22,tall=(u<1?4.2:2)*(1-k)
    if(far-mid<w*.5+tall)return far-mid<w*.5+tall*.45?'L':'D'
   }
   if(name==='冰'&&far>mid){
@@ -54,9 +54,9 @@ function ringRows(name,r,turn,way,beat){
  })
 }
 // The ring and its two orbs, apart, so that no ring covers an orb.
-function magicRing(p,name,real,r,now,way){
- const step=Math.floor(now*3),turn=((step*ringStep*way)%360+360)%360
- return [pixelArt(p,ringRows(name,r,turn,way,step%2),ringInk[name]),[168,348].map(a=>{const q=(turn+a*way)*Math.PI/180;return orbArt(plus(p,[Math.round(Math.cos(q)*r),Math.round(Math.sin(q)*r)]),real)}).join('')]
+function magicRing(p,name,real,r,now,ahead){
+ const step=Math.floor(now*3),turn=(step*ringStep+ahead)%360
+ return [pixelArt(p,ringRows(name,r,turn,step%2),ringInk[name]),[168,348].map(a=>{const q=(turn+a)*Math.PI/180;return orbArt(plus(p,[Math.round(Math.cos(q)*r),Math.round(Math.sin(q)*r)]),real)}).join('')]
 }
 
 // The ball of light at the statue, with sparks that jump from place to place.

@@ -61,11 +61,9 @@ const kefka=(s,o={})=>s.foe('王',{r:6,face:0,color:'#ff9bd0',...o})
 // the title and the hits.
 const orbs=(s,from,to,list)=>{
  const rings=list.filter(([name])=>ringInk[name])
- // The outer ring clears the circle around the boss, the inner one his name.
- if(rings.length)s.art(from,to,now=>{
-  const p=px(foeAt(s,'王',now).at),drawn=rings.map(([name,real],n)=>magicRing(p,name,real,rings.length>1?[75,42][n]:46,now,n?-1:1))
-  return drawn.map(([ring])=>ring).join('')+drawn.map(([,beads])=>beads).join('')
- })
+ // Both stay inside the circle around the boss, as in the game, a quarter turn apart so
+ // that their orbs never meet. The orbs lie above that circle.
+ if(rings.length)for(const part of [0,1])s.art(from,to,now=>rings.map(([name,real],n)=>magicRing(px(foeAt(s,'王',now).at),name,real,rings.length>1?[53,35][n]:46,now,n*90)[part]).join(''),part?'over':undefined)
  return s.art(from,to,()=>list.map(([name,real],n)=>orbArt([-222,200+(n-list.length+1)*36],real)+txt([-179+7.5*(name.length-1),200+(n-list.length+1)*36],name+(real?'　真':'　假'),real?'#9fd0ff':'#ff9a8f',15)).join(''),'over')
 }
 // Chaos and the newborn one have two orbs beside them while they cast: blue when it

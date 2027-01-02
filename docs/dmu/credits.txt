@@ -36,7 +36,7 @@ SOFTWARE.
 wtfdig
 https://github.com/mczub/wtfdig
 Floors of assets/p1.jpg, p2.jpg, p34.jpg and p5.jpg, with the players and markers removed,
-the orbs assets/orb-true.png and assets/orb-false.png, the head signs assets/umad-forsaken-*.png
+the head signs assets/umad-forsaken-*.png
 and the status icons in reference/ except those named below.
 assets/p2-dark.jpg is p2.jpg in the colours of 遺棄末世.
 
