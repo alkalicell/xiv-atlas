@@ -268,7 +268,11 @@ function drawHits(s,now,still){
 }
 // Bosses far outside the arena, and the sign on them, are kept at the edge of the map.
 const onBoard=at=>px(at).map(n=>Math.max(-220,Math.min(220,n)))
-const gazeSign=(p,now)=>g(p,'<g data-gaze="true" fill="none" stroke="#2a0b12" stroke-width="4" paint-order="stroke fill"><path d="M-27 0Q0 -22 27 0Q0 22 -27 0Z" fill="#ffdfe3" stroke="#ff4058" stroke-width="2.4"/><circle r="'+(8.4+.7*Math.sin(now*7)).toFixed(2)+'" fill="#d81e3d" stroke="#6d0a1c" stroke-width="1.6"/><ellipse rx="2.1" ry="7" fill="#22040b" stroke="none"/></g>')
+// The eye to look away from. Its iris widens and narrows by a cell.
+const gazeRows=[['.......RRRRR.......','....RRRWWWWWRRR....','..RRWWWWrrrWWWWRR..','.RWWWWWrRKRrWWWWWR.','RWWWWWrRRKNRrWWWWWR','.RwwwwwrRKRrwwwwwR.','..RRwwwwrrrwwwwRR..','....RRRwwwwwRRR....','.......RRRRR.......'],
+ ['.......RRRRR.......','....RRRrrrrrRRR....','..RRWWrRRKRRrWWRR..','.RWWWrRRKKNRRrWWWR.','RWWWWrRRKKKRRrWWWWR','.RwwwrRRKKKRRrwwwR.','..RRwwrRRKRRrwwRR..','....RRRrrrrrRRR....','.......RRRRR.......']]
+const gazeInk={R:'#ff4058',r:'#8f1230',W:'#fff1f3',w:'#efb9c4',K:'#22040b',N:'#ffffff'}
+const gazeSign=(p,now)=>'<g data-gaze="true">'+pixelArt(p,gazeRows[Math.floor(now*3)%2?1:0],gazeInk)+'</g>'
 const linkStyle={
  line:(p,q)=>tether(p,q),
  fire:(p,q)=>tether(p,q,'#ff7a45'),

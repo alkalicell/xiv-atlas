@@ -58,41 +58,97 @@ function pixelArt(p,rows,ink,{turn=0,flip=false,outline=true}={}){
  if(!pixelMemo.has(key))pixelMemo.set(key,pixelPaths(pixelCells(rows,angle,flip),ink,outline))
  return '<g data-pixel="true" shape-rendering="crispEdges" transform="translate('+p+')">'+pixelMemo.get(key)+'</g>'
 }
-// What a boss wears while the element of the next hit shows on them. Fire licks
-// upwards in round tongues, lightning is thin, jagged and white inside, so the two
-// differ in shape as well as in colour. Both stay within 46 of the middle, which
-// leaves the name on the token free. `now` moves them, a still picture is complete too.
-const flameTongue=(r,h,w,lean)=>`M${-w} ${-r} C${-w*1.25} ${-r-h*.42} ${lean-w*.55} ${-r-h*.5} ${lean} ${-r-h} C${lean+w*.35} ${-r-h*.55} ${w*1.3} ${-r-h*.4} ${w} ${-r}Z`
-function fireAura(p,now,size=1){
- const ring=(count,r,tall,w,fill,op,speed)=>[...Array(count).keys()].map(n=>{
-  const a=n*360/count,h=tall*(.78+.22*Math.sin(now*speed+n*2.4))*(1+.28*Math.cos(a*Math.PI/180)),lean=3*Math.sin(now*speed*.7+n*1.7)
-  return '<path transform="rotate('+a+')" d="'+flameTongue(r,h,w,lean)+'" fill="'+fill+'" opacity="'+op+'"/>'
- }).join('')
- return g(p,'<g data-aura="fire" transform="scale('+size+')">'+circle(O,27,'#ff3d14',13,'none',.5,'filter="url(#glow)"')+ring(11,20,23,6.6,'#e92a0b',.96,7)+ring(11,19.5,15,4.8,'#ff8a1a',1,8.5)+ring(11,19,8.5,3,'#ffe27a',1,10)+circle(O,20,'#ffcf5a',2.4)+'</g>')
+// Pixel art worked out from a shape instead of typed in: `draw` gives the letter of the
+// cell whose middle lies at x, y, in map units. The grid is square, `reach` units to
+// each side. Worked out once for each `key`. O(cells).
+const shapeMemo=new Map()
+function shapeRows(key,reach,draw){
+ if(!shapeMemo.has(key)){
+  const n=Math.ceil(reach/pixelCell),line=seq(2*n+1).map(i=>(i-n)*pixelCell)
+  shapeMemo.set(key,line.map(y=>line.map(x=>draw(x,y)||'.').join('')))
+ }
+ return shapeMemo.get(key)
 }
-function boltAura(p,now,size=1){
- const beat=Math.floor(now*9),rough=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
- const bolts=[...Array(8).keys()].map(n=>{
-  const a=n*45+14*(rough(n+beat*3)-.5),at=(turn,r)=>pt(a+turn,r).map(x=>x.toFixed(1)),far=40+6*rough(n*7+beat)
-  const main='M'+[at(0,19),at(13,26),at(-5,30),at(9,36),at(1,far)].join(' L'),twig='M'+[at(-5,30),at(-16,35),at(-13,39)].join(' L')
-  return '<path d="'+main+twig+'" fill="none" stroke="#3557ff" stroke-width="5.4" opacity=".85"/><path d="'+main+twig+'" fill="none" stroke="#e9f2ff" stroke-width="2"/>'
- }).join('')
- const arcs=[0,1,2].map(n=>{const a=n*120+beat*37;return '<path d="M'+[0,14,28,42,56,70].map((d,m)=>pt(a+d,m%2?27:22.5).map(x=>x.toFixed(1))).join(' L')+'" fill="none" stroke="#bcd0ff" stroke-width="2.2"/>'}).join('')
- return g(p,'<g data-aura="bolt" transform="scale('+size+')" stroke-linejoin="round" stroke-linecap="round">'+circle(O,27,'#4a5cff',12,'none',.5,'filter="url(#glow)"')+bolts+arcs+circle(O,20,'#9db8ff',2.4)+'</g>')
+// One more cell all around, for things that shine.
+const glowRows=(rows,letter)=>{
+ const wide=['',...rows,''].map(r=>'.'+r.padEnd(rows[0].length,'.')+'.'),at=(x,y)=>(wide[y]?.[x]||'.')!=='.'
+ return wide.map((r,y)=>[...r].map((c,x)=>c==='.'&&(at(x-1,y)||at(x+1,y)||at(x,y-1)||at(x,y+1))?letter:c).join(''))
 }
+const roughly=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
+// How far x, y is from the line through `list`.
+const offLine=(x,y,list)=>Math.min(...list.slice(1).map(([bx,by],n)=>{
+ const [ax,ay]=list[n],dx=bx-ax,dy=by-ay,u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)))
+ return Math.hypot(x-ax-u*dx,y-ay-u*dy)
+}))
+// What a boss wears while the element of the next hit shows on them, as rings around
+// the token. Fire has tongues, lightning is smooth and blue with a white jagged line
+// that leaps off it, so the two differ in shape as well as in colour. A ring is outer
+// radius, thickness, half of its opening and where that points: an open one is a
+// crescent, thickest across from the opening. `frame` counts the drawings.
+const pixelFire={R:'#d92408',A:'#ff7a12',Y:'#ffc52e',W:'#fff3b0'},pixelBolt={N:'#0b1f9c',B:'#1f4dff',C:'#58b8ff',W:'#ffffff'}
+const ringCell=([r,thick,open,roll],x,y)=>{
+ const a=(bearing(O,[x,y])-roll+720)%360,far=Math.hypot(x,y),off=Math.min(a,360-a),wide=thick*(open?Math.max(0,(1-Math.cos(a*Math.PI/180))/2):1)
+ return {a,far,wide,body:off>=open&&far<=r&&far>=r-Math.max(wide,1.6),closed:off<open}
+}
+function fireRows(rings,reach,frame){
+ return shapeRows('fire'+rings+'/'+reach+'/'+frame,reach,(x,y)=>{
+  for(const ring of rings){
+   const [r,thick]=ring,{a,far,wide,body,closed}=ringCell(ring,x,y)
+   if(body){const u=(r-far)/Math.max(wide,1.6);return u>.2&&u<.72&&wide>4?'W':'Y'}
+   if(closed||far<=r)continue
+   const count=Math.round(r/3.1),n=(a-16*(far-r)/r*(frame%2?1:-1))*count/360,k=Math.abs(n-Math.floor(n)-.5)*2,i=((Math.floor(n)%count)+count)%count
+   const tall=thick*(.55+.95*roughly(i+frame*7+r))*(1-k)**.7*1.25
+   if(far-r<tall)return far-r>tall*.5?'R':'A'
+  }
+ })
+}
+function boltRows(rings,reach,frame){
+ const paths=rings.map(([r,thick,open,roll],m)=>{
+  const steps=Math.round(r/2.3),from=open+8,at=(a,far)=>pt(a+roll,far)
+  const crawl=seq(steps).map(n=>{const a=from+(360-2*from)*n/(steps-1),wide=thick*(open?(1-Math.cos(a*Math.PI/180))/2:1);return at(a,r-wide*(.5+(n%2?.5:-.5)*(.5+.5*roughly(n+frame*5+m))))})
+  const leaps=m?[]:seq(6).map(n=>{const a=from+24+n*(312-2*from)/5+16*(roughly(n+frame*3)-.5);return [at(a,r-3),at(a+9,r+2),at(a-2,r+4),at(a+6,r+11)]})
+  return [crawl,...leaps]
+ }).flat()
+ return shapeRows('bolt'+rings+'/'+reach+'/'+frame,reach,(x,y)=>{
+  const off=Math.min(...paths.map(list=>offLine(x,y,list)))
+  if(off<1.4)return 'W'
+  if(off<2.8)return 'C'
+  for(const ring of rings){const {far,wide,body}=ringCell(ring,x,y);if(body)return ring[0]-far>wide*.66?'N':'B'}
+ })
+}
+const frameOf=(now,rate=7)=>((Math.floor(now*rate)%4)+4)%4
+const fireAura=(p,now,size=1)=>g(p,'<g data-aura="fire">'+pixelArt(O,fireRows([[27*size,6*size,0,0]],45*size,frameOf(now)),pixelFire)+'</g>')
+const boltAura=(p,now,size=1)=>g(p,'<g data-aura="bolt">'+pixelArt(O,boltRows([[31*size,7*size,0,0]],45*size,frameOf(now)),pixelBolt)+'</g>')
 // One wing of somebody facing `face`: `side` is -1 for the left hand, 1 for the right.
 // `kind` is one of the colours below or a list of its own: feather, edge, middle line.
 // Lit is spread wide and glows, `raised` the same without a glow, 'rest' a smaller wing
-// in full colour, and false a faint one.
-const wingInk={light:['#ffe27a','#ffa400','#fffbe0'],dark:['#b02ee0','#ff6bf0','#ffd6ff'],white:['#f3f1ee','#77738a','#c3bfce'],black:['#2a2538','#a89bc4','#5d5277'],ice:['#f4fbff','#4f8fc4','#a9cfe8']}
-const wingShape='M10 -15 C20 -33 38 -41 62 -39 C57 -33 55 -30 52 -29 C60 -27 63 -24 65 -21 C59 -18 55 -17 51 -17 C58 -13 61 -9 62 -4 C55 -4 51 -5 47 -6 C52 0 54 5 54 10 C47 9 43 6 39 3 C42 9 43 14 42 19 C35 17 31 13 28 8 C29 14 28 19 26 23 C20 18 17 11 16 5Z'
-const wingLines='M15 -14 C26 -27 41 -33 55 -34 M18 -11 C30 -19 43 -22 56 -22 M19 -7 C31 -11 42 -10 53 -7 M19 -3 C29 -4 38 0 46 5 M18 1 C25 3 31 8 36 14'
-function wingAura(p,face,side,kind,now,lit=true){
- const [fill,edge,core]=wingInk[kind]||kind,wide=lit&&lit!=='rest',size=wide?1.04+(lit==='raised'?0:.03*Math.sin(now*6)):.72
- const glowing=lit===true?'<path d="'+wingShape+'" fill="'+edge+'" stroke="'+edge+'" stroke-width="13" stroke-linejoin="round" opacity="'+(.62+.18*Math.sin(now*6)).toFixed(2)+'" filter="url(#glow)"/>':''
- const shards=lit===true&&kind==='dark'?[[66,-31],[69,-9],[58,16],[38,26]].map(([x,y],n)=>'<path transform="translate('+(x+2*Math.sin(now*3+n))+' '+(y+2*Math.cos(now*3+n))+') rotate('+(n*50+now*40).toFixed(0)+')" d="M0 -5 L3.4 0 L0 5 L-3.4 0Z" fill="#1a0826" stroke="#ff6bf0" stroke-width="1"/>').join(''):''
- return g(p,'<g data-aura="wing" opacity="'+(lit?1:.5)+'" transform="scale('+(side*size).toFixed(3)+' '+size.toFixed(3)+')">'+glowing+'<path d="'+wingShape+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="2.2" stroke-linejoin="round"/><path d="'+wingLines+'" fill="none" stroke="'+core+'" stroke-width="1.8" stroke-linecap="round"/>'+shards+'</g>',face)
+// in full colour, and false a faint one. `size` draws it with more cells, never scale it.
+const wingInk={light:['#ffd23e','#ffa400','#fffbe0'],dark:['#b02ee0','#ff6bf0','#ffd6ff'],white:['#f3f1ee','#77738a','#c3bfce'],black:['#38314c','#a89bc4','#6a5f88'],ice:['#f4fbff','#4f8fc4','#a9cfe8']}
+// The feathers from the top down: where each begins, where it ends, how wide it is.
+const feathers=[[[30,-30],[67,-41],5.6],[[28,-25],[69,-25],5.8],[[27,-20],[67,-8],5.8],[[26,-15],[60,7],5.8],[[24,-10],[50,18],5.6],[[22,-6],[38,24],5.2],[[21,-3],[27,25],4.6]]
+const wingArm=[[20,-8],[22,-21],[32,-32],[46,-37]]
+const brightOf=c=>{const n=parseInt(c.slice(1),16);return .3*(n>>16)+.59*(n>>8&255)+.11*(n&255)}
+const darker=(c,u)=>'#'+[1,3,5].map(n=>Math.round(parseInt(c.slice(n,n+2),16)*u).toString(16).padStart(2,'0')).join('')
+const wingRows=(turn,side,size)=>shapeRows('wing'+[turn,side,size],76*size,(x,y)=>{
+ const co=Math.cos(turn*Math.PI/180),si=Math.sin(turn*Math.PI/180),q=[(x*co+y*si)*side/size,(y*co-x*si)/size],arm=offLine(...q,wingArm)
+ if(arm<4.2)return arm<2?'H':'M'
+ for(const [a,b,wide] of feathers){
+  const dx=b[0]-a[0],dy=b[1]-a[1],long=Math.hypot(dx,dy),u=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/long/long,v=((q[1]-a[1])*dx-(q[0]-a[0])*dy)/long
+  // Widest at two thirds, round at the tip.
+  const half=wide*(u<.66?.72+.42*u:Math.sqrt(Math.max(0,1-((u-.66)/.36)**2)))
+  if(u<0||half<1||Math.abs(v)>half)continue
+  return v<-half*.4?'H':v<half*.42?'M':'S'
+ }
+})
+function wingAura(p,face,side,kind,now,lit=true,size=1){
+ const [fill,edge,core]=wingInk[kind]||kind,pale=brightOf(core)>brightOf(fill),wide=lit&&lit!=='rest'
+ const ink={H:pale?core:fill,M:fill,S:!pale?core:brightOf(edge)<brightOf(fill)?edge:darker(fill,.68),G:edge,g:darker(edge,.8)},turn=((Math.round(face/15)*15)%360+360)%360
+ const rows=wingRows(turn,side,+((wide?1:.72)*size).toFixed(2)),beat=Math.floor(now*3)
+ const shards=lit===true&&kind==='dark'?[[72,-33],[75,-9],[62,18],[42,30]].map(([x,y],n)=>pixelArt(pt(bearing(O,[x*side*size,y*size])+face,Math.hypot(x,y)*size).map(v=>Math.round(v/3)*3),(beat+n)%2?['.K.','KKK','.K.']:['K','K','K'],{K:'#1a0826'},{outline:edge})).join(''):''
+ return g(p,'<g data-aura="wing"'+(lit?'':' opacity=".5"')+'>'+pixelArt(O,lit===true?glowRows(rows,beat%2?'g':'G'):rows,ink,{outline:lit===true?darker(edge,beat%2?.5:.62):true})+shards+'</g>')
 }
+// A tongue of fire as a path.
+const flameTongue=(r,h,w,lean)=>`M${-w} ${-r} C${-w*1.25} ${-r-h*.42} ${lean-w*.55} ${-r-h*.5} ${lean} ${-r-h} C${lean+w*.35} ${-r-h*.55} ${w*1.3} ${-r-h*.4} ${w} ${-r}Z`
 // A boss who is defeated: the token shrinks and fades, a ring opens and specks rise.
 // Only for bosses who are really brought down. Those who leave, give up or change
 // just go. `token` is what was drawn there, `age` the seconds since the kill.
